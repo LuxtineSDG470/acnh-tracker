@@ -59,6 +59,8 @@ jobs:
       - uses: actions/checkout@v6
       - name: Verify bundled artwork integrity
         run: python scripts/verify_bundle.py
+      - name: Validate workflow smoke-test scripts
+        run: python scripts/check_workflow_smoke.py
       - name: Build container
         run: docker build --tag acnh-tracker:ci .
       - name: Run container and verify persistent storage
@@ -87,6 +89,7 @@ jobs:
           docker exec -i acnh-ci python - <<'PYTEST'
           import sqlite3
           from wsgi import app
+          print("Starting authenticated collection smoke test", flush=True)
           with sqlite3.connect('/data/tracker.sqlite3') as db:
               uid = db.execute("INSERT INTO users(username,password_hash,display_name,is_admin) VALUES ('ciuser','unused','CI User',1)").lastrowid
               fish = db.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
@@ -99,6 +102,7 @@ jobs:
                   response = client.get('/collections/'+category+'?month=all')
                   assert response.status_code == 200, (category, response.status_code, response.data[:400])
                   assert b'Mark collected' in response.data, category
+              print('Collection pages rendered', flush=True)
               may = client.get('/collections/fish?month=5')
               assert may.status_code == 200, ('May fish page', may.status_code)
               assert b'Available in May' in may.data, 'May fish page missing seasonal section'
@@ -107,6 +111,7 @@ jobs:
               art = client.get('/collections/art?month=all')
               assert art.status_code == 200, ('art page', art.status_code)
               assert b'Paintings' in art.data and b'Sculptures' in art.data, 'Art groups missing'
+              print('Collection filters and artwork groups passed', flush=True)
               today = client.get('/today')
               assert today.status_code == 200 and b'Island Today' in today.data, ('Island Today', today.status_code)
               today_data = client.get('/api/today?date=2026-12-05')
@@ -118,6 +123,7 @@ jobs:
                   image = client.get(critter['image_url'])
                   assert image.status_code == 200 and image.mimetype.startswith('image/'), ('Catch artwork response', category, image.status_code)
                   image.close()
+              print('Dashboard snapshot and catch artwork passed', flush=True)
               layout = {'order':['catch','today','upcoming','shopping','season','leaving'], 'hidden':['season'], 'open':['catch']}
               saved = client.put('/api/today/layout', json={'layout':layout,'revision':0}, headers={'X-CSRF-Token':'ci-check'})
               assert saved.status_code == 200 and saved.get_json()['layout'] == layout, ('Dashboard layout save', saved.status_code)
@@ -127,9 +133,10 @@ jobs:
                   assert second_device.get('/api/today/layout').get_json() == saved.get_json(), 'Account layout did not follow login'
                   html = second_device.get('/today').data
                   assert b'data-catch-category="fish"' in html and b'data-section="today"' in html, 'Merged dashboard not rendered'
-              assert html.index(b'YOUR ISLAND JOURNAL') < html.index(b'data-section="today"') < html.index(b'data-overview="owned"'), 'Daily brief not pinned below journal'
-              assert b'id="visitor-possibilities"' in html and today_data.get_json()['visitors'], 'Visitor reminders not rendered'
+                  assert html.index(b'YOUR ISLAND JOURNAL') < html.index(b'data-section="today"') < html.index(b'data-overview="owned"'), 'Daily brief not pinned below journal'
+                  assert b'id="visitor-possibilities"' in html and today_data.get_json()['visitors'], 'Visitor reminders not rendered'
                   assert b'id="today-customize"' not in html and b'id="today-customize"' in second_device.get('/settings').data, 'Customization not moved to profile'
+              print('Account layout, daily brief and visitor reminders passed', flush=True)
               event_calendar = client.get('/events?year=2026&status=all')
               assert event_calendar.status_code == 200, ('Event calendar', event_calendar.status_code)
               assert b'Fishing Tourney' in event_calendar.data and b'Nature Day' in event_calendar.data, 'Event calendar missing entries'
@@ -137,6 +144,7 @@ jobs:
               assert event_recipes.status_code == 200 and b'Spooky arch' in event_recipes.data, 'Seasonal recipe page failed'
               response = client.get('/events/bunny')
               assert response.status_code == 200, (response.status_code, response.data[:400])
+              print('Event pages rendered', flush=True)
               response = client.post('/collection/set', data={
                   '_csrf':'ci-check','category':'fish','name':fish,'have':'1'},
                   follow_redirects=True)
@@ -146,6 +154,7 @@ jobs:
                                 (uid, 'fish', fish)).fetchone()[0] == 1, 'Fish check-off was not persisted'
           print('Authenticated collection rendering and check-off smoke test passed')
           PYTEST
+          echo "Restarting container to verify persistence"
           docker restart acnh-ci
           for i in $(seq 1 40); do
             if curl --fail --silent http://127.0.0.1:18080/health | grep -q ok; then
