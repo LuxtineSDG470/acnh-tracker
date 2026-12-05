@@ -105,7 +105,7 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
         added = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0] - before
         # Apply targeted release corrections once, including existing installations.
         # Preserve ownership, custom artwork and unrelated metadata/price fields.
-        for correction_file in (bundle_dir / 'catalog-corrections.json', bundle_dir / 'diy-corrections.json'):
+        for correction_file in (bundle_dir / 'catalog-corrections.json', bundle_dir / 'diy-corrections.json', bundle_dir / 'rarity-corrections.json'):
             if correction_file.is_file():
                 correction = json.loads(correction_file.read_text())
                 con.execute('CREATE TABLE IF NOT EXISTS catalog_corrections (version INTEGER PRIMARY KEY)')

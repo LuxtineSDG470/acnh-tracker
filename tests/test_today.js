@@ -24,3 +24,11 @@ assert.ok(rec.deepsea.every(i=>i.catch_hours));
 assert.equal(recommendationsFor(candidates,'2026-12-05',1260).fish[0].name,'Later');
 assert.equal(rec.bugs.length,0);
 console.log('Merged dashboard ranking and fallback passed');
+
+const yearly=Array.from({length:3},(_,i)=>make('Year '+i,'111111111111','Rare'));
+const seasonal=[make('Ended','000000000001','Rare',[[240,540]]),make('Later','100000000001','Rare',[[1260,1440],[0,240]]),make('Now','110000000001','Common')];
+rec=recommendationsFor({critters:[...yearly,...seasonal]},'2026-12-05',600);
+assert.deepEqual(rec.fish.map(i=>i.name),['Now','Later','Ended']);
+assert.deepEqual(rec.fish.map(i=>i.catch_status),['Available now','Later today','Hours ended today']);
+assert.deepEqual(recommendationsFor({critters:[...yearly,seasonal[0]]},'2026-12-05',600).fish.map(i=>i.name),['Ended','Year 0','Year 1']);
+console.log('Seasonal catches outrank year-round catches even outside catch hours');

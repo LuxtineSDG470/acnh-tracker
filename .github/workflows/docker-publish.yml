@@ -111,7 +111,7 @@ jobs:
               assert today.status_code == 200 and b'Island Today' in today.data, ('Island Today', today.status_code)
               today_data = client.get('/api/today?date=2026-12-05')
               assert today_data.status_code == 200 and len(today_data.get_json()['critters']) == expected_critters, 'Island Today snapshot failed'
-              for category, required in [('fish', {'Where','Shadow','Rarity'}), ('bugs', {'Where','Rarity'}), ('deepsea', {'Where','Shadow','Movement'})]:
+              for category, required in [('fish', {'Where','Shadow','Rarity'}), ('bugs', {'Where','Rarity'}), ('deepsea', {'Where','Shadow','Movement','Rarity'})]:
                   critter = next(i for i in today_data.get_json()['critters'] if i['category']==category)
                   assert required <= {d['label'] for d in critter['details']}, ('Missing catch facts', category)
                   assert critter['image_url'], ('Missing catch artwork', category)

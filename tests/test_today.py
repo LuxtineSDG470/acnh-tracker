@@ -50,6 +50,20 @@ class TodayLogicTests(unittest.TestCase):
         self.assertEqual(night['fish'][0]['name'],'Later')
         self.assertTrue(night['fish'][0]['active'])
 
+    def test_seasonal_off_hours_never_hidden_by_year_round(self):
+        def item(name, months, hours, rarity='Rare'):
+            return critter_entry('fish', name, {'months':{'north':months},'time':hours,'rarity':rarity}, 'north')
+        yearly=[item('Year '+str(i),'111111111111','All day') for i in range(3)]
+        seasonal=[item('Ended','000000000001','4 AM - 9 AM'),
+                  item('Later','100000000001','9 PM - 4 AM'),
+                  item('Now','110000000001','All day','Common')]
+        result=catch_recommendations({'critters':yearly+seasonal},date(2026,12,5),600)['fish']
+        self.assertEqual([i['name'] for i in result],['Now','Later','Ended'])
+        self.assertEqual([i['catch_status'] for i in result],['Available now','Later today','Hours ended today'])
+        result=catch_recommendations({'critters':yearly+seasonal[:1]},date(2026,12,5),600)['fish']
+        self.assertEqual([i['name'] for i in result],['Ended','Year 0','Year 1'])
+        self.assertEqual(result[0]['catch_hours'],'4 AM - 9 AM')
+
     def test_catch_details_use_catalog_display_labels(self):
         fish = critter_entry('fish','Fish',{'location':'River','size':'6 (Fin)','rarity':'Rare','movement':'Fast'},'north')
         self.assertEqual(fish['details'],[{'label':'Where','value':'River'},{'label':'Shadow','value':'Massive (Fin)'},{'label':'Rarity','value':'Rare'}])
@@ -110,7 +124,7 @@ class TodayRouteTests(unittest.TestCase):
 
     def test_catch_artwork_and_details_from_existing_catalog(self):
         model = self.client.get('/api/today').get_json()
-        for category, labels in [('fish',{'Where','Shadow','Rarity'}), ('bugs',{'Where','Rarity'}), ('deepsea',{'Where','Shadow','Movement'})]:
+        for category, labels in [('fish',{'Where','Shadow','Rarity'}), ('bugs',{'Where','Rarity'}), ('deepsea',{'Where','Shadow','Movement','Rarity'})]:
             item = next(i for i in model['critters'] if i['category']==category)
             self.assertTrue(labels <= {d['label'] for d in item['details']})
             image = self.client.get(item['image_url'])

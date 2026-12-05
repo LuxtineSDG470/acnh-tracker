@@ -15,7 +15,8 @@
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -26,13 +27,14 @@
       "metadata": {
         "location": "River",
         "size": "2",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000011111100",
           "south": "111100000011"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -43,13 +45,14 @@
       "metadata": {
         "location": "River",
         "size": "6",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -60,13 +63,14 @@
       "metadata": {
         "location": "River",
         "size": "4",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -77,13 +81,14 @@
       "metadata": {
         "location": "Sea",
         "size": "3",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "001111111110",
           "south": "111110001111"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -94,13 +99,14 @@
       "metadata": {
         "location": "Sea",
         "size": "2",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "9 PM - 4 AM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 100
+        "catches": 100,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -117,7 +123,8 @@
           "north": "000011111100",
           "south": "111100000011"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -134,7 +141,8 @@
           "north": "111000000011",
           "south": "000011111000"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -151,7 +159,8 @@
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -162,13 +171,14 @@
       "metadata": {
         "location": "Sea",
         "size": "3",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "9 PM - 4 AM",
         "months": {
           "north": "110000000011",
           "south": "000011110000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -179,13 +189,14 @@
       "metadata": {
         "location": "Pier",
         "size": "6",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "111100111011",
           "south": "111011111100"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -196,13 +207,14 @@
       "metadata": {
         "location": "River",
         "size": "2",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "9 AM - 4 PM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -213,13 +225,14 @@
       "metadata": {
         "location": "Sea",
         "size": "2",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "000111111000",
           "south": "111000000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -230,13 +243,14 @@
       "metadata": {
         "location": "Pond",
         "size": "4",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -247,13 +261,14 @@
       "metadata": {
         "location": "Pond",
         "size": "4",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000011111100",
           "south": "111100000011"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -264,7 +279,7 @@
       "metadata": {
         "location": "River (Clifftop)",
         "size": "3",
-        "rarity": "Uncommon",
+        "rarity": "Rare",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "001111001110",
@@ -282,7 +297,8 @@
             "4": "All day",
             "5": "All day"
           }
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -311,7 +327,8 @@
             "4": "All day",
             "5": "All day"
           }
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -322,13 +339,14 @@
       "metadata": {
         "location": "Sea",
         "size": "1",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "000111111000",
           "south": "111000000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -339,14 +357,15 @@
       "metadata": {
         "location": "Sea (Raining)",
         "size": "6",
-        "rarity": "Very Rare",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 100,
-        "weather": "Rain only (home island)"
+        "weather": "Rain only (home island)",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -363,7 +382,8 @@
           "north": "000111111000",
           "south": "111000000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -374,13 +394,14 @@
       "metadata": {
         "location": "River",
         "size": "2",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -391,13 +412,14 @@
       "metadata": {
         "location": "Sea",
         "size": "3",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111100000111",
           "south": "000111111100"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -408,13 +430,14 @@
       "metadata": {
         "location": "River",
         "size": "3",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -425,13 +448,14 @@
       "metadata": {
         "location": "River",
         "size": "5",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "4 AM - 9 PM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 100
+        "catches": 100,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -442,13 +466,14 @@
       "metadata": {
         "location": "Sea",
         "size": "4",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "111000000011",
           "south": "000011111000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -459,13 +484,14 @@
       "metadata": {
         "location": "River",
         "size": "2",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -482,7 +508,8 @@
           "north": "000011110000",
           "south": "110000000011"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -493,13 +520,14 @@
       "metadata": {
         "location": "Pond",
         "size": "6",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -516,7 +544,8 @@
           "north": "000001110000",
           "south": "110000000001"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -527,13 +556,14 @@
       "metadata": {
         "location": "Pier",
         "size": "5",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "000011111100",
           "south": "111100000011"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -550,7 +580,8 @@
           "north": "001110001100",
           "south": "001100001110"
         },
-        "catches": 100
+        "catches": 100,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -561,13 +592,14 @@
       "metadata": {
         "location": "Pond",
         "size": "1",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -578,13 +610,14 @@
       "metadata": {
         "location": "Sea",
         "size": "6 (Fin)",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -595,13 +628,14 @@
       "metadata": {
         "location": "River",
         "size": "1",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "9 AM - 4 PM",
         "months": {
           "north": "000111111110",
           "south": "111110000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -612,13 +646,14 @@
       "metadata": {
         "location": "Sea",
         "size": "6 (Fin)",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -635,7 +670,8 @@
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -652,7 +688,8 @@
           "north": "000111110000",
           "south": "110000000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -663,13 +700,14 @@
       "metadata": {
         "location": "River (Mouth)",
         "size": "6",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "000000001000",
           "south": "001000000000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -680,13 +718,14 @@
       "metadata": {
         "location": "Pond",
         "size": "4",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -703,7 +742,8 @@
           "north": "001110000000",
           "south": "000000001110"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -714,13 +754,14 @@
       "metadata": {
         "location": "Pier",
         "size": "5",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "000011111100",
           "south": "111100000011"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -731,13 +772,14 @@
       "metadata": {
         "location": "River",
         "size": "2",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000000001110",
           "south": "001110000000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -754,7 +796,8 @@
           "north": "000000011100",
           "south": "011100000000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -765,13 +808,14 @@
       "metadata": {
         "location": "Sea",
         "size": "6",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "4 AM - 9 PM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -782,13 +826,14 @@
       "metadata": {
         "location": "River",
         "size": "1",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "9 AM - 4 PM",
         "months": {
           "north": "000111111110",
           "south": "111110000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -799,13 +844,14 @@
       "metadata": {
         "location": "River",
         "size": "1",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "9 AM - 4 PM",
         "months": {
           "north": "000011111000",
           "south": "111000000011"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -816,13 +862,14 @@
       "metadata": {
         "location": "Sea",
         "size": "6",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "111110000001",
           "south": "000001111110"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -839,7 +886,8 @@
           "north": "000000111000",
           "south": "111000000000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -850,13 +898,14 @@
       "metadata": {
         "location": "Sea",
         "size": "5",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -867,13 +916,14 @@
       "metadata": {
         "location": "River",
         "size": "1",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "9 AM - 4 PM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -890,7 +940,8 @@
           "north": "000000001111",
           "south": "001111000000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -901,13 +952,14 @@
       "metadata": {
         "location": "River",
         "size": "2",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "9 AM - 4 PM & 9 PM - 4 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -924,7 +976,8 @@
           "north": "110000000001",
           "south": "000001110000"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -935,13 +988,14 @@
       "metadata": {
         "location": "Pond",
         "size": "1",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "9 AM - 4 PM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -952,13 +1006,14 @@
       "metadata": {
         "location": "Sea",
         "size": "3",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "000000111000",
           "south": "111000000000"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -975,7 +1030,8 @@
           "north": "000011111100",
           "south": "111100000011"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -986,13 +1042,14 @@
       "metadata": {
         "location": "Pond",
         "size": "2",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "9 AM - 4 PM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1003,13 +1060,14 @@
       "metadata": {
         "location": "Sea",
         "size": "5",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "4 AM - 9 PM",
         "months": {
           "north": "000000111100",
           "south": "111100000000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1020,13 +1078,14 @@
       "metadata": {
         "location": "Sea",
         "size": "4",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1043,7 +1102,8 @@
           "north": "000001111100",
           "south": "111100000001"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1054,13 +1114,14 @@
       "metadata": {
         "location": "River",
         "size": "4",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "9 PM - 4 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1077,7 +1138,8 @@
           "north": "000000001000",
           "south": "001000000000"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1088,13 +1150,14 @@
       "metadata": {
         "location": "Sea",
         "size": "6 (Fin)",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1111,7 +1174,8 @@
           "north": "111111111111",
           "south": "111111111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1122,13 +1186,14 @@
       "metadata": {
         "location": "Sea",
         "size": "1",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111000000001",
           "south": "000001111000"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1139,13 +1204,14 @@
       "metadata": {
         "location": "Sea",
         "size": "1",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "000111111110",
           "south": "111110000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1156,13 +1222,14 @@
       "metadata": {
         "location": "River",
         "size": "4",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "9 PM - 4 AM",
         "months": {
           "north": "000111111100",
           "south": "111100000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1173,13 +1240,14 @@
       "metadata": {
         "location": "River",
         "size": "4",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "4 PM - 9 AM",
         "months": {
           "north": "000000011000",
           "south": "011000000000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1190,13 +1258,14 @@
       "metadata": {
         "location": "Sea",
         "size": "3",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111110001",
           "south": "110001111111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1213,7 +1282,8 @@
           "north": "111000000001",
           "south": "000001111000"
         },
-        "catches": 100
+        "catches": 100,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1224,13 +1294,14 @@
       "metadata": {
         "location": "River (Mouth)",
         "size": "6",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "111000001111",
           "south": "001111111000"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1247,7 +1318,8 @@
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 20
+        "catches": 20,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1264,7 +1336,8 @@
           "north": "000111111000",
           "south": "111000000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1275,13 +1348,14 @@
       "metadata": {
         "location": "River",
         "size": "3",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "000000111000",
           "south": "111000000000"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1298,7 +1372,8 @@
           "north": "001111100000",
           "south": "100000001111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1309,13 +1384,14 @@
       "metadata": {
         "location": "River",
         "size": "3",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "000001111100",
           "south": "111100000001"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1326,13 +1402,14 @@
       "metadata": {
         "location": "Pier",
         "size": "6",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "111100000011",
           "south": "000011111100"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1343,13 +1420,14 @@
       "metadata": {
         "location": "Sea",
         "size": "6 (Fin)",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
-        "catches": 50
+        "catches": 50,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1360,13 +1438,14 @@
       "metadata": {
         "location": "River",
         "size": "3",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111000000111",
           "south": "000111111000"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1383,7 +1462,8 @@
           "north": "000111111110",
           "south": "111110000111"
         },
-        "catches": 0
+        "catches": 0,
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1393,14 +1473,15 @@
       "price": 3000,
       "metadata": {
         "location": "Flying near flowers",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "000111111000",
           "south": "111000000111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1410,14 +1491,15 @@
       "price": 80,
       "metadata": {
         "location": "Near spoiled turnips, candy or lollipops",
-        "rarity": "Common",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1427,14 +1509,15 @@
       "price": 3000,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "7 PM - 4 AM",
         "months": {
           "north": "000111111000",
           "south": "111000000111"
         },
         "catches": 20,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1444,14 +1527,15 @@
       "price": 600,
       "metadata": {
         "location": "Shaking Trees",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1461,14 +1545,15 @@
       "price": 4500,
       "metadata": {
         "location": "Flying near water",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "000011111100",
           "south": "111100000011"
         },
         "catches": 50,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1478,14 +1563,15 @@
       "price": 430,
       "metadata": {
         "location": "On the Ground",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "5 PM - 8 AM",
         "months": {
           "north": "000000001100",
           "south": "001100000000"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1495,14 +1581,15 @@
       "price": 800,
       "metadata": {
         "location": "On palm trees",
-        "rarity": "Uncommon",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1519,7 +1606,8 @@
           "south": "110000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1529,14 +1617,15 @@
       "price": 300,
       "metadata": {
         "location": "Hitting Rocks",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "4 PM - 11 PM",
         "months": {
           "north": "111111001111",
           "south": "001111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1546,14 +1635,15 @@
       "price": 10,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Uncommon",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 50,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1563,14 +1653,15 @@
       "price": 350,
       "metadata": {
         "location": "On Tree Stumps",
-        "rarity": "Common",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1587,7 +1678,8 @@
           "south": "110000000111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1604,7 +1696,8 @@
           "south": "001111111111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1621,7 +1714,8 @@
           "south": "001110000000"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1631,14 +1725,15 @@
       "price": 8000,
       "metadata": {
         "location": "On palm trees",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "5 PM - 8 AM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 100,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1655,7 +1750,8 @@
           "south": "000011110000"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1665,14 +1761,15 @@
       "price": 230,
       "metadata": {
         "location": "Flying near water",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "000111111100",
           "south": "111100000111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1689,7 +1786,8 @@
           "south": "111000000011"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1706,7 +1804,8 @@
           "south": "110000000001"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1716,14 +1815,15 @@
       "price": 3000,
       "metadata": {
         "location": "Pushing snowballs (snow cover required)",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "110000000001",
           "south": "000001110000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1740,7 +1840,8 @@
           "south": "111000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1750,14 +1851,15 @@
       "price": 4000,
       "metadata": {
         "location": "Flying near flowers",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "5 PM - 8 AM",
         "months": {
           "north": "111001111001",
           "south": "111001111001"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1767,14 +1869,15 @@
       "price": 550,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "4 AM - 8 AM & 4 PM - 7 PM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1791,7 +1894,8 @@
           "south": "000000000001"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1801,14 +1905,15 @@
       "price": 70,
       "metadata": {
         "location": "On villagers",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "000111111110",
           "south": "111110000111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1818,14 +1923,15 @@
       "price": 60,
       "metadata": {
         "location": "Near trash or spoiled turnips",
-        "rarity": "Common",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1835,14 +1941,15 @@
       "price": 500,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 20,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1852,14 +1959,15 @@
       "price": 10000,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "11 PM - 8 AM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 50,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1869,14 +1977,15 @@
       "price": 2000,
       "metadata": {
         "location": "On rivers and ponds",
-        "rarity": "Common",
+        "rarity": "Uncommon",
         "time": "7 PM - 8 AM",
         "months": {
           "north": "000111111000",
           "south": "111000000111"
         },
         "catches": 50,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1893,7 +2002,8 @@
           "south": "110000000000"
         },
         "catches": 100,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1910,7 +2020,8 @@
           "south": "110000000000"
         },
         "catches": 100,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1920,14 +2031,15 @@
       "price": 8000,
       "metadata": {
         "location": "On palm trees",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "5 PM - 8 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
         "catches": 100,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1937,14 +2049,15 @@
       "price": 160,
       "metadata": {
         "location": "On the Ground",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "000000111000",
           "south": "111000000000"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1954,14 +2067,15 @@
       "price": 3000,
       "metadata": {
         "location": "Flying near flowers",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "4 AM - 7 PM",
         "months": {
           "north": "000011110000",
           "south": "110000000011"
         },
         "catches": 50,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1971,14 +2085,15 @@
       "price": 1000,
       "metadata": {
         "location": "Disguised on shoreline",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "7 PM - 8 AM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -1995,7 +2110,8 @@
           "south": "100000001111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2005,14 +2121,15 @@
       "price": 8000,
       "metadata": {
         "location": "On palm trees",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "5 PM - 8 AM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 100,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2022,14 +2139,15 @@
       "price": 1350,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "5 PM - 8 AM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2039,14 +2157,15 @@
       "price": 8000,
       "metadata": {
         "location": "On palm trees",
-        "rarity": "Scarce",
+        "rarity": "Rare",
         "time": "5 PM - 8 AM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 100,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2063,7 +2182,8 @@
           "south": "110000000000"
         },
         "catches": 100,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2073,14 +2193,15 @@
       "price": 2400,
       "metadata": {
         "location": "On Tree Stumps",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "000111110000",
           "south": "110000000111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2097,7 +2218,8 @@
           "south": "000100001111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2107,14 +2229,15 @@
       "price": 200,
       "metadata": {
         "location": "On the Ground",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "8 AM - 7 PM",
         "months": {
           "north": "000111111110",
           "south": "111110000111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2124,14 +2247,15 @@
       "price": 2500,
       "metadata": {
         "location": "Flying near flowers",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "8 AM - 4 PM",
         "months": {
           "north": "000111111000",
           "south": "111000000111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2141,14 +2265,15 @@
       "price": 1000,
       "metadata": {
         "location": "On Flowers",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "7 PM - 8 AM",
         "months": {
           "north": "001111111100",
           "south": "111100001111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2158,14 +2283,15 @@
       "price": 430,
       "metadata": {
         "location": "On Flowers",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "001111111110",
           "south": "111110001111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2182,7 +2308,8 @@
           "south": "011110000000"
         },
         "catches": 20,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2199,7 +2326,8 @@
           "south": "110000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2209,14 +2337,15 @@
       "price": 500,
       "metadata": {
         "location": "Underground",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111110000011",
           "south": "000011111110"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2226,14 +2355,15 @@
       "price": 140,
       "metadata": {
         "location": "Flying near flowers",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "4 AM - 5 PM",
         "months": {
           "north": "000000001110",
           "south": "001110000000"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2243,14 +2373,15 @@
       "price": 130,
       "metadata": {
         "location": "Flying",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "5 PM - 4 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2267,7 +2398,8 @@
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2277,14 +2409,15 @@
       "price": 2400,
       "metadata": {
         "location": "On white flowers",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "001111111110",
           "south": "111110001111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2294,14 +2427,15 @@
       "price": 1000,
       "metadata": {
         "location": "Flying near flowers",
-        "rarity": "Fairly Common",
+        "rarity": "Uncommon",
         "time": "8 AM - 7 PM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2318,7 +2452,8 @@
           "south": "000000001111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2328,14 +2463,15 @@
       "price": 250,
       "metadata": {
         "location": "Hitting Rocks",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "11 PM - 4 PM",
         "months": {
           "north": "111111001111",
           "south": "001111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2345,14 +2481,15 @@
       "price": 130,
       "metadata": {
         "location": "On rivers and ponds",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "8 AM - 7 PM",
         "months": {
           "north": "000011111000",
           "south": "111000000011"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2369,7 +2506,8 @@
           "south": "111000000011"
         },
         "catches": 50,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2379,14 +2517,15 @@
       "price": 6000,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "7 PM - 8 AM",
         "months": {
           "north": "000001111000",
           "south": "111000000001"
         },
         "catches": 50,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2396,14 +2535,15 @@
       "price": 2500,
       "metadata": {
         "location": "Flying near flowers",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "110111111001",
           "south": "111001110111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2420,7 +2560,8 @@
           "south": "001100000000"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2430,14 +2571,15 @@
       "price": 160,
       "metadata": {
         "location": "On the Ground",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "8 AM - 7 PM",
         "months": {
           "north": "000000011110",
           "south": "011110000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2447,14 +2589,15 @@
       "price": 300,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Fairly Common",
+        "rarity": "Common",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2464,14 +2607,15 @@
       "price": 3000,
       "metadata": {
         "location": "On Tree Stumps",
-        "rarity": "Uncommon",
+        "rarity": "Rare",
         "time": "All day",
         "months": {
           "north": "000011111000",
           "south": "111000000011"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2481,14 +2625,15 @@
       "price": 2000,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2498,14 +2643,15 @@
       "price": 10000,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "11 PM - 8 AM",
         "months": {
           "north": "000000110000",
           "south": "110000000000"
         },
         "catches": 50,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2515,14 +2661,15 @@
       "price": 8000,
       "metadata": {
         "location": "On the Ground",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "7 PM - 4 AM",
         "months": {
           "north": "000011111100",
           "south": "111100000011"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2532,14 +2679,15 @@
       "price": 250,
       "metadata": {
         "location": "On rocks or bushes in rain",
-        "rarity": "Scarce",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Rain only"
+        "weather": "Rain only",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2549,14 +2697,15 @@
       "price": 600,
       "metadata": {
         "location": "Shaking Trees",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "7 PM - 8 AM",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2566,14 +2715,15 @@
       "price": 120,
       "metadata": {
         "location": "On Flowers",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "001111111100",
           "south": "111100001111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2583,14 +2733,15 @@
       "price": 8000,
       "metadata": {
         "location": "On the Ground",
-        "rarity": "Rare",
+        "rarity": "Uncommon",
         "time": "7 PM - 4 AM",
         "months": {
           "north": "111100000011",
           "south": "000011111100"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2607,7 +2758,8 @@
           "south": "111100011111"
         },
         "catches": 20,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2617,14 +2769,15 @@
       "price": 240,
       "metadata": {
         "location": "Flying",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "4 AM - 7 PM",
         "months": {
           "north": "001111111000",
           "south": "111000001111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2641,7 +2794,8 @@
           "south": "001110000011"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2651,14 +2805,15 @@
       "price": 400,
       "metadata": {
         "location": "On Trees",
-        "rarity": "Scarce",
+        "rarity": "Common",
         "time": "8 AM - 5 PM",
         "months": {
           "north": "000000011000",
           "south": "011000000000"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2675,7 +2830,8 @@
           "south": "111000000000"
         },
         "catches": 20,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2692,7 +2848,8 @@
           "south": "111110000000"
         },
         "catches": 20,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2702,14 +2859,15 @@
       "price": 2500,
       "metadata": {
         "location": "Shake non-fruit hardwood or cedar trees",
-        "rarity": "Common",
+        "rarity": "Uncommon",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2719,14 +2877,15 @@
       "price": 200,
       "metadata": {
         "location": "On Beach Rocks",
-        "rarity": "Uncommon",
+        "rarity": "Common",
         "time": "All day",
         "months": {
           "north": "111111111111",
           "south": "111111111111"
         },
         "catches": 0,
-        "weather": "Any weather"
+        "weather": "Any weather",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2743,7 +2902,8 @@
           "south": "001100001111"
         },
         "catches": 0,
-        "weather": "No rain"
+        "weather": "No rain",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
       }
     },
     {
@@ -2754,13 +2914,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "4 PM – 9 AM",
         "catches": 20,
         "months": {
           "north": "100001111111",
           "south": "111111100001"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2771,13 +2932,14 @@
       "metadata": {
         "size": "Tiny",
         "movement": "Stationary",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2788,13 +2950,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "4 PM – 9 AM",
         "catches": 20,
         "months": {
           "north": "001111000000",
           "south": "000000001111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2805,13 +2968,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 20,
         "months": {
           "north": "111110000011",
           "south": "000011111110"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2822,13 +2986,14 @@
       "metadata": {
         "size": "Tiny",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "9 PM – 4 AM",
         "catches": 0,
         "months": {
           "north": "001111000000",
           "south": "000000001111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2839,13 +3004,14 @@
       "metadata": {
         "size": "Tiny",
         "movement": "Very slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "4 PM – 9 AM",
         "catches": 0,
         "months": {
           "north": "000000011000",
           "south": "011000000000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2856,13 +3022,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 20,
         "months": {
           "north": "000001111110",
           "south": "111110000001"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2873,13 +3040,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Very fast",
-        "rarity": "Unknown",
+        "rarity": "Rare",
         "time": "9 AM – 4 PM, 9 PM – 4 AM",
         "catches": 80,
         "months": {
           "north": "000000111100",
           "south": "111100000000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2890,13 +3058,14 @@
       "metadata": {
         "size": "Huge",
         "movement": "Very fast",
-        "rarity": "Unknown",
+        "rarity": "Rare",
         "time": "All day",
         "catches": 80,
         "months": {
           "north": "000011111000",
           "south": "111000000011"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2907,13 +3076,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "9 PM – 4 AM",
         "catches": 20,
         "months": {
           "north": "000000111000",
           "south": "111000000000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2924,13 +3094,14 @@
       "metadata": {
         "size": "Large",
         "movement": "Fast",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 40,
         "months": {
           "north": "100111000001",
           "south": "000001100111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2941,13 +3112,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "4 PM – 9 AM",
         "catches": 20,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2958,13 +3130,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Very slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "000000111000",
           "south": "111000000000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2975,13 +3148,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "000001111111",
           "south": "111111000001"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -2992,13 +3166,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3009,13 +3184,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "110000001111",
           "south": "001111110000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3026,13 +3202,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 20,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3043,13 +3220,14 @@
       "metadata": {
         "size": "Large",
         "movement": "Very fast",
-        "rarity": "Unknown",
+        "rarity": "Rare",
         "time": "All day",
         "catches": 80,
         "months": {
           "north": "111000000011",
           "south": "000011111000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3060,13 +3238,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 5,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3077,13 +3256,14 @@
       "metadata": {
         "size": "Large",
         "movement": "Stationary",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3094,13 +3274,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Very slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111100000011",
           "south": "000011111100"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3111,13 +3292,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Stationary",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "000001111000",
           "south": "111000000001"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3128,13 +3310,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Very fast",
-        "rarity": "Unknown",
+        "rarity": "Rare",
         "time": "4 PM – 9 AM",
         "catches": 80,
         "months": {
           "north": "110000000011",
           "south": "000011110000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3145,13 +3328,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "000111110000",
           "south": "110000000111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3162,13 +3346,14 @@
       "metadata": {
         "size": "Tiny",
         "movement": "Very slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3179,13 +3364,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Very slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3196,13 +3382,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "000011111000",
           "south": "111000000011"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3213,13 +3400,14 @@
       "metadata": {
         "size": "Large",
         "movement": "Stationary",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111111100111",
           "south": "100111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3230,13 +3418,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "4 PM – 9 AM",
         "catches": 20,
         "months": {
           "north": "000011111000",
           "south": "111000000011"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3247,13 +3436,14 @@
       "metadata": {
         "size": "Large",
         "movement": "Fast",
-        "rarity": "Unknown",
+        "rarity": "Rare",
         "time": "All day",
         "catches": 40,
         "months": {
           "north": "111100000011",
           "south": "000011111100"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3264,13 +3454,14 @@
       "metadata": {
         "size": "Huge",
         "movement": "Very fast",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 80,
         "months": {
           "north": "001100000000",
           "south": "000000001100"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3281,13 +3472,14 @@
       "metadata": {
         "size": "Large",
         "movement": "Fast",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "9 PM – 4 AM",
         "catches": 40,
         "months": {
           "north": "000000000111",
           "south": "000111000000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3298,13 +3490,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "4 AM – 9 PM",
         "catches": 0,
         "months": {
           "north": "000011111100",
           "south": "111100000011"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3315,13 +3508,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "4 PM – 9 AM",
         "catches": 0,
         "months": {
           "north": "110000001111",
           "south": "001111110000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3332,13 +3526,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Medium",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "4 PM – 9 AM",
         "catches": 20,
         "months": {
           "north": "000001111000",
           "south": "111000000001"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3349,13 +3544,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "001110001111",
           "south": "001111001110"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3366,13 +3562,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Fast",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 40,
         "months": {
           "north": "001110001110",
           "south": "001110001110"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3383,13 +3580,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Very fast",
-        "rarity": "Unknown",
+        "rarity": "Rare",
         "time": "4 PM – 9 AM",
         "catches": 80,
         "months": {
           "north": "000011110000",
           "south": "110000000011"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3400,13 +3598,14 @@
       "metadata": {
         "size": "Medium",
         "movement": "Fast",
-        "rarity": "Unknown",
+        "rarity": "Uncommon",
         "time": "All day",
         "catches": 40,
         "months": {
           "north": "110000000111",
           "south": "000111110000"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {
@@ -3417,13 +3616,14 @@
       "metadata": {
         "size": "Small",
         "movement": "Slow",
-        "rarity": "Unknown",
+        "rarity": "Common",
         "time": "All day",
         "catches": 0,
         "months": {
           "north": "111111111111",
           "south": "111111111111"
-        }
+        },
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
       }
     },
     {

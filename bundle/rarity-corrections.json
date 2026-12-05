@@ -1,0 +1,1605 @@
+{
+  "version": 3,
+  "patches": [
+    {
+      "category": "fish",
+      "name": "Anchovy",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Angelfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Arapaima",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Arowana",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Barred knifejaw",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Barreleye",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Betta",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Bitterling",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Black bass",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Blowfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Blue marlin",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Bluegill",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Butterfly fish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Carp",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Catfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Char",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Cherry salmon",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Clown fish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Coelacanth",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Crawfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Crucian carp",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Dab",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Dace",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Dorado",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Football fish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Freshwater goby",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Frog",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Gar",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Giant snakehead",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Giant trevally",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Golden trout",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Goldfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Great white shark",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Guppy",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Hammerhead shark",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Horse mackerel",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Killifish",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "King salmon",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Koi",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Loach",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Mahi-mahi",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Mitten crab",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Moray eel",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Napoleonfish",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Neon tetra",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Nibble fish",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Oarfish",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ocean sunfish",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Olive flounder",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Pale chub",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Pike",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Piranha",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Pond smelt",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Pop-eyed goldfish",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Puffer fish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Rainbowfish",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ranchu goldfish",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ray",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Red snapper",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ribbon eel",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Saddled bichir",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Salmon",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Saw shark",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sea bass",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sea butterfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sea horse",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Snapping Turtle",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Soft-shelled turtle",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Squid",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Stringfish",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sturgeon",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Suckerfish",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Surgeonfish",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sweetfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Tadpole",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Tilapia",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Tuna",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Whale shark",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Yellow perch",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Zebra turkeyfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/fish-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Agrias butterfly",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Ant",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Atlas moth",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Bagworm",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Banded dragonfly",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Bell cricket",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Blue weevil beetle",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Brown cicada",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Centipede",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Cicada shell",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Citrus long-horned beetle",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Common bluebottle",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Common butterfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Cricket",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Cyclommatus stag",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Damselfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Darner dragonfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Diving beetle",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Drone beetle",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Dung beetle",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Earth-boring dung beetle",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Emperor butterfly",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Evening cicada",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Firefly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Flea",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Fly",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giant cicada",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giant stag",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giant water bug",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giraffe stag",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Golden stag",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Goliath beetle",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Grasshopper",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Great purple emperor",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Hermit crab",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Honeybee",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned atlas",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned dynastid",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned elephant",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned hercules",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Jewel beetle",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Ladybug",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Long locust",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Madagascan sunset moth",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Man-faced stink bug",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Mantis",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Migratory locust",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Miyama stag",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Mole cricket",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Monarch butterfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Mosquito",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Moth",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Orchid mantis",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Paper kite butterfly",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Peacock butterfly",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Pill bug",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Pondskater",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Queen Alexandra's birdwing",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rainbow stag",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rajah Brooke's birdwing",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Red dragonfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rice grasshopper",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Robust cicada",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rosalia batesi beetle",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Saw stag",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Scarab beetle",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Scorpion",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Snail",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Spider",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Stinkbug",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Tarantula",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Tiger beetle",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Tiger butterfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Violin beetle",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Walker cicada",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Walking leaf",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Walking stick",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Wasp",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Wharf roach",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Yellow butterfly",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/bugs-list-with-availability-sell-prices/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Abalone",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Acorn Barnacle",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Chambered Nautilus",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Dungeness Crab",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Firefly Squid",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Flatworm",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Gazami Crab",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Giant Isopod",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Gigas Giant Clam",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Horseshoe Crab",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Lobster",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Mantis Shrimp",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Moon Jellyfish",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Mussel",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Octopus",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Oyster",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Pearl Oyster",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Red King Crab",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Scallop",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Anemone",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Cucumber",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Grapes",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Pig",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Pineapple",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Slug",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Star",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sea Urchin",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Seaweed",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Slate Pencil Urchin",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Snow Crab",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Spider Crab",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Spiny Lobster",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Spotted Garden Eel",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Sweet Shrimp",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Tiger Prawn",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Turban Shell",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Umbrella Octopus",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Vampire Squid",
+      "metadata": {
+        "rarity": "Rare",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Venus' Flower Basket",
+      "metadata": {
+        "rarity": "Uncommon",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    },
+    {
+      "category": "deepsea",
+      "name": "Whelk",
+      "metadata": {
+        "rarity": "Common",
+        "rarity_source": "https://animalcrossingworld.com/guides/new-horizons/sea-creatures-how-to-catch-them/"
+      }
+    }
+  ]
+}

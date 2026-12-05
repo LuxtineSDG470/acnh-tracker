@@ -6,7 +6,7 @@
 {% endblock %}
 {% block content %}
 <div class="page-title"><div><span class="eyebrow">COLLECTIONS / {{ categories[category]|upper }}</span><h1>{{ icons[category] }} {{ categories[category] }}</h1><p class="muted" id="collection-progress" data-owned="{{ total_owned }}" data-total="{{ overall_total }}">{{ total_owned }} / {{ overall_total }} collected · {{ 'Northern' if hemisphere=='north' else 'Southern' }} Hemisphere</p></div></div>
-{% if category in ['fish','bugs','deepsea'] %}<p class="muted small-copy"><span data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</span> · Available now means season and hours match; check island weather and catch requirements (total catches include repeat catches). <a href="{{ url_for('settings') }}">Clock settings</a></p>{% endif %}
+{% if category in ['fish','bugs','deepsea'] %}<p class="muted small-copy"><span data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</span> · Rarity is a guide-based estimate (Common, Uncommon, Rare). Available now means season and hours match; check island weather and catch requirements (total catches include repeat catches). <a href="{{ url_for('settings') }}">Clock settings</a></p>{% endif %}
 <div class="category-tabs" aria-label="Collection categories">{% for key,label in categories.items() %}<a class="{{ 'active' if key == category else '' }}" href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ label }}</a>{% endfor %}</div>
 <div class="collection-layout">
 <button type="button" class="filter-drawer-toggle" id="filter-drawer-toggle" aria-controls="filters" aria-expanded="false" aria-label="Open collection filters" title="Show filters">

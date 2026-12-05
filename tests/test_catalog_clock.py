@@ -54,7 +54,9 @@ class CatalogClockTests(unittest.TestCase):
             install_bundled_data(str(db),temp)
             with sqlite3.connect(db) as con:
                 price,raw=con.execute("SELECT price,metadata FROM catalog_items WHERE name='Barreleye'").fetchone()
-                self.assertEqual(price,777);self.assertEqual(json.loads(raw),{'custom':'keep','catches':100})
+                self.assertEqual(price,777);metadata=json.loads(raw)
+                self.assertEqual(metadata['custom'],'keep');self.assertEqual(metadata['catches'],100)
+                self.assertEqual(metadata['rarity'],'Rare');self.assertIn('rarity_source',metadata)
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
                 con.execute("UPDATE catalog_items SET metadata=? WHERE name='Barreleye'",(json.dumps({'catches':99}),))
             install_bundled_data(str(db),temp)

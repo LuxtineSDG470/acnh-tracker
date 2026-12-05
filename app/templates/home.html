@@ -31,7 +31,7 @@
 {% if not overview_total %}
 <div class="tip"><strong>Catalog unavailable:</strong> The built-in collection data could not be loaded. Check container startup logs and confirm the release image contains the catalog bundle. Your saved progress has not been reset.</div>
 {% endif %}
-<div class="section-heading"><h2>Your collections</h2><p class="muted">Up to three uncollected, in-season creatures per category. Weather and catch prerequisites still apply.</p></div>
+<div class="section-heading"><h2>Your collections</h2><p class="muted">Up to three uncollected, in-season creatures per category. Seasonal catches come before year-round ones, even outside catch hours. Weather and catch prerequisites still apply.</p></div>
 <div class="category-grid merged-collections">
 {% for key,label in categories.items() %}{% set st=stats[key] %}
   <article class="panel merged-category" data-category="{{ key }}">

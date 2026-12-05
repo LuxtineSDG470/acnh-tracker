@@ -38,7 +38,8 @@
       result[item.category].push({...item,active,months_left:remaining,catch_status:status,note:status+' · '+season,catch_hours:item.hours_by_month?.[month]||''});
     }
     const compare=(a,b)=>a<b?-1:a>b?1:0;
-    for(const k of categories)result[k]=result[k].sort((a,b)=>Number(b.active)-Number(a.active)||a.months_left-b.months_left||Math.max(0,rarityRank.indexOf(b.rarity))-Math.max(0,rarityRank.indexOf(a.rarity))||compare(a.name.toLowerCase(),b.name.toLowerCase())||compare(a.name,b.name)).slice(0,3);
+    const statusRank={'Available now':0,'Later today':1,'Hours ended today':2};
+    for(const k of categories)result[k]=result[k].sort((a,b)=>Number(a.months_left===12)-Number(b.months_left===12)||statusRank[a.catch_status]-statusRank[b.catch_status]||a.months_left-b.months_left||Math.max(0,rarityRank.indexOf(b.rarity))-Math.max(0,rarityRank.indexOf(a.rarity))||compare(a.name.toLowerCase(),b.name.toLowerCase())||compare(a.name,b.name)).slice(0,3);
     return result;
   }
   function start() {

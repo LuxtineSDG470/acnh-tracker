@@ -97,10 +97,11 @@ def section_rows(model, day, minute):
 RARITY_RANK = {name: i for i, name in enumerate(('Unknown', 'Common', 'Fairly Common', 'Uncommon', 'Scarce', 'Rare', 'Very Rare'))}
 
 def catch_recommendations(model, day, minute):
-    """Three missing in-season creatures per category, now before off-hours.
+    """Three missing in-season creatures per category, seasonal before year-round.
 
     Count consecutive *future* months in the current season, not the total
-    months across separate seasons. Year-round sorts after seasonal creatures.
+    months across separate seasons. Within each seasonal/year-round group,
+    active windows rank before later today, then windows already closed.
     """
     month = day.month - 1
     result = {category: [] for category in CRITTERS}
@@ -124,6 +125,6 @@ def catch_recommendations(model, day, minute):
                    note=f'{status} · {season}', catch_hours=item['hours_by_month'][month])
         result[item['category']].append(row)
     for category, items in result.items():
-        items.sort(key=lambda i: (not i['active'], i['months_left'], -RARITY_RANK.get(i['rarity'], 0), i['name'].casefold(), i['name']))
+        items.sort(key=lambda i: (i['months_left'] == 12, {'Available now': 0, 'Later today': 1, 'Hours ended today': 2}[i['catch_status']], i['months_left'], -RARITY_RANK.get(i['rarity'], 0), i['name'].casefold(), i['name']))
         result[category] = items[:3]
     return result
