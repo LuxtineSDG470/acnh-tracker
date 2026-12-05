@@ -23,7 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
-from .dashboard import SECTIONS, CRITTERS, event_windows, critter_entry, section_rows
+from .dashboard import SECTIONS, CRITTERS, event_windows, critter_entry, section_rows, default_layout, layout_state, save_layout
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -300,9 +300,37 @@ def create_app(test_config=None):
     def island_today():
         now = datetime.now(ZoneInfo(user_timezone()))
         model = dashboard_model(now.date())
-        return render_template('today.html', dashboard=model, sections=SECTIONS,
+        state = layout_state(get_db(), g.user['id'])
+        layout = state['layout'] or default_layout()
+        labels = {key: (key, label, icon) for key, label, icon in SECTIONS}
+        response = app.make_response(render_template('today.html', dashboard=model, sections=[labels[key] for key in layout['order']],
+                               layout_state=state, layout=layout,
                                rows=section_rows(model, now.date(), now.hour*60+now.minute),
-                               dashboard_day=now.date(), hemisphere=g.user['hemisphere'])
+                               dashboard_day=now.date(), hemisphere=g.user['hemisphere']))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
+
+    @app.route('/api/today/layout', methods=['GET', 'PUT'])
+    @requires_login
+    def island_today_layout():
+        uid = g.user['id']
+        status = 200
+        if request.method == 'PUT':
+            if request.content_length is None or request.content_length > 4096:
+                return jsonify(error='Invalid layout size'), 400
+            payload = request.get_json(silent=True)
+            if not isinstance(payload, dict) or set(payload) != {'layout', 'revision'}:
+                return jsonify(error='Invalid layout request'), 400
+            try:
+                saved, state = save_layout(get_db(), uid, payload['layout'], payload['revision'])
+            except ValueError as exc:
+                return jsonify(error=str(exc)), 400
+            status = 200 if saved else 409
+        else:
+            state = layout_state(get_db(), uid)
+        response = jsonify(state)
+        response.headers['Cache-Control'] = 'no-store'
+        return response, status
 
     @app.get('/api/today')
     @requires_login

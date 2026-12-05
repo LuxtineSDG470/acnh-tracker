@@ -1,5 +1,6 @@
 """Compact Island Today projections; reuse the existing calendar and catch rules."""
 from datetime import timedelta
+import json
 from .display import catch_schedule, calendar_badges
 from .events import occurrences
 
@@ -12,6 +13,44 @@ SECTIONS = (
     ('leaving', 'Leaving this month', '⏳'),
 )
 CRITTERS = ('fish', 'bugs', 'deepsea')
+
+
+SECTION_IDS = tuple(key for key, _, _ in SECTIONS)
+
+
+def default_layout():
+    return dict(order=list(SECTION_IDS), hidden=[], open=['today'])
+
+
+def valid_layout(layout):
+    if not isinstance(layout, dict) or set(layout) != {'order', 'hidden', 'open'}:
+        return False
+    for values in layout.values():
+        if (not isinstance(values, list) or len(values) > len(SECTION_IDS)
+                or any(not isinstance(v, str) or v not in SECTION_IDS for v in values)
+                or len(set(values)) != len(values)):
+            return False
+    return set(layout['order']) == set(SECTION_IDS)
+
+
+def layout_state(db, uid):
+    row = db.execute('SELECT dashboard_layout, dashboard_revision FROM users WHERE id=?', (uid,)).fetchone()
+    try:
+        layout = json.loads(row['dashboard_layout']) if row['dashboard_layout'] else None
+    except (ValueError, TypeError):
+        layout = None
+    return dict(layout=layout if valid_layout(layout) else None, revision=row['dashboard_revision'])
+
+
+def save_layout(db, uid, layout, revision):
+    """Compare-and-swap prevents a delayed browser from overwriting newer settings."""
+    if not valid_layout(layout) or type(revision) is not int or not 0 <= revision < 2**53-1:
+        raise ValueError('Invalid dashboard layout or revision')
+    with db:
+        changed = db.execute('''UPDATE users SET dashboard_layout=?, dashboard_revision=dashboard_revision+1
+            WHERE id=? AND dashboard_revision=?''', (json.dumps(layout, separators=(',', ':')), uid, revision)).rowcount
+        state = layout_state(db, uid)
+    return bool(changed) or state['layout'] == layout, state
 
 
 def event_windows(day, hemisphere):

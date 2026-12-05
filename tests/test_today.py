@@ -76,6 +76,33 @@ class TodayRouteTests(unittest.TestCase):
         self.assertEqual(self.app.test_client().get('/api/today').status_code,401)
         self.assertEqual(self.client.get('/api/today?date=invalid').status_code,200)
 
+    def test_layout_api_cross_session_and_csrf(self):
+        from app.dashboard import default_layout
+        route='/api/today/layout'; headers={'X-CSRF-Token':'today-token'}
+        initial=self.client.get(route).get_json()
+        self.assertEqual(initial,{'layout':None,'revision':0})
+        layout=default_layout();layout['order'].reverse();layout['hidden']=['season'];layout['open']=['catch']
+        payload={'layout':layout,'revision':0}
+        self.assertEqual(self.client.put(route,json=payload).status_code,400)
+        self.assertEqual(self.client.put(route,json=dict(payload,layout={'order':[]}),headers=headers).status_code,400)
+        saved=self.client.put(route,json=payload,headers=headers)
+        self.assertEqual(saved.status_code,200)
+        self.assertEqual(saved.get_json(),{'layout':layout,'revision':1})
+        self.assertEqual(saved.headers['Cache-Control'],'no-store')
+        other=self.app.test_client()
+        self.assertEqual(other.get(route).status_code,401)
+        with other.session_transaction() as session: session['uid']=self.uid
+        self.assertEqual(other.get(route).get_json(),saved.get_json())
+        page=other.get('/today').data
+        self.assertLess(page.index(b'data-section="leaving"'),page.index(b'data-section="today"'))
+        self.assertIn(b'data-section="catch" open',page)
+        self.assertEqual(self.client.put(route,json={'layout':default_layout(),'revision':0},headers=headers).status_code,409)
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            other_uid=db.execute("INSERT INTO users(username,password_hash,display_name) VALUES('other','hash','Other')").lastrowid
+        with other.session_transaction() as session: session['uid']=other_uid
+        self.assertEqual(other.get(route).get_json(),initial)
+        self.assertEqual(self.client.get(route).get_json(),saved.get_json())
+
     def test_landing_preference_preserves_overview(self):
         self.assertEqual(self.client.get('/').status_code,200)
         result=self.client.post('/settings',data={'_csrf':'today-token','hemisphere':'south','theme':'dark','timezone':'','daily_reset_mode':'automatic','landing_page':'today'})
@@ -96,4 +123,28 @@ class TodayRouteTests(unittest.TestCase):
                 db.execute("INSERT INTO users VALUES(1,'old','hash','Old',1,'south','dark','America/Chicago','manual','2026-01-01')")
             init_db(path);init_db(path)
             with sqlite3.connect(path) as db:
-                self.assertEqual(db.execute('SELECT hemisphere,theme,timezone,daily_reset_mode,landing_page FROM users').fetchone(),('south','dark','America/Chicago','manual','overview'))
+                self.assertEqual(db.execute('SELECT hemisphere,theme,timezone,daily_reset_mode,landing_page,dashboard_layout,dashboard_revision FROM users').fetchone(),('south','dark','America/Chicago','manual','overview',None,0))
+
+
+class LayoutPersistenceTests(unittest.TestCase):
+    def test_account_isolation_and_stale_writes(self):
+        from app.dashboard import default_layout, layout_state, save_layout
+        with sqlite3.connect(':memory:') as db:
+            db.row_factory=sqlite3.Row
+            db.execute('CREATE TABLE users(id INTEGER PRIMARY KEY,dashboard_layout TEXT,dashboard_revision INTEGER DEFAULT 0)')
+            db.executemany('INSERT INTO users(id) VALUES(?)',[(1,),(2,)])
+            self.assertEqual(layout_state(db,1),{'layout':None,'revision':0})
+            layout=default_layout();layout['order'].reverse();layout['hidden']=['season'];layout['open']=['catch']
+            self.assertEqual(save_layout(db,1,layout,0),(True,{'layout':layout,'revision':1}))
+            self.assertEqual(layout_state(db,2),{'layout':None,'revision':0})
+            self.assertEqual(save_layout(db,1,default_layout(),0),(False,{'layout':layout,'revision':1}))
+            self.assertEqual(save_layout(db,1,layout,0),(True,{'layout':layout,'revision':1}))
+            self.assertEqual(save_layout(db,2,default_layout(),0),(True,{'layout':default_layout(),'revision':1}))
+            self.assertEqual(save_layout(db,1,default_layout(),1),(True,{'layout':default_layout(),'revision':2}))
+            self.assertEqual(layout_state(db,2)['revision'],1)
+
+    def test_layout_validation(self):
+        from app.dashboard import default_layout, valid_layout
+        self.assertTrue(valid_layout(default_layout()))
+        for invalid in [None,[],{},dict(default_layout(),order=['catch']),dict(default_layout(),hidden=['bad']),dict(default_layout(),open=['catch','catch']),dict(default_layout(),hidden=[{}])]:
+            self.assertFalse(valid_layout(invalid))

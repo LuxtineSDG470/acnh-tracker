@@ -111,6 +111,15 @@ jobs:
               assert today.status_code == 200 and b'Island Today' in today.data, ('Island Today', today.status_code)
               today_data = client.get('/api/today?date=2026-12-05')
               assert today_data.status_code == 200 and len(today_data.get_json()['critters']) == expected_critters, 'Island Today snapshot failed'
+              layout = {'order':['catch','today','upcoming','shopping','season','leaving'], 'hidden':['season'], 'open':['catch']}
+              saved = client.put('/api/today/layout', json={'layout':layout,'revision':0}, headers={'X-CSRF-Token':'ci-check'})
+              assert saved.status_code == 200 and saved.get_json()['layout'] == layout, ('Dashboard layout save', saved.status_code)
+              with app.test_client() as second_device:
+                  with second_device.session_transaction() as sess:
+                      sess['uid'] = uid
+                  assert second_device.get('/api/today/layout').get_json() == saved.get_json(), 'Account layout did not follow login'
+                  html = second_device.get('/today').data
+                  assert html.index(b'data-section="catch"') < html.index(b'data-section="today"'), 'Account layout not rendered'
               event_calendar = client.get('/events?year=2026&status=all')
               assert event_calendar.status_code == 200, ('Event calendar', event_calendar.status_code)
               assert b'Fishing Tourney' in event_calendar.data and b'Nature Day' in event_calendar.data, 'Event calendar missing entries'
@@ -137,6 +146,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18080/health | grep -q ok
           docker exec acnh-ci python -c 'from pathlib import Path; assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/.flask-secret").is_file()'
           docker exec acnh-ci python -c 'import json,sqlite3; from pathlib import Path; m=json.loads(Path("/srv/tracker/bundle/catalog.json").read_text()); c=sqlite3.connect("/data/tracker.sqlite3"); assert c.execute("select count(*) from catalog_items").fetchone()[0] == len(m["items"]), "Catalog count mismatch"; assert c.execute("select count(*) from catalog_images").fetchone()[0] == len(m["image_mappings"]), "Artwork mapping count mismatch"; assert all((Path("/data/artwork") / row[2]).is_file() for row in m["image_mappings"]), "Mapped artwork missing"'
+          docker exec acnh-ci python -c 'import json,sqlite3; c=sqlite3.connect("/data/tracker.sqlite3"); layout,rev=c.execute("SELECT dashboard_layout,dashboard_revision FROM users WHERE username=?",("ciuser",)).fetchone(); assert rev == 1 and json.loads(layout)["order"][0] == "catch", "Dashboard layout did not survive restart"'
           echo 'Container and persistence smoke checks passed'
 
       - name: Reproduce and fix root-owned Portainer bind mount

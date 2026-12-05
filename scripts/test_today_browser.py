@@ -11,7 +11,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows
+from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout
 from app.catalog import CATEGORIES
 ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}
 day=date(2026,12,5)
@@ -29,12 +29,13 @@ item.update(icon='🐟',note='Fish',url='/collections/fish?q=all');model['critte
 def url_for(name,**kwargs):
     if name=='static':return '/static/'+kwargs['filename']
     if name=='island_today_data':return '/api/today'
+    if name=='island_today_layout':return '/api/today/layout'
     if name=='collection':return '/collections/'+kwargs.pop('category','fish')+('?' + urlencode(kwargs) if kwargs else '')
     return '/'+name
 
 env=Environment(loader=FileSystemLoader(str(ROOT/'app/templates')),autoescape=select_autoescape())
 env.globals.update(url_for=url_for,get_flashed_messages=lambda **kwargs:[])
-html=env.get_template('today.html').render(dashboard=model,sections=SECTIONS,rows=section_rows(model,day,8*60+59),dashboard_day=day,hemisphere='north',user={'id':1,'theme':'light','display_name':'Tester'},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
+html=env.get_template('today.html').render(dashboard=model,sections=SECTIONS,layout=default_layout(),layout_state={'layout':None,'revision':0},rows=section_rows(model,day,8*60+59),dashboard_day=day,hemisphere='north',user={'id':1,'theme':'light','display_name':'Tester'},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
 
 # Chromium in the restricted test environment cannot navigate to a server.
 # Exercise the actual template, CSS and scripts with a simulated storage/cookie jar.
@@ -43,13 +44,30 @@ html=html.replace('</head>','<style>'+css+'</style></head>')
 import re
 html=re.sub(r'<script src="[^"]*" defer></script>', '', html)
 
-def load(page,stored=None):
-    page.set_content(html)
+def load(page,stored=None,account=None,offline=False):
+    account=account if account is not None else {'layout':None,'revision':0}
+    import json
+    page.set_content(re.sub(r'(<script type="application/json" id="today-layout">).*?(</script>)',lambda m:m[1]+json.dumps(account)+m[2],html))
     page.evaluate("""stored => {
       let cookie=''; Object.defineProperty(document,'cookie',{configurable:true,get:()=>cookie,set:v=>{cookie=v.split(';')[0]}});
       const records=stored||{}; Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>records[k]||null,setItem:(k,v)=>records[k]=v,removeItem:k=>delete records[k]}});
       window.fixtureRecords=records;
     }""",stored)
+    page.evaluate("""([state,offline])=>{
+      window.account=state;window.layoutOffline=offline;
+      window.fetch=async (url,opts={})=>{
+        if(String(url).includes('/api/today/layout')){
+          if(window.layoutOffline)throw Error('offline');
+          if(opts.method==='PUT'){
+            const data=JSON.parse(opts.body);
+            if(data.revision!==window.account.revision)return new Response(JSON.stringify(window.account),{status:409});
+            window.account={layout:data.layout,revision:window.account.revision+1};
+          }
+          return new Response(JSON.stringify(window.account),{status:200});
+        }
+        throw Error('fixture snapshot unavailable');
+      };
+    }""",[account,offline])
     for filename in ('today.js','clock.js','app.js'):
         page.add_script_tag(content=(ROOT/'app/static'/filename).read_text())
     page.evaluate("document.dispatchEvent(new Event('DOMContentLoaded'))")
@@ -67,11 +85,12 @@ with sync_playwright() as p:
     page.locator('#today-customize > summary').click();page.get_by_role('button',name='Move Available to catch up').click()
     assert page.locator('#today-sections > details').first.get_attribute('data-section')=='catch'
     page.locator('#today-customize').get_by_label('Seasonal crafting',exact=True).uncheck();assert not page.locator('[data-section=season]').is_visible()
-    saved=page.evaluate('window.fixtureRecords');assert saved
+    page.wait_for_function('window.account.layout?.hidden.includes("season")')
+    saved=page.evaluate('window.account');assert saved['layout']['order'][0]=='catch' and 'catch' in saved['layout']['open']
     assert not errors,errors
-    # Fresh document, same simulated browser storage.
+    # Fresh document, independent browser storage, same account.
     page.close();page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-    page.clock.install(time=datetime(2026,12,5,15,1,tzinfo=timezone.utc));load(page,saved)
+    page.clock.install(time=datetime(2026,12,5,15,1,tzinfo=timezone.utc));load(page,account=saved)
     catch=page.locator('[data-section=catch]')
     assert page.locator('#today-sections > details').first.get_attribute('data-section')=='catch'
     assert catch.evaluate('(el)=>el.open');assert not page.locator('[data-section=season]').is_visible()
@@ -80,10 +99,25 @@ with sync_playwright() as p:
     page.locator('#today-customize > summary').click();page.locator('#today-reset').click()
     assert page.locator('#today-sections > details').first.get_attribute('data-section')=='today'
     assert page.locator('[data-section=season]').is_visible()
+    page.wait_for_function('window.account.layout?.order[0]=== "today" && window.account.layout.hidden.length===0')
+    page.evaluate('window.layoutOffline=true');page.locator('#today-customize').get_by_label('Seasonal crafting',exact=True).uncheck()
+    page.wait_for_function('document.getElementById("today-storage-note").textContent.includes("reconnect")')
+    pending=page.evaluate('window.fixtureRecords');server=page.evaluate('window.account')
+    page.close();page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+    load(page,stored=pending,account=server,offline=True)
+    assert not page.locator('[data-section=season]').is_visible()
+    page.evaluate('window.layoutOffline=false;window.dispatchEvent(new Event("online"))')
+    page.wait_for_function('window.account.layout.hidden.includes("season")')
+    legacy={'acnh-tracker:today:fixture:1':__import__('json').dumps(saved['layout'])}
+    page.close();page=context.new_page();load(page,stored=legacy)
+    page.wait_for_function('window.account.revision===1');assert page.evaluate('window.account.layout')==saved['layout']
+    page.close();page=context.new_page();load(page,stored=legacy,account={'layout':default_layout(),'revision':5})
+    assert page.locator('#today-sections > details').first.get_attribute('data-section')=='today'
+    assert page.evaluate('window.account.revision')==5
     assert not errors,errors
     context.close()
     nojs=browser.new_context(java_script_enabled=False,viewport={'width':320,'height':300});page=nojs.new_page();page.set_content(html)
     assert page.get_by_text('Island Today',exact=False).count()>0
     assert page.locator('[data-section=catch]').is_visible();page.locator('[data-section=catch] > summary').click();assert page.locator('[data-section=catch] [data-preview] > li:visible').count()==1
     nojs.close();browser.close()
-print('Island Today Chromium fixture passed: live clock, previews, customization, simulated storage reload, mobile widths, no-JavaScript fallback.')
+print('Island Today Chromium fixture passed: live clock, previews, customization, account reload, legacy migration, offline reconnect, mobile widths, no-JavaScript fallback.')

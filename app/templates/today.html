@@ -5,13 +5,13 @@
 <li class="today-entry"><span class="today-icon" aria-hidden="true">{{ item.icon }}</span><div><a class="today-name" href="{{ item.url }}">{{ item.name }}</a><p class="muted small-copy">{{ item.note }}</p>{% if item.start %}<p class="muted small-copy">{{ item.start }}{% if item.start != item.end %} – {{ item.end }}{% endif %}{% if item.hours %} · {{ item.hours }}{% endif %}</p>{% endif %}{% if item.recipe_url %}<a class="today-recipe small-copy" href="{{ item.recipe_url }}">Track recipes</a>{% endif %}</div></li>
 {% endmacro %}
 {% block content %}
-<div class="today-page" id="island-today" data-date="{{ dashboard_day.isoformat() }}" data-endpoint="{{ url_for('island_today_data') }}">
+<div class="today-page" id="island-today" data-date="{{ dashboard_day.isoformat() }}" data-endpoint="{{ url_for('island_today_data') }}" data-layout-endpoint="{{ url_for('island_today_layout') }}">
   <section class="today-hero panel accent-panel"><div><span class="eyebrow">YOUR ISLAND JOURNAL</span><h1>🌿 Island Today</h1><p id="today-date">{{ dashboard_day.strftime('%A, %B %d, %Y') }}</p><p class="muted small-copy" id="today-hemisphere">{{ 'Northern' if hemisphere=='north' else 'Southern' }} Hemisphere</p><p class="muted small-copy" data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</p></div><span class="today-leaf" aria-hidden="true">❧</span></section>
   <p class="today-intro muted">A little look at what your island has to offer. Pick something that sounds fun.</p>
   <p class="muted small-copy" id="today-sync-note" role="status" hidden></p>
   <div class="today-sections" id="today-sections">
   {% for key,label,icon in sections %}
-    <details class="panel today-section" data-section="{{ key }}" {% if key=='today' %}open{% endif %} {% if not rows[key] %}hidden{% endif %}>
+    <details class="panel today-section" data-section="{{ key }}" {% if key in layout.open %}open{% endif %} {% if not rows[key] or key in layout.hidden %}hidden{% endif %}>
       <summary><span aria-hidden="true" class="today-icon">{{ icon }}</span><strong>{{ label }}</strong><span class="today-count muted small-copy" data-count>{{ rows[key]|length }}</span></summary>
       <div class="today-section-body">
       {% if key=='catch' %}<p class="muted small-copy">Uncollected creatures whose season and hours match. Weather and catch prerequisites still apply.</p>{% elif key=='upcoming' %}<p class="muted small-copy">Starting in the next seven days.</p>{% elif key=='leaving' %}<p class="muted small-copy">Uncollected creatures whose season ends this month, regardless of today's catch hours.</p>{% endif %}
@@ -21,11 +21,12 @@
     </details>
   {% endfor %}
   </div>
-  <div class="panel today-quiet" id="today-quiet" {% if rows.values()|select|list %}hidden{% endif %}><strong>All quiet for now 🌱</strong><p class="muted small-copy">Enjoy your island, or choose more sections below.</p></div>
-  <details class="today-customize" id="today-customize" hidden><summary>⚙ Customize your dashboard</summary><p class="muted small-copy">Choose sections and their order. Your layout and open sections are remembered on this device.</p><div id="today-customize-list"></div><button class="button subtle small" id="today-reset" type="button">Restore default layout</button><p class="muted small-copy" id="today-storage-note" role="status" hidden>Browser storage is unavailable; changes will last only until you leave this page.</p></details>
+  <div class="panel today-quiet" id="today-quiet" {% set visible = namespace(any=false) %}{% for key in layout.order %}{% if key not in layout.hidden and rows[key] %}{% set visible.any = true %}{% endif %}{% endfor %}{% if visible.any %}hidden{% endif %}><strong>All quiet for now 🌱</strong><p class="muted small-copy">Enjoy your island, or choose more sections below.</p></div>
+  <details class="today-customize" id="today-customize" hidden><summary>⚙ Customize your dashboard</summary><p class="muted small-copy">Choose sections and their order. Your layout and open sections are saved to your account, across devices.</p><div id="today-customize-list"></div><button class="button subtle small" id="today-reset" type="button">Restore default layout</button></details><p class="muted small-copy" id="today-storage-note" role="status" hidden></p>
   <div class="today-links"><a href="{{ url_for('settings') }}">Opening page & clock settings</a><a href="{{ url_for('checklist') }}">Daily checklist</a><a href="{{ url_for('events') }}">Full event calendar</a></div>
   <p class="muted small-copy today-footer">Events use calendar dates, not necessarily host opening hours. Dates and catch windows follow the tracker clock, not a time-travelled Switch.</p>
   <noscript><p class="muted small-copy">Refresh this page for current information. Dashboard customization requires JavaScript.</p></noscript>
+  <script type="application/json" id="today-layout">{{ layout_state|tojson }}</script>
   <script type="application/json" id="today-model">{{ dashboard|tojson }}</script>
 </div>
 {% endblock %}
