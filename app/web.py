@@ -23,6 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
+from .visitors import visitor_calendar, visitor_rows
 from .dashboard import SECTIONS, CRITTERS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
@@ -261,7 +262,8 @@ def create_app(test_config=None):
     def dashboard_model(day):
         hemi = g.user['hemisphere']
         windows = []
-        for event in event_windows(day, hemi):
+        calendar = event_windows(day, hemi)
+        for event in calendar:
             start, end = event['start'], event['end']
             anchor = 'event-' + event['key'] + ('' if event['key'] == 'nature' else '-' + start.isoformat())
             # Link to the event's actual year even for windows spanning New Year.
@@ -282,7 +284,7 @@ def create_app(test_config=None):
                         image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
             critters.append(item)
-        return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi, stats=stats())
+        return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi, stats=stats(), visitors=visitor_calendar(day, calendar))
 
     @app.get('/today')
     @requires_login
@@ -306,6 +308,7 @@ def create_app(test_config=None):
             sections=[labels[key] for key in layout['order'] if key != 'catch'],
             layout_state=state, layout=layout, rows=section_rows(model, now.date(), minute),
             recommendations=catch_recommendations(model, now.date(), minute),
+            visitors=visitor_rows(model, now.date(), minute),
             dashboard_day=now.date(), hemisphere=g.user['hemisphere'], stats=collection_stats,
             overview_owned=overview_owned, overview_total=overview_total, overview_percent=overview_percent))
         response.headers['Cache-Control'] = 'no-store'

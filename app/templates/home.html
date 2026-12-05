@@ -10,7 +10,7 @@
     </span>
   {% else %}<span class="today-icon" aria-hidden="true">{{ item.icon }}</span>{% endif %}
   <div>
-    <a class="today-name" href="{{ item.url }}">{{ item.name }}</a><p class="muted small-copy">{{ item.note }}</p>
+    {% if item.url %}<a class="today-name" href="{{ item.url }}">{{ item.name }}</a>{% else %}<strong class="today-name">{{ item.name }}</strong>{% endif %}<p class="muted small-copy">{{ item.note }}</p>
     {% if catch and item.catch_hours %}<p class="muted small-copy">Hours: {{ item.catch_hours }}</p>{% endif %}
     {% if catch and item.details %}<dl class="today-catch-details">{% for detail in item.details %}<div><dt>{{ detail.label }}</dt><dd>{{ detail.value }}</dd></div>{% endfor %}</dl>{% endif %}
     {% if item.start %}<p class="muted small-copy">{{ item.start }}{% if item.start != item.end %} – {{ item.end }}{% endif %}{% if item.hours %} · {{ item.hours }}{% endif %}</p>{% endif %}
@@ -18,9 +18,31 @@
   </div>
 </li>
 {% endmacro %}
+{% macro section(key,label,icon) %}
+<details class="panel today-section" data-section="{{ key }}" {% if key in layout.open %}open{% endif %} {% if key in layout.hidden or (not rows[key] and key != "today") %}hidden{% endif %}>
+      <summary><span aria-hidden="true" class="today-icon">{{ icon }}</span><strong>{{ label }}</strong><span class="today-count muted small-copy" data-count>{{ rows[key]|length + (visitors.scheduled|length if key == "today" else 0) }}</span>{% if key == "today" %}<span class="muted small-copy">scheduled</span>{% endif %}</summary>
+      <div class="today-section-body">
+      {% if key=='upcoming' %}<p class="muted small-copy">Starting in the next seven days.</p>{% elif key=='leaving' %}<p class="muted small-copy">Uncollected creatures whose season ends this month, regardless of today's catch hours.</p>{% endif %}
+      <ul class="today-entries" data-preview>{% for item in rows[key][:3] %}{{ row(item) }}{% endfor %}</ul>
+      <details class="today-more" data-more {% if rows[key]|length <= 3 %}hidden{% endif %}><summary data-more-label>See {{ rows[key]|length-3 }} more</summary><ul class="today-entries" data-extra>{% for item in rows[key][3:] %}{{ row(item) }}{% endfor %}</ul></details>
+      {% if key=='today' %}
+      <div class="today-visitors">
+        <p class="muted small-copy">Island visitors</p>
+        <ul class="today-entries" id="visitor-scheduled">{% for item in visitors.scheduled %}{{ row(item) }}{% endfor %}</ul>
+        <details class="today-more" id="visitor-possibilities"><summary>Possible visitors &amp; daily activities</summary>
+          <p class="muted small-copy">The game chooses rotating visitors; these are possibilities, not confirmed visits. Check Isabelle’s announcements, the plaza and beaches. Typically one rotating daytime visitor appears on weekdays. Special events and unlocks can change the schedule.</p>
+          <ul class="today-entries" id="visitor-other">{% for item in visitors.other %}{{ row(item) }}{% endfor %}</ul>
+        </details>
+        <p class="muted small-copy">Visitor reminders follow the game day (5 AM to 5 AM), using your tracker clock.</p>
+      </div>
+      {% endif %}
+      </div>
+    </details>
+{% endmacro %}
 {% block content %}
 <div class="today-page merged-dashboard" id="island-today" data-date="{{ dashboard_day.isoformat() }}" data-endpoint="{{ url_for('island_today_data') }}" data-layout-endpoint="{{ url_for('island_today_layout') }}">
   <section class="today-hero panel accent-panel"><div><span class="eyebrow">YOUR ISLAND JOURNAL</span><h1>🌿 Island Today</h1><p>Welcome back, {{ user['display_name'] }}</p><p id="today-date">{{ dashboard_day.strftime('%A, %B %d, %Y') }}</p><p class="muted small-copy" id="today-hemisphere">{{ 'Northern' if hemisphere=='north' else 'Southern' }} Hemisphere</p><p class="muted small-copy" data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</p></div><span class="today-leaf" aria-hidden="true">❧</span></section>
+  <div id="today-pinned">{{ section("today","Happening today","🎉") }}</div>
   <p class="today-intro muted">Your collections and island calendar, together.</p>
   <p class="muted small-copy" id="today-sync-note" role="status" hidden></p>
 <div class="summary-row">
@@ -50,17 +72,10 @@
 <div class="section-heading"><h2>Island calendar</h2></div>
   <div class="today-sections" id="today-sections">
   {% for key,label,icon in sections %}
-    <details class="panel today-section" data-section="{{ key }}" {% if key in layout.open %}open{% endif %} {% if not rows[key] or key in layout.hidden %}hidden{% endif %}>
-      <summary><span aria-hidden="true" class="today-icon">{{ icon }}</span><strong>{{ label }}</strong><span class="today-count muted small-copy" data-count>{{ rows[key]|length }}</span></summary>
-      <div class="today-section-body">
-      {% if key=='upcoming' %}<p class="muted small-copy">Starting in the next seven days.</p>{% elif key=='leaving' %}<p class="muted small-copy">Uncollected creatures whose season ends this month, regardless of today's catch hours.</p>{% endif %}
-      <ul class="today-entries" data-preview>{% for item in rows[key][:3] %}{{ row(item) }}{% endfor %}</ul>
-      <details class="today-more" data-more {% if rows[key]|length <= 3 %}hidden{% endif %}><summary data-more-label>See {{ rows[key]|length-3 }} more</summary><ul class="today-entries" data-extra>{% for item in rows[key][3:] %}{{ row(item) }}{% endfor %}</ul></details>
-      </div>
-    </details>
+    {% if key != 'today' %}{{ section(key,label,icon) }}{% endif %}
   {% endfor %}
   </div>
-  <div class="panel today-quiet" id="today-quiet" {% set visible = namespace(any=false) %}{% for key in layout.order %}{% if key != 'catch' and key not in layout.hidden and rows[key] %}{% set visible.any = true %}{% endif %}{% endfor %}{% if visible.any %}hidden{% endif %}><strong>All quiet for now 🌱</strong><p class="muted small-copy">Enjoy your island, or enable more sections in Preferences.</p></div>
+  <div class="panel today-quiet" id="today-quiet" {% set visible = namespace(any=false) %}{% for key in layout.order %}{% if key not in ('catch','today') and key not in layout.hidden and rows[key] %}{% set visible.any = true %}{% endif %}{% endfor %}{% if visible.any %}hidden{% endif %}><strong>All quiet for now 🌱</strong><p class="muted small-copy">Enjoy your island, or enable more sections in Preferences.</p></div>
   <p class="muted small-copy" id="today-storage-note" role="status" hidden></p>
   <div class="today-links"><a href="{{ url_for('settings') }}">Dashboard & profile settings</a><a href="{{ url_for('checklist') }}">Daily checklist</a><a href="{{ url_for('events') }}">Full event calendar</a></div>
   <p class="muted small-copy today-footer">Events use calendar dates, not necessarily host opening hours. Dates and catch windows follow the tracker clock, not a time-travelled Switch.</p>

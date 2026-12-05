@@ -116,6 +116,7 @@ class TodayRouteTests(unittest.TestCase):
         response=self.client.get('/api/today?date=2027-01-01')
         model=response.get_json()
         self.assertEqual(model['year'],2027)
+        self.assertIn('2027-01-01',model['visitors'])
         self.assertEqual(len(model['critters']),199)
         self.assertNotIn(('fish',self.owned),[(r['category'],r['name']) for r in model['critters']])
         self.assertEqual(response.headers['Cache-Control'],'no-store')
@@ -154,7 +155,10 @@ class TodayRouteTests(unittest.TestCase):
         with other.session_transaction() as session: session['uid']=self.uid
         self.assertEqual(other.get(route).get_json(),saved.get_json())
         page=other.get('/today').data
-        self.assertLess(page.index(b'data-section="leaving"'),page.index(b'data-section="today"'))
+        self.assertLess(page.index(b'YOUR ISLAND JOURNAL'),page.index(b'data-section="today"'))
+        self.assertLess(page.index(b'data-section="today"'),page.index(b'data-overview="owned"'))
+        self.assertLess(page.index(b'data-section="leaving"'),page.index(b'data-section="season"'))
+        self.assertIn(b'id="visitor-possibilities"',page)
         self.assertIn(b'data-catch-category="fish"',page)
         self.assertNotIn(b'id="today-customize"',page)
         self.assertIn(b'id="today-customize"',other.get('/settings').data)

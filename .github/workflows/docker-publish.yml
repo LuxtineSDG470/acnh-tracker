@@ -127,6 +127,8 @@ jobs:
                   assert second_device.get('/api/today/layout').get_json() == saved.get_json(), 'Account layout did not follow login'
                   html = second_device.get('/today').data
                   assert b'data-catch-category="fish"' in html and b'data-section="today"' in html, 'Merged dashboard not rendered'
+              assert html.index(b'YOUR ISLAND JOURNAL') < html.index(b'data-section="today"') < html.index(b'data-overview="owned"'), 'Daily brief not pinned below journal'
+              assert b'id="visitor-possibilities"' in html and today_data.get_json()['visitors'], 'Visitor reminders not rendered'
                   assert b'id="today-customize"' not in html and b'id="today-customize"' in second_device.get('/settings').data, 'Customization not moved to profile'
               event_calendar = client.get('/events?year=2026&status=all')
               assert event_calendar.status_code == 200, ('Event calendar', event_calendar.status_code)
