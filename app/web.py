@@ -22,6 +22,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES
+from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -528,36 +529,67 @@ def create_app(test_config=None):
     @app.get('/events')
     @requires_login
     def events():
-        return render_template('events.html')
+        today = local_today()
+        try:
+            year = int(request.args.get('year', today.year))
+        except (ValueError, OverflowError):
+            year = today.year
+        year = year if 2001 <= year <= 2060 else today.year
+        try:
+            month = int(request.args.get('month', 0))
+        except (ValueError, OverflowError):
+            month = 0
+        month = month if 1 <= month <= 12 else 0
+        group = request.args.get('group', 'all')
+        if group not in EVENT_GROUPS:
+            group = 'all'
+        status = request.args.get('status', 'upcoming' if year == today.year and not month else 'all')
+        if status not in ('all', 'active', 'upcoming'):
+            status = 'all'
+        return render_template('events.html', event_rows=calendar_events(year,g.user['hemisphere'],today,month,group),
+                               event_groups=EVENT_GROUPS, event_year=year, event_month=month,
+                               event_group=group, event_status=status, event_today=today.isoformat(),
+                               event_years=sorted(set(range(min(today.year,year)-2,max(today.year,year)+4)) & set(range(2001,2061))),
+                               event_months=list(enumerate(calendar.month_name))[1:], lunar_supported=year in LUNAR,
+                               hemisphere=g.user['hemisphere'])
 
     @app.get('/events/nature')
     @requires_login
     def nature():
-        return render_template('notice.html',title='Nature Day',message='This event was a placeholder in your backup; additional tracking is not yet implemented.')
+        return redirect(url_for('events',month=4,group='shopping',status='all')+'#event-nature')
 
-    @app.get('/events/bunny')
-    @requires_login
-    def bunny():
-        rows = get_db().execute('SELECT * FROM catalog_items WHERE category=?',('diy',)).fetchall()
+    def render_event_recipes(event_key):
+        event = EVENT_INFO.get(event_key)
+        if not event or not event['recipe']:
+            abort(404)
+        rows = get_db().execute('SELECT * FROM catalog_items WHERE category=? ORDER BY position,name',('diy',)).fetchall()
         image_names = {r['name'] for r in get_db().execute('SELECT name FROM catalog_images WHERE category=?',('diy',))}
         owned = owned_names('diy')
         items = []
         materials = {}
         for r in rows:
             m = json.loads(r['metadata'])
-            sources = m.get('sources') or []
-            mats = m.get('materials') or []
-            if (any('bunny day' in str(s).lower() or 'zipper' in str(s).lower() for s in sources)
-                    or any(str(entry.get('name','')).lower().endswith(' egg') for entry in mats if isinstance(entry,dict))):
-                items.append(dict(r) | {'meta':display_metadata('diy',m),
-                                        'owned':r['name'] in owned, 'image':r['name'] in image_names})
-                for entry in mats:
-                    if not isinstance(entry,dict): continue
-                    name, qty = str(entry.get('name','')), entry.get('quantity',0)
-                    if name and isinstance(qty,(int,float)):
-                        materials[name] = materials.get(name,0) + qty
-        return render_template('bunny.html', items=items, materials=sorted(materials.items()),
-                               owned=owned, hemisphere=g.user['hemisphere'])
+            if not recipe_matches(m,event['recipe']):
+                continue
+            items.append(dict(r) | {'meta':display_metadata('diy',m),
+                                    'owned':r['name'] in owned, 'image':r['name'] in image_names})
+            for entry in m.get('materials') or []:
+                if not isinstance(entry,dict): continue
+                name, qty = str(entry.get('name','')), entry.get('quantity',0)
+                if name and isinstance(qty,(int,float)):
+                    materials[name] = materials.get(name,0) + qty
+        return render_template('bunny.html',event=event,items=items,materials=sorted(materials.items()),
+                               owned=owned,hemisphere=g.user['hemisphere'])
+
+    @app.get('/events/bunny')
+    @requires_login
+    def bunny():
+        return render_event_recipes('bunny')
+
+    @app.get('/events/recipes/<event_key>')
+    @requires_login
+    def event_recipes(event_key):
+        return render_event_recipes(event_key)
 
     @app.route('/settings',methods=['GET','POST'])
     @requires_login

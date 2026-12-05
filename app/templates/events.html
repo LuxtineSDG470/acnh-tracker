@@ -1,6 +1,33 @@
 {% extends 'base.html' %}
 {% block title %}Events{% endblock %}
 {% block content %}
-<div class="page-title"><div><span class="eyebrow">SEASONAL ACTIVITIES</span><h1>🎉 Events</h1><p class="muted">A familiar part of your island experience.</p></div></div>
-<div class="category-grid events-grid"><a class="event-card panel" href="{{ url_for('bunny') }}"><span class="event-emoji">🐇</span><h2>Bunny Day</h2><p>Keep track of themed DIY recipes and materials.</p><span class="button primary">Explore event</span></a><a class="event-card panel" href="{{ url_for('nature') }}"><span class="event-emoji">🌍</span><h2>Nature Day</h2><p>Placeholder from your existing tracker, ready for future features.</p><span class="button subtle">View details</span></a></div>
+<div class="page-title"><div><span class="eyebrow">YOUR ISLAND CALENDAR</span><h1>🎉 Events</h1><p class="muted">Island celebrations, seasonal recipes and limited-time shopping.</p></div></div>
+<section class="panel event-controls" id="event-calendar" data-event-status="{{ event_status }}" data-event-today="{{ event_today }}">
+  <div class="event-clock"><strong>{{ 'Northern' if hemisphere == 'north' else 'Southern' }} Hemisphere</strong><span class="muted small-copy" data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</span><a href="{{ url_for('settings') }}" class="small-copy">Change island or clock settings</a></div>
+  <form method="get" class="event-filter-form">
+    <label>Year<select name="year">{% for y in event_years %}<option value="{{ y }}" {% if y == event_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
+    <label>Month<select name="month"><option value="0">All months</option>{% for n,m in event_months %}<option value="{{ n }}" {% if n == event_month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
+    <label>Event type<select name="group"><option value="all">All types</option>{% for k,v in event_groups.items() %}<option value="{{ k }}" {% if k == event_group %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
+    <label>Show<select name="status"><option value="upcoming" {% if event_status == 'upcoming' %}selected{% endif %}>Current & upcoming</option><option value="active" {% if event_status == 'active' %}selected{% endif %}>Current only</option><option value="all" {% if event_status == 'all' %}selected{% endif %}>All dates</option></select></label>
+    <button class="button primary" type="submit">Apply</button><a class="button subtle" href="{{ url_for('events') }}">Reset</a>
+  </form>
+  <p class="muted small-copy event-note">Dates are inclusive and follow your tracker clock. “Current” means the calendar date is in the event window; check listed hours and in-game unlocks before participating.</p>
+  {% if not lunar_supported %}<p class="tip">Lunar shopping dates are not verified for {{ event_year }}. These seven offers are omitted rather than showing estimated dates. Other recurring events remain available.</p>{% endif %}
+</section>
+<div class="results-heading"><h2>Calendar · {{ event_year }}{% if event_month %} / {{ event_months[event_month-1][1] }}{% endif %}</h2><span class="muted small-copy" id="event-count"></span></div>
+<div class="event-calendar-grid">
+{% for event in event_rows %}
+  <article class="panel calendar-event" id="event-{{ event.key }}{% if event.key != 'nature' %}-{{ event.start.isoformat() }}{% endif %}" data-event-start="{{ event.start.isoformat() }}" data-event-end="{{ event.end.isoformat() }}" {% if event_status == 'active' and event.status != 'active' or event_status == 'upcoming' and event.status == 'past' %}hidden{% endif %}>
+    <div class="event-card-top"><span class="calendar-event-icon" aria-hidden="true">{{ event.icon }}</span><span class="event-kind">{{ event_groups[event.group] }}</span><span class="event-state {{ event.status }}" data-event-state>{{ {'active':'Current','upcoming':'Upcoming','past':'Ended'}[event.status] }}</span></div>
+    <h3>{{ event.title }}</h3>
+    <div class="event-date">{{ event.start.strftime('%b %d, %Y') }}{% if event.end != event.start %} – {{ event.end.strftime('%b %d, %Y') }}{% endif %}</div>
+    {% if event.hours %}<div class="muted small-copy">{{ event.hours }}</div>{% endif %}
+    <p>{{ event.description }}</p>
+    {% if event.recipe %}<a class="button subtle small" href="{{ url_for('bunny') if event.recipe == 'Bunny Day' else url_for('event_recipes',event_key=event.key) }}">View & track recipes</a>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% set visible=event_rows|selectattr('status','equalto','active')|list if event_status=='active' else (event_rows|rejectattr('status','equalto','past')|list if event_status=='upcoming' else event_rows) %}
+<div class="empty panel" id="event-empty" {% if visible %}hidden{% endif %}><h2>No matching events</h2><p>Try another month or choose All dates.</p></div>
+<p class="muted small-copy event-source">Calendar references: <a href="https://nookipedia.com/wiki/Event/New_Horizons">Island events</a> · <a href="https://nookipedia.com/wiki/Nook_Shopping_seasonal_event">Nook Shopping</a> · <a href="https://nookipedia.com/wiki/Hemisphere">Seasonal materials</a>. Dates may differ from your Switch if you time travel.</p>
 {% endblock %}

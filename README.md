@@ -47,3 +47,5 @@ The `tests/` folder is **development/CI code**. It is needed in GitHub but is no
 ## Releases
 
 See [REPAIR_NOTES.md](REPAIR_NOTES.md) for the reliability changes and verification status. This repair does **not** change the database schema.
+
+See [EVENT_CALENDAR.md](EVENT_CALENDAR.md) for the expanded island calendar, seasonal crafting pages, and shopping events.

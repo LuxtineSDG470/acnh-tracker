@@ -104,6 +104,11 @@ jobs:
               art = client.get('/collections/art?month=all')
               assert art.status_code == 200, ('art page', art.status_code)
               assert b'Paintings' in art.data and b'Sculptures' in art.data, 'Art groups missing'
+              event_calendar = client.get('/events?year=2026&status=all')
+              assert event_calendar.status_code == 200, ('Event calendar', event_calendar.status_code)
+              assert b'Fishing Tourney' in event_calendar.data and b'Nature Day' in event_calendar.data, 'Event calendar missing entries'
+              event_recipes = client.get('/events/recipes/halloween')
+              assert event_recipes.status_code == 200 and b'Spooky arch' in event_recipes.data, 'Seasonal recipe page failed'
               response = client.get('/events/bunny')
               assert response.status_code == 200, (response.status_code, response.data[:400])
               response = client.post('/collection/set', data={

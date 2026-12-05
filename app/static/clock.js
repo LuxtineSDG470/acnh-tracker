@@ -10,6 +10,27 @@
   function eligible(schedule, month, minute) {
     return Array.isArray(schedule) && Array.isArray(schedule[month-1]) && schedule[month-1].some(([start,end])=>start<=minute && minute<end);
   }
+  function eventStatus(start,end,today) {
+    return today<start?'upcoming':today>end?'past':'active';
+  }
+  function updateEvents(today) {
+    const calendar=document.getElementById('event-calendar');
+    if (!calendar) return;
+    if (calendar.dataset.renderedDate===today) return;
+    calendar.dataset.renderedDate=today;
+    const mode=calendar.dataset.eventStatus;
+    let count=0;
+    document.querySelectorAll('[data-event-start][data-event-end]').forEach(card=>{
+      const status=eventStatus(card.dataset.eventStart,card.dataset.eventEnd,today);
+      const tag=card.querySelector('[data-event-state]');
+      tag.classList.remove('active','upcoming','past'); tag.classList.add(status);
+      tag.textContent={active:'Current',upcoming:'Upcoming',past:'Ended'}[status];
+      card.hidden=(mode==='active'&&status!=='active')||(mode==='upcoming'&&status==='past');
+      if (!card.hidden) count++;
+    });
+    const empty=document.getElementById('event-empty'); if(empty) empty.hidden=count>0;
+    const label=document.getElementById('event-count'); if(label) label.textContent=`${count} event windows`;
+  }
   function start() {
     const body = document.body;
     if (!body.dataset.user) return;
@@ -36,6 +57,7 @@
         const date = new Date();
         const p = partsFor(date,zone);
         const minute = Number(p.hour)*60+Number(p.minute);
+        updateEvents(`${p.year}-${p.month}-${p.day}`);
         // A device clock may cross midnight or differ from the host's clock.
         // Keep automatic month filtering aligned without changing explicit filters.
         try { if (zone === body.dataset.clockZone) {
@@ -66,6 +88,6 @@
     window.addEventListener('focus',update);
     document.addEventListener('acnh:collection-updated',update);
   }
-  if (typeof module !== 'undefined') module.exports={partsFor,eligible};
+  if (typeof module !== 'undefined') module.exports={partsFor,eligible,eventStatus};
   else document.addEventListener('DOMContentLoaded',start);
 })();

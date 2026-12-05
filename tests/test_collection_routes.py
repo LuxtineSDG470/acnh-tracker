@@ -104,6 +104,23 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertIn(b'Bunny Day', response.data)
         self.assertIn(b'collect-form', response.data)
 
+    def test_expanded_calendar_and_recipe_routes(self):
+        response = self.client.get('/events?year=2026&status=all')
+        self.assertEqual(response.status_code,200)
+        for label in (b'Fishing Tourney',b'Bug-Off',b'International Museum Day',b'Nature Day',b'Festive ornament season',b'Cowherd'):
+            self.assertIn(label,response.data)
+        self.assertIn(b'data-clock-readout',response.data)
+        response = self.client.get('/events?year=2026&month=4&group=shopping&status=all')
+        self.assertIn(b'Nature Day',response.data)
+        self.assertNotIn(b'Fishing Tourney',response.data)
+        response = self.client.get('/events/recipes/halloween')
+        self.assertEqual(response.status_code,200)
+        self.assertIn(b'Spooky arch',response.data)
+        self.assertIn(b'Recipes (18)',response.data)
+        self.assertNotIn(b'Bunny Day arch',response.data)
+        self.assertEqual(self.client.get('/events/recipes/not-real').status_code,404)
+        self.assertEqual(self.client.get('/events/nature',follow_redirects=True).status_code,200)
+
     def test_sidebar_hemisphere_filter_preserves_account_setting(self):
         north = self.client.get('/collections/fish?month=5&hemisphere=north')
         south = self.client.get('/collections/fish?month=5&hemisphere=south')

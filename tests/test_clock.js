@@ -10,3 +10,10 @@ assert.equal(eligible(schedule,12,0),true);assert.equal(eligible(schedule,12,240
 assert.equal(eligible(schedule,12,1259),false);assert.equal(eligible(schedule,12,1260),true);
 assert.equal(eligible(schedule,11,1260),false);
 console.log('Device clock and catch schedule regression checks passed');
+const {eventStatus}=require('../app/static/clock.js');
+assert.equal(eventStatus('2026-12-15','2027-01-06','2026-12-14'),'upcoming');
+assert.equal(eventStatus('2026-12-15','2027-01-06','2026-12-15'),'active');
+assert.equal(eventStatus('2026-12-15','2027-01-06','2027-01-06'),'active');
+assert.equal(eventStatus('2026-12-15','2027-01-06','2027-01-07'),'past');
+assert.equal(eventStatus('2026-11-30','2026-11-30',`${month.year}-${month.month}-${month.day}`),'active');
+console.log('Event calendar browser date boundaries passed');
