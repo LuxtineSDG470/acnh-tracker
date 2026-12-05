@@ -83,6 +83,23 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertIn(b'class="filters panel filters-sidebar filter-drawer"', response.data)
         self.assertIn(b'name="hemisphere"', response.data)
 
+    def test_reset_filters_to_current_month_and_missing(self):
+        from urllib.parse import parse_qs, urlsplit
+        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+            conn.execute("INSERT INTO owned_items(user_id,category,name) VALUES(?,?,?)", (self.uid,'fish',self.first_fish))
+        for category in ('fish','bugs','deepsea','fossil','art','diy'):
+            with self.subTest(category=category):
+                response = self.client.get(f'/collections/{category}?reset=1&status=owned&month=5&q=old')
+                self.assertEqual(response.status_code,302)
+                expected = {'status':['missing']}
+                if category in ('fish','bugs','deepsea'): expected['month']=['current']
+                self.assertEqual(parse_qs(urlsplit(response.location).query),expected)
+                html = self.client.get(response.location).get_data(as_text=True)
+                self.assertIn('value="missing" selected',html)
+                self.assertNotIn('data-item-owned="1"',html)
+                self.assertIn('>Reset</a>',html)
+                if 'month' in expected: self.assertIn('value="current" selected',html)
+
     def test_all_six_collection_pages_render_with_populated_cards(self):
         for category in ('fish','bugs','deepsea','fossil','art','diy'):
             with self.subTest(category=category):

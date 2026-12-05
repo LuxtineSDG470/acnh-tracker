@@ -355,6 +355,12 @@ def create_app(test_config=None):
     def collection(category):
         if category not in CATEGORIES:
             abort(404)
+        reset_params = {'status': 'missing'}
+        if category in ('fish', 'bugs', 'deepsea'):
+            reset_params['month'] = 'current'
+        reset_filters_url = url_for('collection', category=category, **reset_params)
+        if request.args.get('reset') == '1':
+            return redirect(reset_filters_url)
         raw = get_db().execute('SELECT * FROM catalog_items WHERE category=?', (category,)).fetchall()
         owned = owned_names(category)
         image_names = {r['name'] for r in get_db().execute('SELECT name FROM catalog_images WHERE category=?', (category,))}
@@ -482,7 +488,8 @@ def create_app(test_config=None):
             last_page=last_page, total_filtered=total_filtered,
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
             overall_total=len(raw), total_owned=len(owned & {r['name'] for r in raw}),
-            months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url)
+            months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url,
+            reset_filters_url=reset_filters_url)
 
     @app.post('/collection/set')
     @requires_login

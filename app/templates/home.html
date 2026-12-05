@@ -19,12 +19,11 @@
 </li>
 {% endmacro %}
 {% macro section(key,label,icon) %}
-<details class="panel today-section" data-section="{{ key }}" {% if key in layout.open %}open{% endif %} {% if key in layout.hidden or (not rows[key] and key != "today") %}hidden{% endif %}>
-      <summary><span aria-hidden="true" class="today-icon">{{ icon }}</span><strong>{{ label }}</strong><span class="today-count muted small-copy" data-count>{{ rows[key]|length + (visitors.scheduled|length if key == "today" else 0) }}</span>{% if key == "today" %}<span class="muted small-copy">scheduled</span>{% endif %}</summary>
+<section class="panel today-section" data-section="{{ key }}" {% if key in layout.hidden or (not rows[key] and key != "today") %}hidden{% endif %}>
+      <header class="today-section-heading"><span aria-hidden="true" class="today-icon">{{ icon }}</span><h3>{{ label }}</h3><span class="today-count muted small-copy" data-count>{{ rows[key]|length + (visitors.scheduled|length if key == "today" else 0) }}</span>{% if key == "today" %}<span class="muted small-copy">scheduled</span>{% endif %}</header>
       <div class="today-section-body">
       {% if key=='upcoming' %}<p class="muted small-copy">Starting in the next seven days.</p>{% elif key=='leaving' %}<p class="muted small-copy">Uncollected creatures whose season ends this month, regardless of today's catch hours.</p>{% endif %}
-      <ul class="today-entries" data-preview>{% for item in rows[key][:3] %}{{ row(item) }}{% endfor %}</ul>
-      <details class="today-more" data-more {% if rows[key]|length <= 3 %}hidden{% endif %}><summary data-more-label>See {{ rows[key]|length-3 }} more</summary><ul class="today-entries" data-extra>{% for item in rows[key][3:] %}{{ row(item) }}{% endfor %}</ul></details>
+      <ul class="today-entries" data-section-list>{% for item in rows[key] %}{{ row(item) }}{% endfor %}</ul>
       {% if key=='today' %}
       <div class="today-visitors">
         <p class="muted small-copy">Island visitors</p>
@@ -37,7 +36,7 @@
       </div>
       {% endif %}
       </div>
-    </details>
+    </section>
 {% endmacro %}
 {% block content %}
 <div class="today-page merged-dashboard" id="island-today" data-date="{{ dashboard_day.isoformat() }}" data-endpoint="{{ url_for('island_today_data') }}" data-layout-endpoint="{{ url_for('island_today_layout') }}">

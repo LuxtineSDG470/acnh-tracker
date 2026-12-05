@@ -135,7 +135,7 @@
       if(quiet)quiet.hidden=Object.entries(sections).some(([key,el])=>key!=='today'&&!el.hidden);
     }
     function applyLayout(){
-      for(const k of prefs.order){if(sections[k]){if(k!=='today')parent.append(sections[k]);sections[k].open=prefs.open.includes(k);}}
+      for(const k of prefs.order){if(sections[k]&&k!=='today')parent.append(sections[k]);}
       updateVisibility();
     }
     function element(tag,cls,text){const node=document.createElement(tag); if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
@@ -186,12 +186,9 @@
         const items=rows[k], signature=JSON.stringify(items.map(i=>[i.url,i.start,i.end,i.note,i.hours,i.image_url,i.details]));
         if(previousSignature[k]===signature)continue;
         previousSignature[k]=signature;counts[k]=items.length;
-        const section=sections[k], more=section.querySelector('[data-more]');
+        const section=sections[k];
         section.querySelector('[data-count]').textContent=String(items.length);
-        section.querySelector('[data-preview]').replaceChildren(...items.slice(0,3).map(item=>entry(item,k==='catch')));
-        section.querySelector('[data-extra]').replaceChildren(...items.slice(3).map(item=>entry(item,k==='catch')));
-        more.hidden=items.length<=3;
-        section.querySelector('[data-more-label]').textContent=`See ${Math.max(0,items.length-3)} more`;
+        section.querySelector('[data-section-list]').replaceChildren(...items.map(item=>entry(item)));
       }
       const visits=visitorRows(model,tick.day,tick.minute);
       if(sections.today){counts.today=rows.today.length+visits.scheduled.length;sections.today.querySelector('[data-count]').textContent=String(counts.today);}
@@ -233,10 +230,6 @@
       if(focus){const b=[...list.querySelectorAll('[data-move]')].find(b=>b.dataset.move===focus);if(b&&!b.disabled)b.focus();else b?.parentElement.querySelector('input')?.focus();}
     }
     applyLayout();controls();const customize=document.getElementById('today-customize');if(customize)customize.hidden=false;
-    for(const k of Object.keys(sections))sections[k].addEventListener('toggle',()=>{
-      const open=sections[k].open;
-      if(open!==prefs.open.includes(k)){prefs.open=open?[...prefs.open,k]:prefs.open.filter(v=>v!==k);save();}
-    });
     document.getElementById('today-reset')?.addEventListener('click',()=>{prefs=defaults();save();applyLayout();controls();});
     if(dirty){storePending();syncLayout();}
     const note=document.getElementById('today-sync-note');

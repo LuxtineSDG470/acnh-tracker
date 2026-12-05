@@ -263,38 +263,8 @@ document.addEventListener('DOMContentLoaded', () => {
   let inFlight = null;
   let requestSerial = 0;
   let debounce = null;
-  const preferencesKey = filters
-    ? `acnh-tracker:filters:${offlineInstall}:${filters.dataset.user}:${filters.dataset.category}`
-    : null;
-
   function savePreferences(url) {
-    if (!preferencesKey) return;
-    try {
-      const params = new URL(url).searchParams;
-      params.delete('page');
-      params.delete('limit');
-      params.delete('view');
-      params.delete('reset');
-      localStorage.setItem(preferencesKey, params.toString() ? '?' + params : '');
-    } catch (_error) { /* localStorage may be disabled */ }
-  }
-
-  if (filters) {
-    try {
-      const params = new URLSearchParams(window.location.search);
-      if (params.has('reset')) {
-        localStorage.removeItem(preferencesKey);
-        history.replaceState(null, '', window.location.pathname);
-      } else if (!params.toString()) {
-        const saved = localStorage.getItem(preferencesKey);
-        if (saved && saved.startsWith('?')) {
-          window.location.replace(window.location.pathname + saved);
-          return;
-        }
-      } else {
-        savePreferences(window.location.href);
-      }
-    } catch (_error) { /* URL filters still work */ }
+    window.acnhCollectionPreferences?.save(url);
   }
 
   async function replaceCollectionResults(url, {updateUrl = false, push = false} = {}) {

@@ -4,6 +4,7 @@ Requires Playwright and Chromium (playwright install chromium, or set
 CHROMIUM_PATH to a system executable). Renders the actual collection template.
 """
 import os
+import re
 from pathlib import Path
 
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
@@ -21,7 +22,7 @@ HTML = ENV.get_template('collection.html').render(
     offline_namespace='test', clock_mode='device', effective_clock_zone='America/Chicago', detected_device_zone='America/Chicago', clock_display='Example clock', category='fish', categories={'fish': 'Fish'},
     icons={'fish': 'Fish'}, total_owned=0, overall_total=80, hemisphere='north',
     current_collection_url='/collection', q='', status='all', sort='name',
-    month='all', season='all', months=[], total_filtered=0, show_missing_url='/collection',
+    month='all', season='all', months=[], total_filtered=0, show_missing_url='/collection', reset_filters_url='/collections/fish?status=missing&month=current',
     facets={'location': ['River', 'Ocean', 'Pond'] * 5},
     selected={'location': ['River']}, items=[], last_page=1).encode()
 # Inline the exact shipped assets in a local test fixture. No network server
@@ -34,6 +35,7 @@ HTML = (HTML.decode()
         .replace('<script src="/static/clock.js" defer></script>', '')
         .replace('<script src="/static/app.js" defer></script>', ''))
 
+HTML = re.sub(r'<script src="/static/collection-preferences.js"[^>]*></script>', '', HTML)
 
 def start_app(page):
     page.add_script_tag(path=STATIC / 'app.js')

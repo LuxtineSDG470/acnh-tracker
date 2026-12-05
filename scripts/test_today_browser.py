@@ -14,6 +14,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout, catch_recommendations
 from app.catalog import CATEGORIES
+from app.visitors import visitor_calendar, visitor_rows
 ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}
 day=date(2026,12,5)
 model={'year':2026,'hemisphere':'north','events':[],'critters':[]}
@@ -47,6 +48,7 @@ def url_for(name,**kwargs):
 
 env=Environment(loader=FileSystemLoader(str(ROOT/'app/templates')),autoescape=select_autoescape())
 env.globals.update(url_for=url_for,get_flashed_messages=lambda **kwargs:[])
+model['visitors']=visitor_calendar(day, [])
 model['stats']={k:dict(total=sum(r['category']==k for r in catalog['items']),owned=0,percent=0) for k in CATEGORIES}
 common=dict(layout_state={'layout':None,'revision':0},user={'id':1,'theme':'light','display_name':'Tester','hemisphere':'north','landing_page':'overview','daily_reset_mode':'automatic','timezone':None},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
 css=(ROOT/'app/static/style.css').read_text()
@@ -58,8 +60,8 @@ def markup(account,profile=False):
     if profile:
         page=env.get_template('settings.html').render(**args,effective_timezone='America/Chicago',server_timezone='UTC')
     else:
-        page=env.get_template('home.html').render(**args,dashboard=model,sections=[labels[k] for k in layout['order'] if k!='catch'],layout=layout,rows=section_rows(model,day,8*60+59),recommendations=catch_recommendations(model,day,8*60+59),dashboard_day=day,hemisphere='north',stats=model['stats'],overview_owned=0,overview_total=316,overview_percent=0)
-    return re.sub(r'<script src="[^"]*" defer></script>', '',page.replace('</head>','<style>'+css+'</style></head>'))
+        page=env.get_template('home.html').render(**args,dashboard=model,sections=[labels[k] for k in layout['order'] if k!='catch'],layout=layout,rows=section_rows(model,day,8*60+59),recommendations=catch_recommendations(model,day,8*60+59),visitors=visitor_rows(model,day,8*60+59),dashboard_day=day,hemisphere='north',stats=model['stats'],overview_owned=0,overview_total=316,overview_percent=0)
+    return re.sub(r'<script src="[^"]*"[^>]*></script>', '',page.replace('</head>','<style>'+css+'</style></head>'))
 
 def load(page,stored=None,account=None,offline=False,profile=False):
     account=account if account is not None else {'layout':None,'revision':0}
@@ -106,6 +108,11 @@ with sync_playwright() as p:
     assert sea.get_by_text('Available now',exact=False).count()==1
     assert sea.get_by_text('Stationary',exact=True).is_visible()
     assert page.locator('#today-customize').count()==0
+    assert page.locator('#island-today details').count()==1
+    assert page.locator('[data-section="today"] [data-section-list]').is_visible()
+    page.locator('#visitor-possibilities summary').click()
+    assert page.locator('#visitor-possibilities').get_attribute('open') is not None
+    page.locator('#visitor-possibilities summary').click()
     assert page.locator('[data-category=fish] [data-progress-count]').inner_text()=='0 / 80 collected'
     page.clock.fast_forward(60000)
     assert fish.get_by_text('Available now',exact=False).count()==3
@@ -121,12 +128,12 @@ with sync_playwright() as p:
     profile=fresh(profile=True)
     profile.get_by_label('Available to catch',exact=True).uncheck()
     profile.wait_for_function('window.account.layout?.hidden.includes("catch")')
-    profile.get_by_role('button',name='Move Upcoming events up').click()
-    profile.wait_for_function('window.account.layout?.order[0]==="upcoming"')
+    profile.get_by_role('button',name='Move Limited-time shopping up').click()
+    profile.wait_for_function('window.account.layout?.order.filter(k=>k!=="today"&&k!=="catch")[0]==="shopping"')
     saved=profile.evaluate('window.account');profile.close()
     page=fresh(account=saved)
     assert not page.locator('[data-catch-category=fish]').is_visible()
-    assert page.locator('#today-sections > details').first.get_attribute('data-section')=='upcoming'
+    assert page.locator('#today-sections > section').first.get_attribute('data-section')=='shopping'
     page.close()
     profile=fresh(account=saved,profile=True,offline=True)
     assert not profile.get_by_label('Available to catch',exact=True).is_checked()

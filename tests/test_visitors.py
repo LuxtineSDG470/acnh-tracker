@@ -75,3 +75,6 @@ class VisitorTests(unittest.TestCase):
         self.assertIn('Daisy Mae',html.split('id="visitor-scheduled"')[1].split('</ul>')[0])
         self.assertIn('Kapp’n',html.split('id="visitor-other"')[1].split('</ul>')[0])
         self.assertNotIn('href=""',html)
+        self.assertEqual(html.count('<details'),1)
+        self.assertIn('data-section-list',html)
+        self.assertNotIn('data-more-label',html)

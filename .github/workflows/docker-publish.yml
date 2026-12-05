@@ -29,6 +29,8 @@ jobs:
         run: |
           node --check app/static/app.js
           node tests/test_offline.js
+          node --check app/static/collection-preferences.js
+          node tests/test_collection_preferences.js
           node --check app/static/clock.js
           node tests/test_clock.js
           node --check app/static/today.js

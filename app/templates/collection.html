@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% from '_item_card.html' import item_card %}
 {% block title %}{{ categories[category] }}{% endblock %}
+{% block collection_preferences %}
+  <script src="{{ url_for('static', filename='collection-preferences.js') }}" data-filter-install="{{ offline_namespace }}" data-filter-user="{{ user['id'] }}" data-filter-category="{{ category }}" data-clock-mode="{{ clock_mode }}" data-clock-zone="{{ effective_clock_zone }}" data-clock-month="{{ month if month_choice|default(month)=='current' else '' }}"></script>
+{% endblock %}
 {% block extra_head %}
   <noscript><link rel="stylesheet" href="{{ url_for('static', filename='filters-noscript.css') }}"></noscript>
 {% endblock %}
@@ -16,7 +19,7 @@
 <form method="get" action="{{ current_collection_url }}" class="filters panel filters-sidebar filter-drawer" id="filters" data-category="{{ category }}" data-user="{{ user['id'] }}" aria-label="Collection filters">
   <div class="filters-sidebar-header">
     <h2>Filters</h2>
-    <div class="filter-drawer-heading-actions"><a href="{{ url_for('collection',category=category,reset=1) }}" class="button subtle small">Clear</a><button type="button" id="filter-drawer-close" class="filter-drawer-close" aria-label="Close filters">✕</button></div>
+    <div class="filter-drawer-heading-actions"><a href="{{ reset_filters_url }}" class="button subtle small">Reset</a><button type="button" id="filter-drawer-close" class="filter-drawer-close" aria-label="Close filters">✕</button></div>
   </div>
 
   <details class="filter-block" open>
@@ -88,7 +91,7 @@
   {% else %}
   <div class="item-grid" data-collection-grid>{% for item in items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
   {% endif %}
-{% else %}<div class="empty panel"><div>🔎</div><h2>No matching items</h2><p class="muted">{% if overall_total == 0 %}No collection items are available. Check the application startup logs for catalog initialization errors.{% else %}Try adjusting the filters or selecting all months.{% endif %}</p><a class="button subtle" href="{{ url_for('data_page') if overall_total==0 else url_for('collection',category=category) }}">{{ 'View status' if overall_total==0 else 'Reset filters' }}</a></div>{% endif %}
+{% else %}<div class="empty panel"><div>🔎</div><h2>No matching items</h2><p class="muted">{% if overall_total == 0 %}No collection items are available. Check the application startup logs for catalog initialization errors.{% else %}Try adjusting the filters or selecting all months.{% endif %}</p><a class="button subtle" href="{{ url_for('data_page') if overall_total==0 else reset_filters_url }}">{{ 'View status' if overall_total==0 else 'Reset filters' }}</a></div>{% endif %}
 {% if category == 'diy' and diy_more_url %}
 <div class="diy-more" aria-label="Browse additional recipes">
   <p class="muted small-copy">Showing {{ diy_displayed }} of {{ total_filtered }} matching recipes. Your filters and sorting are kept as you browse.</p>

@@ -48,7 +48,9 @@ class TimezoneAndTemplateUnitTests(unittest.TestCase):
         self.assertIn('detect-timezone', settings)
         self.assertIn('daily_reset_mode', settings)
         script = (templates.parent/'static'/'app.js').read_text()
-        self.assertIn("params.delete('limit')", script)
+        preferences = (templates.parent/'static'/'collection-preferences.js').read_text()
+        self.assertIn('filterFields.has(key)', preferences)
+        self.assertIn('collection-preferences.js', page)
         self.assertIn('data-reset-mode="automatic"', script)
 
 
