@@ -31,6 +31,8 @@ jobs:
           node tests/test_offline.js
           node --check app/static/clock.js
           node tests/test_clock.js
+          node --check app/static/today.js
+          node tests/test_today.js
       - name: Verify bundled artwork integrity
         run: python scripts/verify_bundle.py
       - name: Run unit tests
@@ -88,6 +90,7 @@ jobs:
           with sqlite3.connect('/data/tracker.sqlite3') as db:
               uid = db.execute("INSERT INTO users(username,password_hash,display_name,is_admin) VALUES ('ciuser','unused','CI User',1)").lastrowid
               fish = db.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
+              expected_critters = db.execute("SELECT COUNT(*) FROM catalog_items WHERE category IN ('fish','bugs','deepsea')").fetchone()[0]
           with app.test_client() as client:
               with client.session_transaction() as sess:
                   sess['uid'] = uid
@@ -104,6 +107,10 @@ jobs:
               art = client.get('/collections/art?month=all')
               assert art.status_code == 200, ('art page', art.status_code)
               assert b'Paintings' in art.data and b'Sculptures' in art.data, 'Art groups missing'
+              today = client.get('/today')
+              assert today.status_code == 200 and b'Island Today' in today.data, ('Island Today', today.status_code)
+              today_data = client.get('/api/today?date=2026-12-05')
+              assert today_data.status_code == 200 and len(today_data.get_json()['critters']) == expected_critters, 'Island Today snapshot failed'
               event_calendar = client.get('/events?year=2026&status=all')
               assert event_calendar.status_code == 200, ('Event calendar', event_calendar.status_code)
               assert b'Fishing Tourney' in event_calendar.data and b'Nature Day' in event_calendar.data, 'Event calendar missing entries'

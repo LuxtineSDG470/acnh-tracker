@@ -18,6 +18,7 @@ CREATE TABLE IF NOT EXISTS users (
   theme TEXT NOT NULL DEFAULT 'light',
   timezone TEXT,
   daily_reset_mode TEXT NOT NULL DEFAULT 'automatic',
+  landing_page TEXT NOT NULL DEFAULT 'overview',
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 CREATE TABLE IF NOT EXISTS catalog_items (
@@ -76,6 +77,9 @@ def init_db(path: str) -> None:
             con.execute('ALTER TABLE users ADD COLUMN timezone TEXT')
         if 'daily_reset_mode' not in columns:
             con.execute("ALTER TABLE users ADD COLUMN daily_reset_mode TEXT NOT NULL DEFAULT 'automatic'")
+
+        if 'landing_page' not in columns:
+            con.execute("ALTER TABLE users ADD COLUMN landing_page TEXT NOT NULL DEFAULT 'overview'")
 
 
 def get_db() -> sqlite3.Connection:

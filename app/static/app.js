@@ -155,6 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
         markOnline();
         if (completed && results) await replaceCollectionResults(location.href);
       }
+      if (completed) document.dispatchEvent(new Event('acnh:progress-synced'));
     } finally { syncing = false; }
   }
   offlineRetry?.addEventListener('click', () => syncOfflineQueue());

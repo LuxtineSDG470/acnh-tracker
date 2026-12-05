@@ -5,7 +5,7 @@
   <div><span class="eyebrow">YOUR ISLAND, AT A GLANCE</span>
     <h1>Welcome back, {{ user['display_name'] }} <span aria-hidden="true">🌿</span></h1>
     <p>Track your finds, check today's tasks, and see how your collections grow.</p>
-    <div class="button-row"><a class="button primary" href="{{ url_for('collection',category='fish') }}">Explore collections</a><a class="button subtle" href="{{ url_for('checklist') }}">Daily checklist</a></div>
+    <div class="button-row"><a class="button primary" href="{{ url_for('island_today') }}">Island Today</a><a class="button subtle" href="{{ url_for('collection',category='fish') }}">Explore collections</a><a class="button subtle" href="{{ url_for('checklist') }}">Daily checklist</a></div>
   </div><div class="hero-illustration" aria-hidden="true"><div>✿</div><div>✦</div><div>❀</div></div>
 </section>
 <div class="summary-row">

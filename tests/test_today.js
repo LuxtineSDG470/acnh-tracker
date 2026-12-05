@@ -1,0 +1,15 @@
+const assert=require('node:assert/strict');
+const {normalize,rowsFor}=require('../app/static/today.js');
+assert.deepEqual(normalize({order:['catch','catch','bogus'],hidden:['season','bad'],open:[]}),{order:['catch','today','upcoming','shopping','season','leaving'],hidden:['season'],open:[]});
+const fish={name:'Fish',schedule:Array.from({length:12},(_,i)=>i===11?[[1260,1440],[0,240]]:[]),leaving:Array.from({length:12},(_,i)=>i===11)};
+const events=[{name:'Ornaments',start:'2026-12-15',end:'2027-01-06',group:'season'},{name:'New Year',start:'2027-01-01',end:'2027-01-01',group:'island'},{name:'Too far',start:'2027-01-08',end:'2027-01-08',group:'shopping'}];
+const model={events,critters:[fish]};
+assert.equal(rowsFor(model,'2026-12-31',1259).catch.length,0);
+assert.equal(rowsFor(model,'2026-12-31',1260).catch.length,1);
+assert.equal(rowsFor(model,'2026-12-31',240).catch.length,0);
+assert.equal(rowsFor(model,'2026-12-31',240).leaving.length,1);
+assert.deepEqual(rowsFor(model,'2026-12-31',240).upcoming.map(e=>e.name),['New Year']);
+assert.equal(rowsFor(model,'2027-01-01',0).today[0].name,'New Year');
+assert.equal(rowsFor(model,'2027-01-01',0).season[0].name,'Ornaments');
+assert.equal(rowsFor(model,'2027-01-01',0).leaving.length,0);
+console.log('Island Today browser logic passed');

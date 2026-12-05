@@ -23,6 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
+from .dashboard import SECTIONS, CRITTERS, event_windows, critter_entry, section_rows
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -248,6 +249,15 @@ def create_app(test_config=None):
     @app.get('/')
     @requires_login
     def index():
+        if g.user['landing_page'] == 'today':
+            return redirect(url_for('island_today'))
+        if g.user['landing_page'] == 'collection':
+            return redirect(url_for('collection', category='fish'))
+        return overview()
+
+    @app.get('/overview')
+    @requires_login
+    def overview():
         collection_stats = stats()
         # DIY recipes remain a separately tracked category but do not inflate
         # the Overview's primary collectible totals or completion percentage.
@@ -261,6 +271,52 @@ def create_app(test_config=None):
                                overview_owned=overview_owned,
                                overview_total=overview_total,
                                overview_percent=overview_percent)
+
+    def dashboard_model(day):
+        hemi = g.user['hemisphere']
+        windows = []
+        for event in event_windows(day, hemi):
+            start, end = event['start'], event['end']
+            anchor = 'event-' + event['key'] + ('' if event['key'] == 'nature' else '-' + start.isoformat())
+            # Link to the event's actual year even for windows spanning New Year.
+            link = url_for('events', year=start.year, status='all', group=event['group']) + '#' + anchor
+            windows.append(dict(name=event['title'], icon=event['icon'], group=event['group'],
+                                start=start.isoformat(), end=end.isoformat(), url=link,
+                                note=event['description'], hours=event['hours'],
+                                recipe_url=url_for('event_recipes', event_key=event['key']) if event['recipe'] else None))
+        critters = []
+        for row in get_db().execute('''SELECT c.category,c.name,c.metadata FROM catalog_items c
+                WHERE c.category IN ('fish','bugs','deepsea') AND NOT EXISTS
+                (SELECT 1 FROM owned_items o WHERE o.user_id=? AND o.category=c.category AND o.name=c.name)
+                ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):
+            item = critter_entry(row['category'], row['name'], json.loads(row['metadata']), hemi)
+            item.update(icon=ICONS[row['category']], note=CATEGORIES[row['category']],
+                        url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
+            critters.append(item)
+        return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi)
+
+    @app.get('/today')
+    @requires_login
+    def island_today():
+        now = datetime.now(ZoneInfo(user_timezone()))
+        model = dashboard_model(now.date())
+        return render_template('today.html', dashboard=model, sections=SECTIONS,
+                               rows=section_rows(model, now.date(), now.hour*60+now.minute),
+                               dashboard_day=now.date(), hemisphere=g.user['hemisphere'])
+
+    @app.get('/api/today')
+    @requires_login
+    def island_today_data():
+        day = local_today()
+        try:
+            requested = datetime.strptime(request.args.get('date', ''), '%Y-%m-%d').date()
+            if 2001 <= requested.year <= 2060:
+                day = requested
+        except ValueError:
+            pass
+        response = jsonify(dashboard_model(day))
+        response.headers['Cache-Control'] = 'no-store'
+        return response
 
     @app.get('/collections/<category>')
     @requires_login
@@ -599,6 +655,9 @@ def create_app(test_config=None):
             theme = request.form.get('theme')
             chosen_timezone = request.form.get('timezone', '').strip()
             reset_mode = request.form.get('daily_reset_mode', 'automatic')
+            landing_page = request.form.get('landing_page', g.user['landing_page'])
+            if landing_page not in ('overview','today','collection'):
+                abort(400)
             if hemi not in ('north','south') or theme not in ('light','dark') or reset_mode not in ('automatic','manual'):
                 abort(400)
             if chosen_timezone and not valid_timezone(chosen_timezone):
@@ -618,8 +677,8 @@ def create_app(test_config=None):
                         SELECT user_id,?,task_key FROM daily_tasks WHERE user_id=? AND day=?''',
                         (new_day, g.user['id'], current_day))
                 get_db().execute('''UPDATE users
-                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=? WHERE id=?''',
-                      (hemi, theme, chosen_timezone or None, reset_mode, g.user['id']))
+                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=?, landing_page=? WHERE id=?''',
+                      (hemi, theme, chosen_timezone or None, reset_mode, landing_page, g.user['id']))
             flash('Preferences saved.', 'success')
             return redirect(url_for('settings'))
         return render_template('settings.html', effective_timezone=user_timezone(),

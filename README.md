@@ -49,3 +49,7 @@ The `tests/` folder is **development/CI code**. It is needed in GitHub but is no
 See [REPAIR_NOTES.md](REPAIR_NOTES.md) for the reliability changes and verification status. This repair does **not** change the database schema.
 
 See [EVENT_CALENDAR.md](EVENT_CALENDAR.md) for the expanded island calendar, seasonal crafting pages, and shopping events.
+
+### Island Today
+
+Open **Island Today** from navigation for a compact, live island journal. It displays only nonempty sections, with three entries per preview. Expand a section or choose See more to explore; use Customize your dashboard to enable, hide, reorder, or reset sections. Layout and disclosure preferences are saved per account and installation on this browser. In Preferences, choose Island Today, Overview, or Collections as your opening page (saved per account). The original Overview remains the default for existing players. See [ISLAND_TODAY.md](ISLAND_TODAY.md).

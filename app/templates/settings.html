@@ -22,6 +22,13 @@
     <p class="muted small-copy">Leave blank to automatically follow this device, including daylight saving changes. Enter a time zone only to override it. If browser detection is unavailable, the server zone ({{ server_timezone }}) is used.</p>
   </div>
   <div class="setting-group"><strong>Active tracker clock</strong><p data-clock-readout>{{ clock_display }} · {{ effective_timezone }}</p><p class="muted small-copy" data-clock-source>{{ "Manual override" if clock_mode == "manual" else "Device time zone (server fallback until detected)" }}</p><p class="muted small-copy">Catch availability follows this clock. Daily checklist dates use the active time zone.</p></div>
+  <label>Opening page
+    <select name="landing_page">
+      <option value="overview" {{ 'selected' if user['landing_page']=='overview' }}>Overview (original)</option>
+      <option value="today" {{ 'selected' if user['landing_page']=='today' }}>Island Today</option>
+      <option value="collection" {{ 'selected' if user['landing_page']=='collection' }}>Collections</option>
+    </select>
+  </label>
   <label>Daily checklist reset
     <select name="daily_reset_mode">
       <option value="automatic" {{ 'selected' if user['daily_reset_mode']=='automatic' }}>Automatically each day at local midnight</option>

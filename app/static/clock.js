@@ -58,6 +58,7 @@
         const p = partsFor(date,zone);
         const minute = Number(p.hour)*60+Number(p.minute);
         updateEvents(`${p.year}-${p.month}-${p.day}`);
+        if (document.getElementById('island-today')) document.dispatchEvent(new CustomEvent('acnh:clock-tick', {detail:{day:`${p.year}-${p.month}-${p.day}`,month:Number(p.month),minute}}));
         // A device clock may cross midnight or differ from the host's clock.
         // Keep automatic month filtering aligned without changing explicit filters.
         try { if (zone === body.dataset.clockZone) {
