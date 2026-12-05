@@ -22,7 +22,7 @@ Image: `ghcr.io/luxtinesdg470/acnh-tracker:latest`
 
 The application's data directory is mounted separately as `/opt/acnh-tracker-data:/data`. **Never remove or replace it while updating the code.** The container prepares the bind mount at startup, then runs as UID 10001. A new install does not need manual `chown` on a normal local Docker filesystem.
 
-See [PORTAINER_SETUP.md](PORTAINER_SETUP.md) for setup and network details.
+The supplied `compose.portainer.yaml` requires the existing external `shared-net` Docker network. If you do not use that network, deploy with `compose.yaml` instead. For a local build, use `docker compose -f compose.local-build.yaml up -d --build`.
 
 ## Developer checks
 
@@ -30,6 +30,7 @@ See [PORTAINER_SETUP.md](PORTAINER_SETUP.md) for setup and network details.
 python -m unittest discover -s tests -v
 python scripts/verify_bundle.py
 node --check app/static/app.js
+node tests/test_offline.js
 ```
 
 The `tests/` folder is **development/CI code**. It is needed in GitHub but is not copied into the deployed Docker image. GitHub Actions runs those tests before publishing. `scripts/verify_bundle.py` checks all packaged artwork paths against catalog items. There is no dependency on the old tracker source or migration modules.
@@ -45,4 +46,4 @@ The `tests/` folder is **development/CI code**. It is needed in GitHub but is no
 
 ## Releases
 
-See [CHANGELOG.md](CHANGELOG.md) for history and [RELEASE_NOTES_v0.1.22.md](RELEASE_NOTES_v0.1.22.md) for the latest UI update. This release does **not** change the database schema.
+See [REPAIR_NOTES.md](REPAIR_NOTES.md) for the reliability changes and verification status. This repair does **not** change the database schema.

@@ -41,9 +41,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } catch (_) { return {}; }
   }
   function setStored(key, value) {
-    if (!key) return;
-    try { localStorage.setItem(key, JSON.stringify(value)); }
-    catch (_) { /* Browser storage may be disabled; server still works. */ }
+    if (!key) return false;
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+      return true;
+    } catch (_) { return false; }
   }
   function markOffline(message) {
     if (!offlineStatus) return;
@@ -95,10 +97,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!category || !name) return false;
     const queued = getStored(pendingKey);
     queued[queuedId(category, name)] = {category, name, owned};
-    setStored(pendingKey, queued);
+    if (!setStored(pendingKey, queued)) return false;
     changeCard(card, owned);
     saveCardSnapshot(card);
-    markOffline('Pi is unreachable. Your checkmark is saved in this browser and will sync when the connection returns.');
+    markOffline('Your checkmark is saved in this browser and is waiting to sync with the Pi.');
     return true;
   }
   function restoreCachedCheckmarks() {
@@ -129,7 +131,8 @@ document.addEventListener('DOMContentLoaded', () => {
         try {
           response = await fetch('/collection/set', {
             method:'POST', body:form, credentials:'same-origin',
-            headers:{'Accept':'application/json'}, signal:AbortSignal.timeout(10000)
+            headers:{'Accept':'application/json'},
+            signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(10000) : undefined
           });
         } catch (_) { break; }
         if (!response.ok) break;
@@ -142,8 +145,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const latest = getStored(pendingKey);
         if (latest[id] && latest[id].owned === entry.owned) {
           delete latest[id];
-          setStored(pendingKey, latest);
-          completed += 1;
+          if (setStored(pendingKey, latest)) completed += 1;
+          else break;
         }
       }
       const remaining = Object.keys(getStored(pendingKey)).length;
@@ -159,9 +162,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#clear-offline-cache')?.addEventListener('click', () => {
     if (!offlinePrefix) return;
     if (!window.confirm('Clear offline checkmarks and pending changes for this account on this browser? Unsynced changes will be lost.')) return;
-    for (const key of Object.keys(localStorage)) {
-      if (key.startsWith(offlinePrefix)) localStorage.removeItem(key);
-    }
+    if (syncing) { alert('A sync is in progress. Try again when it finishes.'); return; }
+    try {
+      for (const key of Object.keys(localStorage)) {
+        if (key.startsWith(offlinePrefix)) localStorage.removeItem(key);
+      }
+    } catch (_) { alert('Browser storage is unavailable. The cache could not be cleared.'); return; }
     markOnline();
     alert('Browser-local offline data cleared. Your saved Pi data has not been changed.');
   });
@@ -224,9 +230,8 @@ document.addEventListener('DOMContentLoaded', () => {
   const filterDrawerBackdrop = document.querySelector('#filter-drawer-backdrop');
   const filterDrawerClose = document.querySelector('#filter-drawer-close');
   if (filters && filterDrawerToggle && filterDrawerBackdrop) {
-    // Without JavaScript, the form stays visible in the page as a fallback.
-    // With JavaScript, it becomes an off-canvas drawer, closed by default.
-    document.body.classList.add('filter-drawer-ready');
+    // CSS hides the drawer from the first paint. Initialize its closed
+    // state and controls before making the trigger available.
     function setFilterDrawer(open, focusTrigger = false) {
       filters.classList.toggle('is-open', open);
       filterDrawerToggle.classList.toggle('is-open', open);
@@ -251,13 +256,14 @@ document.addEventListener('DOMContentLoaded', () => {
         setFilterDrawer(false, true);
       }
     });
+    document.body.classList.add('filter-drawer-ready');
   }
   let results = document.querySelector('#collection-results');
   let inFlight = null;
   let requestSerial = 0;
   let debounce = null;
   const preferencesKey = filters
-    ? `acnh-tracker:filters:${filters.dataset.user}:${filters.dataset.category}`
+    ? `acnh-tracker:filters:${offlineInstall}:${filters.dataset.user}:${filters.dataset.category}`
     : null;
 
   function savePreferences(url) {
@@ -404,6 +410,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!button || button.disabled) return;
     button.disabled = true;
     try {
+      const card = form.closest('.item-card');
+      const itemValue = form.querySelector('input[name="have"]');
+      // Never bypass a pending offline change for the same item. Doing so
+      // would let the older queued value overwrite a newer online checkmark.
+      if (card && itemValue && (syncing || getStored(pendingKey)[queuedId(card.dataset.itemCategory, card.dataset.itemName)])) {
+        if (!queueLocalChange(card, itemValue.value === '1')) {
+          alert('Browser storage is unavailable. The change was not saved.');
+          return;
+        }
+        if (!syncing) await syncOfflineQueue();
+        return;
+      }
       const response = await fetch(form.action, {
         method:'POST', body:new FormData(form),
         headers:{'Accept':'application/json'}, credentials:'same-origin',

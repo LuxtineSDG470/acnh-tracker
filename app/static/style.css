@@ -217,12 +217,16 @@ body[data-theme="dark"] .tag-leaving{background:#4c3b29;color:#f9d99f}
 @media(max-width:520px){.settings-form .timezone-field-row{grid-template-columns:1fr}.settings-form .timezone-field-row .button{width:100%}}
 
 
-/* v0.1.22 — a true left-edge, hidden-by-default filter drawer.
-   Without JS the filter form remains visible and functional in normal flow. */
+/* Collection filter drawer: hidden before JavaScript runs, so the first
+   paint and subsequent page loads never show the in-flow form. The collection
+   template supplies a separate stylesheet for browsers with scripting off. */
 .collection-layout{display:block;min-width:0}
 .collection-layout .collection-main{width:100%;min-width:0}
 .filter-drawer-toggle{display:none}
-.collection-layout .filter-drawer:not(.is-open){box-shadow:var(--shadow)}
+.collection-layout .filter-drawer{display:none}
+/* Keep each section at its natural height; the drawer itself scrolls. */
+.filter-drawer > *{flex:0 0 auto;min-width:0}
+.filter-drawer summary{overflow-wrap:anywhere}
 body.filter-drawer-ready{--filter-drawer-width:min(336px, calc(100vw - 48px))}
 body.filter-drawer-ready .filter-drawer{
   position:fixed;inset:0 auto 0 0;z-index:81;
@@ -230,12 +234,13 @@ body.filter-drawer-ready .filter-drawer{
   width:var(--filter-drawer-width);height:100vh;height:100dvh;
   max-height:100dvh;margin:0;border-radius:0 16px 16px 0;
   padding:18px 15px 24px;overflow-x:hidden;overflow-y:auto;
-  overscroll-behavior:contain;
+  overscroll-behavior:contain;scrollbar-gutter:stable;
+  visibility:hidden;pointer-events:none;
   transform:translateX(calc(-100% - 6px));
-  transition:transform .22s ease;
+  transition:transform .22s ease,visibility 0s linear .22s;
   box-shadow:12px 0 28px rgba(0,0,0,.17);
 }
-body.filter-drawer-ready .filter-drawer.is-open{transform:translateX(0)}
+body.filter-drawer-ready .filter-drawer.is-open{transform:translateX(0);visibility:visible;pointer-events:auto;transition-delay:0s}
 body.filter-drawer-ready .filter-drawer-toggle{
   position:fixed;z-index:82;top:clamp(105px, 24vh, 225px);left:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;

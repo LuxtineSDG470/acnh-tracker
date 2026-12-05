@@ -7,6 +7,7 @@
   {% if user %}<meta name="csrf-token" content="{{ csrf }}">{% endif %}
   <title>{% block title %}ACNH Tracker{% endblock %} · Island Notebook</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  {% block extra_head %}{% endblock %}
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body data-theme="{{ user['theme'] if user else 'light' }}" data-user="{{ user['id'] if user else '' }}" data-install="{{ offline_namespace }}">

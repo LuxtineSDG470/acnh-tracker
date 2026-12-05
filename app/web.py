@@ -27,7 +27,7 @@ from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
 from .display import (display_metadata, calendar_badges, currently_catchable)
 from .downloads import timestamped_filename
-from .restore import inspect_complete_backup, restore_complete_backup as apply_complete_backup
+from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
 
 TASKS = [
@@ -62,7 +62,7 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get('SECRET_KEY') or secret_path.read_text().strip(),
         DATABASE=str(data_dir / 'tracker.sqlite3'),
         DATA_DIR=str(data_dir),
-        MAX_CONTENT_LENGTH=80_000_000,
+        MAX_CONTENT_LENGTH=MAX_ARCHIVE_BYTES + 1_000_000,
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE='Lax',
         SESSION_COOKIE_SECURE=os.environ.get('SECURE_COOKIES', '0') == '1',
@@ -127,6 +127,15 @@ def create_app(test_config=None):
                 'csrf': session.get('csrf'), 'current_year':local_today().year,
                 'offline_namespace':app.config['OFFLINE_NAMESPACE']}
 
+    def backup_due(marker):
+        try:
+            return time.time() - marker.stat().st_mtime > 86400
+        except FileNotFoundError:
+            return True
+        except OSError:
+            app.logger.exception('Could not inspect automatic backup marker')
+            return False
+
     @app.before_request
     def load_identity():
         if _restore_lock.locked() and request.endpoint != 'restore_full_backup':
@@ -145,13 +154,13 @@ def create_app(test_config=None):
         # No scheduler required: a regular Docker health-check request triggers
         # a single rolling daily online backup, including WAL state.
         marker = Path(app.config['DATA_DIR']) / '.last-backup'
-        if time.time() - marker.stat().st_mtime > 86400 if marker.exists() else True:
+        if backup_due(marker):
             if _lock.acquire(blocking=False):
                 try:
-                    if not marker.exists() or time.time() - marker.stat().st_mtime > 86400:
+                    if backup_due(marker):
                         make_backup(app.config['DATABASE'], str(Path(app.config['DATA_DIR']) / 'backups' / 'tracker.sqlite3'))
                         marker.touch()
-                except OSError:
+                except (OSError, sqlite3.Error):
                     app.logger.exception('Automatic database backup failed')
                 finally:
                     _lock.release()
@@ -168,7 +177,7 @@ def create_app(test_config=None):
 
     @app.errorhandler(413)
     def too_large(e):
-        return render_template('notice.html', title='File too large', message='Upload a file smaller than 20 MB.'), 413
+        return render_template('notice.html', title='File too large', message='Complete backups may be up to 80 MB; progress files may be up to 1 MB.'), 413
 
     @app.route('/health')
     def health():
@@ -188,9 +197,15 @@ def create_app(test_config=None):
                 flash('Use a password between 12 and 256 characters.', 'error')
             else:
                 try:
-                    with get_db():
-                        get_db().execute('''INSERT INTO users(username,password_hash,display_name,is_admin)
-                              VALUES(?,?,?,?)''', (name, generate_password_hash(password), name, int(first)))
+                    password_hash = generate_password_hash(password)
+                    with get_db() as db:
+                        # Serialize the first-account decision with the insert.
+                        db.execute('BEGIN IMMEDIATE')
+                        first = db.execute('SELECT COUNT(*) FROM users').fetchone()[0] == 0
+                        if not first and not app.config['ALLOW_REGISTRATION']:
+                            abort(403)
+                        db.execute('''INSERT INTO users(username,password_hash,display_name,is_admin)
+                              VALUES(?,?,?,?)''', (name, password_hash, name, int(first)))
                     flash('Account created. Sign in to begin.', 'success')
                     return redirect(url_for('login'))
                 except Exception as exc:
@@ -316,9 +331,10 @@ def create_app(test_config=None):
         # DIY has hundreds of recipes. Keep filters server-side and show the
         # first 60, with progressive 'Show more' and optional 'Show all'.
         # This avoids page hopping and still works when JavaScript is disabled.
-        page_params = request.args.to_dict(flat=False)
-        for key in ('page', 'limit', 'view'):
-            page_params.pop(key, None)
+        # Only propagate actual filter parameters; arbitrary query keys can
+        # collide with url_for's category or reserved keyword arguments.
+        filter_keys = ('q', 'month', 'status', 'season', 'sort', 'hemisphere', *facet_fields)
+        page_params = {key: request.args.getlist(key) for key in filter_keys if key in request.args}
         page = last_page = 1
         prev_page_url = next_page_url = None
         diy_more_url = diy_all_url = None
@@ -591,6 +607,8 @@ def create_app(test_config=None):
             return redirect(url_for('data_page'))
         try:
             doc = json.loads(raw)
+            if not isinstance(doc, dict):
+                raise ValueError('Expected a JSON object')
             collections = doc.get('collections')
             if not isinstance(collections,dict): raise ValueError('Expected collections object')
             valid = {}
@@ -625,7 +643,7 @@ def create_app(test_config=None):
         if not file or not file.filename or not file.filename.lower().endswith('.zip'):
             flash('Select an ACNH Tracker complete-backup ZIP.', 'error')
             return redirect(url_for('data_page'))
-        payload = file.read(80_000_001)
+        payload = file.read(MAX_ARCHIVE_BYTES + 1)
         mode = request.form.get('mode', 'preview')
         if mode not in ('preview', 'restore'):
             abort(400)

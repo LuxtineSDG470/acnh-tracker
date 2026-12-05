@@ -1,6 +1,9 @@
 {% extends 'base.html' %}
 {% from '_item_card.html' import item_card %}
 {% block title %}{{ categories[category] }}{% endblock %}
+{% block extra_head %}
+  <noscript><link rel="stylesheet" href="{{ url_for('static', filename='filters-noscript.css') }}"></noscript>
+{% endblock %}
 {% block content %}
 <div class="page-title"><div><span class="eyebrow">COLLECTIONS / {{ categories[category]|upper }}</span><h1>{{ icons[category] }} {{ categories[category] }}</h1><p class="muted" id="collection-progress" data-owned="{{ total_owned }}" data-total="{{ overall_total }}">{{ total_owned }} / {{ overall_total }} collected · {{ 'Northern' if hemisphere=='north' else 'Southern' }} Hemisphere</p></div></div>
 <div class="category-tabs" aria-label="Collection categories">{% for key,label in categories.items() %}<a class="{{ 'active' if key == category else '' }}" href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ label }}</a>{% endfor %}</div>
