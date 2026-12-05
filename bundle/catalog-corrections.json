@@ -1,0 +1,1415 @@
+{
+  "version": 1,
+  "patches": [
+    {
+      "category": "fish",
+      "name": "Anchovy",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Angelfish",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Arapaima",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Arowana",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Barred knifejaw",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Barreleye",
+      "metadata": {
+        "catches": 100
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Betta",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Bitterling",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Black bass",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Blowfish",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Blue marlin",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Bluegill",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Butterfly fish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Carp",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Catfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Char",
+      "metadata": {
+        "catches": 20,
+        "time_by_month": {
+          "north": {
+            "9": "All day",
+            "10": "All day",
+            "11": "All day"
+          },
+          "south": {
+            "3": "All day",
+            "4": "All day",
+            "5": "All day"
+          }
+        }
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Cherry salmon",
+      "metadata": {
+        "catches": 0,
+        "time_by_month": {
+          "north": {
+            "9": "All day",
+            "10": "All day",
+            "11": "All day"
+          },
+          "south": {
+            "3": "All day",
+            "4": "All day",
+            "5": "All day"
+          }
+        }
+      },
+      "price_from": 800,
+      "price_to": 1000
+    },
+    {
+      "category": "fish",
+      "name": "Clown fish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Coelacanth",
+      "metadata": {
+        "catches": 100,
+        "weather": "Rain only (home island)"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Crawfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Crucian carp",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Dab",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Dace",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Dorado",
+      "metadata": {
+        "catches": 100
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Football fish",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Freshwater goby",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Frog",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Gar",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Giant snakehead",
+      "metadata": {
+        "catches": 50,
+        "size": "4"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Giant trevally",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Golden trout",
+      "metadata": {
+        "catches": 100
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Goldfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Great white shark",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Guppy",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Hammerhead shark",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Horse mackerel",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Killifish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "King salmon",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Koi",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Loach",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Mahi-mahi",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Mitten crab",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Moray eel",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Napoleonfish",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Neon tetra",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Nibble fish",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Oarfish",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ocean sunfish",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Olive flounder",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Pale chub",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Pike",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Piranha",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Pond smelt",
+      "metadata": {
+        "catches": 0
+      },
+      "price_from": 500,
+      "price_to": 400
+    },
+    {
+      "category": "fish",
+      "name": "Pop-eyed goldfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Puffer fish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Rainbowfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ranchu goldfish",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ray",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Red snapper",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Ribbon eel",
+      "metadata": {
+        "catches": 0,
+        "months": {
+          "north": "000001111100",
+          "south": "111100000001"
+        }
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Saddled bichir",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Salmon",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Saw shark",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sea bass",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sea butterfly",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sea horse",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Snapping Turtle",
+      "metadata": {
+        "catches": 0,
+        "size": "4"
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Soft-shelled turtle",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Squid",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Stringfish",
+      "metadata": {
+        "catches": 100
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sturgeon",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Suckerfish",
+      "metadata": {
+        "catches": 20
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Surgeonfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Sweetfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Tadpole",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Tilapia",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Tuna",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Whale shark",
+      "metadata": {
+        "catches": 50
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Yellow perch",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "fish",
+      "name": "Zebra turkeyfish",
+      "metadata": {
+        "catches": 0
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Agrias butterfly",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Ant",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "Near spoiled turnips, candy or lollipops"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Atlas moth",
+      "metadata": {
+        "catches": 20,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Bagworm",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Banded dragonfly",
+      "metadata": {
+        "catches": 50,
+        "weather": "No rain",
+        "location": "Flying near water"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Bell cricket",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Blue weevil beetle",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Brown cicada",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Centipede",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Cicada shell",
+      "metadata": {
+        "catches": 50,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Citrus long-horned beetle",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Common bluebottle",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Common butterfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Cricket",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Cyclommatus stag",
+      "metadata": {
+        "catches": 100,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Damselfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Flying near water"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Darner dragonfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Flying near water"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Diving beetle",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "On rivers and ponds"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Drone beetle",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Dung beetle",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "Pushing snowballs (snow cover required)"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Earth-boring dung beetle",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Emperor butterfly",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Evening cicada",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Firefly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Flying near water"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Flea",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "On villagers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Fly",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "Near trash or spoiled turnips"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giant cicada",
+      "metadata": {
+        "catches": 20,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giant stag",
+      "metadata": {
+        "catches": 50,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giant water bug",
+      "metadata": {
+        "catches": 50,
+        "weather": "Any weather",
+        "location": "On rivers and ponds"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Giraffe stag",
+      "metadata": {
+        "catches": 100,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Golden stag",
+      "metadata": {
+        "catches": 100,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Goliath beetle",
+      "metadata": {
+        "catches": 100,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Grasshopper",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Great purple emperor",
+      "metadata": {
+        "catches": 50,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Hermit crab",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "Disguised on shoreline"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Honeybee",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned atlas",
+      "metadata": {
+        "catches": 100,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned dynastid",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned elephant",
+      "metadata": {
+        "catches": 100,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Horned hercules",
+      "metadata": {
+        "catches": 100,
+        "weather": "Any weather",
+        "location": "On palm trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Jewel beetle",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Ladybug",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Long locust",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Madagascan sunset moth",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Man-faced stink bug",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Mantis",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Migratory locust",
+      "metadata": {
+        "catches": 20,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Miyama stag",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Mole cricket",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Monarch butterfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Mosquito",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Moth",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Near lights"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Orchid mantis",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain",
+        "location": "On white flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Paper kite butterfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Peacock butterfly",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain",
+        "location": "Near blue, purple or black flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Pill bug",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Pondskater",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "On rivers and ponds"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Queen Alexandra's birdwing",
+      "metadata": {
+        "catches": 50,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rainbow stag",
+      "metadata": {
+        "catches": 50,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rajah Brooke's birdwing",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain",
+        "location": "Flying near flowers"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Red dragonfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain",
+        "location": "Flying near water"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rice grasshopper",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Robust cicada",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Rosalia batesi beetle",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Saw stag",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Scarab beetle",
+      "metadata": {
+        "catches": 50,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Scorpion",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Snail",
+      "metadata": {
+        "catches": 0,
+        "weather": "Rain only",
+        "location": "On rocks or bushes in rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Spider",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Stinkbug",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Tarantula",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Tiger beetle",
+      "metadata": {
+        "catches": 20,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Tiger butterfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Violin beetle",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Walker cicada",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Walking leaf",
+      "metadata": {
+        "catches": 20,
+        "weather": "Any weather",
+        "location": "Disguised as a leaf under trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Walking stick",
+      "metadata": {
+        "catches": 20,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Wasp",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather",
+        "location": "Shake non-fruit hardwood or cedar trees"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Wharf roach",
+      "metadata": {
+        "catches": 0,
+        "weather": "Any weather"
+      }
+    },
+    {
+      "category": "bugs",
+      "name": "Yellow butterfly",
+      "metadata": {
+        "catches": 0,
+        "weather": "No rain"
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Golden axe",
+      "metadata": {
+        "sources": [
+          "Break 100 axes"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Golden rod",
+      "metadata": {
+        "sources": [
+          "Complete the fish Critterpedia"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Golden net",
+      "metadata": {
+        "sources": [
+          "Complete the bug Critterpedia"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Golden watering can",
+      "metadata": {
+        "sources": [
+          "Achieve a five-star island rating (Isabelle)"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Golden slingshot",
+      "metadata": {
+        "sources": [
+          "Shoot down 300 balloons, then shoot down the golden balloon"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Festive tree",
+      "metadata": {
+        "materials": [
+          {
+            "name": "Red ornament",
+            "quantity": 3
+          },
+          {
+            "name": "Blue ornament",
+            "quantity": 3
+          },
+          {
+            "name": "Gold ornament",
+            "quantity": 2
+          },
+          {
+            "name": "Wood",
+            "quantity": 5
+          }
+        ],
+        "sources": [
+          "Balloons (festive season)",
+          "Villagers (festive season)"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Ski-slope flooring",
+      "metadata": {
+        "materials": [
+          {
+            "name": "Snowflake",
+            "quantity": 8
+          }
+        ],
+        "sources": [
+          "Balloons (winter)",
+          "Message bottle (boat tours)"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Ski-slope wall",
+      "metadata": {
+        "materials": [
+          {
+            "name": "Snowflake",
+            "quantity": 8
+          }
+        ],
+        "sources": [
+          "Balloons (winter)"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Snowflake wall",
+      "metadata": {
+        "materials": [
+          {
+            "name": "Snowflake",
+            "quantity": 12
+          }
+        ],
+        "sources": [
+          "Balloons (winter)"
+        ]
+      }
+    },
+    {
+      "category": "diy",
+      "name": "Starry-sky wall",
+      "metadata": {
+        "materials": [
+          {
+            "name": "Star fragment",
+            "quantity": 5
+          },
+          {
+            "name": "Large star fragment",
+            "quantity": 1
+          }
+        ],
+        "sources": [
+          "Celeste",
+          "Message bottle (boat tours)"
+        ]
+      }
+    }
+  ]
+}

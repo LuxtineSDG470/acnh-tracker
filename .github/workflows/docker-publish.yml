@@ -29,6 +29,8 @@ jobs:
         run: |
           node --check app/static/app.js
           node tests/test_offline.js
+          node --check app/static/clock.js
+          node tests/test_clock.js
       - name: Verify bundled artwork integrity
         run: python scripts/verify_bundle.py
       - name: Run unit tests

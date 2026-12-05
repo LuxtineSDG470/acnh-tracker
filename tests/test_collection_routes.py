@@ -80,7 +80,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         response = self.client.get('/collections/fish?month=5')
         self.assertEqual(response.status_code, 200, response.data[:500])
         self.assertIn(b'Available in May', response.data)
-        self.assertIn(b'Always Available', response.data)
+        self.assertIn(b'Available year-round', response.data)
         self.assertIn(b'New', response.data)
         self.assertNotIn(b'Available in November', response.data)
 

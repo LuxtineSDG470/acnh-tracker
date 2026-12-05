@@ -74,7 +74,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
         response = self.client.get('/collections/fish?month=5')
         self.assertEqual(response.status_code,200)
         self.assertIn(b'Available in May', response.data)
-        self.assertIn(b'Always Available', response.data)
+        self.assertIn(b'Available year-round', response.data)
         self.assertNotIn(b' on this page', response.data)
         self.assertNotIn(b'Page 1 of 2', response.data)
 

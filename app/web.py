@@ -25,10 +25,11 @@ from .catalog import CATEGORIES
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
-from .display import (display_metadata, calendar_badges, currently_catchable)
+from .display import (display_metadata, calendar_badges, currently_catchable, catch_schedule)
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
+from urllib.parse import unquote
 
 TASKS = [
     ('moneyTree', 'Money tree', '🌱'), ('moneyRock', 'Money rock', '🪨'),
@@ -78,11 +79,15 @@ def create_app(test_config=None):
     app.logger.info('Bundled collection initialization: %s', seed_result)
     app.teardown_appcontext(close_db)
 
+    def device_timezone():
+        zone = unquote(request.cookies.get('acnh_device_timezone', ''))
+        return zone if valid_timezone(zone) else None
+
     def user_timezone():
         """Use an account's validated timezone, or the Docker TZ by default."""
         user = getattr(g, 'user', None)
         configured = user['timezone'] if user is not None else None
-        return configured if valid_timezone(configured) else app.config['TIMEZONE']
+        return configured if valid_timezone(configured) else (device_timezone() or app.config['TIMEZONE'])
 
     def local_today():
         return local_date(user_timezone())
@@ -125,7 +130,11 @@ def create_app(test_config=None):
     def context():
         return {'categories':CATEGORIES, 'icons':ICONS, 'user':getattr(g,'user',None),
                 'csrf': session.get('csrf'), 'current_year':local_today().year,
-                'offline_namespace':app.config['OFFLINE_NAMESPACE']}
+                'offline_namespace':app.config['OFFLINE_NAMESPACE'],
+                'effective_clock_zone':user_timezone(),
+                'clock_mode': 'manual' if getattr(g, 'user', None) is not None and valid_timezone(g.user['timezone']) else 'device',
+                'detected_device_zone':device_timezone() or '',
+                'clock_display':datetime.now(ZoneInfo(user_timezone())).strftime('%Y-%m-%d %I:%M:%S %p %Z (UTC%z)')}
 
     def backup_due(marker):
         try:
@@ -277,21 +286,31 @@ def create_app(test_config=None):
         selected = {key: [v for v in dict.fromkeys(values) if v in facets[key]]
                     for key,values in selected.items()}
         q = request.args.get('q', '').strip().casefold()[:100]
-        month = request.args.get('month', str(local_today().month) if category in ('fish','bugs','deepsea') else 'all')
+        this_moment = datetime.now(ZoneInfo(user_timezone()))
+        month_choice = request.args.get('month', 'current' if category in ('fish','bugs','deepsea') else 'all')
+        clock_month = unquote(request.cookies.get('acnh_clock_month', '')).rsplit('|', 1)
+        automatic_month = str(this_moment.month)
+        if len(clock_month) == 2 and clock_month[0] == user_timezone() and clock_month[1] in [str(x) for x in range(1,13)]:
+            automatic_month = clock_month[1]
+        month = automatic_month if month_choice == 'current' else month_choice
         if month not in [str(x) for x in range(1,13)] + ['all']:
-            month = 'all'
+            month = month_choice = 'all'
         status = request.args.get('status', 'all')
         season = request.args.get('season','all')
         order = request.args.get('sort', 'catalog')
         hemi = request.args.get('hemisphere', g.user['hemisphere'])
         if hemi not in ('north','south'):
             hemi = g.user['hemisphere']
-        this_moment = datetime.now(ZoneInfo(user_timezone()))
         selected_month = int(month) if month != 'all' else this_moment.month
         # Separate current real-time availability from the selected calendar month.
         for item in items:
             item['badges'] = (calendar_badges(item['meta'], hemi, selected_month)
                 if month != 'all' else {'year_round': False, 'new': False, 'leaving': False})
+            if category in ('fish','bugs','deepsea'):
+                item['catch_schedule'] = catch_schedule(item['meta'], hemi)
+                override = item['meta'].get('time_by_month', {}).get(hemi, {})
+                if override:
+                    item['meta']['seasonal_hours_note'] = 'All day: ' + ', '.join(calendar.month_abbr[int(m)] for m in override)
             item['available_now'] = (category in ('fish','bugs','deepsea')
                 and currently_catchable(item['meta'], hemi, this_moment))
         def include(item):
@@ -368,7 +387,7 @@ def create_app(test_config=None):
             current_collection_url=url_for('collection', category=category),
             available_now_items=seasonal_items, always_available_items=year_round_items,
             paintings=paintings, sculptures=sculptures, current_month_name=selected_month_name,
-            facets=facets, q=request.args.get('q','')[:100], month=month, status=status,
+            facets=facets, q=request.args.get('q','')[:100], month=month, month_choice=month_choice, status=status,
             selected=selected, season=season, sort=order, page=page,
             prev_page_url=prev_page_url, next_page_url=next_page_url,
             last_page=last_page, total_filtered=total_filtered,
@@ -560,7 +579,7 @@ def create_app(test_config=None):
             if reset_mode == 'manual':
                 new_day = 'manual'
             else:
-                new_day = local_date(chosen_timezone or app.config['TIMEZONE']).isoformat()
+                new_day = local_date(chosen_timezone or device_timezone() or app.config['TIMEZONE']).isoformat()
             with get_db():
                 if new_day != current_day and reset_mode != old_mode:
                     get_db().execute('''INSERT OR IGNORE INTO daily_tasks(user_id,day,task_key)

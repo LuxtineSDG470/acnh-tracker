@@ -55,32 +55,38 @@ def _clock(hour: str, meridiem: str) -> int | None:
     return (n % 12) + (12 if meridiem.upper() == 'PM' else 0)
 
 
-def currently_catchable(metadata: dict[str, Any], hemisphere: str, now: datetime) -> bool:
-    """Whether a critter is seasonally available and active at this instant.
-
-    Handles both dash styles, multiple daily time windows, and overnight spans.
-    Unknown/malformed time text is not advertised as available now.
-    """
-    months = available_months(metadata, hemisphere)
-    if not months or months[now.month - 1] != '1':
-        return False
-    raw = metadata.get('time')
+def daily_windows(raw: Any) -> list[list[int]]:
+    """Parse an item's daily catch hours into half-open minute intervals."""
     if not isinstance(raw, str):
-        return False
+        return []
     if raw.strip().casefold() == 'all day':
-        return True
-    current_minute = now.hour * 60 + now.minute
+        return [[0, 1440]]
+    result = []
     for start_hour, start_meridiem, end_hour, end_meridiem in TIME_SPAN.findall(raw):
         start = _clock(start_hour, start_meridiem)
         end = _clock(end_hour, end_meridiem)
-        if start is None or end is None:
+        if start is None or end is None or start == end:
             continue
         begin, stop = start * 60, end * 60
-        if begin == stop or (begin < stop and begin <= current_minute < stop):
-            return True
-        if begin > stop and (current_minute >= begin or current_minute < stop):
-            return True
-    return False
+        if begin < stop:
+            result.append([begin, stop])
+        else:
+            result.extend([[begin, 1440], [0, stop]])
+    return result
+
+
+def catch_schedule(metadata: dict[str, Any], hemisphere: str) -> list[list[list[int]]]:
+    """Twelve month-specific daily schedules shared by server and browser."""
+    months = available_months(metadata, hemisphere)
+    overrides = metadata.get('time_by_month', {}).get(hemisphere, {})
+    return [daily_windows(overrides.get(str(i + 1), metadata.get('time')))
+            if months and months[i] == '1' else [] for i in range(12)]
+
+
+def currently_catchable(metadata: dict[str, Any], hemisphere: str, now: datetime) -> bool:
+    """Season and hours only; actual island weather/unlocks are not observed."""
+    minute = now.hour * 60 + now.minute
+    return any(start <= minute < end for start, end in catch_schedule(metadata, hemisphere)[now.month-1])
 
 
 def display_metadata(category: str, original: dict[str, Any]) -> dict[str, Any]:

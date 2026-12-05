@@ -15,12 +15,13 @@
   <div class="setting-group">
     <label for="timezone-field">Your time zone (IANA name)</label>
     <div class="timezone-field-row">
-      <input id="timezone-field" name="timezone" list="timezone-suggestions" value="{{ user['timezone'] or '' }}" placeholder="Use server time zone" maxlength="100" autocomplete="off">
-      <button type="button" id="detect-timezone" class="button subtle small">Use device zone</button>
+      <input id="timezone-field" name="timezone" list="timezone-suggestions" value="{{ user['timezone'] or '' }}" placeholder="Automatic — follow this device" maxlength="100" autocomplete="off">
+      <button type="button" id="detect-timezone" class="button subtle small">Follow device automatically</button>
     </div>
     <datalist id="timezone-suggestions"><option value="America/Chicago"><option value="America/New_York"><option value="America/Denver"><option value="America/Los_Angeles"><option value="America/Phoenix"><option value="America/Anchorage"><option value="Pacific/Honolulu"><option value="America/Toronto"><option value="America/Mexico_City"><option value="Europe/London"><option value="Europe/Paris"><option value="Asia/Tokyo"><option value="Australia/Sydney"><option value="Pacific/Auckland"><option value="UTC"></datalist>
-    <p class="muted small-copy">Current: <strong>{{ effective_timezone }}</strong>. Leave blank to follow the Docker server's time zone ({{ server_timezone }}). Seasonal availability and automatic daily resets use this setting.</p>
+    <p class="muted small-copy">Leave blank to automatically follow this device, including daylight saving changes. Enter a time zone only to override it. If browser detection is unavailable, the server zone ({{ server_timezone }}) is used.</p>
   </div>
+  <div class="setting-group"><strong>Active tracker clock</strong><p data-clock-readout>{{ clock_display }} · {{ effective_timezone }}</p><p class="muted small-copy" data-clock-source>{{ "Manual override" if clock_mode == "manual" else "Device time zone (server fallback until detected)" }}</p><p class="muted small-copy">Catch availability follows this clock. Daily checklist dates use the active time zone.</p></div>
   <label>Daily checklist reset
     <select name="daily_reset_mode">
       <option value="automatic" {{ 'selected' if user['daily_reset_mode']=='automatic' }}>Automatically each day at local midnight</option>

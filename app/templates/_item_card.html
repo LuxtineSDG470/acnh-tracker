@@ -18,7 +18,7 @@
   <h3>{{ item.name }}</h3>
   {% set badges = item.get('badges', {}) %}
   <div class="availability-tags" aria-label="Availability status">
-      {% if item.get('available_now') %}<span class="availability-tag tag-now" title="Available to catch at this time in your hemisphere">🟢 Available now</span>{% endif %}
+      {% if category in ['fish','bugs','deepsea'] %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}
       {% if badges.get('new') %}<span class="availability-tag tag-new" title="Season starts in selected month">✨ New</span>{% endif %}
       {% if badges.get('leaving') %}<span class="availability-tag tag-leaving" title="Season ends after selected month">🍂 Leaving</span>{% endif %}
   </div>
@@ -29,7 +29,7 @@
     {% elif category == 'bugs' %}
       {% set keys = [('location','Where','📍'),('time','Hours','🕒'),('rarity','Rarity','⭐')] %}
     {% elif category == 'deepsea' %}
-      {% set keys = [('size','Shadow','📏'),('movement','Movement','💨'),('time','Hours','🕒'),('rarity','Rarity','⭐'),('catches','Catches','🎣')] %}
+      {% set keys = [('size','Shadow','📏'),('movement','Movement','💨'),('time','Hours','🕒'),('rarity','Rarity','⭐'),('catches','Unlock catches','🎣')] %}
     {% elif category == 'fossil' %}
       {% set keys = [('type','Type','🦴')] %}
     {% elif category == 'art' %}
@@ -48,6 +48,12 @@
     {% endif %}
   </div>
   <div class="item-extras">
+  {% if category in ['fish','bugs','deepsea'] %}
+    {% if category != 'deepsea' and item.meta.get('catches') is not none %}<div class="item-sources">🎣 Unlock: {{ item.meta.catches }} total {{ 'fish' if category == 'fish' else 'bugs' }} caught</div>{% endif %}
+    {% if item.meta.get('weather') and item.meta.weather != 'Any weather' %}<div class="item-sources">🌦️ {{ item.meta.weather }}</div>{% endif %}
+    {% if item.meta.get('seasonal_hours_note') %}<div class="item-sources">🕒 {{ item.meta.seasonal_hours_note }} (other active months: {{ item.meta.time }})</div>{% endif %}
+    {% if item.name == 'Dung beetle' %}<div class="item-sources">❄️ Snowballs required; not available during online visits.</div>{% endif %}
+  {% endif %}
   {% if category == 'art' and item.meta.get('forgery') and item.meta.get('clues') %}
     <div class="art-forgery-warning" role="note"><span aria-hidden="true">⚠️</span><span>{% for clue in item.meta.clues|unique %}{{ clue }}{% if not loop.last %} {% endif %}{% endfor %}</span></div>
   {% endif %}

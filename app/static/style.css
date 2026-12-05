@@ -269,3 +269,5 @@ body.filter-drawer-open{overflow:hidden}
 
 /* If scripting is disabled, the normal in-page filter form stays usable. */
 body:not(.filter-drawer-ready) .filter-drawer-close{display:none}
+
+.tag-now[hidden]{display:none!important}

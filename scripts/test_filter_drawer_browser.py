@@ -18,7 +18,7 @@ ENV.globals.update(url_for=lambda endpoint, **kw: (
     get_flashed_messages=lambda **kw: [])
 HTML = ENV.get_template('collection.html').render(
     user={'id': 1, 'theme': 'light', 'display_name': 'Tester'}, csrf='token',
-    offline_namespace='test', category='fish', categories={'fish': 'Fish'},
+    offline_namespace='test', clock_mode='device', effective_clock_zone='America/Chicago', detected_device_zone='America/Chicago', clock_display='Example clock', category='fish', categories={'fish': 'Fish'},
     icons={'fish': 'Fish'}, total_owned=0, overall_total=80, hemisphere='north',
     current_collection_url='/collection', q='', status='all', sort='name',
     month='all', season='all', months=[], total_filtered=0, show_missing_url='/collection',
@@ -31,6 +31,7 @@ HTML = (HTML.decode()
                  '<style>' + (STATIC / 'style.css').read_text() + '</style>')
         .replace('<link rel="stylesheet" href="/static/filters-noscript.css">',
                  '<style>' + (STATIC / 'filters-noscript.css').read_text() + '</style>')
+        .replace('<script src="/static/clock.js" defer></script>', '')
         .replace('<script src="/static/app.js" defer></script>', ''))
 
 

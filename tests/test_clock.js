@@ -1,0 +1,12 @@
+const assert = require('node:assert/strict');
+const {partsFor,eligible} = require('../app/static/clock.js');
+const winter=partsFor(new Date('2026-12-05T17:00:00Z'),'America/Chicago');
+const summer=partsFor(new Date('2026-07-05T17:00:00Z'),'America/Chicago');
+assert.equal(winter.hour,'11'); assert.equal(summer.hour,'12');
+const month=partsFor(new Date('2026-12-01T02:00:00Z'),'America/Chicago');
+assert.equal(month.month,'11'); assert.equal(month.day,'30');
+const schedule=Array.from({length:12},()=>[]);schedule[11]=[[0,240],[1260,1440]];
+assert.equal(eligible(schedule,12,0),true);assert.equal(eligible(schedule,12,240),false);
+assert.equal(eligible(schedule,12,1259),false);assert.equal(eligible(schedule,12,1260),true);
+assert.equal(eligible(schedule,11,1260),false);
+console.log('Device clock and catch schedule regression checks passed');

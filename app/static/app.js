@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelector('#detect-timezone')?.addEventListener('click', () => {
     const field = document.querySelector('#timezone-field');
     const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
-    if (field && zone) field.value = zone;
+    if (field && zone) { field.value = ''; field.focus(); }
     else alert('Your browser did not provide a time zone. Enter an IANA zone manually.');
   });
 
@@ -318,6 +318,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (currentRequest !== requestSerial) return false;
       results.replaceWith(nextResults);
       results = nextResults;
+      document.dispatchEvent(new Event('acnh:collection-updated'));
       cacheVisibleCards();
       applyOfflineQueueToCards();
       if (!Object.keys(getStored(pendingKey)).length) markOnline();

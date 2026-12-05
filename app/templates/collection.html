@@ -6,6 +6,7 @@
 {% endblock %}
 {% block content %}
 <div class="page-title"><div><span class="eyebrow">COLLECTIONS / {{ categories[category]|upper }}</span><h1>{{ icons[category] }} {{ categories[category] }}</h1><p class="muted" id="collection-progress" data-owned="{{ total_owned }}" data-total="{{ overall_total }}">{{ total_owned }} / {{ overall_total }} collected · {{ 'Northern' if hemisphere=='north' else 'Southern' }} Hemisphere</p></div></div>
+{% if category in ['fish','bugs','deepsea'] %}<p class="muted small-copy"><span data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</span> · Available now means season and hours match; check island weather and catch requirements (total catches include repeat catches). <a href="{{ url_for('settings') }}">Clock settings</a></p>{% endif %}
 <div class="category-tabs" aria-label="Collection categories">{% for key,label in categories.items() %}<a class="{{ 'active' if key == category else '' }}" href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ label }}</a>{% endfor %}</div>
 <div class="collection-layout">
 <button type="button" class="filter-drawer-toggle" id="filter-drawer-toggle" aria-controls="filters" aria-expanded="false" aria-label="Open collection filters" title="Show filters">
@@ -44,7 +45,7 @@
   <details class="filter-block" open>
     <summary>Season{% if month != 'all' %} · {{ months[(month|int)-1][1] if month != 'all' else 'All months' }}{% endif %}{% if season != 'all' %} · {{ season|capitalize }}{% endif %}</summary>
     <div class="filter-block-body">
-      <label>Month<select name="month"><option value="all" {{ 'selected' if month=='all' }}>All months</option>{% for n,label in months %}<option value="{{ n }}" {{ 'selected' if month==n|string }}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Month<select name="month"><option value="current" {{ 'selected' if month_choice|default(month)=='current' }}>Current month (automatic)</option><option value="all" {{ 'selected' if month=='all' }}>All months</option>{% for n,label in months %}<option value="{{ n }}" {{ 'selected' if month_choice|default(month)==n|string }}>{{ label }}</option>{% endfor %}</select></label>
       <label>Season<select name="season"><option value="all" {{ 'selected' if season=='all' }}>Any</option><option value="new" {{ 'selected' if season=='new' }}>New this month</option><option value="leaving" {{ 'selected' if season=='leaving' }}>Leaving this month</option></select></label>
     </div>
   </details>
@@ -64,7 +65,7 @@
 </form>
 
 <section class="collection-main">
-<div id="collection-results" aria-busy="false"><div class="results-heading"><div><h2 aria-live="polite">{{ total_filtered }} result{{ '' if total_filtered==1 else 's' }}</h2><span class="muted small-copy" id="collection-remaining" data-remaining="{{ overall_total - total_owned }}">{% if category == 'diy' %}Showing {{ diy_displayed }} of {{ total_filtered }} matching recipes{% else %}{{ total_filtered }} matching items{% endif %} · {{ overall_total - total_owned }} still to collect</span></div><a class="button small {{ 'primary' if status=='missing' else 'subtle' }}" href="{{ show_missing_url }}">{{ '✓ Show all' if status=='missing' else '☐ Uncollected only' }}</a></div>
+<div id="collection-results" aria-busy="false" data-clock-month="{{ month if month_choice|default(month)=='current' else '' }}"><div class="results-heading"><div><h2 aria-live="polite">{{ total_filtered }} result{{ '' if total_filtered==1 else 's' }}</h2><span class="muted small-copy" id="collection-remaining" data-remaining="{{ overall_total - total_owned }}">{% if category == 'diy' %}Showing {{ diy_displayed }} of {{ total_filtered }} matching recipes{% else %}{{ total_filtered }} matching items{% endif %} · {{ overall_total - total_owned }} still to collect</span></div><a class="button small {{ 'primary' if status=='missing' else 'subtle' }}" href="{{ show_missing_url }}">{{ '✓ Show all' if status=='missing' else '☐ Uncollected only' }}</a></div>
 {% if items %}
   {% if month != 'all' and category in ['fish','bugs','deepsea'] %}
     {% if available_now_items %}
@@ -75,7 +76,7 @@
     {% endif %}
     {% if always_available_items %}
     <section class="group-block">
-      <div class="group-heading"><h3>♾️ Always Available</h3><span class="pill">{{ always_available_items|length }} items</span></div>
+      <div class="group-heading"><h3>♾️ Available year-round</h3><span class="pill">{{ always_available_items|length }} items</span></div>
       <div class="item-grid" data-collection-grid>{% for item in always_available_items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
     </section>
     {% endif %}

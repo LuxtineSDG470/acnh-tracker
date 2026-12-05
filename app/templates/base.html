@@ -8,9 +8,10 @@
   <title>{% block title %}ACNH Tracker{% endblock %} · Island Notebook</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   {% block extra_head %}{% endblock %}
+  <script src="{{ url_for('static', filename='clock.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
-<body data-theme="{{ user['theme'] if user else 'light' }}" data-user="{{ user['id'] if user else '' }}" data-install="{{ offline_namespace }}">
+<body data-theme="{{ user['theme'] if user else 'light' }}" data-user="{{ user['id'] if user else '' }}" data-install="{{ offline_namespace }}" data-clock-mode="{{ clock_mode }}" data-clock-zone="{{ effective_clock_zone }}" data-device-zone="{{ detected_device_zone }}">
   <header class="topbar">
     <div class="shell top-inner">
       <a class="brand" href="{{ url_for('index') if user else url_for('login') }}">
