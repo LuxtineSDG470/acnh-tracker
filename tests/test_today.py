@@ -6,7 +6,7 @@ import unittest
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
-from app.dashboard import event_windows, critter_entry, section_rows, SECTIONS
+from app.dashboard import event_windows, critter_entry, section_rows, SECTIONS, catch_recommendations
 
 ROOT = Path(__file__).resolve().parents[1]
 try:
@@ -26,6 +26,29 @@ class TodayLogicTests(unittest.TestCase):
         self.assertEqual(section_rows(model,date(2026,12,31),4*60)['catch'],[])
         self.assertEqual(section_rows(model,date(2026,12,31),12*60)['leaving'],[item])
         self.assertEqual(section_rows(model,date(2027,1,1),0)['leaving'],[])
+
+    def test_recommendation_priority_and_fallback(self):
+        def item(name, months, rarity, hours='All day', category='fish'):
+            return critter_entry(category,name,{'months':{'north':months},'rarity':rarity,'time':hours},'north')
+        model={'critters':[
+            item('Year round','111111111111','Very Rare'),
+            item('Leaving common','000000000001','Common'),
+            item('Leaving rare','000000000001','Rare'),
+            item('Wrap','100000000001','Very Rare'),
+            item('Later','000000000001','Very Rare','9 PM - 4 AM'),
+            item('Out of season','000000000010','Very Rare'),
+            item('Sea late','000000000001','Unknown','9 PM - 4 AM','deepsea'),
+            item('Sea ended','000000000001','Unknown','4 AM - 9 AM','deepsea'),
+        ]}
+        rows=catch_recommendations(model,date(2026,12,5),600)
+        self.assertEqual([r['name'] for r in rows['fish']],['Leaving rare','Leaving common','Wrap'])
+        self.assertEqual([r['months_left'] for r in rows['fish']],[0,0,1])
+        self.assertEqual({r['catch_status'] for r in rows['deepsea']},{'Later today','Hours ended today'})
+        self.assertTrue(all(r['catch_hours'] for r in rows['deepsea']))
+        self.assertEqual(rows['bugs'],[])
+        night=catch_recommendations(model,date(2026,12,5),1260)
+        self.assertEqual(night['fish'][0]['name'],'Later')
+        self.assertTrue(night['fish'][0]['active'])
 
     def test_catch_details_use_catalog_display_labels(self):
         fish = critter_entry('fish','Fish',{'location':'River','size':'6 (Fin)','rarity':'Rare','movement':'Fast'},'north')
@@ -118,7 +141,9 @@ class TodayRouteTests(unittest.TestCase):
         self.assertEqual(other.get(route).get_json(),saved.get_json())
         page=other.get('/today').data
         self.assertLess(page.index(b'data-section="leaving"'),page.index(b'data-section="today"'))
-        self.assertIn(b'data-section="catch" open',page)
+        self.assertIn(b'data-catch-category="fish"',page)
+        self.assertNotIn(b'id="today-customize"',page)
+        self.assertIn(b'id="today-customize"',other.get('/settings').data)
         self.assertEqual(self.client.put(route,json={'layout':default_layout(),'revision':0},headers=headers).status_code,409)
         with sqlite3.connect(self.app.config['DATABASE']) as db:
             other_uid=db.execute("INSERT INTO users(username,password_hash,display_name) VALUES('other','hash','Other')").lastrowid
@@ -130,7 +155,8 @@ class TodayRouteTests(unittest.TestCase):
         self.assertEqual(self.client.get('/').status_code,200)
         result=self.client.post('/settings',data={'_csrf':'today-token','hemisphere':'south','theme':'dark','timezone':'','daily_reset_mode':'automatic','landing_page':'today'})
         self.assertEqual(result.status_code,302)
-        self.assertTrue(self.client.get('/').location.endswith('/today'))
+        self.assertEqual(self.client.get('/').status_code,200)
+        self.assertIn(b'Your collections',self.client.get('/').data)
         self.assertEqual(self.client.get('/overview').status_code,200)
         self.assertEqual(self.client.get('/api/today').get_json()['hemisphere'],'south')
         result=self.client.post('/settings',data={'_csrf':'today-token','hemisphere':'south','theme':'dark','daily_reset_mode':'automatic','landing_page':'collection'})

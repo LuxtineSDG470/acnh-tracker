@@ -1,7 +1,7 @@
 """Compact Island Today projections; reuse the existing calendar and catch rules."""
 from datetime import timedelta
 import json
-from .display import catch_schedule, calendar_badges, display_metadata
+from .display import catch_schedule, calendar_badges, display_metadata, available_months
 from .events import occurrences
 
 SECTIONS = (
@@ -71,6 +71,8 @@ def critter_entry(category, name, metadata, hemisphere):
                if key in allowed and isinstance(meta.get(key), str)
                and meta[key].strip().casefold() not in ('', 'unknown', 'n/a')]
     return dict(category=category, name=name, details=details, schedule=catch_schedule(metadata, hemisphere),
+                months=available_months(metadata, hemisphere), rarity=meta.get('rarity', 'Unknown'),
+                hours_by_month=[metadata.get('time_by_month', {}).get(hemisphere, {}).get(str(m), metadata.get('time', '')) for m in range(1,13)],
                 leaving=[calendar_badges(metadata, hemisphere, m)['leaving'] for m in range(1,13)])
 
 
@@ -90,3 +92,38 @@ def section_rows(model, day, minute):
         if item['leaving'][day.month-1]:
             rows['leaving'].append(item)
     return rows
+
+
+RARITY_RANK = {name: i for i, name in enumerate(('Unknown', 'Common', 'Fairly Common', 'Uncommon', 'Scarce', 'Rare', 'Very Rare'))}
+
+def catch_recommendations(model, day, minute):
+    """Three missing in-season creatures per category, now before off-hours.
+
+    Count consecutive *future* months in the current season, not the total
+    months across separate seasons. Year-round sorts after seasonal creatures.
+    """
+    month = day.month - 1
+    result = {category: [] for category in CRITTERS}
+    for item in model['critters']:
+        windows = item['schedule'][month]
+        if not windows or item['category'] not in result:
+            continue
+        active = any(start <= minute < end for start, end in windows)
+        later = any(start > minute for start, _ in windows)
+        months = item['months']
+        remaining = 0
+        if months == '111111111111':
+            remaining = 12
+        elif months:
+            while remaining < 11 and months[(month + remaining + 1) % 12] == '1':
+                remaining += 1
+        season = ('Year-round' if remaining == 12 else 'Leaving this month' if remaining == 0
+                  else f'{remaining} month{"s" if remaining != 1 else ""} left after this month')
+        status = 'Available now' if active else 'Later today' if later else 'Hours ended today'
+        row = dict(item, active=active, months_left=remaining, catch_status=status,
+                   note=f'{status} · {season}', catch_hours=item['hours_by_month'][month])
+        result[item['category']].append(row)
+    for category, items in result.items():
+        items.sort(key=lambda i: (not i['active'], i['months_left'], -RARITY_RANK.get(i['rarity'], 0), i['name'].casefold(), i['name']))
+        result[category] = items[:3]
+    return result

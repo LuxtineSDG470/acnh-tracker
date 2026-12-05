@@ -1,31 +1,71 @@
 {% extends 'base.html' %}
-{% block title %}Overview{% endblock %}
+{% block title %}Island Today · Overview{% endblock %}
+{% block extra_head %}<script src="{{ url_for('static',filename='today.js') }}" defer></script>{% endblock %}
+{% macro row(item, catch=false) %}
+<li class="today-entry{% if catch %} today-catch-entry{% endif %}">
+  {% if catch %}
+    <span class="today-catch-media" aria-hidden="true">
+      <span class="today-catch-fallback"{% if item.image_url %} hidden{% endif %}>{{ item.icon }}</span>
+      {% if item.image_url %}<img class="today-catch-artwork" src="{{ item.image_url }}" alt="" width="56" height="56" loading="lazy" decoding="async">{% endif %}
+    </span>
+  {% else %}<span class="today-icon" aria-hidden="true">{{ item.icon }}</span>{% endif %}
+  <div>
+    <a class="today-name" href="{{ item.url }}">{{ item.name }}</a><p class="muted small-copy">{{ item.note }}</p>
+    {% if catch and item.catch_hours %}<p class="muted small-copy">Hours: {{ item.catch_hours }}</p>{% endif %}
+    {% if catch and item.details %}<dl class="today-catch-details">{% for detail in item.details %}<div><dt>{{ detail.label }}</dt><dd>{{ detail.value }}</dd></div>{% endfor %}</dl>{% endif %}
+    {% if item.start %}<p class="muted small-copy">{{ item.start }}{% if item.start != item.end %} – {{ item.end }}{% endif %}{% if item.hours %} · {{ item.hours }}{% endif %}</p>{% endif %}
+    {% if item.recipe_url %}<a class="today-recipe small-copy" href="{{ item.recipe_url }}">Track recipes</a>{% endif %}
+  </div>
+</li>
+{% endmacro %}
 {% block content %}
-<section class="welcome panel accent-panel">
-  <div><span class="eyebrow">YOUR ISLAND, AT A GLANCE</span>
-    <h1>Welcome back, {{ user['display_name'] }} <span aria-hidden="true">🌿</span></h1>
-    <p>Track your finds, check today's tasks, and see how your collections grow.</p>
-    <div class="button-row"><a class="button primary" href="{{ url_for('island_today') }}">Island Today</a><a class="button subtle" href="{{ url_for('collection',category='fish') }}">Explore collections</a><a class="button subtle" href="{{ url_for('checklist') }}">Daily checklist</a></div>
-  </div><div class="hero-illustration" aria-hidden="true"><div>✿</div><div>✦</div><div>❀</div></div>
-</section>
+<div class="today-page merged-dashboard" id="island-today" data-date="{{ dashboard_day.isoformat() }}" data-endpoint="{{ url_for('island_today_data') }}" data-layout-endpoint="{{ url_for('island_today_layout') }}">
+  <section class="today-hero panel accent-panel"><div><span class="eyebrow">YOUR ISLAND JOURNAL</span><h1>🌿 Island Today</h1><p>Welcome back, {{ user['display_name'] }}</p><p id="today-date">{{ dashboard_day.strftime('%A, %B %d, %Y') }}</p><p class="muted small-copy" id="today-hemisphere">{{ 'Northern' if hemisphere=='north' else 'Southern' }} Hemisphere</p><p class="muted small-copy" data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</p></div><span class="today-leaf" aria-hidden="true">❧</span></section>
+  <p class="today-intro muted">Your collections and island calendar, together.</p>
+  <p class="muted small-copy" id="today-sync-note" role="status" hidden></p>
 <div class="summary-row">
-  <div class="stat-box"><span class="muted">Collected</span><strong>{{ overview_owned }}</strong><small>Main collections · excluding DIY</small></div>
-  <div class="stat-box"><span class="muted">In the catalog</span><strong>{{ overview_total }}</strong><small>Main collections · excluding DIY</small></div>
-  <div class="stat-box"><span class="muted">Completion</span><strong>{{ overview_percent }}%</strong><small>Main collections · excluding DIY</small></div>
+  <div class="stat-box"><span class="muted">Collected</span><strong data-overview="owned">{{ overview_owned }}</strong><small>Main collections · excluding DIY</small></div>
+  <div class="stat-box"><span class="muted">In the catalog</span><strong data-overview="total">{{ overview_total }}</strong><small>Main collections · excluding DIY</small></div>
+  <div class="stat-box"><span class="muted">Completion</span><strong data-overview="percent">{{ overview_percent }}%</strong><small>Main collections · excluding DIY</small></div>
 </div>
 {% if not overview_total %}
 <div class="tip"><strong>Catalog unavailable:</strong> The built-in collection data could not be loaded. Check container startup logs and confirm the release image contains the catalog bundle. Your saved progress has not been reset.</div>
 {% endif %}
-<div class="section-heading"><h2>Your collections</h2><p class="muted">Pick a category to continue.</p></div>
-<div class="category-grid">
-  {% for key, label in categories.items() %}
-  {% set st = stats[key] %}
-  <a href="{{ url_for('collection',category=key) }}" class="category-card">
-    <span class="category-icon icon-{{ key }}">{{ icons[key] }}</span>
-    <span class="card-line"><strong>{{ label }}</strong><span class="pill">{{ st.percent }}%</span></span>
-    <span class="muted small-copy">{{ st.owned }} / {{ st.total }} collected</span>
-    <progress class="progress-track" value="{{ st.percent }}" max="100" aria-label="{{ label }} collection completion">{{ st.percent }}%</progress>
-  </a>
+<div class="section-heading"><h2>Your collections</h2><p class="muted">Up to three uncollected, in-season creatures per category. Weather and catch prerequisites still apply.</p></div>
+<div class="category-grid merged-collections">
+{% for key,label in categories.items() %}{% set st=stats[key] %}
+  <article class="panel merged-category" data-category="{{ key }}">
+    <a href="{{ url_for('collection',category=key) }}" class="merged-progress">
+      <span class="category-icon icon-{{ key }}">{{ icons[key] }}</span>
+      <span class="card-line"><strong>{{ label }}</strong><span class="pill" data-progress-percent>{{ st.percent }}%</span></span>
+      <span class="muted small-copy" data-progress-count>{{ st.owned }} / {{ st.total }} collected</span>
+      <progress class="progress-track" value="{{ st.percent }}" max="100" aria-label="{{ label }} collection completion">{{ st.percent }}%</progress>
+    </a>
+    {% if key in recommendations %}<section class="merged-catches" data-catch-category="{{ key }}" {% if 'catch' in layout.hidden or not recommendations[key] %}hidden{% endif %}>
+      <h3>Available to catch</h3><ul class="today-entries" data-catch-list>{% for item in recommendations[key] %}{{ row(item,true) }}{% endfor %}</ul>
+    </section>{% endif %}
+  </article>
+{% endfor %}
+</div>
+<div class="section-heading"><h2>Island calendar</h2></div>
+  <div class="today-sections" id="today-sections">
+  {% for key,label,icon in sections %}
+    <details class="panel today-section" data-section="{{ key }}" {% if key in layout.open %}open{% endif %} {% if not rows[key] or key in layout.hidden %}hidden{% endif %}>
+      <summary><span aria-hidden="true" class="today-icon">{{ icon }}</span><strong>{{ label }}</strong><span class="today-count muted small-copy" data-count>{{ rows[key]|length }}</span></summary>
+      <div class="today-section-body">
+      {% if key=='upcoming' %}<p class="muted small-copy">Starting in the next seven days.</p>{% elif key=='leaving' %}<p class="muted small-copy">Uncollected creatures whose season ends this month, regardless of today's catch hours.</p>{% endif %}
+      <ul class="today-entries" data-preview>{% for item in rows[key][:3] %}{{ row(item) }}{% endfor %}</ul>
+      <details class="today-more" data-more {% if rows[key]|length <= 3 %}hidden{% endif %}><summary data-more-label>See {{ rows[key]|length-3 }} more</summary><ul class="today-entries" data-extra>{% for item in rows[key][3:] %}{{ row(item) }}{% endfor %}</ul></details>
+      </div>
+    </details>
   {% endfor %}
+  </div>
+  <div class="panel today-quiet" id="today-quiet" {% set visible = namespace(any=false) %}{% for key in layout.order %}{% if key != 'catch' and key not in layout.hidden and rows[key] %}{% set visible.any = true %}{% endif %}{% endfor %}{% if visible.any %}hidden{% endif %}><strong>All quiet for now 🌱</strong><p class="muted small-copy">Enjoy your island, or enable more sections in Preferences.</p></div>
+  <p class="muted small-copy" id="today-storage-note" role="status" hidden></p>
+  <div class="today-links"><a href="{{ url_for('settings') }}">Dashboard & profile settings</a><a href="{{ url_for('checklist') }}">Daily checklist</a><a href="{{ url_for('events') }}">Full event calendar</a></div>
+  <p class="muted small-copy today-footer">Events use calendar dates, not necessarily host opening hours. Dates and catch windows follow the tracker clock, not a time-travelled Switch.</p>
+  <noscript><p class="muted small-copy">Refresh this page for current information. Dashboard customization requires JavaScript.</p></noscript>
+  <script type="application/json" id="today-layout">{{ layout_state|tojson }}</script>
+  <script type="application/json" id="today-model">{{ dashboard|tojson }}</script>
 </div>
 {% endblock %}

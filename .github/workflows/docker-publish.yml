@@ -126,7 +126,8 @@ jobs:
                       sess['uid'] = uid
                   assert second_device.get('/api/today/layout').get_json() == saved.get_json(), 'Account layout did not follow login'
                   html = second_device.get('/today').data
-                  assert html.index(b'data-section="catch"') < html.index(b'data-section="today"'), 'Account layout not rendered'
+                  assert b'data-catch-category="fish"' in html and b'data-section="today"' in html, 'Merged dashboard not rendered'
+                  assert b'id="today-customize"' not in html and b'id="today-customize"' in second_device.get('/settings').data, 'Customization not moved to profile'
               event_calendar = client.get('/events?year=2026&status=all')
               assert event_calendar.status_code == 200, ('Event calendar', event_calendar.status_code)
               assert b'Fishing Tourney' in event_calendar.data and b'Nature Day' in event_calendar.data, 'Event calendar missing entries'

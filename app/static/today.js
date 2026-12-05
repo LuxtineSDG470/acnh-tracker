@@ -22,11 +22,31 @@
     }
     return rows;
   }
+  const categories=['fish','bugs','deepsea'];
+  const rarityRank=['Unknown','Common','Fairly Common','Uncommon','Scarce','Rare','Very Rare'];
+  function recommendationsFor(model, day, minute){
+    const month=Number(day.slice(5,7))-1, result=Object.fromEntries(categories.map(k=>[k,[]]));
+    for(const item of model.critters){
+      const windows=item.schedule[month];if(!windows?.length||!result[item.category])continue;
+      const active=windows.some(([start,end])=>start<=minute&&minute<end);
+      const later=windows.some(([start])=>start>minute);
+      let remaining=0;
+      if(item.months==='111111111111')remaining=12;
+      else if(item.months)while(remaining<11&&item.months[(month+remaining+1)%12]==='1')remaining++;
+      const season=remaining===12?'Year-round':remaining===0?'Leaving this month':`${remaining} month${remaining===1?'':'s'} left after this month`;
+      const status=active?'Available now':later?'Later today':'Hours ended today';
+      result[item.category].push({...item,active,months_left:remaining,catch_status:status,note:status+' · '+season,catch_hours:item.hours_by_month?.[month]||''});
+    }
+    const compare=(a,b)=>a<b?-1:a>b?1:0;
+    for(const k of categories)result[k]=result[k].sort((a,b)=>Number(b.active)-Number(a.active)||a.months_left-b.months_left||Math.max(0,rarityRank.indexOf(b.rarity))-Math.max(0,rarityRank.indexOf(a.rarity))||compare(a.name.toLowerCase(),b.name.toLowerCase())||compare(a.name,b.name)).slice(0,3);
+    return result;
+  }
   function start() {
     const root=document.getElementById('island-today'); if(!root)return;
-    let model; try { model=JSON.parse(document.getElementById('today-model').textContent); } catch(_){return;}
+    let model=null; const modelNode=document.getElementById('today-model');
+    if(modelNode){try{model=JSON.parse(modelNode.textContent);}catch(_){return;}}
     const parent=document.getElementById('today-sections'), quiet=document.getElementById('today-quiet');
-    const sections=Object.fromEntries([...parent.querySelectorAll('[data-section]')].map(el=>[el.dataset.section,el]));
+    const sections=Object.fromEntries([...(parent?.querySelectorAll('[data-section]')||[])].map(el=>[el.dataset.section,el]));
     const storageKey=`acnh-tracker:today:${document.body.dataset.install}:${document.body.dataset.user}`;
     const storageNote=document.getElementById('today-storage-note');
     const pendingKey=storageKey+':pending';
@@ -54,8 +74,9 @@
       else if(state.layout===null&&revision===0&&legacy){prefs=normalize(legacy);dirty=true;}
       else if(state.layout!==null){localStorage.removeItem(storageKey);}
     }catch(_){storageAvailable=false;}
-    const labels=Object.fromEntries(ids.map(k=>[k,sections[k].querySelector('summary strong').textContent]));
-    let counts=Object.fromEntries(ids.map(k=>[k,Number(sections[k].querySelector('[data-count]').textContent)]));
+    const labels={today:'Happening today',catch:'Available to catch',upcoming:'Upcoming events',shopping:'Limited-time shopping',season:'Seasonal crafting',leaving:'Leaving this month'};
+    const catchPanels=Object.fromEntries([...root.querySelectorAll('[data-catch-category]')].map(el=>[el.dataset.catchCategory,el]));
+    let counts=Object.fromEntries(Object.entries(sections).map(([k,el])=>[k,Number(el.querySelector('[data-count]').textContent)]));
     let lastTick=null, previousSignature={}, inFlight=false, lastRefresh=0;
     function save(){
       dirty=true;generation++;storePending();message('Saving dashboard layout…');syncLayout();
@@ -97,11 +118,12 @@
       }
     }
     function updateVisibility(){
-      for(const k of ids)sections[k].hidden=prefs.hidden.includes(k)||!counts[k];
-      quiet.hidden=ids.some(k=>!sections[k].hidden);
+      for(const k of Object.keys(sections))sections[k].hidden=prefs.hidden.includes(k)||!counts[k];
+      for(const [k,panel] of Object.entries(catchPanels))panel.hidden=prefs.hidden.includes('catch')||!panel.querySelector('[data-catch-list]').children.length;
+      if(quiet)quiet.hidden=Object.values(sections).some(el=>!el.hidden);
     }
     function applyLayout(){
-      for(const k of prefs.order){parent.append(sections[k]); sections[k].open=prefs.open.includes(k);}
+      for(const k of prefs.order){if(sections[k]){parent.append(sections[k]);sections[k].open=prefs.open.includes(k);}}
       updateVisibility();
     }
     function element(tag,cls,text){const node=document.createElement(tag); if(cls)node.className=cls;if(text!==undefined)node.textContent=text;return node;}
@@ -132,6 +154,7 @@
       }else media=element('span','today-icon',item.icon);
       media.setAttribute('aria-hidden','true');
       const content=element('div');content.append(link(item.url,'today-name',item.name),element('p','muted small-copy',item.note));
+      if(catchRow&&item.catch_hours)content.append(element('p','muted small-copy','Hours: '+item.catch_hours));
       if(catchRow&&item.details?.length){
         const details=element('dl','today-catch-details');
         for(const detail of item.details){
@@ -147,7 +170,7 @@
       const rows=rowsFor(model,tick.day,tick.minute);
       document.getElementById('today-date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(tick.day+'T00:00:00Z'));
       document.getElementById('today-hemisphere').textContent=(model.hemisphere==='north'?'Northern':'Southern')+' Hemisphere';
-      for(const k of ids){
+      for(const k of Object.keys(sections)){
         const items=rows[k], signature=JSON.stringify(items.map(i=>[i.url,i.start,i.end,i.note,i.hours,i.image_url,i.details]));
         if(previousSignature[k]===signature)continue;
         previousSignature[k]=signature;counts[k]=items.length;
@@ -158,32 +181,48 @@
         more.hidden=items.length<=3;
         section.querySelector('[data-more-label]').textContent=`See ${Math.max(0,items.length-3)} more`;
       }
+      const recommendations=recommendationsFor(model,tick.day,tick.minute);
+      for(const [k,panel] of Object.entries(catchPanels)){
+        const items=recommendations[k], signature=JSON.stringify(items);
+        if(previousSignature['catch-'+k]!==signature){previousSignature['catch-'+k]=signature;panel.querySelector('[data-catch-list]').replaceChildren(...items.map(i=>entry(i,true)));}
+      }
+      if(model.stats){
+        let owned=0,total=0;
+        for(const [k,st] of Object.entries(model.stats)){
+          const card=root.querySelector(`[data-category="${k}"]`);if(!card)continue;
+          card.querySelector('[data-progress-percent]').textContent=st.percent+'%';card.querySelector('[data-progress-count]').textContent=`${st.owned} / ${st.total} collected`;card.querySelector('progress').value=st.percent;
+          if(k!=='diy'){owned+=st.owned;total+=st.total;}
+        }
+        for(const [k,value] of Object.entries({owned,total,percent:(total?Math.round(100*owned/total):0)+'%'})){const el=root.querySelector(`[data-overview="${k}"]`);if(el)el.textContent=value;}
+      }
       updateVisibility();
     }
     function controls(focus){
-      const list=document.getElementById('today-customize-list');list.replaceChildren();
-      prefs.order.forEach((k,i)=>{
+      const list=document.getElementById('today-customize-list');if(!list)return;list.replaceChildren();
+      const movable=prefs.order.filter(k=>k!=='catch');
+      ['catch',...movable].forEach((k)=>{
+        const i=movable.indexOf(k);
         const row=element('div','today-customize-row'), label=element('label');
         const check=element('input');check.type='checkbox';check.checked=!prefs.hidden.includes(k);
         check.addEventListener('change',()=>{prefs.hidden=check.checked?prefs.hidden.filter(v=>v!==k):[...prefs.hidden,k];save();updateVisibility();});
         label.append(check,document.createTextNode(labels[k]));row.append(label);
-        for(const [step,name,symbol] of [[-1,'up','↑'],[1,'down','↓']]){
-          const b=element('button','button subtle small',symbol);b.type='button';b.setAttribute('aria-label',`Move ${labels[k]} ${name}`);b.dataset.move=k+name;b.disabled=i+step<0||i+step>=ids.length;
-          b.addEventListener('click',()=>{[prefs.order[i],prefs.order[i+step]]=[prefs.order[i+step],prefs.order[i]];save();applyLayout();controls(k+name);});row.append(b);
+        if(k!=='catch')for(const [step,name,symbol] of [[-1,'up','↑'],[1,'down','↓']]){
+          const b=element('button','button subtle small',symbol);b.type='button';b.setAttribute('aria-label',`Move ${labels[k]} ${name}`);b.dataset.move=k+name;b.disabled=i+step<0||i+step>=movable.length;
+          b.addEventListener('click',()=>{const a=prefs.order.indexOf(k),b=prefs.order.indexOf(movable[i+step]);[prefs.order[a],prefs.order[b]]=[prefs.order[b],prefs.order[a]];save();applyLayout();controls(k+name);});row.append(b);
         }list.append(row);
       });
       if(focus){const b=[...list.querySelectorAll('[data-move]')].find(b=>b.dataset.move===focus);if(b&&!b.disabled)b.focus();else b?.parentElement.querySelector('input')?.focus();}
     }
-    applyLayout();controls();document.getElementById('today-customize').hidden=false;
-    for(const k of ids)sections[k].addEventListener('toggle',()=>{
+    applyLayout();controls();const customize=document.getElementById('today-customize');if(customize)customize.hidden=false;
+    for(const k of Object.keys(sections))sections[k].addEventListener('toggle',()=>{
       const open=sections[k].open;
       if(open!==prefs.open.includes(k)){prefs.open=open?[...prefs.open,k]:prefs.open.filter(v=>v!==k);save();}
     });
-    document.getElementById('today-reset').addEventListener('click',()=>{prefs=defaults();save();applyLayout();controls();});
+    document.getElementById('today-reset')?.addEventListener('click',()=>{prefs=defaults();save();applyLayout();controls();});
     if(dirty){storePending();syncLayout();}
     const note=document.getElementById('today-sync-note');
     async function refresh(force=false){
-      if(inFlight||!lastTick||(!force&&Date.now()-lastRefresh<2000))return;
+      if(!model||inFlight||!lastTick||(!force&&Date.now()-lastRefresh<2000))return;
       inFlight=true;lastRefresh=Date.now();
       try{
         const url=new URL(root.dataset.endpoint,location.origin);url.searchParams.set('date',lastTick.day);
@@ -195,7 +234,7 @@
       finally{inFlight=false;}
     }
     document.addEventListener('acnh:clock-tick',event=>{
-      const tick=event.detail;if(!tick||!/^\d{4}-\d{2}-\d{2}$/.test(tick.day))return;
+      const tick=event.detail;if(!model||!tick||!/^\d{4}-\d{2}-\d{2}$/.test(tick.day))return;
       if(lastTick?.day===tick.day&&lastTick?.minute===tick.minute)return;
       const first=!lastTick, changedDay=tick.day!==(lastTick?.day||root.dataset.date);lastTick=tick;
       render(tick);if(changedDay||Number(tick.day.slice(0,4))!==model.year)refresh(changedDay||first);
@@ -206,6 +245,6 @@
     document.addEventListener('acnh:progress-synced',()=>refresh(true));
     window.addEventListener('pageshow',e=>{if(e.persisted){refresh(true);syncLayout(true);}});
   }
-  if(typeof module!=='undefined')module.exports={normalize,rowsFor};
+  if(typeof module!=='undefined')module.exports={normalize,rowsFor,recommendationsFor};
   else document.addEventListener('DOMContentLoaded',start);
 })();

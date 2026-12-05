@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% block title %}Preferences{% endblock %}
+{% block extra_head %}<script src="{{ url_for('static',filename='today.js') }}" defer></script>{% endblock %}
 {% block content %}
 <div class="page-title"><div><span class="eyebrow">ACCOUNT</span><h1>⚙ Preferences</h1><p class="muted">{{ user['display_name'] }}'s collection settings</p></div></div>
 <form method="post" class="panel settings-panel settings-form">
@@ -24,8 +25,7 @@
   <div class="setting-group"><strong>Active tracker clock</strong><p data-clock-readout>{{ clock_display }} · {{ effective_timezone }}</p><p class="muted small-copy" data-clock-source>{{ "Manual override" if clock_mode == "manual" else "Device time zone (server fallback until detected)" }}</p><p class="muted small-copy">Catch availability follows this clock. Daily checklist dates use the active time zone.</p></div>
   <label>Opening page
     <select name="landing_page">
-      <option value="overview" {{ 'selected' if user['landing_page']=='overview' }}>Overview (original)</option>
-      <option value="today" {{ 'selected' if user['landing_page']=='today' }}>Island Today</option>
+      <option value="overview" {{ 'selected' if user['landing_page'] in ('overview','today') }}>Island Today / Overview</option>
       <option value="collection" {{ 'selected' if user['landing_page']=='collection' }}>Collections</option>
     </select>
   </label>
@@ -38,4 +38,11 @@
   <p class="muted small-copy">Switching modes retains today's checked tasks. Your Money Tree history and collection progress are never reset by this setting.</p>
   <div class="settings-actions"><button class="button primary" type="submit">Save preferences</button></div>
 </form>
+<section class="panel settings-panel dashboard-preferences" id="island-today" data-layout-endpoint="{{ url_for('island_today_layout') }}">
+  <h2>Customize your dashboard</h2><p class="muted small-copy">Choose which sections appear and rearrange the calendar. Catch recommendations stay beneath their collection progress. Changes save automatically to your account.</p>
+  <div id="today-customize" hidden><div id="today-customize-list"></div><button class="button subtle small" id="today-reset" type="button">Restore default layout</button></div>
+  <p id="today-storage-note" class="muted small-copy" role="status" hidden></p>
+  <noscript>Dashboard customization requires JavaScript.</noscript>
+  <script type="application/json" id="today-layout">{{ layout_state|tojson }}</script>
+</section>
 {% endblock %}

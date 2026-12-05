@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout
+from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout, catch_recommendations
 from app.catalog import CATEGORIES
 ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}
 day=date(2026,12,5)
@@ -47,19 +47,24 @@ def url_for(name,**kwargs):
 
 env=Environment(loader=FileSystemLoader(str(ROOT/'app/templates')),autoescape=select_autoescape())
 env.globals.update(url_for=url_for,get_flashed_messages=lambda **kwargs:[])
-html=env.get_template('today.html').render(dashboard=model,sections=SECTIONS,layout=default_layout(),layout_state={'layout':None,'revision':0},rows=section_rows(model,day,8*60+59),dashboard_day=day,hemisphere='north',user={'id':1,'theme':'light','display_name':'Tester'},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
-
-# Chromium in the restricted test environment cannot navigate to a server.
-# Exercise the actual template, CSS and scripts with a simulated storage/cookie jar.
+model['stats']={k:dict(total=sum(r['category']==k for r in catalog['items']),owned=0,percent=0) for k in CATEGORIES}
+common=dict(layout_state={'layout':None,'revision':0},user={'id':1,'theme':'light','display_name':'Tester','hemisphere':'north','landing_page':'overview','daily_reset_mode':'automatic','timezone':None},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
 css=(ROOT/'app/static/style.css').read_text()
-html=html.replace('</head>','<style>'+css+'</style></head>')
 import re
-html=re.sub(r'<script src="[^"]*" defer></script>', '', html)
+def markup(account,profile=False):
+    layout=account['layout'] or default_layout()
+    labels={k:(k,l,i) for k,l,i in SECTIONS}
+    args=dict(common,layout_state=account)
+    if profile:
+        page=env.get_template('settings.html').render(**args,effective_timezone='America/Chicago',server_timezone='UTC')
+    else:
+        page=env.get_template('home.html').render(**args,dashboard=model,sections=[labels[k] for k in layout['order'] if k!='catch'],layout=layout,rows=section_rows(model,day,8*60+59),recommendations=catch_recommendations(model,day,8*60+59),dashboard_day=day,hemisphere='north',stats=model['stats'],overview_owned=0,overview_total=316,overview_percent=0)
+    return re.sub(r'<script src="[^"]*" defer></script>', '',page.replace('</head>','<style>'+css+'</style></head>'))
 
-def load(page,stored=None,account=None,offline=False):
+def load(page,stored=None,account=None,offline=False,profile=False):
     account=account if account is not None else {'layout':None,'revision':0}
     import json
-    page.set_content(re.sub(r'(<script type="application/json" id="today-layout">).*?(</script>)',lambda m:m[1]+json.dumps(account)+m[2],html))
+    page.set_content(markup(account,profile))
     page.evaluate("""stored => {
       let cookie=''; Object.defineProperty(document,'cookie',{configurable:true,get:()=>cookie,set:v=>{cookie=v.split(';')[0]}});
       const records=stored||{}; Object.defineProperty(window,'localStorage',{configurable:true,value:{getItem:k=>records[k]||null,setItem:(k,v)=>records[k]=v,removeItem:k=>delete records[k]}});
@@ -87,58 +92,59 @@ def load(page,stored=None,account=None,offline=False):
 with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
     context=browser.new_context(timezone_id='America/Chicago',viewport={'width':1280,'height':800})
-    page=context.new_page();errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
-    page.clock.install(time=datetime(2026,12,5,14,59,30,tzinfo=timezone.utc))
-    load(page)
-    catch=page.locator('[data-section=catch]');assert catch.locator('[data-count]').inner_text()=='1';assert not catch.evaluate('(el)=>el.open')
-    page.clock.fast_forward(60000);assert catch.locator('[data-count]').inner_text()=='6'
-    catch.locator(':scope > summary').click();assert catch.locator('[data-preview] > li:visible').count()==3
-    catch.locator('[data-more] > summary').click();assert catch.locator('[data-extra] > li:visible').count()==3
-    page.wait_for_function("[...document.querySelectorAll('[data-section=catch] img')].filter(i=>i.naturalWidth>0).length===4")
-    assert catch.locator('[data-preview] .today-catch-artwork:visible').count()==3
-    assert catch.locator('.today-catch-fallback:visible').count()==2
-    assert catch.locator('[data-extra]').get_by_text('Stationary',exact=True).is_visible()
-    assert catch.locator('[data-preview]').get_by_text('Shadow',exact=True).count()==3
-    assert catch.locator('[data-preview]').get_by_text('Rarity',exact=True).count()==3
-
-    page.locator('#today-customize > summary').click();page.get_by_role('button',name='Move Available to catch up').click()
-    assert page.locator('#today-sections > details').first.get_attribute('data-section')=='catch'
-    page.locator('#today-customize').get_by_label('Seasonal crafting',exact=True).uncheck();assert not page.locator('[data-section=season]').is_visible()
-    page.wait_for_function('window.account.layout?.hidden.includes("season")')
-    saved=page.evaluate('window.account');assert saved['layout']['order'][0]=='catch' and 'catch' in saved['layout']['open']
-    assert not errors,errors
-    # Fresh document, independent browser storage, same account.
-    page.close();page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-    page.clock.install(time=datetime(2026,12,5,15,1,tzinfo=timezone.utc));load(page,account=saved)
-    catch=page.locator('[data-section=catch]')
-    assert page.locator('#today-sections > details').first.get_attribute('data-section')=='catch'
-    assert catch.evaluate('(el)=>el.open');assert not page.locator('[data-section=season]').is_visible()
+    errors=[]
+    def fresh(account=None,stored=None,offline=False,profile=False):
+        page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
+        page.clock.install(time=datetime(2026,12,5,14,59,30,tzinfo=timezone.utc))
+        load(page,stored=stored,account=account,offline=offline,profile=profile)
+        return page
+    page=fresh()
+    fish=page.locator('[data-catch-category=fish]');sea=page.locator('[data-catch-category=deepsea]')
+    assert fish.locator('li:visible').count()==3
+    assert fish.get_by_text('Later today',exact=False).count()==3
+    assert fish.get_by_text('Hours: 9 AM - 4 PM',exact=True).count()==3
+    assert sea.get_by_text('Available now',exact=False).count()==1
+    assert sea.get_by_text('Stationary',exact=True).is_visible()
+    assert page.locator('#today-customize').count()==0
+    assert page.locator('[data-category=fish] [data-progress-count]').inner_text()=='0 / 80 collected'
+    page.clock.fast_forward(60000)
+    assert fish.get_by_text('Available now',exact=False).count()==3
+    assert fish.locator('li:visible').count()==3
+    assert fish.get_by_text('Shadow',exact=True).count()==3
+    assert fish.get_by_text('Rarity',exact=True).count()==3
+    # Ensure visible images either decode or use a fallback.
+    page.wait_for_function("[...document.querySelectorAll('[data-catch-category=fish] img')].every(i=>i.complete)")
+    assert fish.locator('.today-catch-artwork:visible').count()+fish.locator('.today-catch-fallback:visible').count()==3
     for width,height in [(1280,800),(900,500),(500,400),(320,300)]:
         page.set_viewport_size({'width':width,'height':height});assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth'),(width,height)
-    page.locator('#today-customize > summary').click();page.locator('#today-reset').click()
-    assert page.locator('#today-sections > details').first.get_attribute('data-section')=='today'
-    assert page.locator('[data-section=season]').is_visible()
-    page.wait_for_function('window.account.layout?.order[0]=== "today" && window.account.layout.hidden.length===0')
-    page.evaluate('window.layoutOffline=true');page.locator('#today-customize').get_by_label('Seasonal crafting',exact=True).uncheck()
-    page.wait_for_function('document.getElementById("today-storage-note").textContent.includes("reconnect")')
-    pending=page.evaluate('window.fixtureRecords');server=page.evaluate('window.account')
-    page.close();page=context.new_page();page.on('pageerror',lambda e:errors.append(str(e)))
-    load(page,stored=pending,account=server,offline=True)
-    assert not page.locator('[data-section=season]').is_visible()
+    page.close()
+    profile=fresh(profile=True)
+    profile.get_by_label('Available to catch',exact=True).uncheck()
+    profile.wait_for_function('window.account.layout?.hidden.includes("catch")')
+    profile.get_by_role('button',name='Move Upcoming events up').click()
+    profile.wait_for_function('window.account.layout?.order[0]==="upcoming"')
+    saved=profile.evaluate('window.account');profile.close()
+    page=fresh(account=saved)
+    assert not page.locator('[data-catch-category=fish]').is_visible()
+    assert page.locator('#today-sections > details').first.get_attribute('data-section')=='upcoming'
+    page.close()
+    profile=fresh(account=saved,profile=True,offline=True)
+    assert not profile.get_by_label('Available to catch',exact=True).is_checked()
+    profile.get_by_label('Available to catch',exact=True).check()
+    profile.wait_for_function('document.getElementById("today-storage-note").textContent.includes("reconnect")')
+    pending=profile.evaluate('window.fixtureRecords');profile.close()
+    page=fresh(account=saved,stored=pending,offline=True)
+    assert page.locator('[data-catch-category=fish]').is_visible()
     page.evaluate('window.layoutOffline=false;window.dispatchEvent(new Event("online"))')
-    page.wait_for_function('window.account.layout.hidden.includes("season")')
-    legacy={'acnh-tracker:today:fixture:1':__import__('json').dumps(saved['layout'])}
-    page.close();page=context.new_page();load(page,stored=legacy)
-    page.wait_for_function('window.account.revision===1');assert page.evaluate('window.account.layout')==saved['layout']
-    page.close();page=context.new_page();load(page,stored=legacy,account={'layout':default_layout(),'revision':5})
-    assert page.locator('#today-sections > details').first.get_attribute('data-section')=='today'
-    assert page.evaluate('window.account.revision')==5
+    page.wait_for_function('!window.account.layout.hidden.includes("catch")');page.close()
+    legacy={'acnh-tracker:today:fixture:1':json.dumps(saved['layout'])}
+    profile=fresh(stored=legacy,profile=True)
+    profile.wait_for_function('window.account.revision===1');assert profile.evaluate('window.account.layout')==saved['layout']
+    profile.locator('#today-reset').click();profile.wait_for_function('window.account.layout?.order[0]==="today" && window.account.layout.hidden.length===0');profile.close()
     assert not errors,errors
     context.close()
-    nojs=browser.new_context(java_script_enabled=False,viewport={'width':320,'height':300});page=nojs.new_page();page.set_content(html)
-    assert page.get_by_text('Island Today',exact=False).count()>0
-    assert page.locator('[data-section=catch]').is_visible();page.locator('[data-section=catch] > summary').click();assert page.locator('[data-section=catch] [data-preview] > li:visible').count()==1
-    assert page.locator('[data-section=catch] .today-catch-artwork:visible').count()==1
-    assert page.locator('[data-section=catch]').get_by_text('Stationary',exact=True).is_visible()
+    nojs=browser.new_context(java_script_enabled=False,viewport={'width':320,'height':300});page=nojs.new_page();page.set_content(markup({'layout':None,'revision':0}))
+    assert page.locator('[data-catch-category=fish] li:visible').count()==3
+    assert page.locator('[data-catch-category=deepsea] li:visible').count()==1
     nojs.close();browser.close()
-print('Island Today Chromium fixture passed: live clock, previews, customization, account reload, legacy migration, offline reconnect, mobile widths, no-JavaScript fallback.')
+print('Merged dashboard Chromium fixture passed: ranked previews, catch-window updates, profile settings, account reload, offline sync, mobile widths and no-JavaScript fallback.')

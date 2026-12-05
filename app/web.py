@@ -23,7 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
-from .dashboard import SECTIONS, CRITTERS, event_windows, critter_entry, section_rows, default_layout, layout_state, save_layout
+from .dashboard import SECTIONS, CRITTERS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -249,8 +249,6 @@ def create_app(test_config=None):
     @app.get('/')
     @requires_login
     def index():
-        if g.user['landing_page'] == 'today':
-            return redirect(url_for('island_today'))
         if g.user['landing_page'] == 'collection':
             return redirect(url_for('collection', category='fish'))
         return overview()
@@ -258,19 +256,7 @@ def create_app(test_config=None):
     @app.get('/overview')
     @requires_login
     def overview():
-        collection_stats = stats()
-        # DIY recipes remain a separately tracked category but do not inflate
-        # the Overview's primary collectible totals or completion percentage.
-        overview_categories = (cat for cat in CATEGORIES if cat != 'diy')
-        overview_owned = overview_total = 0
-        for cat in overview_categories:
-            overview_owned += collection_stats[cat]['owned']
-            overview_total += collection_stats[cat]['total']
-        overview_percent = round(100 * overview_owned / overview_total) if overview_total else 0
-        return render_template('home.html', stats=collection_stats,
-                               overview_owned=overview_owned,
-                               overview_total=overview_total,
-                               overview_percent=overview_percent)
+        return render_island_dashboard()
 
     def dashboard_model(day):
         hemi = g.user['hemisphere']
@@ -296,20 +282,32 @@ def create_app(test_config=None):
                         image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
             critters.append(item)
-        return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi)
+        return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi, stats=stats())
 
     @app.get('/today')
     @requires_login
     def island_today():
+        # Legacy bookmarks and opening-page preferences still resolve to the merged page.
+        return render_island_dashboard()
+
+    def render_island_dashboard():
         now = datetime.now(ZoneInfo(user_timezone()))
         model = dashboard_model(now.date())
         state = layout_state(get_db(), g.user['id'])
         layout = state['layout'] or default_layout()
         labels = {key: (key, label, icon) for key, label, icon in SECTIONS}
-        response = app.make_response(render_template('today.html', dashboard=model, sections=[labels[key] for key in layout['order']],
-                               layout_state=state, layout=layout,
-                               rows=section_rows(model, now.date(), now.hour*60+now.minute),
-                               dashboard_day=now.date(), hemisphere=g.user['hemisphere']))
+        collection_stats = model['stats']
+        overview_categories = [cat for cat in CATEGORIES if cat != 'diy']
+        overview_owned = sum(collection_stats[cat]['owned'] for cat in overview_categories)
+        overview_total = sum(collection_stats[cat]['total'] for cat in overview_categories)
+        overview_percent = round(100 * overview_owned / overview_total) if overview_total else 0
+        minute = now.hour*60+now.minute
+        response = app.make_response(render_template('home.html', dashboard=model,
+            sections=[labels[key] for key in layout['order'] if key != 'catch'],
+            layout_state=state, layout=layout, rows=section_rows(model, now.date(), minute),
+            recommendations=catch_recommendations(model, now.date(), minute),
+            dashboard_day=now.date(), hemisphere=g.user['hemisphere'], stats=collection_stats,
+            overview_owned=overview_owned, overview_total=overview_total, overview_percent=overview_percent))
         response.headers['Cache-Control'] = 'no-store'
         return response
 
@@ -689,6 +687,8 @@ def create_app(test_config=None):
             landing_page = request.form.get('landing_page', g.user['landing_page'])
             if landing_page not in ('overview','today','collection'):
                 abort(400)
+            if landing_page == 'today':
+                landing_page = 'overview'
             if hemi not in ('north','south') or theme not in ('light','dark') or reset_mode not in ('automatic','manual'):
                 abort(400)
             if chosen_timezone and not valid_timezone(chosen_timezone):
@@ -713,7 +713,8 @@ def create_app(test_config=None):
             flash('Preferences saved.', 'success')
             return redirect(url_for('settings'))
         return render_template('settings.html', effective_timezone=user_timezone(),
-                               server_timezone=app.config['TIMEZONE'])
+                               server_timezone=app.config['TIMEZONE'],
+                               layout_state=layout_state(get_db(), g.user['id']))
 
     @app.get('/data')
     @requires_login
