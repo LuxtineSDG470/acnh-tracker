@@ -21,7 +21,7 @@ BUNDLE_DIR = Path(__file__).resolve().parent.parent / 'bundle'
 IMAGE_PACK = 'artwork-pack.zip'
 MAX_IMAGES = 1_500
 MAX_IMAGE_SIZE = 2_000_000
-MAX_TOTAL_IMAGE_BYTES = 35_000_000
+MAX_TOTAL_IMAGE_BYTES = 64_000_000
 
 
 def _safe_relative_image(name: str) -> Path:
@@ -104,24 +104,24 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
             (category,name,position,price,metadata) VALUES(?,?,?,?,?)''', records)
         # Apply targeted release corrections once, including existing installations.
         # Preserve ownership, custom artwork and unrelated metadata/price fields.
-        correction_file = bundle_dir / 'catalog-corrections.json'
-        if correction_file.is_file():
-            correction = json.loads(correction_file.read_text())
-            con.execute('CREATE TABLE IF NOT EXISTS catalog_corrections (version INTEGER PRIMARY KEY)')
-            version = correction['version']
-            if not con.execute('SELECT 1 FROM catalog_corrections WHERE version=?', (version,)).fetchone():
-                for patch in correction['patches']:
-                    key = (patch['category'], patch['name'])
-                    row = con.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?', key).fetchone()
-                    if row is not None:
-                        metadata = json.loads(row[0])
-                        metadata.update(patch['metadata'])
-                        con.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',
-                                    (json.dumps(metadata, ensure_ascii=False), *key))
-                        if 'price_from' in patch:
-                            con.execute('UPDATE catalog_items SET price=? WHERE category=? AND name=? AND price=?',
-                                        (patch['price_to'], *key, patch['price_from']))
-                con.execute('INSERT INTO catalog_corrections VALUES (?)', (version,))
+        for correction_file in (bundle_dir / 'catalog-corrections.json', bundle_dir / 'diy-corrections.json'):
+            if correction_file.is_file():
+                correction = json.loads(correction_file.read_text())
+                con.execute('CREATE TABLE IF NOT EXISTS catalog_corrections (version INTEGER PRIMARY KEY)')
+                version = correction['version']
+                if not con.execute('SELECT 1 FROM catalog_corrections WHERE version=?', (version,)).fetchone():
+                    for patch in correction['patches']:
+                        key = (patch['category'], patch['name'])
+                        row = con.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?', key).fetchone()
+                        if row is not None:
+                            metadata = json.loads(row[0])
+                            metadata.update(patch['metadata'])
+                            con.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',
+                                        (json.dumps(metadata, ensure_ascii=False), *key))
+                            if 'price_from' in patch:
+                                con.execute('UPDATE catalog_items SET price=? WHERE category=? AND name=? AND price=?',
+                                            (patch['price_to'], *key, patch['price_from']))
+                    con.execute('INSERT INTO catalog_corrections VALUES (?)', (version,))
         after = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]
 
     target_root = Path(data_dir) / 'artwork'

@@ -10,6 +10,8 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 
 TEMPLATES = Path(__file__).resolve().parent.parent / 'app' / 'templates'
 
+from test_seed import DIY_COUNT, ITEM_COUNT
+
 try:
     from app.web import create_app
 except ModuleNotFoundError as exc:
@@ -83,7 +85,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data.count(b'<article class="item-card '), 60)
         self.assertIn(b'Show 60 more recipes', response.data)
-        self.assertIn(b'Show all 623', response.data)
+        self.assertIn(f'Show all {DIY_COUNT}'.encode(), response.data)
         second = self.client.get('/collections/diy?sort=catalog&limit=120')
         self.assertEqual(second.data.count(b'<article class="item-card '), 120)
 

@@ -12,7 +12,7 @@
   </div>
   {% if category == 'diy' %}
     {% set recipe_kind = item.meta.get('type', '') %}
-    {% set recipe_icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦','Wall-mounted':'🧱','Wallpaper / Flooring / Rug':'🧵','Equipment':'👕','Other':'🪵'} %}
+    {% set recipe_icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦','Wall-mounted':'🧱','Wallpaper / Flooring / Rug':'🧵','Equipment':'👕','Other':'🪵','Savory cooking':'🍲','Sweet cooking':'🍰','Cooking':'🍳'} %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
   <h3>{{ item.name }}</h3>
@@ -60,6 +60,8 @@
   {% if category == 'diy' and item.meta.get('sources') %}
     <div class="item-sources" title="{{ item.meta.sources|join(' · ') }}">📍 Found: {{ item.meta.sources|join(' · ') }}</div>
   {% endif %}
+  {% if category == 'diy' and item.meta.get('recipes_to_unlock', 0) > 0 %}<div class="item-sources">🔓 Learn {{ item.meta.recipes_to_unlock }} recipes first</div>{% endif %}
+  {% if category == 'diy' and item.meta.get('source_notes') %}<details><summary>Acquisition details</summary><p class="tiny-copy">{{ item.meta.source_notes|join(' · ') }}</p></details>{% endif %}
   {% if category == 'diy' and item.meta.get('materials') %}
     <details><summary>🧰 Materials ({{ item.meta.materials|length }})</summary><p class="tiny-copy">{% for m in item.meta.materials %}{{ m.quantity }} × {{ m.name }}{% if not loop.last %} · {% endif %}{% endfor %}</p></details>
   {% endif %}

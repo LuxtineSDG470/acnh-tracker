@@ -13,6 +13,13 @@ from app.catalog import read_open_catalog
 from app.seed import BUNDLE_DIR, IMAGE_PACK, inspect_bundled_data, install_bundled_data
 
 
+MANIFEST = json.loads((BUNDLE_DIR / "catalog.json").read_text())
+ITEM_COUNT = len(MANIFEST["items"])
+DIY_COUNT = sum(i["category"] == "diy" for i in MANIFEST["items"])
+LINK_COUNT = len(MANIFEST["image_mappings"])
+with zipfile.ZipFile(BUNDLE_DIR / IMAGE_PACK) as _pack:
+    ASSET_COUNT = len(_pack.namelist())
+
 def fresh_database(filename: Path):
     with sqlite3.connect(filename) as db:
         db.executescript('''CREATE TABLE catalog_items (
@@ -31,19 +38,21 @@ class SeedTests(unittest.TestCase):
         raw = (BUNDLE_DIR / 'catalog.json').read_bytes()
         data = json.loads(raw)
         records = read_open_catalog(raw)
-        self.assertEqual(len(records), 939)
+        self.assertGreaterEqual(DIY_COUNT, 623)
+        self.assertGreaterEqual(LINK_COUNT, 887)
+        self.assertEqual(len(records), ITEM_COUNT)
         self.assertEqual(Counter(row[0] for row in records), {
             'fish': 80, 'bugs': 80, 'deepsea': 40, 'fossil': 73,
-            'art': 43, 'diy': 623,
+            'art': 43, 'diy': DIY_COUNT,
         })
-        self.assertEqual(len(data['image_mappings']), 887)
+        self.assertEqual(len(data['image_mappings']), LINK_COUNT)
         self.assertTrue((BUNDLE_DIR / IMAGE_PACK).is_file())
         items, links, paths = inspect_bundled_data()
-        self.assertEqual(len(items), 939)
-        self.assertEqual(len(links), 887)
-        self.assertEqual(len(paths), 923)
+        self.assertEqual(len(items), ITEM_COUNT)
+        self.assertEqual(len(links), LINK_COUNT)
+        self.assertEqual(len(paths), ASSET_COUNT)
         with zipfile.ZipFile(BUNDLE_DIR / IMAGE_PACK) as images:
-            self.assertEqual(len(images.namelist()), 923)
+            self.assertEqual(len(images.namelist()), ASSET_COUNT)
             self.assertTrue(all(i.file_size > 0 for i in images.infolist()))
         self.assertFalse(list(BUNDLE_DIR.rglob('.env')))
         self.assertFalse(list(BUNDLE_DIR.rglob('*.ts')))
@@ -73,12 +82,12 @@ class SeedTests(unittest.TestCase):
             database = root / 'tracker.sqlite3'
             fresh_database(database)
             initial = install_bundled_data(str(database), str(root))
-            self.assertEqual(initial['catalog_total'], 939)
-            self.assertEqual(initial['catalog_added'], 939)
-            self.assertEqual(initial['images_copied'], 923)
-            self.assertEqual(initial['images_mapped'], 887)
+            self.assertEqual(initial['catalog_total'], ITEM_COUNT)
+            self.assertEqual(initial['catalog_added'], ITEM_COUNT)
+            self.assertEqual(initial['images_copied'], ASSET_COUNT)
+            self.assertEqual(initial['images_mapped'], LINK_COUNT)
             with sqlite3.connect(database) as con:
-                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_images').fetchone()[0], 887)
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_images').fetchone()[0], LINK_COUNT)
                 first = con.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
                 con.execute('INSERT INTO owned_items VALUES(?,?,?)', (7, 'fish', first))
                 con.execute("UPDATE catalog_items SET price=999999 WHERE category='fish' AND name=?", (first,))
@@ -102,7 +111,7 @@ class SeedTests(unittest.TestCase):
             repair = install_bundled_data(str(database), str(root))
             self.assertEqual(repair['catalog_added'], 1)
             with sqlite3.connect(database) as con:
-                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], 939)
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
 
     def test_empty_old_database_receives_catalog_automatically(self):
@@ -113,10 +122,10 @@ class SeedTests(unittest.TestCase):
             with sqlite3.connect(database) as con:
                 con.execute('INSERT INTO owned_items VALUES(?,?,?)', (5, 'bugs', 'Agrias butterfly'))
             result = install_bundled_data(str(database), str(root))
-            self.assertEqual(result['catalog_total'], 939)
+            self.assertEqual(result['catalog_total'], ITEM_COUNT)
             with sqlite3.connect(database) as con:
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
-                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], 939)
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
 
 if __name__ == '__main__':
     unittest.main()

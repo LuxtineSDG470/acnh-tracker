@@ -18,3 +18,5 @@ __pycache__/
 local-data/
 *.log
 
+
+/generated-diy/

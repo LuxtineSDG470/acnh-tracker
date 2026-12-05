@@ -1,4 +1,4 @@
-"""Authenticated Flask page tests using the shipped 939-item catalog.
+"""Authenticated Flask page tests using the shipped catalog.
 
 Runs under GitHub Actions (requirements.txt installed) and catches failures
 that unauthenticated /login and /health smoke checks cannot detect.
@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
+from test_seed import DIY_COUNT, ITEM_COUNT
 
 try:
     from app.web import create_app
@@ -31,7 +33,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], 939)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
@@ -50,13 +52,13 @@ class AuthenticatedPagesTests(unittest.TestCase):
             recipe_count = conn.execute(
                 "SELECT COUNT(*) FROM catalog_items WHERE category='diy'").fetchone()[0]
         self.assertEqual(main_count, 316)
-        self.assertEqual(recipe_count, 623)
+        self.assertEqual(recipe_count, DIY_COUNT)
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200, response.data[:300])
         self.assertIn(b'<span class="muted">Collected</span><strong>10</strong>', response.data)
         self.assertIn(f'<span class="muted">In the catalog</span><strong>{main_count}</strong>'.encode(), response.data)
         self.assertIn(b'<span class="muted">Completion</span><strong>3%</strong>', response.data)
-        self.assertIn(b'16 / 623 collected', response.data)
+        self.assertIn(f'16 / {DIY_COUNT} collected'.encode(), response.data)
         self.assertIn(b'excluding DIY', response.data)
 
     def test_collection_filters_include_offcanvas_drawer_controls(self):

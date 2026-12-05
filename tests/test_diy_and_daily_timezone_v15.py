@@ -12,6 +12,8 @@ from unittest.mock import patch
 from jinja2 import Environment, FileSystemLoader
 from app.timezone_utils import valid_timezone, local_date
 
+from test_seed import DIY_COUNT, ITEM_COUNT
+
 try:
     from app.web import create_app
 except ModuleNotFoundError as exc:
@@ -73,17 +75,17 @@ class ApplicationBehaviorTests(unittest.TestCase):
         self.assertEqual(initial.status_code, 200, initial.data[:300])
         self.assertEqual(initial.data.count(b'data-item-category="diy"'), 60)
         self.assertIn(b'Show 60 more recipes', initial.data)
-        self.assertIn(b'Show all 623', initial.data)
+        self.assertIn(f'Show all {DIY_COUNT}'.encode(), initial.data)
         next_batch = self.client.get('/collections/diy?limit=120&sort=name')
         self.assertEqual(next_batch.data.count(b'data-item-category="diy"'), 120)
         all_recipes = self.client.get('/collections/diy?view=all')
         self.assertEqual(all_recipes.status_code, 200)
-        self.assertEqual(all_recipes.data.count(b'data-item-category="diy"'), 623)
+        self.assertEqual(all_recipes.data.count(b'data-item-category="diy"'), DIY_COUNT)
         self.assertNotIn(b'Show 60 more recipes', all_recipes.data)
         filtered = self.client.get('/collections/diy?q=scorpio&view=all')
         self.assertEqual(filtered.status_code, 200)
         self.assertIn(b'Scorpio', filtered.data)
-        self.assertNotIn(b'Show all 623', filtered.data)
+        self.assertNotIn(f'Show all {DIY_COUNT}'.encode(), filtered.data)
 
     def test_account_timezone_preferences_validate_and_persist(self):
         invalid = self.post('/settings', hemisphere='north', theme='light', timezone='Nowhere/Unknown',daily_reset_mode='manual')
