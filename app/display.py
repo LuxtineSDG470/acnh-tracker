@@ -19,7 +19,7 @@ FISH_SHADOW_NAMES = {
 DIY_TYPE_NAMES = {
     'tool': 'Tool', 'houseware': 'Houseware', 'misc': 'Miscellaneous',
     'wallMounted': 'Wall-mounted', 'wallpaperFlooringRug': 'Wallpaper / Flooring / Rug',
-    'equipment': 'Equipment', 'other': 'Other', 'savory': 'Savory cooking', 'sweet': 'Sweet cooking', 'cooking': 'Cooking',
+    'Ceiling Decor': 'Ceiling decor', 'equipment': 'Equipment', 'other': 'Other', 'savory': 'Savory cooking', 'sweet': 'Sweet cooking', 'cooking': 'Cooking',
 }
 YEAR_ROUND = '1' * 12
 TIME_SPAN = re.compile(r'(\d{1,2})\s*(AM|PM)\s*[-\u2013\u2014]\s*(\d{1,2})\s*(AM|PM)', re.IGNORECASE)

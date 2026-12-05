@@ -12,7 +12,7 @@
   </div>
   {% if category == 'diy' %}
     {% set recipe_kind = item.meta.get('type', '') %}
-    {% set recipe_icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦','Wall-mounted':'🧱','Wallpaper / Flooring / Rug':'🧵','Equipment':'👕','Other':'🪵','Savory cooking':'🍲','Sweet cooking':'🍰','Cooking':'🍳'} %}
+    {% set recipe_icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦','Wall-mounted':'🧱','Ceiling decor':'💡','Wallpaper / Flooring / Rug':'🧵','Equipment':'👕','Other':'🪵','Savory cooking':'🍲','Sweet cooking':'🍰','Cooking':'🍳'} %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
   <h3>{{ item.name }}</h3>

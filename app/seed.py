@@ -102,6 +102,7 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
         before = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]
         con.executemany('''INSERT OR IGNORE INTO catalog_items
             (category,name,position,price,metadata) VALUES(?,?,?,?,?)''', records)
+        added = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0] - before
         # Apply targeted release corrections once, including existing installations.
         # Preserve ownership, custom artwork and unrelated metadata/price fields.
         for correction_file in (bundle_dir / 'catalog-corrections.json', bundle_dir / 'diy-corrections.json'):
@@ -122,6 +123,14 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
                                 con.execute('UPDATE catalog_items SET price=? WHERE category=? AND name=? AND price=?',
                                             (patch['price_to'], *key, patch['price_from']))
                     con.execute('INSERT INTO catalog_corrections VALUES (?)', (version,))
+        # The three Halloween reward items were incorrectly listed as recipes.
+        # Remove only these explicitly retired catalog rows; leave the players'
+        # saved ownership records and custom artwork mappings intact for export.
+        manifest = json.loads((bundle_dir / 'catalog.json').read_text())
+        retired = set(manifest.get('retired_diy_recipes', [])) & {
+            'Spooky flooring', 'Spooky rug', 'Spooky wall'}
+        con.executemany("DELETE FROM catalog_items WHERE category='diy' AND name=?",
+                        ((name,) for name in retired))
         after = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]
 
     target_root = Path(data_dir) / 'artwork'
@@ -149,5 +158,5 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
         con.executemany('''INSERT OR IGNORE INTO catalog_images
             (category,name,path) VALUES(?,?,?)''', mappings)
 
-    return {'catalog_total': after, 'catalog_added': after - before,
+    return {'catalog_total': after, 'catalog_added': added,
             'images_copied': copied, 'images_mapped': len(mappings)}
