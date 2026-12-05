@@ -1,7 +1,7 @@
 """Compact Island Today projections; reuse the existing calendar and catch rules."""
 from datetime import timedelta
 import json
-from .display import catch_schedule, calendar_badges
+from .display import catch_schedule, calendar_badges, display_metadata
 from .events import occurrences
 
 SECTIONS = (
@@ -61,7 +61,16 @@ def event_windows(day, hemisphere):
 
 
 def critter_entry(category, name, metadata, hemisphere):
-    return dict(category=category, name=name, schedule=catch_schedule(metadata, hemisphere),
+    meta = display_metadata(category, metadata)
+    fields = [('location', 'Where'), ('size', 'Shadow'), ('rarity', 'Rarity'), ('movement', 'Movement')]
+    if category == 'deepsea' and not meta.get('location'):
+        meta['location'] = 'Sea (diving)'
+    allowed = {'fish': {'location', 'size', 'rarity'}, 'bugs': {'location', 'rarity'},
+               'deepsea': {'location', 'size', 'rarity', 'movement'}}.get(category, set())
+    details = [dict(label=label, value=meta[key]) for key, label in fields
+               if key in allowed and isinstance(meta.get(key), str)
+               and meta[key].strip().casefold() not in ('', 'unknown', 'n/a')]
+    return dict(category=category, name=name, details=details, schedule=catch_schedule(metadata, hemisphere),
                 leaving=[calendar_badges(metadata, hemisphere, m)['leaving'] for m in range(1,13)])
 
 

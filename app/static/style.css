@@ -282,3 +282,14 @@ body:not(.filter-drawer-ready) .filter-drawer-close{display:none}
 /* The extra navigation link needs a little more room before mobile mode. */
 @media(min-width:701px) and (max-width:950px){.top-inner>.nav{gap:0;flex-wrap:wrap;justify-content:center}.top-inner>.nav a{padding:6px;font-size:.79rem}.top-inner>.nav-right{gap:6px}}
 .today-hero .muted{color:#486b58}.today-hero .eyebrow,.today-hero .today-leaf{color:#376a51}
+
+/* Island Today catch rows: real local artwork, with compact wrapping facts. */
+.today-catch-entry{align-items:center;gap:12px}
+.today-catch-media{flex:0 0 56px;width:56px;height:56px;display:grid;place-items:center;background:var(--canvas);border-radius:10px;overflow:hidden}
+.today-catch-artwork{display:block;width:56px;height:56px;object-fit:contain}
+.today-catch-fallback{font-size:1.6rem;line-height:1}
+.today-catch-details{display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 14px;margin:5px 0 0;font-size:.78rem;line-height:1.4}
+.today-catch-details>div{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 5px;min-width:0;max-width:100%}
+.today-catch-details dt{color:var(--muted);font-weight:500}
+.today-catch-details dd{margin:0;color:var(--ink);font-weight:650;min-width:0;overflow-wrap:anywhere}
+@media(max-width:480px){.today-catch-entry{gap:9px}.today-catch-media{flex-basis:48px;width:48px;height:48px}.today-catch-artwork{width:48px;height:48px}.today-catch-details{gap:3px 10px}}

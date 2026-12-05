@@ -111,6 +111,13 @@ jobs:
               assert today.status_code == 200 and b'Island Today' in today.data, ('Island Today', today.status_code)
               today_data = client.get('/api/today?date=2026-12-05')
               assert today_data.status_code == 200 and len(today_data.get_json()['critters']) == expected_critters, 'Island Today snapshot failed'
+              for category, required in [('fish', {'Where','Shadow','Rarity'}), ('bugs', {'Where','Rarity'}), ('deepsea', {'Where','Shadow','Movement'})]:
+                  critter = next(i for i in today_data.get_json()['critters'] if i['category']==category)
+                  assert required <= {d['label'] for d in critter['details']}, ('Missing catch facts', category)
+                  assert critter['image_url'], ('Missing catch artwork', category)
+                  image = client.get(critter['image_url'])
+                  assert image.status_code == 200 and image.mimetype.startswith('image/'), ('Catch artwork response', category, image.status_code)
+                  image.close()
               layout = {'order':['catch','today','upcoming','shopping','season','leaving'], 'hidden':['season'], 'open':['catch']}
               saved = client.put('/api/today/layout', json={'layout':layout,'revision':0}, headers={'X-CSRF-Token':'ci-check'})
               assert saved.status_code == 200 and saved.get_json()['layout'] == layout, ('Dashboard layout save', saved.status_code)

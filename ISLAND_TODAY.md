@@ -6,6 +6,8 @@ Each section starts collapsed except Happening today. Empty or disabled sections
 
 The server renders a usable fallback and provides an authenticated, non-cacheable `/api/today` snapshot. The snapshot includes only uncollected critters (not the full catalog) and calendar windows for the previous, current and next year. The browser projects the live date and minute using the existing clock, without polling every second or minute. It refreshes saved collection state when revisiting/focusing the page, reconnecting, completing offline sync, or changing dates. If an update fails, the last loaded data remains visible with a status note. Without JavaScript, reload for fresh data; disclosure widgets and links still work.
 
+Available to catch rows use the existing authenticated local artwork route, including custom artwork, with lazy loading and a category-icon fallback. Compact facts reuse collection display labels: fish habitat/shadow/rarity, insect habitat/rarity, and sea creature diving location/shadow/movement (rarity only when known). Unknown or inapplicable facts are omitted. The three-entry preview and layout preferences are unchanged. Both server-rendered and live clock-driven rows use the same facts.
+
 Existing calendar coverage limits remain unchanged, including lunar-date verification and lack of individual shopping merchandise checkmarks. The dashboard intentionally adds no progress charts, additional external dependencies or collection tables. No catalog or artwork changes are included.
 
 ## Validation

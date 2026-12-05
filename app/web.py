@@ -285,12 +285,15 @@ def create_app(test_config=None):
                                 note=event['description'], hours=event['hours'],
                                 recipe_url=url_for('event_recipes', event_key=event['key']) if event['recipe'] else None))
         critters = []
-        for row in get_db().execute('''SELECT c.category,c.name,c.metadata FROM catalog_items c
+        for row in get_db().execute('''SELECT c.category,c.name,c.metadata,
+                EXISTS(SELECT 1 FROM catalog_images i WHERE i.category=c.category AND i.name=c.name) AS has_image
+                FROM catalog_items c
                 WHERE c.category IN ('fish','bugs','deepsea') AND NOT EXISTS
                 (SELECT 1 FROM owned_items o WHERE o.user_id=? AND o.category=c.category AND o.name=c.name)
                 ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):
             item = critter_entry(row['category'], row['name'], json.loads(row['metadata']), hemi)
             item.update(icon=ICONS[row['category']], note=CATEGORIES[row['category']],
+                        image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
             critters.append(item)
         return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi)

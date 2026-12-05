@@ -4,6 +4,7 @@ This is a browser fixture, not a replacement for authenticated Flask route tests
 from datetime import date, datetime, timezone
 from pathlib import Path
 import os
+import json, base64, zipfile
 import sys
 from urllib.parse import urlencode
 from jinja2 import Environment, FileSystemLoader, select_autoescape
@@ -18,13 +19,24 @@ day=date(2026,12,5)
 model={'year':2026,'hemisphere':'north','events':[],'critters':[]}
 for e in event_windows(day,'north'):
     model['events'].append(dict(name=e['title'],start=e['start'].isoformat(),end=e['end'].isoformat(),group=e['group'],icon=e['icon'],note=e['description'],hours=e['hours'],url='/events',recipe_url='/events/recipes/'+e['key'] if e['recipe'] else None))
-for n in range(5):
-    item=critter_entry('fish',f'Test fish {n}',{'months':{'north':'111111111111'},'time':'9 AM - 4 PM'},'north')
-    item.update(icon='🐟',note='Fish',url='/collections/fish?q=fish'+str(n))
-    model['critters'].append(item)
-# A year-round, all-day item should remain after the catch window closes.
-item=critter_entry('fish','All day fish',{'months':{'north':'111111111111'},'time':'All day'},'north')
-item.update(icon='🐟',note='Fish',url='/collections/fish?q=all');model['critters'].append(item)
+catalog=json.loads((ROOT/'bundle/catalog.json').read_text())
+artwork={(category,name):path for category,name,path in catalog['image_mappings']}
+with zipfile.ZipFile(ROOT/'bundle/artwork-pack.zip') as archive:
+    def fixture_item(record, hours):
+        category,name=record['category'],record['name']
+        meta=dict(record['metadata'],months={'north':'111111111111'},time=hours,time_by_month={})
+        item=critter_entry(category,name,meta,'north')
+        path=artwork[category,name]
+        image_url='data:image/'+('webp' if path.endswith('.webp') else 'png')+';base64,'+base64.b64encode(archive.read(path)).decode()
+        item.update(icon=ICONS[category],note=CATEGORIES[category],url='/collections/'+category,image_url=image_url)
+        return item
+    for n,record in enumerate([r for r in catalog['items'] if r['category']=='fish'][:5]):
+        item=fixture_item(record,'9 AM - 4 PM')
+        if n==3:item['image_url']='data:image/png;base64,broken'
+        if n==4:item['image_url']=None
+        model['critters'].append(item)
+    # An all-day sea creature remains after the fish catch window closes.
+    model['critters'].append(fixture_item(next(r for r in catalog['items'] if r['category']=='deepsea' and r['name']=='Acorn Barnacle'),'All day'))
 
 def url_for(name,**kwargs):
     if name=='static':return '/static/'+kwargs['filename']
@@ -82,6 +94,13 @@ with sync_playwright() as p:
     page.clock.fast_forward(60000);assert catch.locator('[data-count]').inner_text()=='6'
     catch.locator(':scope > summary').click();assert catch.locator('[data-preview] > li:visible').count()==3
     catch.locator('[data-more] > summary').click();assert catch.locator('[data-extra] > li:visible').count()==3
+    page.wait_for_function("[...document.querySelectorAll('[data-section=catch] img')].filter(i=>i.naturalWidth>0).length===4")
+    assert catch.locator('[data-preview] .today-catch-artwork:visible').count()==3
+    assert catch.locator('.today-catch-fallback:visible').count()==2
+    assert catch.locator('[data-extra]').get_by_text('Stationary',exact=True).is_visible()
+    assert catch.locator('[data-preview]').get_by_text('Shadow',exact=True).count()==3
+    assert catch.locator('[data-preview]').get_by_text('Rarity',exact=True).count()==3
+
     page.locator('#today-customize > summary').click();page.get_by_role('button',name='Move Available to catch up').click()
     assert page.locator('#today-sections > details').first.get_attribute('data-section')=='catch'
     page.locator('#today-customize').get_by_label('Seasonal crafting',exact=True).uncheck();assert not page.locator('[data-section=season]').is_visible()
@@ -119,5 +138,7 @@ with sync_playwright() as p:
     nojs=browser.new_context(java_script_enabled=False,viewport={'width':320,'height':300});page=nojs.new_page();page.set_content(html)
     assert page.get_by_text('Island Today',exact=False).count()>0
     assert page.locator('[data-section=catch]').is_visible();page.locator('[data-section=catch] > summary').click();assert page.locator('[data-section=catch] [data-preview] > li:visible').count()==1
+    assert page.locator('[data-section=catch] .today-catch-artwork:visible').count()==1
+    assert page.locator('[data-section=catch]').get_by_text('Stationary',exact=True).is_visible()
     nojs.close();browser.close()
 print('Island Today Chromium fixture passed: live clock, previews, customization, account reload, legacy migration, offline reconnect, mobile widths, no-JavaScript fallback.')

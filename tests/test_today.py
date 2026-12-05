@@ -27,6 +27,15 @@ class TodayLogicTests(unittest.TestCase):
         self.assertEqual(section_rows(model,date(2026,12,31),12*60)['leaving'],[item])
         self.assertEqual(section_rows(model,date(2027,1,1),0)['leaving'],[])
 
+    def test_catch_details_use_catalog_display_labels(self):
+        fish = critter_entry('fish','Fish',{'location':'River','size':'6 (Fin)','rarity':'Rare','movement':'Fast'},'north')
+        self.assertEqual(fish['details'],[{'label':'Where','value':'River'},{'label':'Shadow','value':'Massive (Fin)'},{'label':'Rarity','value':'Rare'}])
+        bug = critter_entry('bugs','Bug',{'location':'On trees','rarity':'Common','size':'Tiny'},'north')
+        self.assertEqual(bug['details'],[{'label':'Where','value':'On trees'},{'label':'Rarity','value':'Common'}])
+        sea = critter_entry('deepsea','Sea creature',{'size':'Tiny','movement':'Stationary','rarity':'Unknown'},'north')
+        self.assertEqual(sea['details'],[{'label':'Where','value':'Sea (diving)'},{'label':'Shadow','value':'Tiny'},{'label':'Movement','value':'Stationary'}])
+        self.assertEqual(critter_entry('fish','Missing metadata',{},'north')['details'],[])
+
     def test_event_groups_and_cross_year_upcoming(self):
         day = date(2026,12,30)
         windows = [dict(e,start=e['start'].isoformat(),end=e['end'].isoformat()) for e in event_windows(day,'north')]
@@ -75,6 +84,20 @@ class TodayRouteTests(unittest.TestCase):
         self.assertEqual(response.headers['Cache-Control'],'no-store')
         self.assertEqual(self.app.test_client().get('/api/today').status_code,401)
         self.assertEqual(self.client.get('/api/today?date=invalid').status_code,200)
+
+    def test_catch_artwork_and_details_from_existing_catalog(self):
+        model = self.client.get('/api/today').get_json()
+        for category, labels in [('fish',{'Where','Shadow','Rarity'}), ('bugs',{'Where','Rarity'}), ('deepsea',{'Where','Shadow','Movement'})]:
+            item = next(i for i in model['critters'] if i['category']==category)
+            self.assertTrue(labels <= {d['label'] for d in item['details']})
+            image = self.client.get(item['image_url'])
+            self.assertEqual(image.status_code,200)
+            self.assertTrue(image.mimetype.startswith('image/'))
+            image.close()
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            db.execute('DELETE FROM catalog_images WHERE category=? AND name=?',(item['category'],item['name']))
+        revised = self.client.get('/api/today').get_json()
+        self.assertIsNone(next(i for i in revised['critters'] if i['name']==item['name'] and i['category']==item['category'])['image_url'])
 
     def test_layout_api_cross_session_and_csrf(self):
         from app.dashboard import default_layout
