@@ -4,6 +4,7 @@ Runs under GitHub Actions (requirements.txt installed) and catches failures
 that unauthenticated /login and /health smoke checks cannot detect.
 """
 import os
+import re
 import sqlite3
 import tempfile
 import unittest
@@ -55,11 +56,22 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(recipe_count, DIY_COUNT)
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200, response.data[:300])
-        self.assertIn(b'<span class="muted">Collected</span><strong>10</strong>', response.data)
-        self.assertIn(f'<span class="muted">In the catalog</span><strong>{main_count}</strong>'.encode(), response.data)
-        self.assertIn(b'<span class="muted">Completion</span><strong>3%</strong>', response.data)
-        self.assertIn(f'16 / {DIY_COUNT} collected'.encode(), response.data)
-        self.assertIn(b'excluding DIY', response.data)
+        # Use the stable dashboard hooks rather than matching the old exact
+        # HTML. The hooks also drive live progress updates in today.js.
+        html = response.get_data(as_text=True)
+        for field, expected in (('owned', '10'), ('total', str(main_count)),
+                                ('percent', '3%')):
+            with self.subTest(statistic=field):
+                self.assertRegex(html,
+                    rf'<strong\b[^>]*\bdata-overview="{field}"[^>]*>\s*{re.escape(expected)}\s*</strong>',
+                    f'Main collection statistic {field} should exclude DIY')
+        # Verify the recipe count specifically within the DIY progress card.
+        diy_card = re.search(r'<article\b[^>]*\bdata-category="diy"[^>]*>(.*?)</article>',
+                             html, re.DOTALL)
+        self.assertIsNotNone(diy_card, 'DIY progress card missing from overview')
+        self.assertRegex(diy_card.group(1),
+            rf'<span\b[^>]*\bdata-progress-count\b[^>]*>\s*16\s*/\s*{recipe_count}\s+collected\s*</span>')
+        self.assertIn('excluding DIY', html)
 
     def test_collection_filters_include_offcanvas_drawer_controls(self):
         response = self.client.get('/collections/fish?month=all')
