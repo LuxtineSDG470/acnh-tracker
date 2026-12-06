@@ -56,7 +56,7 @@ Live HTTP navigation and Flask integration are not exercised by this fixture.
             page.set_content('<style>'+CSS+'</style>')
             page.add_script_tag(content=(STATIC / 'clock-utils.js').read_text())
             result = page.evaluate('''source => {
-          const records = Object.fromEntries(['fish','bugs','deepsea','fossil','art','diy'].map(k=>['acnh-tracker:filters:fixture:1:'+k,'?status=missing'+(['fish','bugs','deepsea'].includes(k)?'&month=current':'')]));
+          const records = Object.fromEntries(['fish','bugs','deepsea','fossil','art','diy','garden'].map(k=>['acnh-tracker:filters:fixture:1:'+k,'?status=missing'+(['fish','bugs','deepsea'].includes(k)?'&month=current':'')]));
           const storage={getItem:k=>records[k],setItem:(k,v)=>records[k]=v};
           let redirects=[];
           function execute(path, category){
@@ -78,7 +78,7 @@ Live HTTP navigation and Flask integration are not exercised by this fixture.
           const earlyRedirect=redirects[0];
           document.documentElement.classList.remove('collection-redirect');
           redirects=[];
-          document.body.innerHTML=['fish','bugs','deepsea','fossil','art','diy'].map(k=>`<a href="https://tracker.test/collections/${k}">${k}</a>`).join('')+'<a id="explicit" href="https://tracker.test/collections/fish?q=Anchovy">Explicit</a>';
+          document.body.innerHTML=['fish','bugs','deepsea','fossil','art','diy','garden'].map(k=>`<a href="https://tracker.test/collections/${k}">${k}</a>`).join('')+'<a id="explicit" href="https://tracker.test/collections/fish?q=Anchovy">Explicit</a>';
           execute('/',null);
           const links=[...document.querySelectorAll('a')].map(a=>a.href);
           const win=execute('/collections/fish?status=all&month=5&q=old','fish');
@@ -87,9 +87,9 @@ Live HTTP navigation and Flask integration are not exercised by this fixture.
         }''', SOURCE)
             assert result['hidden'],result
             assert result['earlyRedirect']=='https://tracker.test/collections/fish?status=missing&month=current',result
-            for i,k in enumerate(['fish','bugs','deepsea','fossil','art','diy']):
+            for i,k in enumerate(['fish','bugs','deepsea','fossil','art','diy','garden']):
                 assert result['links'][i]=='https://tracker.test/collections/'+k+'?status=missing'+('&month=current' if i<3 else ''),result
-            assert result['links'][6]=='https://tracker.test/collections/fish?q=Anchovy',result
+            assert result['links'][7]=='https://tracker.test/collections/fish?q=Anchovy',result
             assert not result['redirects'],result
             assert result['saved']=='?status=missing&month=current',result
             browser.close()
@@ -218,7 +218,7 @@ This is a browser fixture, not a replacement for authenticated Flask route tests
     from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout, catch_recommendations, overview_totals
     from app.catalog import CATEGORIES
     from app.visitors import visitor_calendar, visitor_rows
-    ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}
+    ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱'}
     day=date(2026,12,5)
     model={'year':2026,'hemisphere':'north','events':[],'critters':[]}
     for e in event_windows(day,'north'):

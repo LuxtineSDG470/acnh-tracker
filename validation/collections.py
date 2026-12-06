@@ -60,7 +60,7 @@ class AlignedCardTests(unittest.TestCase):
 
     def test_every_category_has_stable_row_slots_when_metadata_is_missing(self):
         expected_details = {'fish': 4, 'bugs': 3, 'deepsea': 5,
-                            'fossil': 1, 'art': 3, 'diy': 2}
+                            'fossil': 1, 'art': 3, 'diy': 2, 'garden': 1}
         for category, expected in expected_details.items():
             with self.subTest(category=category):
                 item = {'name': 'Test item with a long title', 'position': 1,
@@ -265,6 +265,32 @@ class AuthenticatedPagesTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT COUNT(*) FROM turnip_weeks').fetchone()[0],1)
             self.assertEqual(db.execute('SELECT quantity,previous_pattern,first_buy FROM turnip_weeks').fetchone(),(100,2,0))
 
+    def test_gardening_search_filters_history_and_older_import(self):
+        import io
+        page = self.client.get('/collections/garden?sort=catalog')
+        self.assertEqual(page.status_code,200)
+        self.assertEqual(page.data.count(b'data-item-category="garden"'),89)
+        self.assertIn(b'Apr 11',page.data)
+        south = self.client.get('/collections/garden?hemisphere=south&kind=Shrubs')
+        self.assertEqual(south.status_code,200)
+        self.assertIn(b'Oct 11',south.data)
+        self.assertEqual(south.data.count(b'data-item-category="garden"'),13)
+        self.assertIn(b'Blue rose',self.client.get('/search?q=blue+rose').data)
+        detail = self.client.get('/collectible/garden/Blue%20rose')
+        self.assertEqual(detail.status_code,200)
+        self.assertIn(b'Breeding guide',detail.data)
+        response = self.client.post('/collection/set',data={'_csrf':'test-csrf-token','category':'garden','name':'Blue rose','have':'1'},headers={'Accept':'application/json'})
+        self.assertEqual(response.status_code,200)
+        self.assertTrue(response.json['owned'])
+        recent = self.client.get('/collections/garden?sort=collected_recent')
+        self.assertEqual(recent.data.count(b'data-item-category="garden"'),1)
+        self.assertIn(b'Blue rose',recent.data)
+        self.assertIn(b'Collected',recent.data)
+        old_export = json.dumps({'collections':{'fish':[]}}).encode()
+        self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace','file':(io.BytesIO(old_export),'old.json')})
+        self.assertEqual(self.client.get('/data/export').json['collections']['garden'],['Blue rose'])
+        self.assertIn(b'1 / 89 collected',self.client.get('/').data)
+
     def test_collection_history_routes_and_progress_export(self):
         with sqlite3.connect(self.app.config['DATABASE']) as db:
             names = [r[0] for r in db.execute("SELECT name FROM catalog_items WHERE category='fish' ORDER BY position LIMIT 2")]
@@ -299,7 +325,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
                     'INSERT INTO owned_items(user_id,category,name) VALUES (?,?,?)',
                     ((self.uid, category, name) for name in names))
             main_count = conn.execute(
-                "SELECT COUNT(*) FROM catalog_items WHERE category!='diy'").fetchone()[0]
+                "SELECT COUNT(*) FROM catalog_items WHERE category NOT IN ('diy','garden')").fetchone()[0]
             recipe_count = conn.execute(
                 "SELECT COUNT(*) FROM catalog_items WHERE category='diy'").fetchone()[0]
         self.assertEqual(main_count, 316)
@@ -337,7 +363,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         from urllib.parse import parse_qs, urlsplit
         with sqlite3.connect(self.app.config['DATABASE']) as conn:
             conn.execute("INSERT INTO owned_items(user_id,category,name) VALUES(?,?,?)", (self.uid,'fish',self.first_fish))
-        for category in ('fish','bugs','deepsea','fossil','art','diy'):
+        for category in ('fish','bugs','deepsea','fossil','art','diy','garden'):
             with self.subTest(category=category):
                 response = self.client.get(f'/collections/{category}?reset=1&status=owned&month=5&q=old')
                 self.assertEqual(response.status_code,302)
@@ -350,8 +376,8 @@ class AuthenticatedPagesTests(unittest.TestCase):
                 self.assertIn('>Reset</a>',html)
                 if 'month' in expected: self.assertIn('value="current" selected',html)
 
-    def test_all_six_collection_pages_render_with_populated_cards(self):
-        for category in ('fish','bugs','deepsea','fossil','art','diy'):
+    def test_all_seven_collection_pages_render_with_populated_cards(self):
+        for category in ('fish','bugs','deepsea','fossil','art','diy','garden'):
             with self.subTest(category=category):
                 response = self.client.get(f'/collections/{category}?month=all')
                 self.assertEqual(response.status_code, 200, response.data[:500])
@@ -582,7 +608,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
             session['csrf'] = 'valid-csrf'
 
     def test_full_small_category_and_grouped_pagination(self):
-        for category, expected in [('fish',80),('bugs',80),('deepsea',40),('fossil',73),('art',43)]:
+        for category, expected in [('fish',80),('bugs',80),('deepsea',40),('fossil',73),('art',43),('garden',89)]:
             with self.subTest(category=category):
                 response = self.client.get(f'/collections/{category}?month=all')
                 self.assertEqual(response.status_code, 200)

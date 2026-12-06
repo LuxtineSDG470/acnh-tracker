@@ -47,7 +47,7 @@ class CurrentRepositoryTests(unittest.TestCase):
         self.assertIn("filters.toggleAttribute('inert', !open)", javascript)
         self.assertIn('translateX(calc(-100% - 6px))', css)
         self.assertIn("overview_totals(collection_stats)", web)
-        self.assertIn("cat != 'diy'", (ROOT / 'app/dashboard.py').read_text())
+        self.assertIn("cat not in ('diy','garden')", (ROOT / 'app/dashboard.py').read_text())
         self.assertIn('overview_percent', overview_page)
         self.assertNotIn("stats.values()|sum(attribute='total')", overview_page)
 

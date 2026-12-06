@@ -44,7 +44,7 @@ function collection_preferences() {
     events.DOMContentLoaded?.();
     return {links,records,redirects,classes,events,save:window.acnhCollectionPreferences?.save};
   }
-  for(const cat of ['fish','bugs','deepsea','fossil','art','diy']){
+  for(const cat of ['fish','bugs','deepsea','fossil','art','diy','garden']){
     const query=cat==='fish'?'?month=current&status=missing':'?status=missing';
     const b=browser('/collections/'+cat,cat,{[prefix+cat]:query});
     assert.deepEqual(b.redirects,['http://tracker.test/collections/'+cat+query]);
@@ -63,7 +63,7 @@ function collection_preferences() {
   assert.equal(b.records[prefix+'fish'],'?status=owned');
   b=browser('/collections/fish?status=missing&month=current','fish',{}, {clockMonth:String(new Date().getUTCMonth()===0?12:new Date().getUTCMonth())});
   assert.equal(b.redirects.length,1);assert(b.classes.has('collection-redirect'));
-  console.log('Collection preferences: early restoration, all six categories, explicit URL precedence, account isolation, navigation, pagination exclusion and clock correction passed');
+  console.log('Collection preferences: early restoration, all seven categories, explicit URL precedence, account isolation, navigation, pagination exclusion and clock correction passed');
 
   for (const key of ['location', 'localStorage', 'document', 'window']) delete global[key];
 }

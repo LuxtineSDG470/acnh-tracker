@@ -4,7 +4,7 @@ An independent, English-language Animal Crossing: New Horizons collection tracke
 
 - **Runtime:** Python 3.12, Flask, Gunicorn, SQLite, HTML/CSS and JavaScript
 - **One Docker container:** no Node.js runtime, external database, or Home Assistant required
-- **Data:** six collection categories and offline bundled artwork. Includes all 924 documented DIY and cooking recipes with artwork. For the catalog audit and migration, see [DIY catalog update](DIY_CATALOG_UPDATE.md).
+- **Data:** seven collection categories and offline bundled artwork. Includes all 924 documented DIY and cooking recipes with artwork. For the catalog audit and migration, see [DIY catalog update](DIY_CATALOG_UPDATE.md).
 - **Per-user:** accounts, checkmarks, hemisphere, timezone, checklist preferences, and theme
 - **Tracker:** seasonal/current-time availability, a hidden left-edge filter drawer with live filters, typo-tolerant search, compact cards, larger Art cards, DIY progressive browsing and event/checklist pages
 - **Collection history:** Recently collected, Oldest collected and Recently changed sorting in every category, a Recent changes shortcut, local-time collection timestamps, and a 12-second Undo notification. Older checkmarks receive one shared upgrade timestamp labeled Previously collected. Offline changes retain their interaction time; personal progress exports and complete backups preserve history.
@@ -98,3 +98,7 @@ Open **Island Today** for the combined Overview and island journal. Each creatur
 - New tables are additive and initialized automatically. Full SQLite/ZIP backups include milestones, golden progress and turnip journals; personal collection exports include rewards and dates, but not the golden counters, turnip journal or milestones.
 
 Game references: [seasonal shopping list](https://nookipedia.com/wiki/Nook_Shopping_seasonal_event), [event calendar](https://nookipedia.com/wiki/Event/New_Horizons), [Fishing Tourney](https://nookipedia.com/wiki/Fishing_Tourney), [Bug-Off](https://nookipedia.com/wiki/Bug-Off), [Wedding Season](https://nookipedia.com/wiki/Wedding_Season), [Toy Day](https://nookipedia.com/wiki/Toy_Day), [Turkey Day](https://nookipedia.com/wiki/Turkey_Day), [golden tools](https://nookipedia.com/wiki/Golden_Tool), and [turnip rules](https://nookipedia.com/wiki/Item:Turnips_(New_Horizons)).
+
+### Gardening
+
+Track 89 living plant varieties in Collections → Gardening. Plant acquisition, hybrid notes, growth and hemisphere-specific shrub bloom dates are included. The museum summary remains separate. Missing plant artwork has a source link; optionally run the **Prepare gardening artwork** workflow, download its artifact, and replace only `bundle/catalog.json` and `bundle/artwork-pack.zip` with the reviewed versions. Existing checkmarks and custom artwork are preserved.

@@ -240,7 +240,7 @@ class LayoutPersistenceTests(unittest.TestCase):
 class DashboardParityTests(unittest.TestCase):
     def test_overview_totals_exclude_recipes_and_handle_empty_catalog(self):
         stats = {'fish': {'owned': 10, 'total': 80}, 'other': {'owned': 0, 'total': 236},
-                 'diy': {'owned': 16, 'total': 924}}
+                 'diy': {'owned': 16, 'total': 924}, 'garden': {'owned': 5, 'total': 89}}
         self.assertEqual(overview_totals(stats), {'owned': 10, 'total': 316, 'percent': 3})
         self.assertEqual(overview_totals({'diy': stats['diy']}), {'owned': 0, 'total': 0, 'percent': 0})
         # Avoid divergent Python/JavaScript rounding at exact half-percent boundaries.

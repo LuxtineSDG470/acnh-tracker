@@ -98,7 +98,7 @@ jobs:
               with client.session_transaction() as sess:
                   sess['uid'] = uid
                   sess['csrf'] = 'ci-check'
-              for category in ('fish','bugs','deepsea','fossil','art','diy'):
+              for category in ('fish','bugs','deepsea','fossil','art','diy','garden'):
                   response = client.get('/collections/'+category+'?month=all')
                   assert response.status_code == 200, (category, response.status_code, response.data[:400])
                   assert b'Mark collected' in response.data, category

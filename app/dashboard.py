@@ -90,7 +90,7 @@ def collection_progress(db, uid):
 
 
 def overview_totals(stats):
-    main = [value for cat, value in stats.items() if cat != 'diy']
+    main = [value for cat, value in stats.items() if cat not in ('diy','garden')]
     owned = sum(value['owned'] for value in main)
     total = sum(value['total'] for value in main)
     return dict(owned=owned, total=total, percent=round(100 * owned / total) if total else 0)

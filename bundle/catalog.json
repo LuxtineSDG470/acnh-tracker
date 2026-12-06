@@ -34496,6 +34496,1860 @@
         "season_event": null,
         "recipe_card_sell_price": 200
       }
+    },
+    {
+      "category": "garden",
+      "name": "White cosmos",
+      "position": 1,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Cosmos",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-cosmos plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-cosmos_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow cosmos",
+      "position": 2,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Cosmos",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "yellow-cosmos plant",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-cosmos_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red cosmos",
+      "position": 3,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Cosmos",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-cosmos plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-cosmos_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink cosmos",
+      "position": 4,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Cosmos",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "pink-cosmos plant",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-cosmos_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange cosmos",
+      "position": 5,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Cosmos",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "orange-cosmos plant",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-cosmos_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × yellow seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Black cosmos",
+      "position": 6,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Cosmos",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "black-cosmos plant",
+        "reference": "https://nookipedia.com/wiki/Item:Black-cosmos_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Breed orange offspring from red × yellow seed pairs.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White hyacinth",
+      "position": 7,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Hyacinths",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-hyacinth plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-hyacinth_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow hyacinth",
+      "position": 8,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Hyacinths",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "yellow-hyacinth plant",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-hyacinth_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red hyacinth",
+      "position": 9,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Hyacinths",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-hyacinth plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-hyacinth_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink hyacinth",
+      "position": 10,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Hyacinths",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "pink-hyacinth plant",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-hyacinth_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange hyacinth",
+      "position": 11,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Hyacinths",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "orange-hyacinth plant",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-hyacinth_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × yellow seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Blue hyacinth",
+      "position": 12,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Hyacinths",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "blue-hyacinth plant",
+        "reference": "https://nookipedia.com/wiki/Item:Blue-hyacinth_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "White seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Purple hyacinth",
+      "position": 13,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Hyacinths",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "purple-hyacinth plant",
+        "reference": "https://nookipedia.com/wiki/Item:Purple-hyacinth_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Breed orange offspring from red × yellow seed pairs.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White lily",
+      "position": 14,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Lilies",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-lily plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-lily_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow lily",
+      "position": 15,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Lilies",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "yellow-lily plant",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-lily_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red lily",
+      "position": 16,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Lilies",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-lily plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-lily_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink lily",
+      "position": 17,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Lilies",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "pink-lily plant",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-lily_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange lily",
+      "position": 18,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Lilies",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "orange-lily plant",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-lily_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × yellow seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Black lily",
+      "position": 19,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Lilies",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "black-lily plant",
+        "reference": "https://nookipedia.com/wiki/Item:Black-lily_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × red seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White mum",
+      "position": 20,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Mums",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-mum plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-mum_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow mum",
+      "position": 21,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Mums",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "yellow-mum plant",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-mum_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red mum",
+      "position": 22,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Mums",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-mum plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-mum_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink mum",
+      "position": 23,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Mums",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "pink-mum plant",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-mum_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Purple mum",
+      "position": 24,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Mums",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "purple-mum plant",
+        "reference": "https://nookipedia.com/wiki/Item:Purple-mum_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "White seed × white seed produces ordinary purple; green breeding needs a different genotype.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Green mum",
+      "position": 25,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Mums",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "green-mum plant",
+        "reference": "https://nookipedia.com/wiki/Item:Green-mum_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × yellow seed → hybrid yellow; breed those hybrid yellows for green or special purple; breed those special purples for green.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White pansy",
+      "position": 26,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Pansies",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-pansy plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-pansy_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow pansy",
+      "position": 27,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Pansies",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "yellow-pansy plant",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-pansy_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red pansy",
+      "position": 28,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Pansies",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-pansy plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-pansy_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange pansy",
+      "position": 29,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Pansies",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "orange-pansy plant",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-pansy_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × yellow seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Blue pansy",
+      "position": 30,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Pansies",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "blue-pansy plant",
+        "reference": "https://nookipedia.com/wiki/Item:Blue-pansy_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "White seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Purple pansy",
+      "position": 31,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Pansies",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "purple-pansy plant",
+        "reference": "https://nookipedia.com/wiki/Item:Purple-pansy_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × seed-derived blue → hybrid red; breed those hybrid reds.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White rose",
+      "position": 32,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-rose_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow rose",
+      "position": 33,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "yellow-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-rose_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red rose",
+      "position": 34,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-rose_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink rose",
+      "position": 35,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "pink-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-rose_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange rose",
+      "position": 36,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "orange-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-rose_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × yellow seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Purple rose",
+      "position": 37,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "purple-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Purple-rose_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "White seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Black rose",
+      "position": 38,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "black-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Black-rose_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × red seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Blue rose",
+      "position": 39,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "blue-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Blue-rose_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Requires a multigeneration genotype-specific route; follow the linked seed-based breeding guide, not arbitrary red roses.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Gold rose",
+      "position": 40,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Roses",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "gold-rose plant",
+        "reference": "https://nookipedia.com/wiki/Item:Gold-rose_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Water a black rose with the golden watering can; allow reproduction in an adjacent empty tile.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": "Golden watering can and black rose"
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White tulip",
+      "position": 41,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Tulips",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-tulip plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-tulip_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow tulip",
+      "position": 42,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Tulips",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "yellow-tulip plant",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-tulip_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red tulip",
+      "position": 43,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Tulips",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-tulip plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-tulip_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink tulip",
+      "position": 44,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Tulips",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "pink-tulip plant",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-tulip_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange tulip",
+      "position": 45,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Tulips",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "orange-tulip plant",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-tulip_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × yellow seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Purple tulip",
+      "position": 46,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Tulips",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "purple-tulip plant",
+        "reference": "https://nookipedia.com/wiki/Item:Purple-tulip_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Breed orange offspring from red × yellow seed pairs.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Black tulip",
+      "position": 47,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Tulips",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "black-tulip plant",
+        "reference": "https://nookipedia.com/wiki/Item:Black-tulip_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × red seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White windflower",
+      "position": 48,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Windflowers",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "white-windflower plant",
+        "reference": "https://nookipedia.com/wiki/Item:White-windflower_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange windflower",
+      "position": 49,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Windflowers",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "orange-windflower plant",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-windflower_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red windflower",
+      "position": 50,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Windflowers",
+        "sources": [
+          "Nook’s Cranny",
+          "Leif",
+          "Other players"
+        ],
+        "artwork_key": "red-windflower plant",
+        "reference": "https://nookipedia.com/wiki/Item:Red-windflower_plant_(New_Horizons)",
+        "growth": "Blooms 3 days after planting seed; plucked flowers regrow in 2 days.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink windflower",
+      "position": 51,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Windflowers",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "pink-windflower plant",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-windflower_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × orange seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Blue windflower",
+      "position": 52,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Windflowers",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "blue-windflower plant",
+        "reference": "https://nookipedia.com/wiki/Item:Blue-windflower_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "White seed × white seed.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Purple windflower",
+      "position": 53,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Windflowers",
+        "sources": [
+          "Hybrid breeding",
+          "Other players"
+        ],
+        "artwork_key": "purple-windflower plant",
+        "reference": "https://nookipedia.com/wiki/Item:Purple-windflower_plant_(New_Horizons)",
+        "growth": "New offspring appear as buds; bloom the next day.",
+        "planting": "Plant on grass or dirt; water compatible flowers with free adjacent space.",
+        "breeding": "Red seed × seed-derived blue → hybrid red; breed those hybrid reds.",
+        "guide": "https://aiterusawato.github.io/satogu/acnh/flowers/simple.html",
+        "prerequisite": ""
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Lily of the valley",
+      "position": 54,
+      "price": null,
+      "metadata": {
+        "kind": "Flowers",
+        "type": "Lily of the valley",
+        "sources": [
+          "Five-star island"
+        ],
+        "artwork_key": "lily-of-the-valley plant",
+        "reference": "https://nookipedia.com/wiki/Item:Lily-of-the-valley_plant_(New_Horizons)",
+        "prerequisite": "Maintain a five-star island rating; can spawn on a cliff edge.",
+        "planting": "Move with a shovel; does not breed or clone.",
+        "growth": "Appears naturally when conditions are met."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink azalea bush",
+      "position": 55,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Azalea",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "pink-azalea bush",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-azalea_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Apr 11 – May 31",
+          "south": "Oct 11 – Nov 30"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White azalea bush",
+      "position": 56,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Azalea",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "white-azalea bush",
+        "reference": "https://nookipedia.com/wiki/Item:White-azalea_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Apr 11 – May 31",
+          "south": "Oct 11 – Nov 30"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink camellia bush",
+      "position": 57,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Camellia",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "pink-camellia bush",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-camellia_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jan 1 – Mar 31",
+          "south": "Jun 16 – Sep 30"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red camellia bush",
+      "position": 58,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Camellia",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "red-camellia bush",
+        "reference": "https://nookipedia.com/wiki/Item:Red-camellia_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jan 1 – Mar 31",
+          "south": "Jun 16 – Sep 30"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Red hibiscus bush",
+      "position": 59,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Hibiscus",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "red-hibiscus bush",
+        "reference": "https://nookipedia.com/wiki/Item:Red-hibiscus_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jul 21 – Sep 20",
+          "south": "Jan 21 – Mar 20"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow hibiscus bush",
+      "position": 60,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Hibiscus",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "yellow-hibiscus bush",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-hibiscus_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jul 21 – Sep 20",
+          "south": "Jan 21 – Mar 20"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Blue hydrangea bush",
+      "position": 61,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Hydrangea",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "blue-hydrangea bush",
+        "reference": "https://nookipedia.com/wiki/Item:Blue-hydrangea_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jun 1 – Jul 20",
+          "south": "Dec 1 – Jan 20"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink hydrangea bush",
+      "position": 62,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Hydrangea",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "pink-hydrangea bush",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-hydrangea_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jun 1 – Jul 20",
+          "south": "Dec 1 – Jan 20"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pink plumeria bush",
+      "position": 63,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Plumeria",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "pink-plumeria bush",
+        "reference": "https://nookipedia.com/wiki/Item:Pink-plumeria_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jun 1 – Sep 20",
+          "south": "Dec 1 – Mar 20"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White plumeria bush",
+      "position": 64,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Plumeria",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "white-plumeria bush",
+        "reference": "https://nookipedia.com/wiki/Item:White-plumeria_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Jun 1 – Sep 20",
+          "south": "Dec 1 – Mar 20"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange tea olive bush",
+      "position": 65,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Tea olive",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "orange-tea-olive bush",
+        "reference": "https://nookipedia.com/wiki/Item:Orange-tea-olive_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Sep 21 – Oct 31",
+          "south": "Mar 21 – Apr 30"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow tea olive bush",
+      "position": 66,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Tea olive",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "yellow-tea-olive bush",
+        "reference": "https://nookipedia.com/wiki/Item:Yellow-tea-olive_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Sep 21 – Oct 31",
+          "south": "Mar 21 – Apr 30"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Holly bush",
+      "position": 67,
+      "price": null,
+      "metadata": {
+        "kind": "Shrubs",
+        "type": "Holly",
+        "sources": [
+          "Leif"
+        ],
+        "artwork_key": "holly bush",
+        "reference": "https://nookipedia.com/wiki/Item:Holly_bush_(New_Horizons)",
+        "bloom": {
+          "north": "Nov 1 – Dec 31",
+          "south": "May 1 – Jun 15"
+        },
+        "growth": "3 days to maturity.",
+        "planting": "Plant a shrub start on grass or dirt; no watering needed. Blooms only in season."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Apple tree",
+      "position": 68,
+      "price": null,
+      "metadata": {
+        "kind": "Fruit trees",
+        "type": "Fruit trees",
+        "sources": [
+          "Plant fruit",
+          "Other players"
+        ],
+        "artwork_key": "apple tree",
+        "reference": "https://nookipedia.com/wiki/Item:Apple_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Bury fruit on grass or dirt with room around the tree.",
+        "harvest": "Fruit regrows in 3 days."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Cherry tree",
+      "position": 69,
+      "price": null,
+      "metadata": {
+        "kind": "Fruit trees",
+        "type": "Fruit trees",
+        "sources": [
+          "Plant fruit",
+          "Other players"
+        ],
+        "artwork_key": "cherry tree",
+        "reference": "https://nookipedia.com/wiki/Item:Cherry_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Bury fruit on grass or dirt with room around the tree.",
+        "harvest": "Fruit regrows in 3 days."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Coconut tree",
+      "position": 70,
+      "price": null,
+      "metadata": {
+        "kind": "Fruit trees",
+        "type": "Fruit trees",
+        "sources": [
+          "Plant fruit",
+          "Other players",
+          "Mystery island tours"
+        ],
+        "artwork_key": "coconut tree",
+        "reference": "https://nookipedia.com/wiki/Item:Coconut_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Plant a coconut in sand (beach or sand path).",
+        "harvest": "Fruit regrows in 3 days."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange tree",
+      "position": 71,
+      "price": null,
+      "metadata": {
+        "kind": "Fruit trees",
+        "type": "Fruit trees",
+        "sources": [
+          "Plant fruit",
+          "Other players"
+        ],
+        "artwork_key": "orange tree",
+        "reference": "https://nookipedia.com/wiki/Item:Orange_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Bury fruit on grass or dirt with room around the tree.",
+        "harvest": "Fruit regrows in 3 days."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Peach tree",
+      "position": 72,
+      "price": null,
+      "metadata": {
+        "kind": "Fruit trees",
+        "type": "Fruit trees",
+        "sources": [
+          "Plant fruit",
+          "Other players"
+        ],
+        "artwork_key": "peach tree",
+        "reference": "https://nookipedia.com/wiki/Item:Peach_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Bury fruit on grass or dirt with room around the tree.",
+        "harvest": "Fruit regrows in 3 days."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Pear tree",
+      "position": 73,
+      "price": null,
+      "metadata": {
+        "kind": "Fruit trees",
+        "type": "Fruit trees",
+        "sources": [
+          "Plant fruit",
+          "Other players"
+        ],
+        "artwork_key": "pear tree",
+        "reference": "https://nookipedia.com/wiki/Item:Pear_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Bury fruit on grass or dirt with room around the tree.",
+        "harvest": "Fruit regrows in 3 days."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Hardwood tree",
+      "position": 74,
+      "price": null,
+      "metadata": {
+        "kind": "Other trees",
+        "type": "Other trees",
+        "sources": [
+          "Nook’s Cranny",
+          "Existing island trees"
+        ],
+        "artwork_key": "hardwood tree",
+        "reference": "https://nookipedia.com/wiki/Item:Hardwood_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Plant a sapling on grass or dirt.",
+        "harvest": "Wood; no fruit."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Cedar tree",
+      "position": 75,
+      "price": null,
+      "metadata": {
+        "kind": "Other trees",
+        "type": "Other trees",
+        "sources": [
+          "Nook’s Cranny",
+          "Existing island trees"
+        ],
+        "artwork_key": "cedar tree",
+        "reference": "https://nookipedia.com/wiki/Item:Cedar_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Plant a cedar sapling on grass or dirt.",
+        "harvest": "Wood; seasonal pine cones and ornaments."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Bamboo tree",
+      "position": 76,
+      "price": null,
+      "metadata": {
+        "kind": "Other trees",
+        "type": "Other trees",
+        "sources": [
+          "Mystery island tours",
+          "Plant bamboo shoot"
+        ],
+        "artwork_key": "bamboo tree",
+        "reference": "https://nookipedia.com/wiki/Item:Bamboo_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Bury a bamboo shoot on grass or dirt.",
+        "harvest": "One new bamboo shoot at maturity; bamboo pieces from chopping."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Money tree",
+      "position": 77,
+      "price": null,
+      "metadata": {
+        "kind": "Other trees",
+        "type": "Other trees",
+        "sources": [
+          "Glowing dig spot",
+          "Kapp’n tours"
+        ],
+        "artwork_key": "money tree",
+        "reference": "https://nookipedia.com/wiki/Item:Money_tree_(New_Horizons)",
+        "growth": "4 days to maturity.",
+        "planting": "Bury Bells in a glowing hole.",
+        "harvest": "Three Bell bags once; becomes a hardwood tree."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Carrot",
+      "position": 78,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Vegetables",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce"
+        ],
+        "artwork_key": "ripe carrot plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_carrot_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Potato",
+      "position": 79,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Vegetables",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce"
+        ],
+        "artwork_key": "ripe potato plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_potato_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Sugarcane",
+      "position": 80,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Vegetables",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce"
+        ],
+        "artwork_key": "ripe sugarcane plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_sugarcane_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Tomato",
+      "position": 81,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Vegetables",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce"
+        ],
+        "artwork_key": "ripe tomato plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_tomato_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Wheat",
+      "position": 82,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Vegetables",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce"
+        ],
+        "artwork_key": "ripe wheat plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_wheat_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Orange pumpkin",
+      "position": 83,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Pumpkins",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce",
+          "Nook’s Cranny (October)"
+        ],
+        "artwork_key": "ripe orange-pumpkin plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_orange-pumpkin_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest. Pumpkin starts yield a random color; replant a matching pumpkin to guarantee its color.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Green pumpkin",
+      "position": 84,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Pumpkins",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce",
+          "Nook’s Cranny (October)"
+        ],
+        "artwork_key": "ripe green-pumpkin plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_green-pumpkin_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest. Pumpkin starts yield a random color; replant a matching pumpkin to guarantee its color.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "White pumpkin",
+      "position": 85,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Pumpkins",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce",
+          "Nook’s Cranny (October)"
+        ],
+        "artwork_key": "ripe white-pumpkin plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_white-pumpkin_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest. Pumpkin starts yield a random color; replant a matching pumpkin to guarantee its color.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Yellow pumpkin",
+      "position": 86,
+      "price": null,
+      "metadata": {
+        "kind": "Crops",
+        "type": "Pumpkins",
+        "sources": [
+          "Leif",
+          "Kapp’n tours",
+          "Plant harvested produce",
+          "Nook’s Cranny (October)"
+        ],
+        "artwork_key": "ripe yellow-pumpkin plant",
+        "reference": "https://nookipedia.com/wiki/Item:Ripe_yellow-pumpkin_plant_(New_Horizons)",
+        "growth": "About 4 days to first harvest.",
+        "planting": "Plant a start or harvested crop; water daily for up to three per harvest. Pumpkin starts yield a random color; replant a matching pumpkin to guarantee its color.",
+        "harvest": "Regrows in 2 days after harvest."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Glowing moss",
+      "position": 87,
+      "price": null,
+      "metadata": {
+        "kind": "Other vegetation",
+        "type": "Other vegetation",
+        "sources": [
+          "Kapp’n tours",
+          "Happy Home Paradise"
+        ],
+        "artwork_key": "glowing moss",
+        "reference": "https://nookipedia.com/wiki/Item:Glowing_moss_(New_Horizons)",
+        "planting": "Place on grass or dirt; does not spread."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Vines",
+      "position": 88,
+      "price": null,
+      "metadata": {
+        "kind": "Other vegetation",
+        "type": "Other vegetation",
+        "sources": [
+          "Kapp’n tours",
+          "Happy Home Paradise"
+        ],
+        "artwork_key": "vine",
+        "reference": "https://nookipedia.com/wiki/Item:Vine_(New_Horizons)",
+        "planting": "Place against a cliff; climb like a ladder."
+      }
+    },
+    {
+      "category": "garden",
+      "name": "Weeds",
+      "position": 89,
+      "price": null,
+      "metadata": {
+        "kind": "Other vegetation",
+        "type": "Other vegetation",
+        "sources": [
+          "Existing island weeds",
+          "Mystery island tours"
+        ],
+        "artwork_key": "clump of weeds",
+        "reference": "https://nookipedia.com/wiki/Item:Clump_of_weeds_(New_Horizons)",
+        "planting": "Plant a clump; appearances vary by growth stage and season."
+      }
     }
   ],
   "image_mappings": [

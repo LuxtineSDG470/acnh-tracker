@@ -20,7 +20,7 @@ from .support import ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, f
 
 class CatalogTests(unittest.TestCase):
     def test_current_catalog_categories(self):
-        self.assertEqual(set(CATEGORIES), {'fish','bugs','deepsea','fossil','art','diy'})
+        self.assertEqual(set(CATEGORIES), {'fish','bugs','deepsea','fossil','art','diy','garden'})
 
     def test_normalized_catalog_schema(self):
         raw = json.dumps({'items':[{'category':'fish','name':'Sample fish','price':100,
@@ -58,7 +58,7 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(len(records), ITEM_COUNT)
         self.assertEqual(Counter(row[0] for row in records), {
             'fish': 80, 'bugs': 80, 'deepsea': 40, 'fossil': 73,
-            'art': 43, 'diy': DIY_COUNT,
+            'art': 43, 'diy': DIY_COUNT, 'garden':89,
         })
         self.assertEqual(len(data['image_mappings']), LINK_COUNT)
         self.assertTrue((BUNDLE_DIR / IMAGE_PACK).is_file())
@@ -234,8 +234,8 @@ class IntegratedDIYTests(unittest.TestCase):
         mappings = {(c,n) for c,n,p in manifest['image_mappings']}
         self.assertEqual(len(recipes), 924)
         self.assertEqual(len({i['metadata']['recipe_id'] for i in recipes}), 924)
-        self.assertEqual(len(manifest['items']), 1240)
-        self.assertEqual(len(mappings), 1240)
+        self.assertEqual(len([i for i in manifest['items'] if i['category']!='garden']), 1240)
+        self.assertEqual(len({(c,n) for c,n in mappings if c!='garden'}), 1240)
         self.assertEqual(sum(i['metadata']['type'] in ('savory','sweet') for i in recipes), 141)
         self.assertFalse(set(manifest['retired_diy_recipes']) & {i['name'] for i in recipes})
         for i in recipes:
@@ -244,7 +244,7 @@ class IntegratedDIYTests(unittest.TestCase):
                 self.assertTrue(i['metadata']['sources'])
                 self.assertTrue(i['metadata']['materials'])
                 self.assertTrue(all(m['quantity']>0 for m in i['metadata']['materials']))
-        self.assertEqual(len(inspect_bundled_data()[2]),1276)
+        self.assertEqual(len([p for p in inspect_bundled_data()[2] if not p.startswith('garden/')]),1276)
 
     def test_retired_legacy_rows_do_not_count_but_checkmarks_survive(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -257,8 +257,8 @@ class IntegratedDIYTests(unittest.TestCase):
                 con.execute("INSERT INTO catalog_images VALUES('diy','Spooky rug','custom/rug.png')")
                 con.execute("INSERT INTO catalog_images VALUES('diy','Flimsy axe','custom/axe.png')")
             result = install_bundled_data(str(db),tmp)
-            self.assertEqual(result['catalog_total'],1240)
-            self.assertEqual(result['catalog_added'],1239)
+            self.assertEqual(result['catalog_total'],1329)
+            self.assertEqual(result['catalog_added'],1328)
             with closing(sqlite3.connect(db)) as con, con:
                 self.assertEqual(con.execute("SELECT count(*) FROM catalog_items WHERE category='diy'").fetchone()[0],924)
                 self.assertEqual(con.execute('SELECT count(*) FROM owned_items').fetchone()[0],4)
@@ -312,3 +312,80 @@ class RarityUpdateTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class GardeningValidation(unittest.TestCase):
+    def test_gardening_catalog_scope(self):
+        plants = [i for i in MANIFEST['items'] if i['category']=='garden']
+        self.assertEqual(Counter(i['metadata']['kind'] for i in plants),
+            {'Flowers':54,'Shrubs':13,'Fruit trees':6,'Other trees':4,'Crops':9,'Other vegetation':3})
+        self.assertEqual(len({i['name'] for i in plants}),89)
+        self.assertEqual(len({i['metadata']['artwork_key'] for i in plants}),89)
+        for item in plants:
+            meta = item['metadata']
+            self.assertTrue(meta['sources'] and meta['planting'])
+            self.assertNotIn('months',meta)  # bloom periods aren't collection restrictions
+            if meta['kind']=='Shrubs':
+                self.assertEqual(set(meta['bloom']),{'north','south'})
+        self.assertIn('Pink camellia bush',{i['name'] for i in plants})
+        self.assertNotIn('White camellia bush',{i['name'] for i in plants})
+
+    def test_gardening_artwork_preparation_preserves_bundle(self):
+        from scripts.prepare_gardening_artwork import prepare
+        plants = [i for i in MANIFEST['items'] if i['category']=='garden']
+        with tempfile.TemporaryDirectory() as tmp:
+            output = Path(tmp)
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as archive:
+                valid = archive.read('fish/Anchovy.png')
+            fixture = json.dumps([{'name':i['metadata']['artwork_key'], 'inventoryImage':'https://acnhcdn.com/example.png'} for i in plants]).encode()
+            report = prepare(BUNDLE_DIR,output,fixture,fetch=lambda _:valid)
+            self.assertEqual(report['mapped'],89)
+            self.assertFalse(report['missing'])
+            records,links,paths = inspect_bundled_data(output)
+            self.assertEqual(len(records),1329)
+            self.assertEqual(len(links),1329)
+            self.assertGreaterEqual(len(paths),1365)
+            with zipfile.ZipFile(output/IMAGE_PACK) as after, zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as before:
+                self.assertTrue(all(after.read(n)==before.read(n) for n in before.namelist()))
+
+    def test_gardening_account_checkmarks_and_milestones(self):
+        from app.collection_history import initialize_history, set_owned, state, history_sort
+        from app.catalog import collection_rows
+        from app.dashboard import collection_progress, overview_totals
+        from app.journal import SCHEMA, milestone_groups, record_milestones
+        with tempfile.TemporaryDirectory() as tmp:
+            dbfile = Path(tmp)/'tracker.sqlite3'
+            fresh_database(dbfile)
+            install_bundled_data(str(dbfile),tmp)
+            with closing(sqlite3.connect(dbfile)) as db:
+                db.row_factory=sqlite3.Row
+                initialize_history(db)
+                db.executescript(SCHEMA)
+                for name in ['Blue rose','Gold rose']:
+                    set_owned(db,1,'garden',name,True)
+                rows=[dict(r) for r in collection_rows(db,1,'garden') if r['owned']]
+                self.assertEqual(len(rows),2)
+                self.assertTrue(all(r['changed_at'] for r in rows))
+                self.assertFalse(any(r['owned'] for r in collection_rows(db,2,'garden')))
+                self.assertEqual(collection_progress(db,1)['garden']['owned'],2)
+                self.assertEqual(overview_totals(collection_progress(db,1))['total'],316)
+                plants = [r['name'] for r in collection_rows(db,1,'garden')][:23]
+                for name in plants: set_owned(db,2,'garden',name,True)
+                self.assertEqual(record_milestones(db,2,milestone_groups(db,2,'garden',plants[-1]),True),['Gardening: 25% milestone reached! (23/89)'])
+                self.assertEqual(record_milestones(db,2,milestone_groups(db,2,'garden',plants[-1]),True),[])
+
+    def test_gardening_cards_render_in_both_hemispheres(self):
+        from jinja2 import Environment, FileSystemLoader, StrictUndefined
+        from .support import TEMPLATES
+        env=Environment(loader=FileSystemLoader(str(TEMPLATES)),undefined=StrictUndefined,autoescape=True)
+        env.globals['url_for']=lambda endpoint,**kwargs:'/'+endpoint
+        card=env.get_template('_item_card.html').module.item_card
+        for plant in (i for i in MANIFEST['items'] if i['category']=='garden'):
+            item=dict(plant,meta=plant['metadata'],owned=False,image=False)
+            for hemi in ('north','south'):
+                html=card(item,'garden','csrf',hemi)
+                self.assertIn('data-item-category="garden"',html)
+                self.assertIn('Mark collected',html)
+                if 'bloom' in item['meta']:
+                    self.assertIn(item['meta']['bloom'][hemi],html)
+                    self.assertNotIn('Available now',html)

@@ -45,9 +45,9 @@
   <p class="today-intro muted">Your collections and island calendar, together.</p>
   <p class="muted small-copy" id="today-sync-note" role="status" hidden></p>
 <div class="summary-row">
-  <div class="stat-box"><span class="muted">Collected</span><strong data-overview="owned">{{ overview_owned }}</strong><small>Main collections · excluding DIY</small></div>
-  <div class="stat-box"><span class="muted">In the catalog</span><strong data-overview="total">{{ overview_total }}</strong><small>Main collections · excluding DIY</small></div>
-  <div class="stat-box"><span class="muted">Completion</span><strong data-overview="percent">{{ overview_percent }}%</strong><small>Main collections · excluding DIY</small></div>
+  <div class="stat-box"><span class="muted">Collected</span><strong data-overview="owned">{{ overview_owned }}</strong><small>Museum collections</small></div>
+  <div class="stat-box"><span class="muted">In the catalog</span><strong data-overview="total">{{ overview_total }}</strong><small>Museum collections</small></div>
+  <div class="stat-box"><span class="muted">Completion</span><strong data-overview="percent">{{ overview_percent }}%</strong><small>Museum collections</small></div>
 </div>
 {% if not overview_total %}
 <div class="tip"><strong>Catalog unavailable:</strong> The built-in collection data could not be loaded. Check container startup logs and confirm the release image contains the catalog bundle. Your saved progress has not been reset.</div>

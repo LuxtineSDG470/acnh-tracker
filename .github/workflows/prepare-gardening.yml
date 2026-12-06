@@ -1,0 +1,24 @@
+name: Prepare gardening artwork
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install image validation dependency
+        run: python -m pip install Pillow
+      - name: Prepare verified artwork mappings
+        run: python scripts/prepare_gardening_artwork.py --output generated-gardening
+      - name: Upload gardening artwork bundle
+        uses: actions/upload-artifact@v7
+        with:
+          name: acnh-gardening-artwork-bundle
+          path: generated-gardening/
+          if-no-files-found: error

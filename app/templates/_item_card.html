@@ -7,7 +7,7 @@
     <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ item.name }}" loading="lazy" decoding="async">
     {% if category == 'art' %}</a>{% endif %}
   {% else %}
-    <div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>
+    <div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>
   {% endif %}
   </div>
   {% if category == 'diy' %}
@@ -34,6 +34,8 @@
       {% set keys = [('type','Type','🦴')] %}
     {% elif category == 'art' %}
       {% set keys = [('artist','Artist','🎨'),('real_name','Original','🖼️')] %}
+    {% elif category == 'garden' %}
+      {% set keys = [('type','Variety','🌱')] %}
     {% elif category == 'diy' %}
       {% set keys = [('type','Type','🏷️'),('size','Size','📏')] %}
     {% else %}
@@ -56,6 +58,13 @@
   {% endif %}
   {% if category == 'art' and item.meta.get('forgery') and item.meta.get('clues') %}
     <div class="art-forgery-warning" role="note"><span aria-hidden="true">⚠️</span><span>{% for clue in item.meta.clues|unique %}{{ clue }}{% if not loop.last %} {% endif %}{% endfor %}</span></div>
+  {% endif %}
+  {% if category == 'garden' %}
+    {% if item.meta.get('bloom') %}<div class="item-sources">🌸 Blooms: {{ item.meta.bloom.get(hemisphere) }}</div>{% endif %}
+    <div class="item-sources">📍 {{ item.meta.get('sources',[])|join(' · ') }}</div>
+    {% for field,label in [('prerequisite','Requires'),('growth','Growth'),('planting','Planting'),('harvest','Harvest'),('breeding','Breeding')] %}{% if item.meta.get(field) %}<div class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</div>{% endif %}{% endfor %}
+    {% if not item.image and item.meta.get('reference') %}<a class="small-copy" href="{{ item.meta.reference }}" target="_blank" rel="noopener noreferrer">Plant reference</a>{% endif %}
+    {% if item.meta.get('breeding') and item.meta.get('guide') %}<a class="small-copy" href="{{ item.meta.guide }}" target="_blank" rel="noopener noreferrer">Breeding guide</a>{% endif %}
   {% endif %}
   {% if category == 'diy' and item.meta.get('sources') %}
     <div class="item-sources" title="{{ item.meta.sources|join(' · ') }}">📍 Found: {{ item.meta.sources|join(' · ') }}</div>

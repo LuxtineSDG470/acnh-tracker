@@ -47,7 +47,7 @@ TASKS = [
     ('islandVisitors', 'Island visitors', '🏝️'), ('treeFurniture', 'Shake trees for furniture', '🌳'),
 ]
 TASK_KEYS = {k for k, _, _ in TASKS}
-ICONS = {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}
+ICONS = {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱'}
 MONTHS = list(enumerate(calendar.month_abbr))[1:]
 _lock = threading.Lock()
 _restore_lock = threading.Lock()
@@ -853,7 +853,8 @@ def create_app(test_config=None):
             if not isinstance(collections,dict): raise ValueError('Expected collections object')
             valid = {}
             for category in (*CATEGORIES, 'reward'):
-                if category == 'reward' and category not in collections: continue
+                # Older exports predate these collections; do not erase them.
+                if category in ('reward', 'garden') and category not in collections: continue
                 values = collections.get(category,[])
                 if not isinstance(values,list): raise ValueError(f'Invalid {category} collection')
                 if len(values) > 10000 or not all(isinstance(x,str) and 0<len(x)<=200 for x in values):
