@@ -42552,6 +42552,451 @@
       "fossil",
       "Trilobite",
       "fossil/Trilobite.png"
+    ],
+    [
+      "garden",
+      "White cosmos",
+      "garden/White cosmos.png"
+    ],
+    [
+      "garden",
+      "Yellow cosmos",
+      "garden/Yellow cosmos.png"
+    ],
+    [
+      "garden",
+      "Red cosmos",
+      "garden/Red cosmos.png"
+    ],
+    [
+      "garden",
+      "Pink cosmos",
+      "garden/Pink cosmos.png"
+    ],
+    [
+      "garden",
+      "Orange cosmos",
+      "garden/Orange cosmos.png"
+    ],
+    [
+      "garden",
+      "Black cosmos",
+      "garden/Black cosmos.png"
+    ],
+    [
+      "garden",
+      "White hyacinth",
+      "garden/White hyacinth.png"
+    ],
+    [
+      "garden",
+      "Yellow hyacinth",
+      "garden/Yellow hyacinth.png"
+    ],
+    [
+      "garden",
+      "Red hyacinth",
+      "garden/Red hyacinth.png"
+    ],
+    [
+      "garden",
+      "Pink hyacinth",
+      "garden/Pink hyacinth.png"
+    ],
+    [
+      "garden",
+      "Orange hyacinth",
+      "garden/Orange hyacinth.png"
+    ],
+    [
+      "garden",
+      "Blue hyacinth",
+      "garden/Blue hyacinth.png"
+    ],
+    [
+      "garden",
+      "Purple hyacinth",
+      "garden/Purple hyacinth.png"
+    ],
+    [
+      "garden",
+      "White lily",
+      "garden/White lily.png"
+    ],
+    [
+      "garden",
+      "Yellow lily",
+      "garden/Yellow lily.png"
+    ],
+    [
+      "garden",
+      "Red lily",
+      "garden/Red lily.png"
+    ],
+    [
+      "garden",
+      "Pink lily",
+      "garden/Pink lily.png"
+    ],
+    [
+      "garden",
+      "Orange lily",
+      "garden/Orange lily.png"
+    ],
+    [
+      "garden",
+      "Black lily",
+      "garden/Black lily.png"
+    ],
+    [
+      "garden",
+      "White mum",
+      "garden/White mum.png"
+    ],
+    [
+      "garden",
+      "Yellow mum",
+      "garden/Yellow mum.png"
+    ],
+    [
+      "garden",
+      "Red mum",
+      "garden/Red mum.png"
+    ],
+    [
+      "garden",
+      "Pink mum",
+      "garden/Pink mum.png"
+    ],
+    [
+      "garden",
+      "Purple mum",
+      "garden/Purple mum.png"
+    ],
+    [
+      "garden",
+      "Green mum",
+      "garden/Green mum.png"
+    ],
+    [
+      "garden",
+      "White pansy",
+      "garden/White pansy.png"
+    ],
+    [
+      "garden",
+      "Yellow pansy",
+      "garden/Yellow pansy.png"
+    ],
+    [
+      "garden",
+      "Red pansy",
+      "garden/Red pansy.png"
+    ],
+    [
+      "garden",
+      "Orange pansy",
+      "garden/Orange pansy.png"
+    ],
+    [
+      "garden",
+      "Blue pansy",
+      "garden/Blue pansy.png"
+    ],
+    [
+      "garden",
+      "Purple pansy",
+      "garden/Purple pansy.png"
+    ],
+    [
+      "garden",
+      "White rose",
+      "garden/White rose.png"
+    ],
+    [
+      "garden",
+      "Yellow rose",
+      "garden/Yellow rose.png"
+    ],
+    [
+      "garden",
+      "Red rose",
+      "garden/Red rose.png"
+    ],
+    [
+      "garden",
+      "Pink rose",
+      "garden/Pink rose.png"
+    ],
+    [
+      "garden",
+      "Orange rose",
+      "garden/Orange rose.png"
+    ],
+    [
+      "garden",
+      "Purple rose",
+      "garden/Purple rose.png"
+    ],
+    [
+      "garden",
+      "Black rose",
+      "garden/Black rose.png"
+    ],
+    [
+      "garden",
+      "Blue rose",
+      "garden/Blue rose.png"
+    ],
+    [
+      "garden",
+      "Gold rose",
+      "garden/Gold rose.png"
+    ],
+    [
+      "garden",
+      "White tulip",
+      "garden/White tulip.png"
+    ],
+    [
+      "garden",
+      "Yellow tulip",
+      "garden/Yellow tulip.png"
+    ],
+    [
+      "garden",
+      "Red tulip",
+      "garden/Red tulip.png"
+    ],
+    [
+      "garden",
+      "Pink tulip",
+      "garden/Pink tulip.png"
+    ],
+    [
+      "garden",
+      "Orange tulip",
+      "garden/Orange tulip.png"
+    ],
+    [
+      "garden",
+      "Purple tulip",
+      "garden/Purple tulip.png"
+    ],
+    [
+      "garden",
+      "Black tulip",
+      "garden/Black tulip.png"
+    ],
+    [
+      "garden",
+      "White windflower",
+      "garden/White windflower.png"
+    ],
+    [
+      "garden",
+      "Orange windflower",
+      "garden/Orange windflower.png"
+    ],
+    [
+      "garden",
+      "Red windflower",
+      "garden/Red windflower.png"
+    ],
+    [
+      "garden",
+      "Pink windflower",
+      "garden/Pink windflower.png"
+    ],
+    [
+      "garden",
+      "Blue windflower",
+      "garden/Blue windflower.png"
+    ],
+    [
+      "garden",
+      "Purple windflower",
+      "garden/Purple windflower.png"
+    ],
+    [
+      "garden",
+      "Lily of the valley",
+      "garden/Lily of the valley.png"
+    ],
+    [
+      "garden",
+      "Pink azalea bush",
+      "garden/Pink azalea bush.png"
+    ],
+    [
+      "garden",
+      "White azalea bush",
+      "garden/White azalea bush.png"
+    ],
+    [
+      "garden",
+      "Pink camellia bush",
+      "garden/Pink camellia bush.png"
+    ],
+    [
+      "garden",
+      "Red camellia bush",
+      "garden/Red camellia bush.png"
+    ],
+    [
+      "garden",
+      "Red hibiscus bush",
+      "garden/Red hibiscus bush.png"
+    ],
+    [
+      "garden",
+      "Yellow hibiscus bush",
+      "garden/Yellow hibiscus bush.png"
+    ],
+    [
+      "garden",
+      "Blue hydrangea bush",
+      "garden/Blue hydrangea bush.png"
+    ],
+    [
+      "garden",
+      "Pink hydrangea bush",
+      "garden/Pink hydrangea bush.png"
+    ],
+    [
+      "garden",
+      "Pink plumeria bush",
+      "garden/Pink plumeria bush.png"
+    ],
+    [
+      "garden",
+      "White plumeria bush",
+      "garden/White plumeria bush.png"
+    ],
+    [
+      "garden",
+      "Orange tea olive bush",
+      "garden/Orange tea olive bush.png"
+    ],
+    [
+      "garden",
+      "Yellow tea olive bush",
+      "garden/Yellow tea olive bush.png"
+    ],
+    [
+      "garden",
+      "Holly bush",
+      "garden/Holly bush.png"
+    ],
+    [
+      "garden",
+      "Apple tree",
+      "garden/Apple tree.png"
+    ],
+    [
+      "garden",
+      "Cherry tree",
+      "garden/Cherry tree.png"
+    ],
+    [
+      "garden",
+      "Coconut tree",
+      "garden/Coconut tree.png"
+    ],
+    [
+      "garden",
+      "Orange tree",
+      "garden/Orange tree.png"
+    ],
+    [
+      "garden",
+      "Peach tree",
+      "garden/Peach tree.png"
+    ],
+    [
+      "garden",
+      "Pear tree",
+      "garden/Pear tree.png"
+    ],
+    [
+      "garden",
+      "Hardwood tree",
+      "garden/Hardwood tree.png"
+    ],
+    [
+      "garden",
+      "Cedar tree",
+      "garden/Cedar tree.png"
+    ],
+    [
+      "garden",
+      "Bamboo tree",
+      "garden/Bamboo tree.png"
+    ],
+    [
+      "garden",
+      "Money tree",
+      "garden/Money tree.png"
+    ],
+    [
+      "garden",
+      "Carrot",
+      "garden/Carrot.png"
+    ],
+    [
+      "garden",
+      "Potato",
+      "garden/Potato.png"
+    ],
+    [
+      "garden",
+      "Sugarcane",
+      "garden/Sugarcane.png"
+    ],
+    [
+      "garden",
+      "Tomato",
+      "garden/Tomato.png"
+    ],
+    [
+      "garden",
+      "Wheat",
+      "garden/Wheat.png"
+    ],
+    [
+      "garden",
+      "Orange pumpkin",
+      "garden/Orange pumpkin.png"
+    ],
+    [
+      "garden",
+      "Green pumpkin",
+      "garden/Green pumpkin.png"
+    ],
+    [
+      "garden",
+      "White pumpkin",
+      "garden/White pumpkin.png"
+    ],
+    [
+      "garden",
+      "Yellow pumpkin",
+      "garden/Yellow pumpkin.png"
+    ],
+    [
+      "garden",
+      "Glowing moss",
+      "garden/Glowing moss.png"
+    ],
+    [
+      "garden",
+      "Vines",
+      "garden/Vines.png"
+    ],
+    [
+      "garden",
+      "Weeds",
+      "garden/Weeds.png"
     ]
   ],
   "diy_source": {

@@ -333,20 +333,50 @@ class GardeningValidation(unittest.TestCase):
     def test_gardening_artwork_preparation_preserves_bundle(self):
         from scripts.prepare_gardening_artwork import prepare
         plants = [i for i in MANIFEST['items'] if i['category']=='garden']
+        records, links, paths = inspect_bundled_data()
+        self.assertEqual({(c,n) for c,n,_ in links}, {(r[0],r[1]) for r in records})
+        self.assertEqual(len([p for p in paths if p.startswith('garden/')]),89)
         with tempfile.TemporaryDirectory() as tmp:
-            output = Path(tmp)
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as archive:
+            root = Path(tmp)
+            old = root/'old'; old.mkdir()
+            output = root/'generated'
+            # Recreate the previous release without plant artwork, so the
+            # downloader and existing-installation upgrade are still tested.
+            manifest = dict(MANIFEST, image_mappings=[m for m in MANIFEST['image_mappings'] if m[0]!='garden'])
+            (old/'catalog.json').write_text(json.dumps(manifest))
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as archive, zipfile.ZipFile(old/IMAGE_PACK,'w') as previous:
                 valid = archive.read('fish/Anchovy.png')
+                for entry in archive.infolist():
+                    if not entry.filename.startswith('garden/'):
+                        previous.writestr(entry, archive.read(entry.filename))
             fixture = json.dumps([{'name':i['metadata']['artwork_key'], 'inventoryImage':'https://acnhcdn.com/example.png'} for i in plants]).encode()
-            report = prepare(BUNDLE_DIR,output,fixture,fetch=lambda _:valid)
+            report = prepare(old,output,fixture,fetch=lambda _:valid)
+            self.assertEqual(report['new_images'],89)
             self.assertEqual(report['mapped'],89)
             self.assertFalse(report['missing'])
             records,links,paths = inspect_bundled_data(output)
             self.assertEqual(len(records),1329)
             self.assertEqual(len(links),1329)
-            self.assertGreaterEqual(len(paths),1365)
-            with zipfile.ZipFile(output/IMAGE_PACK) as after, zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as before:
+            self.assertEqual(len(paths),1365)
+            with zipfile.ZipFile(output/IMAGE_PACK) as after, zipfile.ZipFile(old/IMAGE_PACK) as before:
                 self.assertTrue(all(after.read(n)==before.read(n) for n in before.namelist()))
+            # A completed bundle should be a no-op for artwork preparation.
+            repeat = prepare(BUNDLE_DIR,root/'repeat',b'[]',fetch=lambda _:self.fail('Unexpected download'))
+            self.assertEqual(repeat, {'plants':89,'new_images':0,'mapped':89,'missing':{}})
+            dbfile = root/'tracker.sqlite3'
+            fresh_database(dbfile)
+            install_bundled_data(str(dbfile),tmp,old)
+            with sqlite3.connect(dbfile) as db:
+                db.execute("INSERT INTO owned_items VALUES(1,'garden','Blue rose')")
+                db.execute("INSERT INTO catalog_images VALUES('garden','Blue rose','custom/blue.png')")
+            result = install_bundled_data(str(dbfile),tmp)
+            self.assertEqual(result['catalog_added'],0)
+            self.assertEqual(result['images_copied'],89)
+            with sqlite3.connect(dbfile) as db:
+                self.assertEqual(db.execute("SELECT count(*) FROM catalog_images WHERE category='garden'").fetchone()[0],89)
+                self.assertEqual(db.execute("SELECT path FROM catalog_images WHERE category='garden' AND name='Blue rose'").fetchone()[0],'custom/blue.png')
+                self.assertEqual(db.execute("SELECT count(*) FROM owned_items WHERE user_id=1 AND category='garden' AND name='Blue rose'").fetchone()[0],1)
+            self.assertEqual(install_bundled_data(str(dbfile),tmp)['images_copied'],0)
 
     def test_gardening_account_checkmarks_and_milestones(self):
         from app.collection_history import initialize_history, set_owned, state, history_sort

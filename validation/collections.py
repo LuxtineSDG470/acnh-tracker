@@ -316,9 +316,9 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(len(exported['collectionHistory']),2)
         self.assertEqual(exported['collections']['fish'],[second])
 
-    def test_overview_excludes_diy_but_shows_separate_recipe_progress(self):
+    def test_overview_excludes_diy_and_gardening_but_shows_separate_progress(self):
         with sqlite3.connect(self.app.config['DATABASE']) as conn:
-            for category, limit in (('fish', 10), ('diy', 16)):
+            for category, limit in (('fish', 10), ('diy', 16), ('garden', 7)):
                 names = [row[0] for row in conn.execute(
                     'SELECT name FROM catalog_items WHERE category=? LIMIT ?', (category, limit))]
                 conn.executemany(
@@ -328,7 +328,10 @@ class AuthenticatedPagesTests(unittest.TestCase):
                 "SELECT COUNT(*) FROM catalog_items WHERE category NOT IN ('diy','garden')").fetchone()[0]
             recipe_count = conn.execute(
                 "SELECT COUNT(*) FROM catalog_items WHERE category='diy'").fetchone()[0]
+            garden_count = conn.execute(
+                "SELECT COUNT(*) FROM catalog_items WHERE category='garden'").fetchone()[0]
         self.assertEqual(main_count, 316)
+        self.assertEqual(garden_count, 89)
         self.assertEqual(recipe_count, DIY_COUNT)
         response = self.client.get('/')
         self.assertEqual(response.status_code, 200, response.data[:300])
@@ -340,14 +343,16 @@ class AuthenticatedPagesTests(unittest.TestCase):
             with self.subTest(statistic=field):
                 self.assertRegex(html,
                     rf'<strong\b[^>]*\bdata-overview="{field}"[^>]*>\s*{re.escape(expected)}\s*</strong>',
-                    f'Main collection statistic {field} should exclude DIY')
-        # Verify the recipe count specifically within the DIY progress card.
-        diy_card = re.search(r'<article\b[^>]*\bdata-category="diy"[^>]*>(.*?)</article>',
-                             html, re.DOTALL)
-        self.assertIsNotNone(diy_card, 'DIY progress card missing from overview')
-        self.assertRegex(diy_card.group(1),
-            rf'<span\b[^>]*\bdata-progress-count\b[^>]*>\s*16\s*/\s*{recipe_count}\s+collected\s*</span>')
-        self.assertIn('excluding DIY', html)
+                    f'Main collection statistic {field} should exclude DIY and Gardening')
+        # Verify both non-museum collections independently.
+        for category, owned, total in (('diy', 16, recipe_count), ('garden', 7, garden_count)):
+            with self.subTest(category=category):
+                card = re.search(rf'<article\b[^>]*\bdata-category="{category}"[^>]*>(.*?)</article>',
+                                 html, re.DOTALL)
+                self.assertIsNotNone(card, f'{category} progress card missing from overview')
+                self.assertRegex(card.group(1),
+                    rf'<span\b[^>]*\bdata-progress-count\b[^>]*>\s*{owned}\s*/\s*{total}\s+collected\s*</span>')
+        self.assertIn('Museum collections', html)
 
     def test_collection_filters_include_offcanvas_drawer_controls(self):
         response = self.client.get('/collections/fish?month=all')

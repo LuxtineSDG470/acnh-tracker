@@ -101,4 +101,4 @@ Game references: [seasonal shopping list](https://nookipedia.com/wiki/Nook_Shopp
 
 ### Gardening
 
-Track 89 living plant varieties in Collections → Gardening. Plant acquisition, hybrid notes, growth and hemisphere-specific shrub bloom dates are included. The museum summary remains separate. Missing plant artwork has a source link; optionally run the **Prepare gardening artwork** workflow, download its artifact, and replace only `bundle/catalog.json` and `bundle/artwork-pack.zip` with the reviewed versions. Existing checkmarks and custom artwork are preserved.
+Track 89 living plant varieties in Collections → Gardening. Plant acquisition, hybrid notes, growth and hemisphere-specific shrub bloom dates are included. The museum summary remains separate. All 89 plant varieties have bundled inventory artwork. No separate artwork workflow is required for installation. The optional **Prepare gardening artwork** workflow remains a maintenance utility. Existing checkmarks and custom artwork are preserved.
