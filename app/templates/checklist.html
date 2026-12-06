@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% block title %}Daily checklist{% endblock %}
 {% block content %}
-<p class="small-copy"><a href="{{ url_for('turnips') }}">Turnip journal →</a></p>
+<p class="small-copy"><a href="{{ url_for('turnips') }}">Turnip advisor →</a></p>
 <div id="daily-checklist" data-day="{{ today }}" data-timezone="{{ user_timezone }}" data-reset-mode="{{ reset_mode }}">
 <div class="page-title"><div><span class="eyebrow">ISLAND ROUTINE</span><h1>☀️ Daily checklist</h1><p class="muted">{{ today }} · {{ user_timezone }} · {{ 'Resets automatically at local midnight' if reset_mode=='automatic' else 'Keeps checked tasks until you reset them' }}</p></div><form action="{{ url_for('checklist_reset') }}" method="post"><input type="hidden" name="_csrf" value="{{ csrf }}"><button class="button subtle" type="submit">Reset checklist</button></form></div>
 <div class="task-grid">{% for key,label,emoji in tasks %}<form action="{{ url_for('task_update') }}" method="post" class="task-form {{ 'done' if key in done else '' }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><input type="hidden" name="task" value="{{ key }}"><input type="hidden" name="done" value="{{ '0' if key in done else '1' }}"><button type="submit"><span class="task-emoji">{{ emoji }}</span><span class="task-name">{{ label }}</span><span class="task-check">{{ '✓' if key in done else '+' }}</span></button></form>{% endfor %}</div>

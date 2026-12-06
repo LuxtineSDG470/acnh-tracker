@@ -26,7 +26,7 @@
       <ul class="today-entries" data-section-list>{% for item in rows[key] %}{{ row(item) }}{% endfor %}</ul>
       {% if key=='today' %}
       <div class="today-visitors">
-        <p class="muted small-copy">Island visitors · <a href="{{ url_for('turnips') }}">Turnip journal</a></p>
+        <p class="muted small-copy">Island visitors · <a href="{{ url_for('turnips') }}">Turnip advisor</a></p>
         <ul class="today-entries" id="visitor-scheduled">{% for item in visitors.scheduled %}{{ row(item) }}{% endfor %}</ul>
         <details class="today-more" id="visitor-possibilities"><summary>Possible visitors &amp; daily activities</summary>
           <p class="muted small-copy">The game chooses rotating visitors; these are possibilities, not confirmed visits. Check Isabelle’s announcements, the plaza and beaches. Typically one rotating daytime visitor appears on weekdays. Special events and unlocks can change the schedule.</p>

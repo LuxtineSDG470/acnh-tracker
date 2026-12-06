@@ -108,6 +108,11 @@ def _check_backup_db(db_bytes: bytes, artwork_names: set[str]) -> dict:
                             if tool not in GOLDEN or GOLDEN[tool][2] or type(progress) is not int or not 0<=progress<=GOLDEN[tool][1]:
                                 raise ValueError('Backup contains invalid golden tool progress')
                     else:
+                        columns={r[1] for r in definitions}
+                        if 'previous_pattern' in columns and db.execute("SELECT 1 FROM turnip_weeks WHERE previous_pattern IS NOT NULL AND (typeof(previous_pattern)!='integer' OR previous_pattern NOT BETWEEN 0 AND 3) LIMIT 1").fetchone():
+                            raise ValueError('Backup contains an invalid previous turnip pattern')
+                        if 'first_buy' in columns and db.execute("SELECT 1 FROM turnip_weeks WHERE typeof(first_buy)!='integer' OR first_buy NOT IN (0,1) LIMIT 1").fetchone():
+                            raise ValueError('Backup contains an invalid first-purchase flag')
                         for week,buy,quantity,prices in db.execute('SELECT week,buy,quantity,prices FROM turnip_weeks'):
                             try:
                                 if not isinstance(week,str) or parse_week(week,date.today()).isoformat()!=week: raise ValueError()

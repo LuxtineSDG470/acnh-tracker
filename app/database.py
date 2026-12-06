@@ -6,6 +6,7 @@ from pathlib import Path
 from .sqlite_backup import make_backup
 from .collection_history import initialize_history
 from .journal import SCHEMA as JOURNAL_SCHEMA, initialize_reward_history
+from .turnips import initialize_turnip_advisor
 from flask import g, current_app
 
 SCHEMA = """
@@ -86,6 +87,7 @@ def init_db(path: str) -> None:
         ):
             if name not in columns:
                 con.execute(f'ALTER TABLE users ADD COLUMN {name} {definition}')
+        initialize_turnip_advisor(con)
         initialize_history(con)
         initialize_reward_history(con)
 

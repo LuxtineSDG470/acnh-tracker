@@ -23,7 +23,8 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES, collection_rows
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows,
-                      milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips, turnip_summary)
+                      milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
+from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, selling_window
 from .collection_history import HISTORY_SORTS, history_sort, history_label, set_owned, valid_stamp, now_ms, write_history
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .visitors import visitor_calendar, visitor_rows
@@ -744,21 +745,33 @@ def create_app(test_config=None):
         try: week=parse_week(request.values.get('week'),today)
         except (ValueError,OverflowError): abort(400,'Invalid journal week')
         db=get_db(); uid=g.user['id']; key=week.isoformat()
+        row=db.execute('SELECT buy,quantity,prices,previous_pattern,first_buy FROM turnip_weeks WHERE user_id=? AND week=?',(uid,key)).fetchone()
         if request.method=='POST':
-            try: buy,quantity,prices=parse_turnips(request.form)
+            try:
+                buy,quantity,prices=parse_turnips(request.form)
+                hint,first=parse_options(request.form)
             except ValueError as exc:
                 flash(str(exc),'error'); return redirect(url_for('turnips',week=key))
+            # The advisor does not need purchase quantities. Keep old records intact.
+            if 'quantity' not in request.form and row: quantity=row[1]
             with db:
-                db.execute('INSERT INTO turnip_weeks VALUES(?,?,?,?,?) ON CONFLICT(user_id,week) DO UPDATE SET buy=excluded.buy,quantity=excluded.quantity,prices=excluded.prices',(uid,key,buy,quantity,json.dumps(prices)))
-            flash('Turnip journal saved.','success')
+                db.execute('''INSERT INTO turnip_weeks(user_id,week,buy,quantity,prices,previous_pattern,first_buy)
+                    VALUES(?,?,?,?,?,?,?) ON CONFLICT(user_id,week) DO UPDATE SET buy=excluded.buy,
+                    quantity=excluded.quantity,prices=excluded.prices,previous_pattern=excluded.previous_pattern,
+                    first_buy=excluded.first_buy''',(uid,key,buy,quantity,json.dumps(prices),hint,first))
+            flash('Turnip advisor updated.','success')
             return redirect(url_for('turnips',week=key))
-        row=db.execute('SELECT buy,quantity,prices FROM turnip_weeks WHERE user_id=? AND week=?',(uid,key)).fetchone()
-        buy,quantity,prices=(row[0],row[1],json.loads(row[2])) if row else (None,None,[None]*12)
-        best,profit=turnip_summary(buy,quantity,prices)
-        weeks=[r[0] for r in db.execute('SELECT week FROM turnip_weeks WHERE user_id=? ORDER BY week DESC',(uid,))]
+        buy,prices,hint,first=(row[0],json.loads(row[2]),row[3],row[4]) if row else (None,[None]*12,None,0)
+        prior,prior_label=previous_prior(db,uid,week,hint)
+        has_data=buy is not None or first or any(p is not None for p in prices)
+        result=forecast(buy,prices,prior,first) if has_data else None
+        days=(today-week).days
+        active=0<=days<=6
+        slot,quote_open=selling_window(moment,week)
+        recommendation=advice(result,slot,prices,quote_open) if active else None
         return render_template('journal.html',mode='turnips',week=week,previous=week-timedelta(days=7),following=week+timedelta(days=7),
-            buy=buy,quantity=quantity,prices=prices,best=best,profit=profit,weeks=weeks,deadline=week+timedelta(days=6),
-            active=week<=today<=week+timedelta(days=6))
+            buy=buy,prices=prices,hint=hint,first=first,patterns=PATTERNS,prior_label=prior_label,
+            has_data=has_data,forecast=result,recommendation=recommendation,current_slot=slot,forecast_time=moment.strftime('%a %I:%M %p %Z'),deadline=week+timedelta(days=6),active=active)
 
     @app.route('/settings',methods=['GET','POST'])
     @requires_login

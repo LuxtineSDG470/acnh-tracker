@@ -500,14 +500,111 @@ class JournalValidation(unittest.TestCase):
         self.assertEqual(rows['Golden rod']['progress'],1);self.assertEqual(rows['Golden axe']['progress'],12)
         self.assertEqual(next(r for r in golden_rows(self.db,2) if r['name']=='Golden axe')['progress'],0)
 
-    def test_turnip_week_prices_and_profit(self):
-        from app.journal import parse_week,parse_turnips,turnip_summary
+    def test_turnip_week_price_validation(self):
+        from app.journal import parse_week,parse_turnips
         self.assertEqual(parse_week('',date(2026,12,5)),date(2026,11,29))
         self.assertEqual(parse_week('',date(2026,12,6)),date(2026,12,6))
         with self.assertRaises(ValueError): parse_week('2026-12-05',date.today())
         buy,qty,prices=parse_turnips({'buy':'95','quantity':'100','price0':'82','price1':'156'})
-        self.assertEqual(len(prices),12);self.assertIsNone(prices[2]);self.assertEqual(turnip_summary(buy,qty,prices),(156,6100))
-        self.assertEqual(turnip_summary(95,100,[82]),(82,-1300))
-        self.assertEqual(turnip_summary(None,None,[None]*12),(None,None))
+        self.assertEqual((buy,qty,len(prices)),(95,100,12));self.assertIsNone(prices[2])
         for bad in ({'buy':'89'},{'price0':'661'},{'price2':'-1'},{'quantity':'1.2'}):
             with self.assertRaises(ValueError): parse_turnips(bad)
+
+
+class TurnipAdvisorValidation(unittest.TestCase):
+    def test_patterns_and_known_price_windows(self):
+        from app.turnips import forecast,BASE_PRIOR,TRANSITIONS,advice
+        empty=[None]*12
+        result=forecast(100,empty)
+        for actual,expected in zip(result[0],BASE_PRIOR): self.assertAlmostEqual(actual,expected,places=8)
+        for actual,expected in zip(forecast(100,empty,TRANSITIONS[2])[0],TRANSITIONS[2]): self.assertAlmostEqual(actual,expected,places=8)
+        self.assertEqual(max(hi for lo,hi in result[1]),600)
+        self.assertEqual(max(hi for lo,hi in forecast(None,empty)[1]),660)
+        prices=[88,84,110,170,500]+[None]*7
+        result=forecast(100,prices)
+        self.assertEqual(result[0],(0.,1.,0.,0.))
+        self.assertEqual(result[1][5],(140,200))
+        self.assertIn('Consider selling',advice(result,4,prices)[0])
+        self.assertEqual(advice(result,4,prices)[1],200)
+        self.assertNotIn('selling at the current',advice(result,4,prices,False)[0])
+        self.assertIsNone(advice(result,11,prices)[1])
+        decreasing=[88,84,80,76,72,68,64,60,56,52,48,44]
+        self.assertEqual(forecast(100,decreasing)[0],(0.,0.,1.,0.))
+        first=forecast(110,empty,first_buy=True)
+        self.assertEqual(first[0],(0.,0.,0.,1.))
+        self.assertEqual(max(hi for lo,hi in first[1]),220)
+        self.assertIsNone(forecast(100,[660]*12))
+        self.assertIsNotNone(forecast(None,[None,84,None,170,500]+[None]*7))
+
+    def test_prior_migration_and_account_isolation(self):
+        import sqlite3,json
+        from app.turnips import initialize_turnip_advisor,previous_prior,TRANSITIONS,BASE_PRIOR,parse_options
+        db=sqlite3.connect(':memory:')
+        db.execute('CREATE TABLE turnip_weeks(user_id INTEGER,week TEXT,buy INTEGER,quantity INTEGER,prices TEXT,PRIMARY KEY(user_id,week))')
+        prices=[88,84,80,76,72,68,64,60,56,52,48,44]
+        db.execute('INSERT INTO turnip_weeks VALUES(?,?,?,?,?)',(1,'2026-11-29',100,123,json.dumps(prices)))
+        initialize_turnip_advisor(db);initialize_turnip_advisor(db)
+        self.assertEqual(db.execute('SELECT quantity,previous_pattern,first_buy FROM turnip_weeks').fetchone(),(123,None,0))
+        self.assertEqual(previous_prior(db,1,date(2026,12,6),None)[0],TRANSITIONS[2])
+        self.assertEqual(previous_prior(db,2,date(2026,12,6),None)[0],BASE_PRIOR)
+        self.assertEqual(previous_prior(db,1,date(2026,12,6),0)[0],TRANSITIONS[0])
+        self.assertEqual(parse_options({'previous_pattern':'3','first_buy':'1'}),(3,1))
+        for bad in ({'previous_pattern':'4'},{'first_buy':'2'}):
+            with self.assertRaises(ValueError): parse_options(bad)
+        db.close()
+
+    def test_simulated_game_weeks(self):
+        from app.turnips import forecast,LAYOUTS
+        from random import Random
+        from math import ceil
+        rng=Random(12345)
+        for pattern in range(4):
+            layouts=[layout for p,weight,layout in LAYOUTS if p==pattern]
+            for _ in range(40):
+                base=rng.randint(90,110); prices=[]
+                for count,rule in rng.choice(layouts):
+                    if not count: continue
+                    if rule[0]=='random': prices.extend(ceil(rng.uniform(*rule[1:])*base) for i in range(count))
+                    elif rule[0]=='decay':
+                        rate=rng.uniform(*rule[1:3])
+                        for i in range(count):
+                            prices.append(ceil(rate*base)); rate-=rng.uniform(*rule[3:])
+                    else:
+                        peak=rng.uniform(1.4,2.)
+                        prices.extend([ceil(rng.uniform(1.4,peak)*base)-1,ceil(peak*base),ceil(rng.uniform(1.4,peak)*base)-1])
+                # Missed quotes and different points in the week.
+                cutoff=rng.randrange(1,12)
+                observed=[p if i<cutoff and rng.random()>.2 else None for i,p in enumerate(prices)]
+                result=forecast(base,observed)
+                self.assertIsNotNone(result,(pattern,base,observed))
+                self.assertGreater(result[0][pattern],0,(pattern,base,observed))
+                self.assertAlmostEqual(sum(result[0]),1.)
+                for i,p in enumerate(prices):
+                    lo,hi=result[1][i]
+                    self.assertTrue(lo<=p<=hi,(pattern,base,observed,i,p,lo,hi))
+
+    def test_selling_window_boundaries(self):
+        from app.turnips import selling_window
+        from datetime import datetime
+        week=date(2026,12,6)
+        for day,hour,minute,expected in [(6,5,0,(-1,False)),(7,7,59,(-1,False)),(7,8,0,(0,True)),(7,11,59,(0,True)),(7,12,0,(1,True)),(7,22,0,(1,False)),(8,3,0,(1,False)),(8,7,0,(1,False)),(8,8,0,(2,True)),(12,21,59,(11,True)),(13,4,59,(11,False)),(13,5,0,(12,False))]:
+            self.assertEqual(selling_window(datetime(2026,12,day,hour,minute),week),expected)
+
+    def test_advisor_template_output(self):
+        from pathlib import Path
+        from jinja2 import Environment,StrictUndefined
+        from app.turnips import forecast,PATTERNS,advice
+        from datetime import timedelta
+        source=(Path(__file__).resolve().parents[1]/'app/templates/journal.html').read_text().split("{% elif mode=='turnips' %}")[1].rsplit('{% endif %}',1)[0]
+        env=Environment(undefined=StrictUndefined,autoescape=True)
+        env.globals['url_for']=lambda endpoint,**kwargs: '/'+endpoint
+        template=env.from_string(source)
+        week=date(2026,12,6); prices=[88,84,110,170,500]+[None]*7
+        result=forecast(100,prices)
+        context=dict(week=week,previous=week-timedelta(days=7),following=week+timedelta(days=7),deadline=week+timedelta(days=6),active=True,csrf='x',buy=100,hint=None,first=0,patterns=PATTERNS,prior_label='Previous pattern unknown',has_data=True,prices=prices,forecast=result,recommendation=advice(result,4,prices),current_slot=4,forecast_time='Wed 8:00 AM CST')
+        html=template.render(**context)
+        for expected in ('Large spike','100%','140–200 Bells','Consider selling','As of Wed'):
+            self.assertIn(expected,html)
+        self.assertNotIn('Turnips purchased',html)
+        for changes,expected in [({'forecast':None,'recommendation':None},'No prediction available'),({'forecast':None,'recommendation':None,'has_data':False,'buy':None,'prices':[None]*12},'Missing prices are fine'),({'active':False,'recommendation':None},'Estimated weekly pattern')]:
+            self.assertIn(expected,template.render(**(context|changes)))

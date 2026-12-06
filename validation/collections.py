@@ -254,12 +254,16 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(response.status_code,200); self.assertTrue(response.json['owned'])
         self.assertIn('Toy Day stockings',self.client.get('/data/export').json['collections']['reward'])
         self.assertEqual(self.client.post('/collection/set',data=base|{'category':'reward','name':'made up','have':'1'}).status_code,404)
-        response=self.client.post('/turnips',data=base|{'week':'2026-12-06','buy':'95','quantity':'100','price0':'82','price1':'156'})
+        response=self.client.post('/turnips',data=base|{'week':'2026-12-06','buy':'100','quantity':'100','price0':'88','price1':'84','price2':'110','price3':'170','price4':'500'})
         self.assertEqual(response.status_code,302)
         response=self.client.get('/turnips?week=2026-12-06')
-        self.assertEqual(response.status_code,200);self.assertIn(b'6,100 Bells',response.data)
+        self.assertEqual(response.status_code,200);self.assertIn(b'Turnip advisor',response.data);self.assertIn(b'Large spike',response.data);self.assertIn(b'100%',response.data)
+        self.assertNotIn(b'Turnips purchased',response.data)
+        response=self.client.post('/turnips',data=base|{'week':'2026-12-06','buy':'100','previous_pattern':'2','price0':'88'})
+        self.assertEqual(response.status_code,302)
         with sqlite3.connect(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM turnip_weeks').fetchone()[0],1)
+            self.assertEqual(db.execute('SELECT quantity,previous_pattern,first_buy FROM turnip_weeks').fetchone(),(100,2,0))
 
     def test_collection_history_routes_and_progress_export(self):
         with sqlite3.connect(self.app.config['DATABASE']) as db:

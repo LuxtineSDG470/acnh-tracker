@@ -17,6 +17,7 @@ CREATE TABLE IF NOT EXISTS golden_progress (
 CREATE TABLE IF NOT EXISTS turnip_weeks (
  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
  week TEXT NOT NULL, buy INTEGER, quantity INTEGER, prices TEXT NOT NULL,
+ previous_pattern INTEGER, first_buy INTEGER NOT NULL DEFAULT 0,
  PRIMARY KEY(user_id,week));
 '''
 GOLDEN = {
@@ -169,7 +170,3 @@ def parse_turnips(form):
         return value
     return number('buy',90,110),number('quantity',0,999999),[number(f'price{i}',9,660) for i in range(12)]
 
-
-def turnip_summary(buy, quantity, prices):
-    best=max((p for p in prices if p is not None),default=None)
-    return best, (best-buy)*quantity if best is not None and buy is not None and quantity is not None else None
