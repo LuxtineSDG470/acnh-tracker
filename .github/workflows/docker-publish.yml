@@ -1,4 +1,4 @@
-name: Test and publish Docker image
+name: Validate and publish Docker image
 
 on:
   push:
@@ -12,8 +12,8 @@ permissions:
   contents: read
 
 jobs:
-  tests:
-    name: Python tests and application smoke check
+  validation:
+    name: Python and application validation
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -32,14 +32,14 @@ jobs:
           node --check app/static/clock-utils.js
           node --check app/static/clock.js
           node --check app/static/today.js
-          node tests/browser_logic.js
+          node validation/browser_logic.js
       - name: Verify bundled artwork integrity
         run: python scripts/verify_bundle.py
-      - name: Run unit tests
-        run: python -m unittest discover -s tests -v
+      - name: Run release validation
+        run: python -m unittest -v validation
       - name: Check Flask health and login routes
         run: |
-          export DATA_DIR="$RUNNER_TEMP/acnh-test-data"
+          export DATA_DIR="$RUNNER_TEMP/acnh-validation-data"
           # Portainer may pass TZ=${TZ} as an empty string; /login must not crash.
           export TZ=""
           python - <<'PYTEST'
@@ -52,14 +52,14 @@ jobs:
           print('Flask route checks passed')
           PYTEST
 
-  container-smoke:
-    name: Build and smoke-test Linux AMD64 container
+  container-validation:
+    name: Build and validate Linux AMD64 container
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
       - name: Verify bundled artwork integrity
         run: python scripts/verify_bundle.py
-      - name: Validate workflow smoke-test scripts
+      - name: Validate workflow scripts
         run: python scripts/check_workflow_smoke.py
       - name: Build container
         run: docker build --tag acnh-tracker:ci .
@@ -89,7 +89,7 @@ jobs:
           docker exec -i acnh-ci python - <<'PYTEST'
           import sqlite3
           from wsgi import app
-          print("Starting authenticated collection smoke test", flush=True)
+          print("Starting authenticated collection validation", flush=True)
           with sqlite3.connect('/data/tracker.sqlite3') as db:
               uid = db.execute("INSERT INTO users(username,password_hash,display_name,is_admin) VALUES ('ciuser','unused','CI User',1)").lastrowid
               fish = db.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
@@ -152,7 +152,7 @@ jobs:
           with sqlite3.connect('/data/tracker.sqlite3') as db:
               assert db.execute('SELECT COUNT(*) FROM owned_items WHERE user_id=? AND category=? AND name=?',
                                 (uid, 'fish', fish)).fetchone()[0] == 1, 'Fish check-off was not persisted'
-          print('Authenticated collection rendering and check-off smoke test passed')
+          print('Authenticated collection rendering and check-off validation passed')
           PYTEST
           echo "Restarting container to verify persistence"
           docker restart acnh-ci
@@ -208,7 +208,7 @@ jobs:
 
   publish:
     name: Publish ARM64 and AMD64 image to GHCR
-    needs: [tests, container-smoke]
+    needs: [validation, container-validation]
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:

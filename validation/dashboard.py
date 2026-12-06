@@ -15,7 +15,7 @@ from app.visitors import visitor_calendar, visitor_rows
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
-from support import ROOT, create_app
+from .support import ROOT, create_app
 
 
 # Today

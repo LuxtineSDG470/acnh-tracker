@@ -15,7 +15,7 @@ from jinja2 import Environment, FileSystemLoader
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
-from support import DIY_COUNT, ITEM_COUNT, create_app, fresh_database
+from .support import DIY_COUNT, ITEM_COUNT, create_app, fresh_database
 
 
 # Timezone

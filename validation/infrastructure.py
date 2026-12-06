@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from scripts.check_workflow_smoke import WORKFLOW, check_workflow
 from unittest.mock import patch
-from support import ROOT
+from .support import ROOT
 
 
 # Current repository
@@ -23,7 +23,7 @@ class CurrentRepositoryTests(unittest.TestCase):
     def test_current_bundle_and_active_backup_engine_remain(self):
         for name in ('bundle/catalog.json', 'bundle/artwork-pack.zip',
                      'app/seed.py', 'app/restore.py', 'app/sqlite_backup.py',
-                     'tests/test_data_management.py'):
+                     'validation/data_management.py'):
             with self.subTest(name=name):
                 self.assertTrue((ROOT / name).is_file())
 

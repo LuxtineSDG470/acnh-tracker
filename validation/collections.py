@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pathlib import Path
 from unittest.mock import patch
-from support import DIY_COUNT, ITEM_COUNT, ROOT, TEMPLATES, create_app
+from .support import DIY_COUNT, ITEM_COUNT, ROOT, TEMPLATES, create_app
 
 
 # Aligned cards

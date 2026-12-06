@@ -15,7 +15,7 @@ Source: `https://github.com/LuxtineSDG470/acnh-tracker`
 Image: `ghcr.io/luxtinesdg470/acnh-tracker:latest`
 
 1. Commit the project to the repository's `main` branch, **including** `.github/workflows/docker-publish.yml`, `bundle/catalog.json` and `bundle/artwork-pack.zip`.
-2. Wait for the GitHub Actions build, tests and multi-architecture (ARM64/AMD64) image publication to succeed. Set the GHCR package to public, or configure Portainer with registry credentials.
+2. Wait for the GitHub Actions build, validation and multi-architecture (ARM64/AMD64) image publication to succeed. Set the GHCR package to public, or configure Portainer with registry credentials.
 3. In Portainer, deploy from the repository using `compose.portainer.yaml`. Its external `shared-net` network must already exist; use `compose.yaml` for a host without that network.
 4. By default open `http://YOUR-PI-IP:5050` (adjust `ACNH_PORT` to change it). Register the first administrator account and sign in. All built-in collections load automatically.
 5. To update, push to GitHub, wait for a successful image build, and **re-pull/redeploy** in Portainer. A container restart by itself does not pull a new image.
@@ -24,42 +24,48 @@ The application's data directory is mounted separately as `/opt/acnh-tracker-dat
 
 The supplied `compose.portainer.yaml` requires the existing external `shared-net` Docker network. If you do not use that network, deploy with `compose.yaml` instead. For a local build, use `docker compose -f compose.local-build.yaml up -d --build`.
 
-## Developer checks
+## Release validation
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest -v validation
 python scripts/verify_bundle.py
 node --check app/static/app.js
-node tests/browser_logic.js
+node validation/browser_logic.js
 ```
 
-The `tests/` folder is **development/CI code**. It is needed in GitHub but is not copied into the deployed Docker image. GitHub Actions runs those tests before publishing. `scripts/verify_bundle.py` checks all packaged artwork paths against catalog items. There is no dependency on the old tracker source or migration modules.
+The `validation/` package contains quality checks, not experimental features.
+GitHub Actions runs these checks before publication; the production Docker image
+contains only runtime application files and bundled assets. `scripts/verify_bundle.py`
+checks packaged artwork paths against catalog items. The optional
+`bash scripts/verify_installation.sh` checks an already-running installation.
 
-### Test organization
+### Validation organization
 
-The six `test_*.py` modules group Python tests by catalog, collections,
-dashboard, clock/daily tasks, data management and infrastructure. Common
-fixtures live in `tests/support.py`. Run a single Python group, for example:
+Six Python groups cover catalog, collections, dashboard, clock/daily tasks,
+data management and infrastructure. Shared fixtures live in `validation/support.py`.
+The package registers all six groups for standard-library unittest discovery.
+Run a single group with, for example:
 
 ```bash
-python -m unittest discover -s tests -p test_dashboard.py -v
+python -m unittest -v validation.dashboard
 ```
 
-The four JavaScript regression groups run through `node tests/browser_logic.js`.
-The four optional real-browser fixtures run with Playwright and Chromium:
+The four JavaScript groups run through `node validation/browser_logic.js`.
+The four optional browser fixtures use Playwright and Chromium:
 
 ```bash
-CHROMIUM_PATH=/usr/bin/chromium python tests/browser.py
-# Or select individual fixtures: clock, collection_preferences, filter_drawer, today
-CHROMIUM_PATH=/usr/bin/chromium python tests/browser.py clock filter_drawer
+CHROMIUM_PATH=/usr/bin/chromium python -m validation.browser
+# Or select individual groups: clock, collection_preferences, filter_drawer, today
+CHROMIUM_PATH=/usr/bin/chromium python -m validation.browser clock filter_drawer
 ```
 
-When upgrading from a release with individual or version-numbered test files,
-replace the entire repository `tests/` folder instead of merging it. Remove
-these retired development scripts from `scripts/` as well:
-`test_clock_browser.py`, `test_collection_preferences_browser.py`,
-`test_filter_drawer_browser.py`, and `test_today_browser.py`.
-Do not remove your application data directory or the other maintenance scripts.
+When updating an older repository, remove the retired `tests/` directory and
+`scripts/pi-smoke-test.sh` after installing their replacements. If present from
+an earlier release, remove the four retired standalone browser verification
+scripts as well (`test_clock_browser.py`, `test_collection_preferences_browser.py`,
+`test_filter_drawer_browser.py`, `test_today_browser.py`). Do not remove the data
+volume or any other maintenance scripts. If branch protection requires the old
+GitHub job names, update required status checks to the new validation job names.
 
 ## Data and safety
 

@@ -12,6 +12,8 @@ app-data
 # The checked-in artwork archive is required by first-run catalog initialization.
 !bundle/artwork-pack.zip
 # The runtime image copies only app/, bundle/, and the two entrypoints.
+validation/
+# Also exclude retired directories if an older checkout is merged.
 tests/
 scripts/
 .github/

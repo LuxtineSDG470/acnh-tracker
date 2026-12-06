@@ -17,7 +17,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
-from support import ROOT, TEMPLATES, create_app
+from .support import ROOT, TEMPLATES, create_app
 
 
 # Complete restore

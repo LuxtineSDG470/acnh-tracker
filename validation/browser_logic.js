@@ -1,4 +1,4 @@
-// Browser logic regression groups. Run with node tests/browser_logic.js.
+// Browser logic regression groups. Run with node validation/browser_logic.js.
 const assert = require('node:assert/strict');
 
 function clock() {

@@ -20,9 +20,9 @@ Existing calendar coverage limits remain unchanged, including lunar-date verific
 
 ## Validation
 
-- `python -m unittest discover -s tests -v`
-- `node tests/browser_logic.js`
-- `python tests/browser.py today` (optional development test using Jinja2 and Playwright/Chromium; simulated cookie/storage jar and rendered actual template; not an authenticated Flask deployment)
+- `python -m unittest -v validation`
+- `node validation/browser_logic.js`
+- `python -m validation.browser today` (optional development test using Jinja2 and Playwright/Chromium; simulated cookie/storage jar and rendered actual template; not an authenticated Flask deployment)
 - GitHub Actions exercises the dashboard route, snapshot, account layout save and independent session reload, and checks layout persistence after a container restart. Local tests cover validation, separate accounts, stale writes, browser migration and offline retry.
 
 Local Flask-dependent tests cannot run in the isolated build environment; run CI before redeployment.

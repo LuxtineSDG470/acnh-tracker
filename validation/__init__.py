@@ -1,0 +1,14 @@
+"""Release validation groups, kept outside the production image."""
+
+GROUPS = (
+    "catalog", "collections", "dashboard", "clock_and_daily",
+    "data_management", "infrastructure",
+)
+
+
+def load_tests(loader, standard_tests, pattern):
+    """Expose every named group to unittest without filename prefixes."""
+    standard_tests.addTests(loader.loadTestsFromNames(
+        [f"{__name__}.{group}" for group in GROUPS]
+    ))
+    return standard_tests
