@@ -381,6 +381,36 @@ class AuthenticatedPagesTests(unittest.TestCase):
                 self.assertIn('>Reset</a>',html)
                 if 'month' in expected: self.assertIn('value="current" selected',html)
 
+    def test_initial_collection_filters_match_reset_and_allow_explicit_status(self):
+        categories = ('fish','bugs','deepsea','fossil','art','diy','garden')
+        # Choose a year-round creature so the default month cannot hide the
+        # collected item independently of the status filter.
+        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+            for category in categories:
+                rows = conn.execute('SELECT name,metadata FROM catalog_items WHERE category=? ORDER BY position', (category,))
+                name = next(name for name, raw in rows if category not in ('fish','bugs','deepsea')
+                            or json.loads(raw).get('months', {}).get('north') == '111111111111')
+                conn.execute('INSERT INTO owned_items(user_id,category,name) VALUES(?,?,?)', (self.uid,category,name))
+        for category in categories:
+            with self.subTest(category=category):
+                base = f'/collections/{category}'
+                default = self.client.get(base)
+                self.assertEqual(default.status_code,200)
+                self.assertIn(b'value="missing" selected',default.data)
+                self.assertNotIn(b'data-item-owned="1"',default.data)
+                self.assertIn(b'data-item-owned="0"',default.data)
+                if category in ('fish','bugs','deepsea'):
+                    self.assertIn(b'value="current" selected',default.data)
+                reset = self.client.get(base+'?reset=1',follow_redirects=True)
+                self.assertEqual(re.findall(rb'data-item-name="([^"]+)"',default.data),
+                                 re.findall(rb'data-item-name="([^"]+)"',reset.data))
+                all_items = self.client.get(base+'?month=all&status=all&view=all')
+                self.assertIn(b'value="all" selected>All items',all_items.data)
+                self.assertEqual(all_items.data.count(b'data-item-owned="1"'),1)
+                owned = self.client.get(base+'?month=all&status=owned')
+                self.assertEqual(owned.data.count(b'data-item-owned="1"'),1)
+                self.assertNotIn(b'data-item-owned="0"',owned.data)
+
     def test_all_seven_collection_pages_render_with_populated_cards(self):
         for category in ('fish','bugs','deepsea','fossil','art','diy','garden'):
             with self.subTest(category=category):

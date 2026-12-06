@@ -33,7 +33,7 @@
   <details class="filter-block" open>
     <summary>Status{% if status == 'missing' %} · Uncollected{% elif status == 'owned' %} · Collected{% endif %}</summary>
     <div class="filter-block-body">
-      <label>Collection<select name="status"><option value="all">All items</option><option value="missing" {{ 'selected' if status=='missing' }}>Not collected</option><option value="owned" {{ 'selected' if status=='owned' }}>Collected</option></select></label>
+      <label>Collection<select name="status"><option value="all" {{ 'selected' if status=='all' }}>All items</option><option value="missing" {{ 'selected' if status=='missing' }}>Not collected</option><option value="owned" {{ 'selected' if status=='owned' }}>Collected</option></select></label>
     </div>
   </details>
 

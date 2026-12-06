@@ -49,6 +49,10 @@ function collection_preferences() {
     const b=browser('/collections/'+cat,cat,{[prefix+cat]:query});
     assert.deepEqual(b.redirects,['http://tracker.test/collections/'+cat+query]);
     assert(b.classes.has('collection-redirect'));
+    const fresh=browser('/collections/'+cat,cat,{});
+    assert.deepEqual(fresh.redirects,[]); // Server renders the default directly.
+    const savedAll=browser('/collections/'+cat,cat,{[prefix+cat]:'?status=all'});
+    assert.deepEqual(savedAll.redirects,['http://tracker.test/collections/'+cat+'?status=all']);
     const explicit=browser('/collections/'+cat+query,cat,{[prefix+cat]:'?status=owned'});
     assert.equal(explicit.redirects.length,0);
     assert.equal(explicit.records[prefix+cat],query);

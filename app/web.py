@@ -369,7 +369,7 @@ def create_app(test_config=None):
                     for key,values in selected.items()}
         q = request.args.get('q', '').strip().casefold()[:100]
         this_moment = datetime.now(ZoneInfo(user_timezone()))
-        month_choice = request.args.get('month', 'current' if category in CRITTERS else 'all')
+        month_choice = request.args.get('month', reset_params.get('month', 'all'))
         clock_month = unquote(request.cookies.get('acnh_clock_month', '')).rsplit('|', 1)
         automatic_month = str(this_moment.month)
         if len(clock_month) == 2 and clock_month[0] == user_timezone() and clock_month[1] in [str(x) for x in range(1,13)]:
@@ -377,7 +377,7 @@ def create_app(test_config=None):
         month = automatic_month if month_choice == 'current' else month_choice
         if month not in [str(x) for x in range(1,13)] + ['all']:
             month = month_choice = 'all'
-        status = request.args.get('status', 'all')
+        status = request.args.get('status', reset_params['status'])
         season = request.args.get('season','all')
         order = request.args.get('sort', 'catalog')
         if order in HISTORY_SORTS:
