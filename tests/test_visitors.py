@@ -66,7 +66,7 @@ class VisitorTests(unittest.TestCase):
         env.globals.update(url_for=lambda endpoint, **kwargs: '/'+endpoint, get_flashed_messages=lambda **kwargs: [])
         html=env.get_template('home.html').render(dashboard_day=day,dashboard=model,
             layout=layout,layout_state={'layout':layout,'revision':1},sections=list(reversed(SECTIONS)),
-            rows=section_rows(model,day,600),recommendations=catch_recommendations(model,day,600),
+            rows=section_rows(model,day),recommendations=catch_recommendations(model,day,600),
             visitors=visitor_rows(model,day,600),user={'display_name':'Player','id':1,'theme':'light'},
             categories={},icons={},hemisphere='north',overview_owned=0,overview_total=316,overview_percent=0)
         self.assertLess(html.index('YOUR ISLAND JOURNAL'),html.index('data-section="today"'))

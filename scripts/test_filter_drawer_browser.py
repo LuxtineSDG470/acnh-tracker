@@ -32,6 +32,7 @@ HTML = (HTML.decode()
                  '<style>' + (STATIC / 'style.css').read_text() + '</style>')
         .replace('<link rel="stylesheet" href="/static/filters-noscript.css">',
                  '<style>' + (STATIC / 'filters-noscript.css').read_text() + '</style>')
+        .replace('<script src="/static/clock-utils.js"></script>', '')
         .replace('<script src="/static/clock.js" defer></script>', '')
         .replace('<script src="/static/app.js" defer></script>', ''))
 

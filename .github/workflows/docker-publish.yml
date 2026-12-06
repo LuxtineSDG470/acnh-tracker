@@ -31,6 +31,7 @@ jobs:
           node tests/test_offline.js
           node --check app/static/collection-preferences.js
           node tests/test_collection_preferences.js
+          node --check app/static/clock-utils.js
           node --check app/static/clock.js
           node tests/test_clock.js
           node --check app/static/today.js
@@ -126,7 +127,7 @@ jobs:
                   assert image.status_code == 200 and image.mimetype.startswith('image/'), ('Catch artwork response', category, image.status_code)
                   image.close()
               print('Dashboard snapshot and catch artwork passed', flush=True)
-              layout = {'order':['catch','today','upcoming','shopping','season','leaving'], 'hidden':['season'], 'open':['catch']}
+              layout = {'order':['catch','today','upcoming','shopping','season','leaving'], 'hidden':['season']}
               saved = client.put('/api/today/layout', json={'layout':layout,'revision':0}, headers={'X-CSRF-Token':'ci-check'})
               assert saved.status_code == 200 and saved.get_json()['layout'] == layout, ('Dashboard layout save', saved.status_code)
               with app.test_client() as second_device:

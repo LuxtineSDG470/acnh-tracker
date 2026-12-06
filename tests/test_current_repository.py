@@ -38,12 +38,13 @@ class CurrentRepositoryTests(unittest.TestCase):
         self.assertIn('filterDrawerToggle.addEventListener', javascript)
         self.assertIn("filters.toggleAttribute('inert', !open)", javascript)
         self.assertIn('translateX(calc(-100% - 6px))', css)
-        self.assertIn("cat != 'diy'", web)
+        self.assertIn("overview_totals(collection_stats)", web)
+        self.assertIn("cat != 'diy'", (ROOT / 'app/dashboard.py').read_text())
         self.assertIn('overview_percent', overview_page)
         self.assertNotIn("stats.values()|sum(attribute='total')", overview_page)
 
     def test_no_old_catalog_import_messages_in_user_facing_templates(self):
-        for name in ('auth.html', 'home.html', 'bunny.html'):
+        for name in ('auth.html', 'home.html', 'event_recipes.html'):
             with self.subTest(name=name):
                 text = (ROOT / 'app/templates' / name).read_text()
                 self.assertNotIn('import a catalog', text.lower())

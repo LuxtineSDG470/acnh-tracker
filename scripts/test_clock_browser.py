@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[1]
-JS = (ROOT/'app/static/clock.js').read_text()
+JS = '\n'.join((ROOT/'app/static'/name).read_text() for name in ('clock-utils.js','clock.js'))
 SCHEDULE = json.dumps([[[540,960]] for _ in range(12)])
 with sync_playwright() as p:
     browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH'), args=['--no-sandbox'])

@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
-from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout, catch_recommendations
+from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout, catch_recommendations, overview_totals
 from app.catalog import CATEGORIES
 from app.visitors import visitor_calendar, visitor_rows
 ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}
@@ -50,6 +50,7 @@ env=Environment(loader=FileSystemLoader(str(ROOT/'app/templates')),autoescape=se
 env.globals.update(url_for=url_for,get_flashed_messages=lambda **kwargs:[])
 model['visitors']=visitor_calendar(day, [])
 model['stats']={k:dict(total=sum(r['category']==k for r in catalog['items']),owned=0,percent=0) for k in CATEGORIES}
+model['overview']=overview_totals(model['stats'])
 common=dict(layout_state={'layout':None,'revision':0},user={'id':1,'theme':'light','display_name':'Tester','hemisphere':'north','landing_page':'overview','daily_reset_mode':'automatic','timezone':None},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
 css=(ROOT/'app/static/style.css').read_text()
 import re
@@ -60,7 +61,7 @@ def markup(account,profile=False):
     if profile:
         page=env.get_template('settings.html').render(**args,effective_timezone='America/Chicago',server_timezone='UTC')
     else:
-        page=env.get_template('home.html').render(**args,dashboard=model,sections=[labels[k] for k in layout['order'] if k!='catch'],layout=layout,rows=section_rows(model,day,8*60+59),recommendations=catch_recommendations(model,day,8*60+59),visitors=visitor_rows(model,day,8*60+59),dashboard_day=day,hemisphere='north',stats=model['stats'],overview_owned=0,overview_total=316,overview_percent=0)
+        page=env.get_template('home.html').render(**args,dashboard=model,sections=[labels[k] for k in layout['order'] if k!='catch'],layout=layout,rows=section_rows(model,day),recommendations=catch_recommendations(model,day,8*60+59),visitors=visitor_rows(model,day,8*60+59),dashboard_day=day,hemisphere='north',stats=model['stats'],overview_owned=0,overview_total=316,overview_percent=0)
     return re.sub(r'<script src="[^"]*"[^>]*></script>', '',page.replace('</head>','<style>'+css+'</style></head>'))
 
 def load(page,stored=None,account=None,offline=False,profile=False):
@@ -87,7 +88,7 @@ def load(page,stored=None,account=None,offline=False,profile=False):
         throw Error('fixture snapshot unavailable');
       };
     }""",[account,offline])
-    for filename in ('today.js','clock.js','app.js'):
+    for filename in ('clock-utils.js','today.js','clock.js','app.js'):
         page.add_script_tag(content=(ROOT/'app/static'/filename).read_text())
     page.evaluate("document.dispatchEvent(new Event('DOMContentLoaded'))")
 
@@ -144,7 +145,7 @@ with sync_playwright() as p:
     assert page.locator('[data-catch-category=fish]').is_visible()
     page.evaluate('window.layoutOffline=false;window.dispatchEvent(new Event("online"))')
     page.wait_for_function('!window.account.layout.hidden.includes("catch")');page.close()
-    legacy={'acnh-tracker:today:fixture:1':json.dumps(saved['layout'])}
+    legacy={'acnh-tracker:today:fixture:1':json.dumps(dict(saved['layout'],open=['catch']))}
     profile=fresh(stored=legacy,profile=True)
     profile.wait_for_function('window.account.revision===1');assert profile.evaluate('window.account.layout')==saved['layout']
     profile.locator('#today-reset').click();profile.wait_for_function('window.account.layout?.order[0]==="today" && window.account.layout.hidden.length===0');profile.close()

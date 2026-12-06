@@ -189,7 +189,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // Choose the browser's IANA zone without reading the server clock.
   document.querySelector('#detect-timezone')?.addEventListener('click', () => {
     const field = document.querySelector('#timezone-field');
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    const zone = globalThis.acnhClock.deviceZone();
     if (field && zone) { field.value = ''; field.focus(); }
     else alert('Your browser did not provide a time zone. Enter an IANA zone manually.');
   });
@@ -200,30 +200,13 @@ document.addEventListener('DOMContentLoaded', () => {
     const checkNewDay = () => {
       if (document.hidden) return;
       try {
-        const parts = new Intl.DateTimeFormat('en-US', {
-          timeZone: dailyChecklist.dataset.timezone, year:'numeric', month:'2-digit', day:'2-digit'
-        }).formatToParts(new Date());
-        const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
+        const values = globalThis.acnhClock.partsFor(new Date(), dailyChecklist.dataset.timezone);
         const today = `${values.year}-${values.month}-${values.day}`;
         if (today !== dailyChecklist.dataset.day) window.location.reload();
       } catch (_) { /* Server timezone remains authoritative. */ }
     };
     document.addEventListener('visibilitychange', checkNewDay);
     setInterval(checkNewDay, 60000);
-  }
-
-  const facetField = document.querySelector('#facet-field');
-  const facetValue = document.querySelector('#facet-value');
-  if (facetField && facetValue) {
-    const updateChoices = () => {
-      for (const option of facetValue.querySelectorAll('option[data-field]')) {
-        option.hidden = option.dataset.field !== facetField.value;
-        option.disabled = option.hidden;
-      }
-      if (facetValue.selectedOptions[0]?.disabled) facetValue.value = '';
-    };
-    facetField.addEventListener('change', () => { facetValue.value = ''; updateChoices(); });
-    updateChoices();
   }
 
   const filters = document.querySelector('#filters[data-category][data-user]');

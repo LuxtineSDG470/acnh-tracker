@@ -17,6 +17,7 @@ def main():
         browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'), args=['--no-sandbox'])
         page = browser.new_page()
         page.set_content('<style>'+CSS+'</style>')
+        page.add_script_tag(content=(STATIC / 'clock-utils.js').read_text())
         result = page.evaluate('''source => {
           const records = Object.fromEntries(['fish','bugs','deepsea','fossil','art','diy'].map(k=>['acnh-tracker:filters:fixture:1:'+k,'?status=missing'+(['fish','bugs','deepsea'].includes(k)?'&month=current':'')]));
           const storage={getItem:k=>records[k],setItem:(k,v)=>records[k]=v};

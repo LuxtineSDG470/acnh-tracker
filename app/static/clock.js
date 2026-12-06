@@ -2,11 +2,7 @@
  * seasonal filtering, checklist dates and no-JS fallback. No account changes. */
 (function () {
   'use strict';
-  function partsFor(date, zone) {
-    const opts = {year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'};
-    if (zone) opts.timeZone = zone;
-    return Object.fromEntries(new Intl.DateTimeFormat('en-US',opts).formatToParts(date).map(p=>[p.type,p.value]));
-  }
+  const {deviceZone, activeZone, partsFor, writeCookie} = typeof module !== 'undefined' ? require('./clock-utils.js') : globalThis.acnhClock;
   function eligible(schedule, month, minute) {
     return Array.isArray(schedule) && Array.isArray(schedule[month-1]) && schedule[month-1].some(([start,end])=>start<=minute && minute<end);
   }
@@ -35,25 +31,20 @@
     const body = document.body;
     if (!body.dataset.user) return;
     const manual = body.dataset.clockMode === 'manual';
-    const deviceZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone;
     function syncZone() {
       try {
         const zone = deviceZone();
         if (!zone || zone === body.dataset.deviceZone) return false;
-        const value = encodeURIComponent(zone);
-        const alreadySet = document.cookie.split('; ').includes('acnh_device_timezone='+value);
-        document.cookie = `acnh_device_timezone=${value}; Path=/; Max-Age=31536000; SameSite=Lax${location.protocol==='https:'?'; Secure':''}`;
-        if (document.cookie.split('; ').includes('acnh_device_timezone='+value)) {
-          if (!alreadySet && !manual && zone !== body.dataset.clockZone) { location.reload(); return true; }
-          body.dataset.deviceZone = zone;
-        }
+        const changed = writeCookie(document,location,'acnh_device_timezone',zone,31536000);
+        if (changed && !manual && zone !== body.dataset.clockZone) { location.reload(); return true; }
+        if (document.cookie.split(/;\s*/).includes('acnh_device_timezone='+encodeURIComponent(zone))) body.dataset.deviceZone = zone;
       } catch (_) { /* Browser cookies/Intl unavailable; retain server fallback. */ }
       return false;
     }
     function update() {
       if (syncZone()) return;
       try {
-        const zone = manual ? body.dataset.clockZone : deviceZone();
+        const zone = activeZone(body.dataset);
         const date = new Date();
         const p = partsFor(date,zone);
         const minute = Number(p.hour)*60+Number(p.minute);
@@ -62,15 +53,9 @@
         // A device clock may cross midnight or differ from the host's clock.
         // Keep automatic month filtering aligned without changing explicit filters.
         try { if (zone === body.dataset.clockZone) {
-          const value = encodeURIComponent(zone+'|'+Number(p.month));
-          const prefix = 'acnh_clock_month='+value;
-          const changed = !document.cookie.split('; ').includes(prefix);
-          if (changed) {
-            document.cookie = `${prefix}; Path=/; Max-Age=3600; SameSite=Lax${location.protocol==='https:'?'; Secure':''}`;
+          if (writeCookie(document,location,'acnh_clock_month',zone+'|'+Number(p.month),3600)) {
             const shown = document.getElementById('collection-results')?.dataset.clockMonth;
-            if (shown && Number(shown)!==Number(p.month) && document.cookie.split('; ').includes(prefix)) {
-              location.reload(); return;
-            }
+            if (shown && Number(shown)!==Number(p.month)) { location.reload(); return; }
           }
         }
         } catch (_) { /* Cookie access is optional for live badges. */ }

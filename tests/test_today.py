@@ -21,11 +21,11 @@ class TodayLogicTests(unittest.TestCase):
     def test_catch_and_leaving_are_distinct(self):
         item = critter_entry('fish','Test fish',{'months':{'north':'000000000001'},'time':'9 PM - 4 AM'},'north')
         model = {'events':[], 'critters':[item]}
-        self.assertEqual(section_rows(model,date(2026,12,31),20*60)['catch'],[])
-        self.assertEqual(section_rows(model,date(2026,12,31),21*60)['catch'],[item])
-        self.assertEqual(section_rows(model,date(2026,12,31),4*60)['catch'],[])
-        self.assertEqual(section_rows(model,date(2026,12,31),12*60)['leaving'],[item])
-        self.assertEqual(section_rows(model,date(2027,1,1),0)['leaving'],[])
+        self.assertFalse(catch_recommendations(model,date(2026,12,31),20*60)['fish'][0]['active'])
+        self.assertTrue(catch_recommendations(model,date(2026,12,31),21*60)['fish'][0]['active'])
+        self.assertFalse(catch_recommendations(model,date(2026,12,31),4*60)['fish'][0]['active'])
+        self.assertEqual(section_rows(model,date(2026,12,31))['leaving'],[item])
+        self.assertEqual(section_rows(model,date(2027,1,1))['leaving'],[])
 
     def test_recommendation_priority_and_fallback(self):
         def item(name, months, rarity, hours='All day', category='fish'):
@@ -77,7 +77,7 @@ class TodayLogicTests(unittest.TestCase):
         day = date(2026,12,30)
         windows = [dict(e,start=e['start'].isoformat(),end=e['end'].isoformat()) for e in event_windows(day,'north')]
         model = {'events':windows,'critters':[]}
-        sections = section_rows(model,day,600)
+        sections = section_rows(model,day)
         self.assertIn('ornaments',[e['key'] for e in sections['season']])
         self.assertIn('new-year',[e['key'] for e in sections['upcoming']])
         self.assertIn('countdown',[e['key'] for e in sections['upcoming']])
@@ -88,10 +88,10 @@ class TodayLogicTests(unittest.TestCase):
         day = date(2026,12,5)
         for hemi,key in [('north','acorns'),('south','shells')]:
             windows = [dict(e,start=e['start'].isoformat(),end=e['end'].isoformat()) for e in event_windows(day,hemi)]
-            result = section_rows({'events':windows,'critters':[]},day,0)
+            result = section_rows({'events':windows,'critters':[]},day)
             self.assertIn(key,[e['key'] for e in result['season']])
             self.assertTrue(all('2026-12-05'<e['start']<='2026-12-12' for e in result['upcoming']))
-            self.assertEqual(set(result),{k for k,_,_ in SECTIONS})
+            self.assertEqual(set(result),{k for k,_,_ in SECTIONS if k != "catch"})
 
 
 @unittest.skipIf(create_app is None,'Flask unavailable')
@@ -142,7 +142,7 @@ class TodayRouteTests(unittest.TestCase):
         route='/api/today/layout'; headers={'X-CSRF-Token':'today-token'}
         initial=self.client.get(route).get_json()
         self.assertEqual(initial,{'layout':None,'revision':0})
-        layout=default_layout();layout['order'].reverse();layout['hidden']=['season'];layout['open']=['catch']
+        layout=default_layout();layout['order'].reverse();layout['hidden']=['season']
         payload={'layout':layout,'revision':0}
         self.assertEqual(self.client.put(route,json=payload).status_code,400)
         self.assertEqual(self.client.put(route,json=dict(payload,layout={'order':[]}),headers=headers).status_code,400)
@@ -201,7 +201,7 @@ class LayoutPersistenceTests(unittest.TestCase):
             db.execute('CREATE TABLE users(id INTEGER PRIMARY KEY,dashboard_layout TEXT,dashboard_revision INTEGER DEFAULT 0)')
             db.executemany('INSERT INTO users(id) VALUES(?)',[(1,),(2,)])
             self.assertEqual(layout_state(db,1),{'layout':None,'revision':0})
-            layout=default_layout();layout['order'].reverse();layout['hidden']=['season'];layout['open']=['catch']
+            layout=default_layout();layout['order'].reverse();layout['hidden']=['season']
             self.assertEqual(save_layout(db,1,layout,0),(True,{'layout':layout,'revision':1}))
             self.assertEqual(layout_state(db,2),{'layout':None,'revision':0})
             self.assertEqual(save_layout(db,1,default_layout(),0),(False,{'layout':layout,'revision':1}))
@@ -215,3 +215,18 @@ class LayoutPersistenceTests(unittest.TestCase):
         self.assertTrue(valid_layout(default_layout()))
         for invalid in [None,[],{},dict(default_layout(),order=['catch']),dict(default_layout(),hidden=['bad']),dict(default_layout(),open=['catch','catch']),dict(default_layout(),hidden=[{}])]:
             self.assertFalse(valid_layout(invalid))
+
+    def test_retired_collapse_preferences_are_ignored_without_losing_layout(self):
+        from app.dashboard import default_layout, layout_state, save_layout
+        layout = default_layout()
+        layout['order'].reverse()
+        layout['hidden'] = ['season']
+        legacy = dict(layout, open=['catch'])
+        with sqlite3.connect(':memory:') as db:
+            db.row_factory = sqlite3.Row
+            db.execute('CREATE TABLE users(id INTEGER PRIMARY KEY,dashboard_layout TEXT,dashboard_revision INTEGER DEFAULT 0)')
+            db.execute('INSERT INTO users VALUES(1,?,7)', (json.dumps(legacy),))
+            self.assertEqual(layout_state(db,1), {'layout':layout,'revision':7})
+            self.assertEqual(save_layout(db,1,legacy,7), (True,{'layout':layout,'revision':8}))
+            self.assertEqual(json.loads(db.execute('SELECT dashboard_layout FROM users').fetchone()[0]), layout)
+            self.assertEqual(save_layout(db,1,legacy,7), (True,{'layout':layout,'revision':8}))

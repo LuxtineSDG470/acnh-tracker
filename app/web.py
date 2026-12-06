@@ -24,7 +24,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .catalog import CATEGORIES
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .visitors import visitor_calendar, visitor_rows
-from .dashboard import SECTIONS, CRITTERS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout
+from .dashboard import SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -284,7 +284,9 @@ def create_app(test_config=None):
                         image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
             critters.append(item)
-        return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi, stats=stats(), visitors=visitor_calendar(day, calendar))
+        collection_stats = stats()
+        return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi, stats=collection_stats,
+                    overview=overview_totals(collection_stats), visitors=visitor_calendar(day, calendar))
 
     @app.get('/today')
     @requires_login
@@ -299,18 +301,14 @@ def create_app(test_config=None):
         layout = state['layout'] or default_layout()
         labels = {key: (key, label, icon) for key, label, icon in SECTIONS}
         collection_stats = model['stats']
-        overview_categories = [cat for cat in CATEGORIES if cat != 'diy']
-        overview_owned = sum(collection_stats[cat]['owned'] for cat in overview_categories)
-        overview_total = sum(collection_stats[cat]['total'] for cat in overview_categories)
-        overview_percent = round(100 * overview_owned / overview_total) if overview_total else 0
         minute = now.hour*60+now.minute
         response = app.make_response(render_template('home.html', dashboard=model,
             sections=[labels[key] for key in layout['order'] if key != 'catch'],
-            layout_state=state, layout=layout, rows=section_rows(model, now.date(), minute),
+            layout_state=state, layout=layout, rows=section_rows(model, now.date()),
             recommendations=catch_recommendations(model, now.date(), minute),
             visitors=visitor_rows(model, now.date(), minute),
             dashboard_day=now.date(), hemisphere=g.user['hemisphere'], stats=collection_stats,
-            overview_owned=overview_owned, overview_total=overview_total, overview_percent=overview_percent))
+            **{f'overview_{key}': value for key, value in model['overview'].items()}))
         response.headers['Cache-Control'] = 'no-store'
         return response
 
@@ -673,7 +671,7 @@ def create_app(test_config=None):
                 name, qty = str(entry.get('name','')), entry.get('quantity',0)
                 if name and isinstance(qty,(int,float)):
                     materials[name] = materials.get(name,0) + qty
-        return render_template('bunny.html',event=event,items=items,materials=sorted(materials.items()),
+        return render_template('event_recipes.html',event=event,items=items,materials=sorted(materials.items()),
                                owned=owned,hemisphere=g.user['hemisphere'])
 
     @app.get('/events/bunny')

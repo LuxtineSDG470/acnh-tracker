@@ -49,21 +49,15 @@
       const target = restore(new URL(current.href));
       let clockCorrection = false;
       try {
-        const zone = config.clockMode === 'manual' ? config.clockZone : Intl.DateTimeFormat().resolvedOptions().timeZone;
-        const month = Number(new Intl.DateTimeFormat('en-US',{timeZone:zone,month:'numeric'}).format(new Date()));
-        function writeCookie(name, value, maxAge) {
-          const pair = name + '=' + encodeURIComponent(value);
-          const present = () => document.cookie.split(/;\s*/).includes(pair);
-          if (present()) return false;
-          document.cookie = `${pair}; Path=/; Max-Age=${maxAge}; SameSite=Lax${location.protocol==='https:'?'; Secure':''}`;
-          return present();
-        }
+        const {activeZone, partsFor, writeCookie} = typeof require === 'function' && typeof module !== 'undefined' ? require('./clock-utils.js') : globalThis.acnhClock;
+        const zone = activeZone(config);
+        const month = Number(partsFor(new Date(),zone).month);
         if (zone && config.clockMode !== 'manual') {
-          const changed = writeCookie('acnh_device_timezone',zone,31536000);
+          const changed = writeCookie(document,location,'acnh_device_timezone',zone,31536000);
           clockCorrection = changed && zone !== config.clockZone;
         }
         if (zone) {
-          const changed = writeCookie('acnh_clock_month',zone+'|'+month,3600);
+          const changed = writeCookie(document,location,'acnh_clock_month',zone+'|'+month,3600);
           clockCorrection ||= changed && Boolean(config.clockMonth) && Number(config.clockMonth)!==month;
         }
       } catch (_) { /* Use the server clock if browser clock/cookies fail. */ }

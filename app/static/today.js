@@ -2,14 +2,14 @@
 (function () {
   'use strict';
   const ids = ['today','catch','upcoming','shopping','season','leaving'];
-  const defaults = () => ({order:[...ids], hidden:[], open:['today']});
+  const defaults = () => ({order:[...ids], hidden:[]});
   function normalize(raw) {
     const clean = key => Array.isArray(raw?.[key]) ? [...new Set(raw[key].filter(v=>ids.includes(v)))] : null;
     const order = clean('order') || ids;
-    return {order:[...order,...ids.filter(v=>!order.includes(v))], hidden:clean('hidden')||[], open:clean('open')||['today']};
+    return {order:[...order,...ids.filter(v=>!order.includes(v))], hidden:clean('hidden')||[]};
   }
-  function rowsFor(model, day, minute) {
-    const rows = Object.fromEntries(ids.map(k=>[k,[]]));
+  function rowsFor(model, day) {
+    const rows = Object.fromEntries(ids.filter(k=>k!=='catch').map(k=>[k,[]]));
     const end = new Date(day+'T00:00:00Z'); end.setUTCDate(end.getUTCDate()+7);
     const horizon=end.toISOString().slice(0,10), month=Number(day.slice(5,7))-1;
     for (const event of model.events) {
@@ -17,7 +17,6 @@
       else if (day<event.start && event.start<=horizon) rows.upcoming.push(event);
     }
     for (const item of model.critters) {
-      if (item.schedule[month]?.some(([start,stop])=>start<=minute&&minute<stop)) rows.catch.push(item);
       if (item.leaving[month]) rows.leaving.push(item);
     }
     return rows;
@@ -34,23 +33,20 @@
     return rows;
   }
   const categories=['fish','bugs','deepsea'];
-  const rarityRank=['Unknown','Common','Fairly Common','Uncommon','Scarce','Rare','Very Rare'];
   function recommendationsFor(model, day, minute){
     const month=Number(day.slice(5,7))-1, result=Object.fromEntries(categories.map(k=>[k,[]]));
     for(const item of model.critters){
       const windows=item.schedule[month];if(!windows?.length||!result[item.category])continue;
       const active=windows.some(([start,end])=>start<=minute&&minute<end);
       const later=windows.some(([start])=>start>minute);
-      let remaining=0;
-      if(item.months==='111111111111')remaining=12;
-      else if(item.months)while(remaining<11&&item.months[(month+remaining+1)%12]==='1')remaining++;
+      const remaining=item.season_remaining[month];
       const season=remaining===12?'Year-round':remaining===0?'Leaving this month':`${remaining} month${remaining===1?'':'s'} left after this month`;
       const status=active?'Available now':later?'Later today':'Hours ended today';
       result[item.category].push({...item,active,months_left:remaining,catch_status:status,note:status+' · '+season,catch_hours:item.hours_by_month?.[month]||''});
     }
     const compare=(a,b)=>a<b?-1:a>b?1:0;
     const statusRank={'Available now':0,'Later today':1,'Hours ended today':2};
-    for(const k of categories)result[k]=result[k].sort((a,b)=>Number(a.months_left===12)-Number(b.months_left===12)||statusRank[a.catch_status]-statusRank[b.catch_status]||a.months_left-b.months_left||Math.max(0,rarityRank.indexOf(b.rarity))-Math.max(0,rarityRank.indexOf(a.rarity))||compare(a.name.toLowerCase(),b.name.toLowerCase())||compare(a.name,b.name)).slice(0,3);
+    for(const k of categories)result[k]=result[k].sort((a,b)=>Number(a.months_left===12)-Number(b.months_left===12)||statusRank[a.catch_status]-statusRank[b.catch_status]||a.months_left-b.months_left||b.rarity_rank-a.rarity_rank||compare(a.name.toLowerCase(),b.name.toLowerCase())||compare(a.name,b.name)).slice(0,3);
     return result;
   }
   function start() {
@@ -160,7 +156,7 @@
         fallback.hidden=Boolean(item.image_url);media.append(fallback);
         if(item.image_url){
           const img=element('img','today-catch-artwork');img.alt='';img.width=56;img.height=56;
-          img.loading='lazy';img.decoding='async';img.addEventListener('error',()=>artworkFallback(img),{once:true});
+          img.loading='lazy';img.decoding='async';
           media.append(img);img.src=item.image_url;
         }
       }else media=element('span','today-icon',item.icon);
@@ -179,7 +175,7 @@
       li.append(media,content);return li;
     }
     function render(tick){
-      const rows=rowsFor(model,tick.day,tick.minute);
+      const rows=rowsFor(model,tick.day);
       document.getElementById('today-date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(tick.day+'T00:00:00Z'));
       document.getElementById('today-hemisphere').textContent=(model.hemisphere==='north'?'Northern':'Southern')+' Hemisphere';
       for(const k of Object.keys(sections)){
@@ -203,13 +199,11 @@
         if(previousSignature['catch-'+k]!==signature){previousSignature['catch-'+k]=signature;panel.querySelector('[data-catch-list]').replaceChildren(...items.map(i=>entry(i,true)));}
       }
       if(model.stats){
-        let owned=0,total=0;
         for(const [k,st] of Object.entries(model.stats)){
           const card=root.querySelector(`[data-category="${k}"]`);if(!card)continue;
           card.querySelector('[data-progress-percent]').textContent=st.percent+'%';card.querySelector('[data-progress-count]').textContent=`${st.owned} / ${st.total} collected`;card.querySelector('progress').value=st.percent;
-          if(k!=='diy'){owned+=st.owned;total+=st.total;}
         }
-        for(const [k,value] of Object.entries({owned,total,percent:(total?Math.round(100*owned/total):0)+'%'})){const el=root.querySelector(`[data-overview="${k}"]`);if(el)el.textContent=value;}
+        for(const [k,value] of Object.entries(model.overview||{})){const el=root.querySelector(`[data-overview="${k}"]`);if(el)el.textContent=k==='percent'?value+'%':value;}
       }
       updateVisibility();
     }
