@@ -80,7 +80,15 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function cacheVisibleCards() {
     if (!offlinePrefix) return;
-    document.querySelectorAll('.item-card[data-item-name]').forEach(saveCardSnapshot);
+    const batches = new Map();
+    for (const card of document.querySelectorAll('.item-card[data-item-name]')) {
+      const {itemCategory: category, itemName: name, itemOwned} = card.dataset;
+      if (!category || !name) continue;
+      const key = cardSnapshotKey(category);
+      if (!batches.has(key)) batches.set(key, getStored(key));
+      batches.get(key)[name] = itemOwned === '1';
+    }
+    for (const [key, records] of batches) setStored(key, records);
   }
   function queuedId(category, name) { return `${category}\u0000${name}`; }
   function applyOfflineQueueToCards() {
@@ -246,9 +254,6 @@ document.addEventListener('DOMContentLoaded', () => {
   let inFlight = null;
   let requestSerial = 0;
   let debounce = null;
-  function savePreferences(url) {
-    window.acnhCollectionPreferences?.save(url);
-  }
 
   async function replaceCollectionResults(url, {updateUrl = false, push = false} = {}) {
     if (!results) return false;
@@ -283,7 +288,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const stateUrl = new URL(url, location.origin);
         if (push) history.pushState(null, '', stateUrl);
         else history.replaceState(null, '', stateUrl);
-        savePreferences(stateUrl.href);
+        window.acnhCollectionPreferences?.save(stateUrl.href);
       }
       return true;
     } catch (error) {
@@ -390,16 +395,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Only change the UI after a successful server acknowledgement.
         const nowOwned = Boolean(data.owned);
         const wasOwned = input.value === '0';
-        input.value = nowOwned ? '0' : '1';
-        button.classList.toggle('collected', nowOwned);
-        button.closest('.item-card')?.classList.toggle('is-owned', nowOwned);
-        button.textContent = nowOwned ? '✓ Collected' : '+ Mark collected';
-        button.setAttribute('aria-pressed', nowOwned ? 'true' : 'false');
-        const savedCard = button.closest('.item-card');
-        if (savedCard) {
-          savedCard.dataset.itemOwned = nowOwned ? '1' : '0';
-          saveCardSnapshot(savedCard);
-        }
+        changeCard(card, nowOwned);
+        saveCardSnapshot(card);
         const progress = document.querySelector('#collection-progress');
         if (progress && nowOwned !== wasOwned) {
           const total = Number(progress.dataset.total);

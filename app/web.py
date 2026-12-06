@@ -21,10 +21,10 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .catalog import CATEGORIES
+from .catalog import CATEGORIES, collection_rows
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .visitors import visitor_calendar, visitor_rows
-from .dashboard import SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress
+from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -97,16 +97,14 @@ def create_app(test_config=None):
     def download_name(stem: str, extension: str) -> str:
         return timestamped_filename(stem, extension, datetime.now(ZoneInfo(user_timezone())))
 
+    def checklist_week(params):
+        return min(520, max(0, params.get('week', 0, type=int)))
+
     def task_day():
         """Manual checklists persist until explicitly reset; automatic are date keyed."""
         if g.user['daily_reset_mode'] == 'manual':
             return 'manual'
         return local_today().isoformat()
-
-    def owned_names(category):
-        return {r['name'] for r in get_db().execute(
-            'SELECT name FROM owned_items WHERE user_id=? AND category=?',
-            (g.user['id'], category))}
 
     def requires_login(view):
         @functools.wraps(view)
@@ -343,17 +341,15 @@ def create_app(test_config=None):
         if category not in CATEGORIES:
             abort(404)
         reset_params = {'status': 'missing'}
-        if category in ('fish', 'bugs', 'deepsea'):
+        if category in CRITTERS:
             reset_params['month'] = 'current'
         reset_filters_url = url_for('collection', category=category, **reset_params)
         if request.args.get('reset') == '1':
             return redirect(reset_filters_url)
-        raw = get_db().execute('SELECT * FROM catalog_items WHERE category=?', (category,)).fetchall()
-        owned = owned_names(category)
-        image_names = {r['name'] for r in get_db().execute('SELECT name FROM catalog_images WHERE category=?', (category,))}
-        items = [dict(r) | {'meta':display_metadata(category, json.loads(r['metadata'])),
-                            'owned':r['name'] in owned, 'image':r['name'] in image_names}
-                 for r in raw]
+        items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']))}
+                 for r in collection_rows(get_db(), g.user['id'], category)]
+        overall_total = len(items)
+        total_owned = sum(item['owned'] for item in items)
         # A filter within one property allows multiple selected values (OR).
         # Selections across different properties are combined (AND).
         facet_fields = ('location', 'rarity', 'size', 'movement', 'type', 'kind', 'sources')
@@ -369,7 +365,7 @@ def create_app(test_config=None):
                     for key,values in selected.items()}
         q = request.args.get('q', '').strip().casefold()[:100]
         this_moment = datetime.now(ZoneInfo(user_timezone()))
-        month_choice = request.args.get('month', 'current' if category in ('fish','bugs','deepsea') else 'all')
+        month_choice = request.args.get('month', 'current' if category in CRITTERS else 'all')
         clock_month = unquote(request.cookies.get('acnh_clock_month', '')).rsplit('|', 1)
         automatic_month = str(this_moment.month)
         if len(clock_month) == 2 and clock_month[0] == user_timezone() and clock_month[1] in [str(x) for x in range(1,13)]:
@@ -389,7 +385,7 @@ def create_app(test_config=None):
         for item in items:
             item['badges'] = (calendar_badges(item['meta'], hemi, selected_month)
                 if month != 'all' else {'year_round': False, 'new': False, 'leaving': False})
-            if category in ('fish','bugs','deepsea'):
+            if category in CRITTERS:
                 item['catch_schedule'] = catch_schedule(item['meta'], hemi)
                 item['available_now'] = window_active(item['catch_schedule'][this_moment.month-1], minute)
                 override = item['meta'].get('time_by_month', {}).get(hemi, {})
@@ -454,7 +450,7 @@ def create_app(test_config=None):
         show_missing_url = url_for('collection', category=category, **missing_params)
         selected_month_name = calendar.month_name[selected_month]
         seasonal_items, year_round_items, paintings, sculptures = [], [], [], []
-        if month != 'all' and category in ('fish', 'bugs', 'deepsea'):
+        if month != 'all' and category in CRITTERS:
             for item in items:
                 (year_round_items if item['badges']['year_round'] else seasonal_items).append(item)
         if category == 'art':
@@ -467,7 +463,7 @@ def create_app(test_config=None):
             facets=facets, q=request.args.get('q','')[:100], month=month, month_choice=month_choice, status=status,
             selected=selected, season=season, sort=order, total_filtered=total_filtered,
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
-            overall_total=len(raw), total_owned=len(owned & {r['name'] for r in raw}),
+            overall_total=overall_total, total_owned=total_owned,
             months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url,
             reset_filters_url=reset_filters_url)
 
@@ -501,8 +497,7 @@ def create_app(test_config=None):
         done = {r['task_key'] for r in rows}
         tree = get_db().execute('''SELECT day, outcome FROM money_tree_journal
                   WHERE user_id=? ORDER BY day DESC LIMIT 35''',(g.user['id'],)).fetchall()
-        try: week = min(520, max(0, int(request.args.get('week', '0'))))
-        except ValueError: week = 0
+        week = checklist_week(request.args)
         end_date = local_today() - timedelta(days=week * 7)
         timeline_start = (end_date - timedelta(days=6)).isoformat()
         timeline_end = end_date.isoformat()
@@ -568,8 +563,7 @@ def create_app(test_config=None):
                 get_db().execute('''INSERT INTO money_tree_journal VALUES (?,?,?)
                       ON CONFLICT(user_id,day) DO UPDATE SET outcome=excluded.outcome''',
                       (g.user['id'],day,outcome))
-        try: week = min(520, max(0, int(request.form.get('week', '0'))))
-        except ValueError: week = 0
+        week = checklist_week(request.form)
         return redirect(url_for('checklist', week=week) if week else url_for('checklist'))
 
     @app.post('/checklist/tree-extend')
@@ -637,24 +631,20 @@ def create_app(test_config=None):
         event = EVENT_INFO.get(event_key)
         if not event or not event['recipe']:
             abort(404)
-        rows = get_db().execute('SELECT * FROM catalog_items WHERE category=? ORDER BY position,name',('diy',)).fetchall()
-        image_names = {r['name'] for r in get_db().execute('SELECT name FROM catalog_images WHERE category=?',('diy',))}
-        owned = owned_names('diy')
         items = []
         materials = {}
-        for r in rows:
+        for r in collection_rows(get_db(), g.user['id'], 'diy'):
             m = json.loads(r['metadata'])
             if not recipe_matches(m,event['recipe']):
                 continue
-            items.append(dict(r) | {'meta':display_metadata('diy',m),
-                                    'owned':r['name'] in owned, 'image':r['name'] in image_names})
+            items.append(dict(r) | {'meta':display_metadata('diy',m)})
             for entry in m.get('materials') or []:
                 if not isinstance(entry,dict): continue
                 name, qty = str(entry.get('name','')), entry.get('quantity',0)
                 if name and isinstance(qty,(int,float)):
                     materials[name] = materials.get(name,0) + qty
         return render_template('event_recipes.html',event=event,items=items,materials=sorted(materials.items()),
-                               owned=owned,hemisphere=g.user['hemisphere'])
+                               hemisphere=g.user['hemisphere'])
 
     @app.get('/events/bunny')
     @requires_login

@@ -41,3 +41,12 @@ def read_open_catalog(blob: bytes) -> list[tuple]:
             raise ValueError('Metadata must be an object')
         records.append((category, name, position, price, json.dumps(meta, ensure_ascii=False)))
     return records
+
+
+def collection_rows(db, uid, category):
+    """Fetch catalog rows, account checkmarks and artwork in one snapshot."""
+    return db.execute("""SELECT c.*, o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image
+        FROM catalog_items c
+        LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
+        LEFT JOIN catalog_images i ON i.category=c.category AND i.name=c.name
+        WHERE c.category=? ORDER BY c.position,c.name""", (uid, category))

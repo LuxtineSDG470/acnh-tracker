@@ -75,18 +75,15 @@ def init_db(path: str) -> None:
         # Add-only migration for databases created by ACNH Tracker v0.1.14.
         # An unset timezone uses the Docker server default until a user selects one.
         columns = {row['name'] for row in con.execute('PRAGMA table_info(users)')}
-        if 'timezone' not in columns:
-            con.execute('ALTER TABLE users ADD COLUMN timezone TEXT')
-        if 'daily_reset_mode' not in columns:
-            con.execute("ALTER TABLE users ADD COLUMN daily_reset_mode TEXT NOT NULL DEFAULT 'automatic'")
-
-        if 'landing_page' not in columns:
-            con.execute("ALTER TABLE users ADD COLUMN landing_page TEXT NOT NULL DEFAULT 'overview'")
-
-        if 'dashboard_layout' not in columns:
-            con.execute('ALTER TABLE users ADD COLUMN dashboard_layout TEXT')
-        if 'dashboard_revision' not in columns:
-            con.execute('ALTER TABLE users ADD COLUMN dashboard_revision INTEGER NOT NULL DEFAULT 0')
+        for name, definition in (
+            ('timezone', 'TEXT'),
+            ('daily_reset_mode', "TEXT NOT NULL DEFAULT 'automatic'"),
+            ('landing_page', "TEXT NOT NULL DEFAULT 'overview'"),
+            ('dashboard_layout', 'TEXT'),
+            ('dashboard_revision', 'INTEGER NOT NULL DEFAULT 0'),
+        ):
+            if name not in columns:
+                con.execute(f'ALTER TABLE users ADD COLUMN {name} {definition}')
 
 
 def get_db() -> sqlite3.Connection:

@@ -45,3 +45,18 @@ async function run({storageFails = false, pending = false} = {}) {
   }
 }
 (async()=>{await run({storageFails:true}); await run(); await run({pending:true}); console.log('Offline regression checks passed');})().catch(e=>{console.error(e); process.exitCode=1;});
+// The startup snapshot should serialize a category only once, not once per card.
+{
+  const cards = Array.from({length:924},(_,i)=>({dataset:{itemCategory:'diy',itemName:'Recipe '+i,itemOwned:i%2?'1':'0'}}));
+  const writes=[], records={'acnh-tracker:offline:install:1:diy':JSON.stringify({'Previously cached':true})};
+  const doc={body:{dataset:{user:'1',install:'install'}},addEventListener(type,cb){if(type==='DOMContentLoaded')this.start=cb;},querySelector(){return null;},querySelectorAll(){return cards;}};
+  vm.runInNewContext(script,{document:doc,window:{addEventListener(){}},navigator:{onLine:true},localStorage:{getItem:k=>records[k]||null,setItem(k,v){writes.push(k);records[k]=v;}},setInterval(){},setTimeout(){}});
+  doc.start();
+  assert.deepEqual(writes,['acnh-tracker:offline:install:1:diy']);
+  const cache=JSON.parse(records[writes[0]]);
+  assert.equal(Object.keys(cache).length,925);
+  assert.equal(cache['Recipe 1'],true);
+  assert.equal(cache['Recipe 0'],false);
+  assert.equal(cache['Previously cached'],true);
+  console.log('Batch collection cache regression passed');
+}

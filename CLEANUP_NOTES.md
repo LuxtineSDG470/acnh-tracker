@@ -73,3 +73,28 @@ collection progress, or visitor schedules were changed.
   separate for immediate server rendering and offline live time updates.
   Database migrations, compatibility routes and recovery paths are unchanged.
   Live Flask and Docker deployment still require GitHub CI.
+
+## Fourth maintenance release (multiple passes)
+
+- Database access: collections and event recipe pages now share a single indexed
+  catalog/ownership/artwork query instead of three separate reads per category.
+  Counts exclude orphan checkmarks; account and category boundaries are preserved.
+- Server simplification: reuse the critter category constant and checklist week
+  parser; express the existing add-only user schema migrations as one loop.
+- Browser: share the checkmark display routine for online and offline changes;
+  batch visible-card cache writes by category, keeping the pending queue and
+  existing cached names. A 924-card fixture confirms one snapshot write instead
+  of 924. Reuse the browser clock's date-part formatter by time zone.
+- Styling: remove superseded mobile grid and hidden desktop-navigation rules;
+  consolidate the base item-grid declarations. All six card category layouts
+  matched the previous release in 10 viewport/theme combinations.
+- Validation: 131 Python tests discovered, 97 passed, 34 skipped (Flask is not
+  installed and could not be downloaded here); four Node suites and four
+  Chromium fixtures passed. Python/JavaScript syntax and workflow smoke scripts
+  checked. Bundle verifier passed (1,240 items, 1,240 mappings, 1,276 images).
+- All bundle files byte-identical to Pass 3. No schema additions, data resets,
+  removed production files or changes to the account/collection format.
+- Source bytes: 239,177 to 238,242 this release (-0.39%); cumulative reduction
+  from 242,792 bytes is 1.87%. Larger reduction requires a deeper architectural
+  redesign; keep live server/browser paths and data safety checks until their
+  replacements have equivalent coverage. Live Flask/Docker remain unverified.
