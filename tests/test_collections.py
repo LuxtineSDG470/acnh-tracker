@@ -1,0 +1,593 @@
+"""Regression coverage: collections."""
+from __future__ import annotations
+
+import json
+import os
+import re
+import sqlite3
+import tempfile
+import unittest
+from app.catalog import collection_rows
+from app.display import calendar_badges, currently_catchable, display_metadata
+from datetime import datetime
+from html import unescape
+from html.parser import HTMLParser
+from jinja2 import Environment, FileSystemLoader, StrictUndefined
+from pathlib import Path
+from unittest.mock import patch
+from support import DIY_COUNT, ITEM_COUNT, ROOT, TEMPLATES, create_app
+
+
+# Aligned cards
+
+class CardSlots(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.depth = 0
+        self.slots = []
+        self.detail_count = 0
+        self.card_seen = False
+
+    def handle_starttag(self, tag, attrs):
+        d = dict(attrs)
+        classes = d.get('class', '').split()
+        if not self.card_seen and tag == 'article' and 'item-card' in classes:
+            self.card_seen = True
+            self.depth = 1
+            return
+        if self.depth == 1:
+            self.slots.append((tag, classes))
+        if self.depth > 0 and tag not in {'img','input','br','hr','meta','link','area'}:
+            self.depth += 1
+        if 'item-detail' in classes:
+            self.detail_count += 1
+
+    def handle_startendtag(self, tag, attrs):
+        self.handle_starttag(tag, attrs)
+
+    def handle_endtag(self, tag):
+        if self.depth > 0:
+            self.depth -= 1
+
+
+class AlignedCardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        env = Environment(loader=FileSystemLoader(str(ROOT / 'app' / 'templates')),
+                          undefined=StrictUndefined, autoescape=True)
+        env.globals['url_for'] = lambda endpoint, **kwargs: '/' + endpoint
+        cls.macro = env.get_template('_item_card.html').module.item_card
+
+    def test_every_category_has_stable_row_slots_when_metadata_is_missing(self):
+        expected_details = {'fish': 4, 'bugs': 3, 'deepsea': 5,
+                            'fossil': 1, 'art': 3, 'diy': 2}
+        for category, expected in expected_details.items():
+            with self.subTest(category=category):
+                item = {'name': 'Test item with a long title', 'position': 1,
+                        'price': None, 'meta': {}, 'image': False, 'owned': False}
+                markup = str(self.macro(item, category, 'csrf-token', 'north'))
+                slots = CardSlots()
+                slots.feed(markup)
+                self.assertEqual(slots.detail_count, expected)
+                names = [' '.join(classes) for _, classes in slots.slots]
+                self.assertTrue(any('item-media' in s for s in names))
+                self.assertTrue(any('availability-tags' in s for s in names))
+                self.assertTrue(any('price-slot' in s for s in names))
+                self.assertTrue(any('item-metadata' in s for s in names))
+                self.assertTrue(any('item-extras' in s for s in names))
+                self.assertTrue(any('item-months' in s for s in names))
+                self.assertTrue(any('collect-form' in s for s in names))
+
+    def test_badges_and_values_do_not_remove_other_slots(self):
+        base = {'name': 'Test fish', 'position': 2, 'price': 100,
+                'image': True, 'owned': False,
+                'meta': {'location': 'River', 'time': 'All day',
+                         'size': 'Medium', 'rarity': 'Common',
+                         'months': {'north': '111111111111'}}}
+        plain = dict(base)
+        tagged = dict(base, available_now=True,
+                      badges={'new': True, 'leaving': True})
+        for item in (plain, tagged):
+            slots = CardSlots()
+            slots.feed(str(self.macro(item, 'fish', 'csrf-token', 'north')))
+            self.assertEqual(slots.detail_count, 4)
+            self.assertIn('price-slot', ' '.join(' '.join(c) for _, c in slots.slots))
+            self.assertIn('item-months', ' '.join(' '.join(c) for _, c in slots.slots))
+
+    def test_css_uses_synchronized_grid_and_per_category_track_counts(self):
+        css = (ROOT / 'app' / 'static' / 'style.css').read_text()
+        self.assertIn('grid-template-rows:subgrid', css)
+        self.assertIn('grid-row:span var(--card-tracks)', css)
+        self.assertIn('.item-card .item-metadata {display:contents;}', css)
+        for category in ('bugs','deepsea','fossil','art','diy'):
+            self.assertIn(f'.item-card-{category} ', css)
+
+
+# Art cards
+
+class ArtGalleryTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        env = Environment(loader=FileSystemLoader(str(ROOT / 'app' / 'templates')),
+                          autoescape=True, undefined=StrictUndefined)
+        env.globals['url_for'] = lambda endpoint, **kwargs: '/' + endpoint
+        cls.item_card = env.get_template('_item_card.html').module.item_card
+        cls.card_group = env.get_template('_item_card.html').module.card_group
+
+    def art(self, metadata):
+        return str(self.item_card({
+            'name': 'Moving painting', 'position': 14, 'price': None,
+            'image': True, 'owned': False, 'meta': metadata,
+        }, 'art', 'csrf', 'north'))
+
+    def test_one_visible_clue_and_explicit_fake_status(self):
+        clue = 'The fake painting lacks the trees behind the Hora of Spring.'
+        html = self.art({'kind': 'Painting', 'artist': 'Sandro Botticelli',
+                         'real_name': 'The Birth of Venus',
+                         'forgery': True, 'clues': [clue]})
+        self.assertIn('Fake version exists', html)
+        self.assertIn('⚠️', html)
+        self.assertEqual(html.count(clue), 1)
+        self.assertIn('art-forgery-warning', html)
+        self.assertIn('art-image-link', html)
+        self.assertIn('View full-size artwork', html)
+        self.assertNotIn('<details', html)
+        self.assertNotIn('More forgery clues', html)
+
+    def test_genuine_art_has_no_false_warning(self):
+        html = self.art({'kind': 'Painting', 'forgery': False, 'clues': []})
+        self.assertIn('Always genuine', html)
+        self.assertNotIn('art-forgery-warning', html)
+        self.assertNotIn('Fake version exists', html)
+
+    def test_multiple_clues_are_visible_once(self):
+        html = self.art({'kind': 'Sculpture', 'forgery': True,
+                         'clues': ['First difference', 'Second difference', 'First difference']})
+        self.assertEqual(html.count('First difference'), 1)
+        self.assertEqual(html.count('Second difference'), 1)
+        self.assertNotIn('<details', html)
+
+    def test_bundle_art_no_duplicate_legacy_forgery_dropdown(self):
+        rows = json.loads((ROOT / 'bundle' / 'catalog.json').read_text())['items']
+        count = 0
+        for row in rows:
+            if row['category'] != 'art':
+                continue
+            count += 1
+            html = str(self.item_card({'name': row['name'], 'position': row['position'],
+                                       'price': row['price'], 'image': True, 'owned': False,
+                                       'meta': row['metadata']}, 'art', 'csrf', 'north'))
+            self.assertNotIn('More forgery clues', html)
+            self.assertNotIn('<details', html)
+            if row['metadata'].get('forgery'):
+                for clue in set(row['metadata'].get('clues', [])):
+                    self.assertEqual(unescape(html).count(clue), 1, row['name'])
+        self.assertEqual(count, 43)
+
+    def test_other_collection_markups_are_unchanged(self):
+        item = {'name': 'Test', 'position': 1, 'price': 500,
+                'image': True, 'owned': False,
+                'meta': {'location': 'Sea', 'size': 'Medium', 'rarity': 'Common',
+                         'time': 'All day'}}
+        for cat in ('fish', 'bugs', 'deepsea', 'fossil', 'diy'):
+            html = str(self.item_card(item, cat, 'csrf', 'north'))
+            self.assertNotIn('art-forgery-warning', html)
+            self.assertIn('item-card-' + cat, html)
+
+    def test_gallery_css_only_applies_to_art(self):
+        css = (ROOT / 'app' / 'static' / 'style.css').read_text()
+        template = (ROOT / 'app' / 'templates' / 'collection.html').read_text()
+        self.assertIn('.item-grid.item-grid-art', css)
+        self.assertIn('.item-card-art .item-artwork', css)
+        item = {'name':'Test', 'position':1, 'price':None, 'image':False,
+                'owned':False, 'meta':{}}
+        for title in ('Paintings', 'Sculptures'):
+            html = str(self.card_group([item],title,'art','csrf','north'))
+            self.assertIn('class="item-grid item-grid-art" data-collection-grid',html)
+            self.assertIn(title,html)
+        self.assertIn('card_group(paintings,',template)
+        self.assertIn('card_group(sculptures,',template)
+        self.assertNotIn('item-grid-art',str(self.card_group([item],'Fish','fish','csrf','north')))
+        self.assertNotIn('group-block',str(self.card_group([],'Empty','art','csrf','north')))
+        self.assertIn('grid-template-rows:subgrid', css)
+
+
+# Collection query
+
+class CollectionQueryTests(unittest.TestCase):
+    def test_catalog_checkmarks_and_artwork_are_one_query(self):
+        with sqlite3.connect(':memory:') as db:
+            db.row_factory = sqlite3.Row
+            db.executescript('''
+                CREATE TABLE catalog_items(category TEXT, name TEXT, position INT, price INT, metadata TEXT, PRIMARY KEY(category,name));
+                CREATE TABLE owned_items(user_id INT, category TEXT, name TEXT, PRIMARY KEY(user_id,category,name));
+                CREATE TABLE catalog_images(category TEXT, name TEXT, path TEXT, PRIMARY KEY(category,name));
+                INSERT INTO catalog_items VALUES ('fish','B',2,100,'{}'),('fish','A',1,50,'{}'),('diy','A',1,10,'{}');
+                INSERT INTO owned_items VALUES (1,'fish','B'),(2,'fish','A'),(1,'fish','orphan'),(1,'diy','A');
+                INSERT INTO catalog_images VALUES ('fish','A','a.png'),('diy','B','b.png');
+            ''')
+            statements=[]
+            db.set_trace_callback(statements.append)
+            rows=list(collection_rows(db,1,'fish'))
+            self.assertEqual(len(statements),1)
+            self.assertEqual([(r['name'],r['owned'],r['image']) for r in rows],[('A',0,1),('B',1,0)])
+            self.assertEqual([(r['name'],r['owned']) for r in collection_rows(db,2,'fish')],[('A',1),('B',0)])
+            self.assertEqual(list(collection_rows(db,1,'art')),[])
+            self.assertEqual([(r['name'],r['owned'],r['image']) for r in collection_rows(db,1,'diy')],[('A',1,0)])
+
+
+# Collection routes
+
+@unittest.skipIf(create_app is None, 'Flask is unavailable outside the CI/runtime environment')
+class AuthenticatedPagesTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        with patch.dict(os.environ, {'DATA_DIR':self.temp.name, 'TZ':'America/Chicago'}):
+            self.app = create_app({'TESTING': True})
+        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+            cursor = conn.execute("INSERT INTO users(username,password_hash,display_name,is_admin,hemisphere) "
+                                  "VALUES ('tester','unused','Tester',1,'north')")
+            self.uid = cursor.lastrowid
+            self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
+        self.client = self.app.test_client()
+        with self.client.session_transaction() as sess:
+            sess['uid'] = self.uid
+            sess['csrf'] = 'test-csrf-token'
+
+    def test_overview_excludes_diy_but_shows_separate_recipe_progress(self):
+        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+            for category, limit in (('fish', 10), ('diy', 16)):
+                names = [row[0] for row in conn.execute(
+                    'SELECT name FROM catalog_items WHERE category=? LIMIT ?', (category, limit))]
+                conn.executemany(
+                    'INSERT INTO owned_items(user_id,category,name) VALUES (?,?,?)',
+                    ((self.uid, category, name) for name in names))
+            main_count = conn.execute(
+                "SELECT COUNT(*) FROM catalog_items WHERE category!='diy'").fetchone()[0]
+            recipe_count = conn.execute(
+                "SELECT COUNT(*) FROM catalog_items WHERE category='diy'").fetchone()[0]
+        self.assertEqual(main_count, 316)
+        self.assertEqual(recipe_count, DIY_COUNT)
+        response = self.client.get('/')
+        self.assertEqual(response.status_code, 200, response.data[:300])
+        # Use the stable dashboard hooks rather than matching the old exact
+        # HTML. The hooks also drive live progress updates in today.js.
+        html = response.get_data(as_text=True)
+        for field, expected in (('owned', '10'), ('total', str(main_count)),
+                                ('percent', '3%')):
+            with self.subTest(statistic=field):
+                self.assertRegex(html,
+                    rf'<strong\b[^>]*\bdata-overview="{field}"[^>]*>\s*{re.escape(expected)}\s*</strong>',
+                    f'Main collection statistic {field} should exclude DIY')
+        # Verify the recipe count specifically within the DIY progress card.
+        diy_card = re.search(r'<article\b[^>]*\bdata-category="diy"[^>]*>(.*?)</article>',
+                             html, re.DOTALL)
+        self.assertIsNotNone(diy_card, 'DIY progress card missing from overview')
+        self.assertRegex(diy_card.group(1),
+            rf'<span\b[^>]*\bdata-progress-count\b[^>]*>\s*16\s*/\s*{recipe_count}\s+collected\s*</span>')
+        self.assertIn('excluding DIY', html)
+
+    def test_collection_filters_include_offcanvas_drawer_controls(self):
+        response = self.client.get('/collections/fish?month=all')
+        self.assertEqual(response.status_code, 200, response.data[:300])
+        self.assertIn(b'id="filter-drawer-toggle"', response.data)
+        self.assertIn(b'aria-expanded="false"', response.data)
+        self.assertIn(b'id="filter-drawer-backdrop" hidden', response.data)
+        self.assertIn(b'id="filter-drawer-close"', response.data)
+        self.assertIn(b'class="filters panel filters-sidebar filter-drawer"', response.data)
+        self.assertIn(b'name="hemisphere"', response.data)
+
+    def test_reset_filters_to_current_month_and_missing(self):
+        from urllib.parse import parse_qs, urlsplit
+        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+            conn.execute("INSERT INTO owned_items(user_id,category,name) VALUES(?,?,?)", (self.uid,'fish',self.first_fish))
+        for category in ('fish','bugs','deepsea','fossil','art','diy'):
+            with self.subTest(category=category):
+                response = self.client.get(f'/collections/{category}?reset=1&status=owned&month=5&q=old')
+                self.assertEqual(response.status_code,302)
+                expected = {'status':['missing']}
+                if category in ('fish','bugs','deepsea'): expected['month']=['current']
+                self.assertEqual(parse_qs(urlsplit(response.location).query),expected)
+                html = self.client.get(response.location).get_data(as_text=True)
+                self.assertIn('value="missing" selected',html)
+                self.assertNotIn('data-item-owned="1"',html)
+                self.assertIn('>Reset</a>',html)
+                if 'month' in expected: self.assertIn('value="current" selected',html)
+
+    def test_all_six_collection_pages_render_with_populated_cards(self):
+        for category in ('fish','bugs','deepsea','fossil','art','diy'):
+            with self.subTest(category=category):
+                response = self.client.get(f'/collections/{category}?month=all')
+                self.assertEqual(response.status_code, 200, response.data[:500])
+                self.assertIn(b'Mark collected', response.data)
+
+    def test_seasonal_group_and_ability_to_browse_other_months(self):
+        response = self.client.get('/collections/fish?month=5')
+        self.assertEqual(response.status_code, 200, response.data[:500])
+        self.assertIn(b'Available in May', response.data)
+        self.assertIn(b'Available year-round', response.data)
+        self.assertIn(b'New', response.data)
+        self.assertNotIn(b'Available in November', response.data)
+
+    def test_paintings_and_sculptures_are_separate(self):
+        response = self.client.get('/collections/art?month=all')
+        self.assertEqual(response.status_code, 200, response.data[:500])
+        self.assertIn(b'Paintings', response.data)
+        self.assertIn(b'Sculptures', response.data)
+
+    def test_size_labels_are_readable(self):
+        response = self.client.get('/collections/fish?month=all')
+        self.assertEqual(response.status_code, 200, response.data[:500])
+        self.assertNotIn(b'<strong>5</strong>', response.data)
+        self.assertNotIn(b'<strong>6</strong>', response.data)
+
+    def test_bunny_day_renders_cards(self):
+        response = self.client.get('/events/bunny')
+        self.assertEqual(response.status_code, 200, response.data[:500])
+        self.assertIn(b'Bunny Day', response.data)
+        self.assertIn(b'collect-form', response.data)
+
+    def test_expanded_calendar_and_recipe_routes(self):
+        response = self.client.get('/events?year=2026&status=all')
+        self.assertEqual(response.status_code,200)
+        for label in (b'Fishing Tourney',b'Bug-Off',b'International Museum Day',b'Nature Day',b'Festive ornament season',b'Cowherd'):
+            self.assertIn(label,response.data)
+        self.assertIn(b'data-clock-readout',response.data)
+        response = self.client.get('/events?year=2026&month=4&group=shopping&status=all')
+        self.assertIn(b'Nature Day',response.data)
+        self.assertNotIn(b'Fishing Tourney',response.data)
+        response = self.client.get('/events/recipes/halloween')
+        self.assertEqual(response.status_code,200)
+        self.assertIn(b'Spooky arch',response.data)
+        self.assertIn(b'Recipes (18)',response.data)
+        self.assertNotIn(b'Bunny Day arch',response.data)
+        self.assertEqual(self.client.get('/events/recipes/not-real').status_code,404)
+        self.assertEqual(self.client.get('/events/nature',follow_redirects=True).status_code,200)
+
+    def test_sidebar_hemisphere_filter_preserves_account_setting(self):
+        north = self.client.get('/collections/fish?month=5&hemisphere=north')
+        south = self.client.get('/collections/fish?month=5&hemisphere=south')
+        self.assertEqual(north.status_code, 200)
+        self.assertEqual(south.status_code, 200)
+        self.assertIn(b'name="hemisphere"', south.data)
+        self.assertIn(b'Southern Hemisphere', south.data)
+        self.assertIn(b'Available in May', south.data)
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            self.assertEqual(db.execute('SELECT hemisphere FROM users WHERE id=?',
+                                        (self.uid,)).fetchone()[0], 'north')
+        # /collections/<category> is still a GET route. The retired POST
+        # endpoint therefore returns 405 (method not allowed), not 404.
+        # A GET with the nonexistent category still correctly returns 404.
+        retired = self.client.post('/collections/hemisphere',
+            data={'_csrf':'test-csrf-token','hemisphere':'south','category':'fish'})
+        self.assertEqual(retired.status_code, 405)
+        self.assertEqual(self.client.get('/collections/hemisphere').status_code, 404)
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            self.assertEqual(db.execute('SELECT hemisphere FROM users WHERE id=?',
+                                        (self.uid,)).fetchone()[0], 'north')
+
+    def test_southern_hemisphere_and_collecting_item(self):
+        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+            conn.execute("UPDATE users SET hemisphere='south' WHERE id=?", (self.uid,))
+        response = self.client.get('/collections/fish?month=all')
+        self.assertEqual(response.status_code, 200)
+        self.assertIn(b'Southern Hemisphere', response.data)
+        result = self.client.post('/collection/set', data={
+            '_csrf':'test-csrf-token', 'category':'fish',
+            'name':self.first_fish, 'have':'1'}, follow_redirects=True)
+        self.assertEqual(result.status_code, 200, result.data[:500])
+        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+            count = conn.execute("SELECT COUNT(*) FROM owned_items WHERE user_id=? AND category='fish' AND name=?",
+                                 (self.uid, self.first_fish)).fetchone()[0]
+        self.assertEqual(count, 1)
+
+
+# Collection templates
+
+class ItemCardTemplateTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.env = Environment(loader=FileSystemLoader(str(TEMPLATES)),
+                              autoescape=True, undefined=StrictUndefined)
+        cls.env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
+        cls.macro = cls.env.get_template('_item_card.html').module.item_card
+
+    def test_months_render_for_both_hemispheres_without_page_context(self):
+        item = {'name':'Example fish', 'position':1, 'price':100,
+                'owned':False, 'image':False,
+                'meta': {'months':{'north':'111111111111', 'south':'000011110000'}}}
+        northern = str(self.macro(item, 'fish', 'token', 'north'))
+        southern = str(self.macro(item, 'fish', 'token', 'south'))
+        self.assertIn('Example fish', northern)
+        self.assertIn('Mark collected', northern)
+        self.assertEqual(northern.count('class="active"'), 12)
+        self.assertEqual(southern.count('class="active"'), 4)
+
+    def test_other_collections_and_missing_month_data(self):
+        item = {'name':'Example recipe', 'position':1, 'price':None,
+                'owned':True, 'image':False, 'meta':{'kind':'DIY'}}
+        html = str(self.macro(item, 'diy', 'token', 'south'))
+        self.assertIn('Collected', html)
+        self.assertIn('Example recipe', html)
+
+    def test_malformed_months_do_not_crash_page(self):
+        item = {'name':'Example artwork', 'position':1, 'price':None,
+                'owned':False, 'image':False, 'meta':{'months':'invalid'}}
+        html = str(self.macro(item, 'art', 'token', 'north'))
+        self.assertIn('Example artwork', html)
+
+
+# Display
+
+class DisplayTests(unittest.TestCase):
+    def test_original_fish_shadow_names_restored(self):
+        self.assertEqual(display_metadata('fish', {'size': '5'})['size'], 'Huge')
+        self.assertEqual(display_metadata('fish', {'size': '6'})['size'], 'Massive')
+        self.assertEqual(display_metadata('fish', {'size': '4 (Fin)'})['size'], 'Large (Fin)')
+        self.assertEqual(display_metadata('fish', {'size': '6 (Fin)'})['size'], 'Massive (Fin)')
+        self.assertEqual(display_metadata('fish', {'size': 'Narrow'})['size'], 'Narrow')
+
+    def test_catalog_not_mutated(self):
+        original = {'size': '5', 'location': 'River'}
+        transformed = display_metadata('fish', original)
+        self.assertEqual(transformed['size'], 'Huge')
+        self.assertEqual(original['size'], '5')
+
+    def test_diy_sizes_are_readable(self):
+        self.assertEqual(display_metadata('diy', {'size': {'width': 2, 'height': 3}})['size'], '2 × 3')
+        self.assertEqual(display_metadata('diy', {'type': 'wallpaperFlooringRug'})['type'],
+                         'Wallpaper / Flooring / Rug')
+        self.assertEqual(display_metadata('fossil', {'type': 'standalone'})['type'], 'Standalone')
+
+    def test_season_start_end_wraps_year(self):
+        # Dec + Jan season, absent in Nov and Feb.
+        meta = {'months': {'north': '100000000001', 'south': '000000000000'}}
+        dec = calendar_badges(meta, 'north', 12)
+        jan = calendar_badges(meta, 'north', 1)
+        self.assertTrue(dec['new'])
+        self.assertFalse(dec['leaving'])
+        self.assertFalse(jan['new'])
+        self.assertTrue(jan['leaving'])
+        self.assertFalse(calendar_badges(meta, 'south', 12)['seasonal'])
+
+    def test_year_round_classification(self):
+        meta = {'months': {'north': '111111111111'}}
+        for month in (1, 7, 12):
+            result = calendar_badges(meta, 'north', month)
+            self.assertTrue(result['year_round'])
+            self.assertFalse(result['new'])
+            self.assertFalse(result['leaving'])
+
+    def test_available_now_overnight_and_daytime(self):
+        meta = {'months': {'north': '111111111111'}, 'time': '4 PM - 9 AM'}
+        self.assertTrue(currently_catchable(meta, 'north', datetime(2026, 11, 22, 23, 30)))
+        self.assertTrue(currently_catchable(meta, 'north', datetime(2026, 11, 22, 6, 30)))
+        self.assertFalse(currently_catchable(meta, 'north', datetime(2026, 11, 22, 12, 30)))
+
+    def test_available_now_multiple_windows_and_unicode_dash(self):
+        meta = {'months': {'north': '111111111111'}, 'time': '9 AM – 4 PM, 9 PM – 4 AM'}
+        self.assertTrue(currently_catchable(meta, 'north', datetime(2026, 11, 22, 22, 0)))
+        self.assertTrue(currently_catchable(meta, 'north', datetime(2026, 11, 22, 10, 0)))
+        self.assertFalse(currently_catchable(meta, 'north', datetime(2026, 11, 22, 18, 0)))
+        meta['time'] = '4 AM - 8 AM & 5 PM - 7 PM'
+        self.assertTrue(currently_catchable(meta, 'north', datetime(2026, 11, 22, 18, 0)))
+        self.assertFalse(currently_catchable(meta, 'north', datetime(2026, 11, 22, 12, 0)))
+
+    def test_season_blocks_real_time_label(self):
+        meta = {'months': {'north': '000000000000'}, 'time': 'All day'}
+        self.assertFalse(currently_catchable(meta, 'north', datetime(2026, 11, 22, 12, 0)))
+
+
+# Feature recovery
+
+class CardTemplateTests(unittest.TestCase):
+    def test_missing_images_have_visible_fallback(self):
+        env = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
+        env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
+        item = {'name':'Unillustrated recipe', 'position':4, 'price':100,
+                'meta': {'type':'Housewares', 'sources':['Villager'],
+                         'materials':[{'name':'Wood', 'quantity':3}]},
+                'owned':False, 'image':False}
+        html = str(env.get_template('_item_card.html').module.item_card(item, 'diy', 'secret', 'north'))
+        self.assertIn('item-artwork-placeholder', html)
+        self.assertIn('Artwork unavailable', html)
+        self.assertIn('Found:', html)
+        self.assertIn('Wood', html)
+
+    def test_art_forgery_hint_is_visible_without_a_dropdown(self):
+        env = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
+        env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
+        item = {'name':'Example painting', 'position':1, 'price':None,
+                'meta':{'kind':'Painting','forgery':True, 'clues':['Check the eyes']},
+                'owned':False, 'image':False}
+        html = str(env.get_template('_item_card.html').module.item_card(item, 'art', 'secret', 'north'))
+        self.assertIn('Check the eyes', html)
+        self.assertIn('art-forgery-warning', html)
+        self.assertIn('Fake version exists', html)
+        self.assertEqual(html.count('Check the eyes'), 1)
+        self.assertNotIn('More forgery clues', html)
+        self.assertNotIn('<details', html)
+
+
+@unittest.skipIf(create_app is None, 'Flask runtime unavailable; runs in GitHub CI')
+class InteractiveCollectionRouteTests(unittest.TestCase):
+    def setUp(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        with patch.dict(os.environ, {'DATA_DIR': temp.name, 'TZ':'America/Chicago'}):
+            self.app = create_app({'TESTING':True})
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            self.uid = db.execute("INSERT INTO users(username,password_hash,display_name,is_admin,hemisphere) "
+                                  "VALUES ('user1','unused','User',1,'north')").lastrowid
+            self.fish = db.execute("SELECT name FROM catalog_items WHERE category='fish' ORDER BY position LIMIT 1").fetchone()[0]
+        self.client = self.app.test_client()
+        with self.client.session_transaction() as session:
+            session['uid'] = self.uid
+            session['csrf'] = 'valid-csrf'
+
+    def test_full_small_category_and_grouped_pagination(self):
+        for category, expected in [('fish',80),('bugs',80),('deepsea',40),('fossil',73),('art',43)]:
+            with self.subTest(category=category):
+                response = self.client.get(f'/collections/{category}?month=all')
+                self.assertEqual(response.status_code, 200)
+                self.assertEqual(response.data.count(b'<article class="item-card '), expected)
+                self.assertNotIn(b'Page 1 of 2', response.data)
+        response = self.client.get('/collections/fish?month=5')
+        self.assertEqual(response.status_code,200)
+        self.assertIn(b'Available in May', response.data)
+        self.assertIn(b'Available year-round', response.data)
+        self.assertNotIn(b' on this page', response.data)
+        self.assertNotIn(b'Page 1 of 2', response.data)
+
+    def test_diy_progressively_loads_for_pi(self):
+        response = self.client.get('/collections/diy?sort=catalog')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.data.count(b'<article class="item-card '), 60)
+        self.assertIn(b'Show 60 more recipes', response.data)
+        self.assertIn(f'Show all {DIY_COUNT}'.encode(), response.data)
+        second = self.client.get('/collections/diy?sort=catalog&limit=120')
+        self.assertEqual(second.data.count(b'<article class="item-card '), 120)
+
+    def test_uncollected_filter_reflects_server_confirmed_changes(self):
+        before = self.client.get('/collections/fish?month=all&status=missing')
+        self.assertIn(b'80 results', before.data)
+        saved = self.client.post('/collection/set',data={
+            '_csrf':'valid-csrf','category':'fish','name':self.fish,'have':'1'},
+            headers={'Accept':'application/json'})
+        self.assertEqual(saved.status_code,200)
+        self.assertTrue(saved.json['owned'])
+        after = self.client.get('/collections/fish?month=all&status=missing')
+        self.assertIn(b'79 results', after.data)
+        self.assertIn(b'1 / 80 collected', after.data)
+        self.assertNotIn(f'name="name" value="{self.fish}"'.encode(), after.data)
+        removed = self.client.post('/collection/set',data={
+            '_csrf':'valid-csrf','category':'fish','name':self.fish,'have':'0'},
+            headers={'Accept':'application/json'})
+        self.assertFalse(removed.json['owned'])
+        reset = self.client.get('/collections/fish?month=all&status=missing')
+        self.assertIn(b'80 results', reset.data)
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items WHERE user_id=?',
+                                        (self.uid,)).fetchone()[0],0)
+
+    def test_money_tree_timeline_and_preservation(self):
+        first = self.client.get('/checklist')
+        self.assertEqual(first.status_code,200)
+        self.assertIn(b'Seven-day money tree history', first.data)
+        self.assertEqual(first.data.count(b'class="tree-day"'),7)
+        recorded = self.client.post('/checklist/tree',data={
+            '_csrf':'valid-csrf','day':'2026-11-22','outcome':'fertile', 'week':'0'})
+        self.assertEqual(recorded.status_code,302)
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            self.assertEqual(db.execute('SELECT outcome FROM money_tree_journal WHERE user_id=? AND day=?',
+                (self.uid,'2026-11-22')).fetchone()[0], 'fertile')
+        self.assertEqual(self.client.get('/checklist?week=1').status_code,200)
+        removed = self.client.post('/checklist/tree',data={
+            '_csrf':'valid-csrf','day':'2026-11-22','outcome':'remove', 'week':'0'})
+        self.assertEqual(removed.status_code,302)
+
+
+if __name__ == "__main__":
+    unittest.main()

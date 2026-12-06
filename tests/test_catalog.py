@@ -1,9 +1,22 @@
-"""Current catalog schema tests; do not depend on old tracker formats."""
+"""Regression coverage: catalog."""
 from __future__ import annotations
-import json
-import unittest
-from app.catalog import CATEGORIES, read_open_catalog
 
+import io
+import json
+import sqlite3
+import tempfile
+import unittest
+import zipfile
+from app.catalog import CATEGORIES, read_open_catalog
+from app.seed import BUNDLE_DIR, IMAGE_PACK, inspect_bundled_data, install_bundled_data
+from collections import Counter
+from contextlib import closing
+from pathlib import Path
+from scripts.expand_diy import expand, key, normalize_recipe
+from support import ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, fresh_database
+
+
+# Catalog
 
 class CatalogTests(unittest.TestCase):
     def test_current_catalog_categories(self):
@@ -33,5 +46,269 @@ class CatalogTests(unittest.TestCase):
             read_open_catalog(b'{"items":[{"category":"fish","name":"X","position":-1}]}')
 
 
-if __name__ == '__main__':
+# Seed
+
+class SeedTests(unittest.TestCase):
+    def test_bundle_has_expected_catalog_and_usable_images(self):
+        raw = (BUNDLE_DIR / 'catalog.json').read_bytes()
+        data = json.loads(raw)
+        records = read_open_catalog(raw)
+        self.assertGreaterEqual(DIY_COUNT, 623)
+        self.assertGreaterEqual(LINK_COUNT, 887)
+        self.assertEqual(len(records), ITEM_COUNT)
+        self.assertEqual(Counter(row[0] for row in records), {
+            'fish': 80, 'bugs': 80, 'deepsea': 40, 'fossil': 73,
+            'art': 43, 'diy': DIY_COUNT,
+        })
+        self.assertEqual(len(data['image_mappings']), LINK_COUNT)
+        self.assertTrue((BUNDLE_DIR / IMAGE_PACK).is_file())
+        items, links, paths = inspect_bundled_data()
+        self.assertEqual(len(items), ITEM_COUNT)
+        self.assertEqual(len(links), LINK_COUNT)
+        self.assertEqual(len(paths), ASSET_COUNT)
+        with zipfile.ZipFile(BUNDLE_DIR / IMAGE_PACK) as images:
+            self.assertEqual(len(images.namelist()), ASSET_COUNT)
+            self.assertTrue(all(i.file_size > 0 for i in images.infolist()))
+        self.assertFalse(list(BUNDLE_DIR.rglob('.env')))
+        self.assertFalse(list(BUNDLE_DIR.rglob('*.ts')))
+        self.assertFalse(list(BUNDLE_DIR.rglob('*.tsx')))
+        self.assertEqual(list(BUNDLE_DIR.rglob('*.zip')), [BUNDLE_DIR / IMAGE_PACK])
+
+    def test_missing_artwork_has_specific_error_before_database_changes(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            bundle = root / 'bundle'
+            bundle.mkdir()
+            (bundle / 'catalog.json').write_bytes((BUNDLE_DIR / 'catalog.json').read_bytes())
+            with zipfile.ZipFile(BUNDLE_DIR / IMAGE_PACK) as src, zipfile.ZipFile(bundle / IMAGE_PACK, 'w') as out:
+                for name in src.namelist():
+                    if name != 'fish/Anchovy.png':
+                        out.writestr(name, src.read(name))
+            database = root / 'test.sqlite3'
+            fresh_database(database)
+            with self.assertRaisesRegex(ValueError, 'fish/Anchovy.png'):
+                install_bundled_data(str(database), str(root), bundle)
+            with sqlite3.connect(database) as con:
+                self.assertEqual(con.execute('SELECT count(*) FROM catalog_items').fetchone()[0], 0)
+
+    def test_new_and_existing_installations_preserve_user_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            database = root / 'tracker.sqlite3'
+            fresh_database(database)
+            initial = install_bundled_data(str(database), str(root))
+            self.assertEqual(initial['catalog_total'], ITEM_COUNT)
+            self.assertEqual(initial['catalog_added'], ITEM_COUNT)
+            self.assertEqual(initial['images_copied'], ASSET_COUNT)
+            self.assertEqual(initial['images_mapped'], LINK_COUNT)
+            with sqlite3.connect(database) as con:
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_images').fetchone()[0], LINK_COUNT)
+                first = con.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
+                con.execute('INSERT INTO owned_items VALUES(?,?,?)', (7, 'fish', first))
+                con.execute("UPDATE catalog_items SET price=999999 WHERE category='fish' AND name=?", (first,))
+                con.execute("UPDATE catalog_images SET path='custom/fish-custom.png' WHERE category='fish' AND name=?", (first,))
+            # A user may also replace the content of an existing named asset.
+            image = root / 'artwork' / 'fish' / 'Anchovy.png'
+            self.assertTrue(image.exists())
+            image.write_bytes(b'user replacement is protected')
+            repeat = install_bundled_data(str(database), str(root))
+            self.assertEqual(repeat['catalog_added'], 0)
+            self.assertEqual(repeat['images_copied'], 0)
+            self.assertEqual(image.read_bytes(), b'user replacement is protected')
+            with sqlite3.connect(database) as con:
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
+                self.assertEqual(con.execute('SELECT price FROM catalog_items WHERE category=? AND name=?',
+                                             ('fish', first)).fetchone()[0], 999999)
+                self.assertEqual(con.execute('SELECT path FROM catalog_images WHERE category=? AND name=?',
+                                             ('fish', first)).fetchone()[0], 'custom/fish-custom.png')
+                con.execute('DELETE FROM catalog_items WHERE category=? AND name=?', ('fish', first))
+            # Upgrades repair missing seed records without clearing collection checkmarks.
+            repair = install_bundled_data(str(database), str(root))
+            self.assertEqual(repair['catalog_added'], 1)
+            with sqlite3.connect(database) as con:
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
+
+    def test_empty_old_database_receives_catalog_automatically(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            database = root / 'tracker.sqlite3'
+            fresh_database(database)
+            with sqlite3.connect(database) as con:
+                con.execute('INSERT INTO owned_items VALUES(?,?,?)', (5, 'bugs', 'Agrias butterfly'))
+            result = install_bundled_data(str(database), str(root))
+            self.assertEqual(result['catalog_total'], ITEM_COUNT)
+            with sqlite3.connect(database) as con:
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
+
+
+# Diy expansion
+
+def recipe(name, rid, category='Housewares'):
+    return {'name':name,'internalId':rid,'category':category,
+            'source':['Villagers'],'sourceNotes':['Learn from a crafting villager'],
+            'recipesToUnlock':10,'seasonEvent':None,'versionAdded':'2.0.0',
+            'materials':{'wood':3},'sell':200,
+            'image':f'https://acnhcdn.com/latest/DIYRecipeIcon/test{rid}.png'}
+
+
+class ExpansionTests(unittest.TestCase):
+    def test_normalization_preserves_existing_fence_key_and_distinguishes_recipe_price(self):
+        self.assertEqual(key('Spooky fence x10'),key('spooky fence'))
+        self.assertEqual(key('Tree’s bounty arch'),key("tree's bounty arch"))
+        _,meta,_=normalize_recipe(recipe('fish-and-chips',99,'Savory'))
+        self.assertEqual(meta['type'],'savory')
+        self.assertEqual(meta['recipe_card_sell_price'],200)
+        self.assertEqual(meta['recipes_to_unlock'],10)
+        self.assertEqual(meta['materials'],[{'name':'Wood','quantity':3}])
+
+    def test_bundle_upgrade_keeps_names_checkmarks_and_custom_art(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root=Path(temp);base=root/'base';base.mkdir();target=root/'output'
+            item={'category':'diy','name':'Spooky fence x10','position':1,'price':1234,
+                  'metadata':{'type':'other','materials':[{'name':'Stone','quantity':1}],'sources':[]}}
+            other={'category':'diy','name':'Flimsy axe','position':2,'price':200,
+                   'metadata':{'type':'tool','materials':[{'name':'Wood','quantity':1}],'sources':[]}}
+            (base/'catalog.json').write_text(json.dumps({'format_version':1,'items':[item,other],
+                'image_mappings':[['diy','Flimsy axe','recipe/Flimsy-axe.png']]}))
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as source:
+                png=source.read('recipe/Flimsy-axe.png')
+            with zipfile.ZipFile(base/IMAGE_PACK,'w') as pack:
+                pack.writestr('recipe/Flimsy-axe.png',png)
+            db=root/'tracker.sqlite3';fresh_database(db)
+            install_bundled_data(str(db),str(root),base)
+            with sqlite3.connect(db) as con:
+                con.execute("INSERT INTO owned_items VALUES (1,'diy','Spooky fence x10')")
+                con.execute("UPDATE catalog_images SET path='custom/axe.png' WHERE name='Flimsy axe'")
+            requests=[]
+            def fake_art(url):
+                requests.append(url)
+                return png  # fixture only; never used for production artwork
+            raw=json.dumps([recipe('spooky fence',1,'Other'),recipe('flimsy axe',2,'Tools'),recipe('fish-and-chips',3,'Savory')]).encode()
+            report=expand(base,raw,target,min_recipes=3,fetch_artwork=fake_art,workers=1)
+            self.assertEqual(report['new_recipes'],1)
+            self.assertEqual(report['new_artwork'],2)
+            self.assertEqual(report['unmapped_legacy_recipes'],[])
+            self.assertEqual(len(requests),2)
+            self.assertEqual(len(inspect_bundled_data(target)[0]),3)
+            install_bundled_data(str(db),str(root),target)
+            with sqlite3.connect(db) as con:
+                self.assertEqual(con.execute("SELECT name FROM owned_items").fetchone()[0],'Spooky fence x10')
+                price,metadata=con.execute("SELECT price,metadata FROM catalog_items WHERE name='Spooky fence x10'").fetchone()
+                self.assertEqual(price,1234)
+                self.assertEqual(json.loads(metadata)['recipes_to_unlock'],10)
+                self.assertIsNone(con.execute("SELECT price FROM catalog_items WHERE name='Fish-and-chips'").fetchone()[0])
+                self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Flimsy axe'").fetchone()[0],'custom/axe.png')
+                self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Spooky fence x10'").fetchone()[0],'recipe/source-1.png')
+            install_bundled_data(str(db),str(root),target)
+            with sqlite3.connect(db) as con:
+                self.assertEqual(con.execute('SELECT count(*) FROM catalog_corrections WHERE version=2').fetchone()[0],1)
+                self.assertEqual(con.execute('SELECT count(*) FROM catalog_items').fetchone()[0],3)
+
+    def test_rejects_duplicate_or_short_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            target=Path(temp)/'out'
+            with self.assertRaisesRegex(ValueError,'Expected at least'):
+                expand(BUNDLE_DIR,b'[]',target)
+            row=recipe('test',1)
+            with self.assertRaisesRegex(ValueError,'Duplicate source'):
+                expand(BUNDLE_DIR,json.dumps([row,row]).encode(),target,min_recipes=2)
+            self.assertFalse(target.exists())
+
+    def test_smoke_label_matches_template(self):
+        root=Path(__file__).resolve().parents[1]
+        workflow=(root/'.github/workflows/docker-publish.yml').read_text()
+        template=(root/'app/templates/collection.html').read_text()
+        self.assertIn('Available year-round',template)
+        self.assertIn("b'Available year-round'",workflow)
+        self.assertNotIn("b'Always Available'",workflow)
+
+
+# Integrated diy
+
+class IntegratedDIYTests(unittest.TestCase):
+    def test_full_recipe_catalog_has_artwork_and_metadata(self):
+        manifest = json.loads((BUNDLE_DIR/'catalog.json').read_text())
+        recipes = [i for i in manifest['items'] if i['category']=='diy']
+        mappings = {(c,n) for c,n,p in manifest['image_mappings']}
+        self.assertEqual(len(recipes), 924)
+        self.assertEqual(len({i['metadata']['recipe_id'] for i in recipes}), 924)
+        self.assertEqual(len(manifest['items']), 1240)
+        self.assertEqual(len(mappings), 1240)
+        self.assertEqual(sum(i['metadata']['type'] in ('savory','sweet') for i in recipes), 141)
+        self.assertFalse(set(manifest['retired_diy_recipes']) & {i['name'] for i in recipes})
+        for i in recipes:
+            with self.subTest(name=i['name']):
+                self.assertIn(('diy',i['name']), mappings)
+                self.assertTrue(i['metadata']['sources'])
+                self.assertTrue(i['metadata']['materials'])
+                self.assertTrue(all(m['quantity']>0 for m in i['metadata']['materials']))
+        self.assertEqual(len(inspect_bundled_data()[2]),1276)
+
+    def test_retired_legacy_rows_do_not_count_but_checkmarks_survive(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            db = Path(tmp)/'db.sqlite3'
+            fresh_database(db)
+            with closing(sqlite3.connect(db)) as con, con:
+                for n in ('Spooky wall','Spooky flooring','Spooky rug','Flimsy axe'):
+                    con.execute('INSERT INTO catalog_items VALUES(?,?,?,?,?)',('diy',n,1,100,'{}'))
+                    con.execute('INSERT INTO owned_items VALUES(?,?,?)',(1,'diy',n))
+                con.execute("INSERT INTO catalog_images VALUES('diy','Spooky rug','custom/rug.png')")
+                con.execute("INSERT INTO catalog_images VALUES('diy','Flimsy axe','custom/axe.png')")
+            result = install_bundled_data(str(db),tmp)
+            self.assertEqual(result['catalog_total'],1240)
+            self.assertEqual(result['catalog_added'],1239)
+            with closing(sqlite3.connect(db)) as con, con:
+                self.assertEqual(con.execute("SELECT count(*) FROM catalog_items WHERE category='diy'").fetchone()[0],924)
+                self.assertEqual(con.execute('SELECT count(*) FROM owned_items').fetchone()[0],4)
+                self.assertEqual(con.execute('SELECT count(*) FROM owned_items o JOIN catalog_items c ON o.name=c.name AND o.category=c.category').fetchone()[0],1)
+                self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Spooky rug'").fetchone()[0],'custom/rug.png')
+                self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Flimsy axe'").fetchone()[0],'custom/axe.png')
+                self.assertTrue(json.loads(con.execute("SELECT metadata FROM catalog_items WHERE name='Flimsy axe'").fetchone()[0])['materials'])
+            self.assertEqual(install_bundled_data(str(db),tmp)['catalog_added'],0)
+
+
+# Rarity update
+
+class RarityUpdateTests(unittest.TestCase):
+    def test_coverage_and_correction_consistency(self):
+        items=json.loads((BUNDLE_DIR/'catalog.json').read_text())['items']
+        critters={(i['category'],i['name']):i['metadata'] for i in items if i['category'] in ('fish','bugs','deepsea')}
+        patches=json.loads((BUNDLE_DIR/'rarity-corrections.json').read_text())['patches']
+        self.assertEqual(Counter(k[0] for k in critters),{'fish':80,'bugs':80,'deepsea':40})
+        self.assertEqual(len(patches),200)
+        self.assertEqual({(p['category'],p['name']) for p in patches},set(critters))
+        for patch in patches:
+            metadata=critters[patch['category'],patch['name']]
+            self.assertIn(metadata['rarity'],('Common','Uncommon','Rare'))
+            self.assertEqual(set(patch['metadata']),{'rarity','rarity_source'})
+            self.assertEqual(patch['metadata'],{k:metadata[k] for k in patch['metadata']})
+            self.assertTrue(metadata['rarity_source'].startswith('https://animalcrossingworld.com/'))
+
+    def test_existing_installation_upgrade(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path=str(Path(directory)/'tracker.sqlite3')
+            fresh_database(Path(path))
+            install_bundled_data(path,directory)
+            with sqlite3.connect(path) as db:
+                db.execute('DELETE FROM catalog_corrections WHERE version=3')
+                uid=1
+                key=('deepsea','Sea Pig')
+                db.execute('INSERT INTO owned_items VALUES(?,?,?)',(uid,*key))
+                db.execute('UPDATE catalog_images SET path=? WHERE category=? AND name=?',('custom/sea-pig.png',*key))
+                metadata=json.loads(db.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?',key).fetchone()[0]);metadata['rarity']='Unknown';metadata['custom_note']='keep me'
+                db.execute('UPDATE catalog_items SET metadata=?,price=1234 WHERE category=? AND name=?',(json.dumps(metadata),*key))
+            install_bundled_data(path,directory)
+            install_bundled_data(path,directory)
+            with sqlite3.connect(path) as db:
+                raw,price=db.execute('SELECT metadata,price FROM catalog_items WHERE category=? AND name=?',key).fetchone()
+                metadata=json.loads(raw)
+                self.assertEqual(metadata['rarity'],'Rare');self.assertEqual(metadata['custom_note'],'keep me');self.assertEqual(price,1234)
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items WHERE user_id=? AND category=? AND name=?',(uid,*key)).fetchone()[0],1)
+                self.assertEqual(db.execute('SELECT path FROM catalog_images WHERE category=? AND name=?',key).fetchone()[0],'custom/sea-pig.png')
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM catalog_corrections WHERE version=3').fetchone()[0],1)
+
+
+if __name__ == "__main__":
     unittest.main()

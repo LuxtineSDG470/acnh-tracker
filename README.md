@@ -30,10 +30,36 @@ The supplied `compose.portainer.yaml` requires the existing external `shared-net
 python -m unittest discover -s tests -v
 python scripts/verify_bundle.py
 node --check app/static/app.js
-node tests/test_offline.js
+node tests/browser_logic.js
 ```
 
 The `tests/` folder is **development/CI code**. It is needed in GitHub but is not copied into the deployed Docker image. GitHub Actions runs those tests before publishing. `scripts/verify_bundle.py` checks all packaged artwork paths against catalog items. There is no dependency on the old tracker source or migration modules.
+
+### Test organization
+
+The six `test_*.py` modules group Python tests by catalog, collections,
+dashboard, clock/daily tasks, data management and infrastructure. Common
+fixtures live in `tests/support.py`. Run a single Python group, for example:
+
+```bash
+python -m unittest discover -s tests -p test_dashboard.py -v
+```
+
+The four JavaScript regression groups run through `node tests/browser_logic.js`.
+The four optional real-browser fixtures run with Playwright and Chromium:
+
+```bash
+CHROMIUM_PATH=/usr/bin/chromium python tests/browser.py
+# Or select individual fixtures: clock, collection_preferences, filter_drawer, today
+CHROMIUM_PATH=/usr/bin/chromium python tests/browser.py clock filter_drawer
+```
+
+When upgrading from a release with individual or version-numbered test files,
+replace the entire repository `tests/` folder instead of merging it. Remove
+these retired development scripts from `scripts/` as well:
+`test_clock_browser.py`, `test_collection_preferences_browser.py`,
+`test_filter_drawer_browser.py`, and `test_today_browser.py`.
+Do not remove your application data directory or the other maintenance scripts.
 
 ## Data and safety
 

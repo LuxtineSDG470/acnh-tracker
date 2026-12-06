@@ -28,14 +28,11 @@ jobs:
       - name: Validate browser JavaScript
         run: |
           node --check app/static/app.js
-          node tests/test_offline.js
           node --check app/static/collection-preferences.js
-          node tests/test_collection_preferences.js
           node --check app/static/clock-utils.js
           node --check app/static/clock.js
-          node tests/test_clock.js
           node --check app/static/today.js
-          node tests/test_today.js
+          node tests/browser_logic.js
       - name: Verify bundled artwork integrity
         run: python scripts/verify_bundle.py
       - name: Run unit tests

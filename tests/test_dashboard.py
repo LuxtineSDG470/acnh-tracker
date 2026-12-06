@@ -1,21 +1,24 @@
+"""Regression coverage: dashboard."""
+from __future__ import annotations
+
+import calendar
 import json
 import os
+import shutil
 import sqlite3
+import subprocess
 import tempfile
 import unittest
+from app.dashboard import event_windows, critter_entry, section_rows, SECTIONS, catch_recommendations, overview_totals, collection_progress
+from app.events import INFO, LUNAR, calendar_events, occurrences, recipe_matches
+from app.visitors import visitor_calendar, visitor_rows
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
-from app.dashboard import event_windows, critter_entry, section_rows, SECTIONS, catch_recommendations
+from support import ROOT, create_app
 
-ROOT = Path(__file__).resolve().parents[1]
-try:
-    from app.web import create_app
-except ModuleNotFoundError as exc:
-    if exc.name not in ('flask','werkzeug'):
-        raise
-    create_app = None
 
+# Today
 
 class TodayLogicTests(unittest.TestCase):
     def test_catch_and_leaving_are_distinct(self):
@@ -230,3 +233,207 @@ class LayoutPersistenceTests(unittest.TestCase):
             self.assertEqual(save_layout(db,1,legacy,7), (True,{'layout':layout,'revision':8}))
             self.assertEqual(json.loads(db.execute('SELECT dashboard_layout FROM users').fetchone()[0]), layout)
             self.assertEqual(save_layout(db,1,legacy,7), (True,{'layout':layout,'revision':8}))
+
+
+# Dashboard parity
+
+class DashboardParityTests(unittest.TestCase):
+    def test_overview_totals_exclude_recipes_and_handle_empty_catalog(self):
+        stats = {'fish': {'owned': 10, 'total': 80}, 'other': {'owned': 0, 'total': 236},
+                 'diy': {'owned': 16, 'total': 924}}
+        self.assertEqual(overview_totals(stats), {'owned': 10, 'total': 316, 'percent': 3})
+        self.assertEqual(overview_totals({'diy': stats['diy']}), {'owned': 0, 'total': 0, 'percent': 0})
+        # Avoid divergent Python/JavaScript rounding at exact half-percent boundaries.
+        self.assertEqual(overview_totals({'fish': {'owned': 1, 'total': 40}})['percent'], 2)
+
+    def test_collection_progress_uses_one_query_and_excludes_orphans(self):
+        from contextlib import closing
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.executescript("""
+                CREATE TABLE catalog_items(category TEXT, name TEXT);
+                CREATE TABLE owned_items(user_id INTEGER, category TEXT, name TEXT);
+                INSERT INTO catalog_items VALUES ('fish','A'), ('fish','B'), ('diy','C');
+                INSERT INTO owned_items VALUES (1,'fish','A'), (1,'fish','retired'),
+                    (2,'fish','B'), (1,'diy','C');
+            """)
+            queries = []
+            db.set_trace_callback(queries.append)
+            stats = collection_progress(db, 1)
+            self.assertEqual(len(queries), 1)
+            self.assertEqual(stats['fish'], {'total': 2, 'owned': 1, 'percent': 50})
+            self.assertEqual(stats['diy'], {'total': 1, 'owned': 1, 'percent': 100})
+            self.assertEqual(stats['bugs'], {'total': 0, 'owned': 0, 'percent': 0})
+            self.assertEqual(overview_totals(stats), {'total': 2, 'owned': 1, 'percent': 50})
+
+    def test_section_config_shared_with_browser(self):
+        data = json.loads((ROOT / 'app/static/dashboard-sections.json').read_text())
+        self.assertEqual(tuple(map(tuple, data)), SECTIONS)
+        self.assertEqual(len({row[0] for row in data}), len(data))
+
+    @unittest.skipUnless(shutil.which('node'), 'Node.js unavailable')
+    def test_full_catalog_browser_server_ranking_parity(self):
+        catalog = json.loads((ROOT / 'bundle/catalog.json').read_text())['items']
+        cases = []
+        expected = []
+        for hemisphere in ('north', 'south'):
+            model = {'critters': [critter_entry(r['category'], r['name'], r['metadata'], hemisphere)
+                                  for r in catalog if r['category'] in ('fish', 'bugs', 'deepsea')]}
+            ticks = [(date(2026, month, 5), minute) for month in range(1, 13) for minute in range(0, 1440, 120)]
+            cases.append({'model': model, 'ticks': [[day.isoformat(), minute] for day, minute in ticks]})
+            for day, minute in ticks:
+                expected.append({category: [[i['name'], i['catch_status'], i['months_left'], i['catch_hours']] for i in rows]
+                                 for category, rows in catch_recommendations(model, day, minute).items()})
+        script = '''const {recommendationsFor}=require('./app/static/today.js');
+const cases=JSON.parse(require('fs').readFileSync(0,'utf8'));
+const output=[];
+for(const {model,ticks} of cases) for(const [day,minute] of ticks) {
+  output.push(Object.fromEntries(Object.entries(recommendationsFor(model,day,minute)).map(([category,rows])=>[category,rows.map(i=>[i.name,i.catch_status,i.months_left,i.catch_hours])])));
+}
+console.log(JSON.stringify(output));'''
+        result = subprocess.run(['node', '-e', script], cwd=ROOT, input=json.dumps(cases), text=True,
+                                capture_output=True, check=True, timeout=30)
+        self.assertEqual(json.loads(result.stdout), expected)
+
+
+# Event calendar
+
+class EventCalendarTests(unittest.TestCase):
+    def starts(self,year,key,hemi='north'):
+        return [r['start'] for r in occurrences(year,hemi) if r['key']==key]
+
+    def test_coverage_and_valid_ranges(self):
+        self.assertEqual(sum(i['group']=='shopping' for i in INFO.values()),44)
+        for year in range(2026,2032):
+            for hemi in ('north','south'):
+                rows=occurrences(year,hemi)
+                self.assertEqual(set(INFO),{r['key'] for r in rows})
+                self.assertTrue(all(r['start']<=r['end'] for r in rows))
+                self.assertEqual(len(rows),len({(r['key'],r['start']) for r in rows}))
+
+    def test_movable_holidays(self):
+        for y,fest,bunny,turkey in [(2026,(2,16),(4,5),(11,26)),(2027,(2,8),(3,28),(11,25)),(2028,(2,28),(4,16),(11,23))]:
+            self.assertEqual(self.starts(y,'festivale'),[date(y,*fest)])
+            self.assertEqual(self.starts(y,'bunny'),[date(y,*bunny)])
+            self.assertEqual(self.starts(y,'turkey'),[date(y,*turkey)])
+        self.assertEqual(self.starts(2026,'bunny-prep'),[date(2026,3,29)])
+        self.assertEqual(self.starts(2027,'venice'),[date(2027,1,18)])
+
+    def test_tournaments_and_fireworks(self):
+        self.assertEqual(self.starts(2026,'fishing'),[date(2026,m,d) for m,d in [(1,10),(4,11),(7,11),(10,10)]])
+        self.assertEqual(self.starts(2026,'bug-off'),[date(2026,m,d) for m,d in [(6,27),(7,25),(8,22),(9,26)]])
+        self.assertEqual(self.starts(2026,'bug-off','south'),[date(2026,m,d) for m,d in [(1,17),(2,21),(11,21),(12,19)]])
+        self.assertEqual(len(self.starts(2026,'fireworks')),5)
+        self.assertEqual(len(self.starts(2028,'fireworks')),4)
+
+    def test_hemispheres_and_leap_year(self):
+        self.assertEqual(self.starts(2026,'cherry'),[date(2026,4,1)])
+        self.assertEqual(self.starts(2026,'cherry','south'),[date(2026,10,1)])
+        self.assertEqual(self.starts(2026,'winter-solstice','south'),[date(2026,6,15)])
+        r=next(r for r in occurrences(2027,'south') if r['key']=='shells')
+        self.assertEqual(r['end'],date(2028,2,29))
+
+    def test_carryovers_and_filter(self):
+        jan=calendar_events(2027,'north',date(2027,1,3),1)
+        self.assertIn(('ornaments','active'),[(r['key'],r['status']) for r in jan])
+        self.assertIn(('snow','active'),[(r['key'],r['status']) for r in jan])
+        self.assertIn(('shogatsu','active'),[(r['key'],r['status']) for r in jan])
+        self.assertEqual(len(jan),len({(r['key'],r['start']) for r in jan}))
+        april=calendar_events(2027,'north',date(2027,4,22),4,'shopping')
+        self.assertTrue(all(r['group']=='shopping' for r in april))
+        self.assertEqual(next(r for r in april if r['key']=='nature')['status'],'active')
+        after=calendar_events(2027,'north',date(2027,4,23),4,'shopping')
+        self.assertEqual(next(r for r in after if r['key']=='nature')['status'],'past')
+        self.assertEqual([r for r in occurrences(2027,'north') if r['key']=='nature'][0]['start'],date(2027,4,15))
+
+    def test_lunar_dates_do_not_guess(self):
+        self.assertEqual(self.starts(2026,'lunar-shop'),[date(2026,2,15)])
+        self.assertEqual(self.starts(2027,'dragon-boat'),[date(2027,5,31)])
+        self.assertEqual(self.starts(2027,'cowherd'),[date(2027,7,30)])
+        self.assertEqual(self.starts(2027,'moon'),[date(2027,9,6)])
+        self.assertEqual(self.starts(2032,'lunar-shop'),[])
+        self.assertTrue(self.starts(2032,'bunny'))
+
+    def test_recipe_groups_use_exact_catalog_tags(self):
+        catalog=json.loads((ROOT/'bundle/catalog.json').read_text())
+        recipes=[r for r in catalog['items'] if r['category']=='diy']
+        expected={'bunny':40,'halloween':18,'turkey':12,'snow':26,'ornaments':18,'cherry':15,'bamboo':12,'mushrooms':12,'acorns':10,'maple':10,'shells':9,'wedding':2,'toy-day':2,'festivale':1,'shamrock':1}
+        for key,count in expected.items():
+            self.assertEqual(sum(recipe_matches(r['metadata'],INFO[key]['recipe']) for r in recipes),count,key)
+        self.assertFalse(recipe_matches({'materials':[{'name':'Egg'}]},'Bunny Day'))
+
+
+# Visitors
+
+class VisitorTests(unittest.TestCase):
+    def model(self, day, hemi='north'):
+        return {'visitors':visitor_calendar(day,event_windows(day,hemi))}
+
+    def test_sunday_turnips_and_game_day_rollover(self):
+        day=date(2026,12,6); model=self.model(day)
+        self.assertEqual([v['key'] for v in visitor_rows(model,day,299)['scheduled']],['kk'])
+        for minute, text in [(300,'Scheduled now'),(719,'Scheduled now'),(720,'Scheduled hours ended')]:
+            row=visitor_rows(model,day,minute)['scheduled'][0]
+            self.assertEqual(row['key'],'daisy'); self.assertTrue(row['note'].startswith(text))
+        self.assertEqual(visitor_rows(model,date(2026,12,7),300)['scheduled'],[])
+
+    def test_weekday_visitors_are_never_confirmed(self):
+        day=date(2026,12,7); model=self.model(day)
+        rows=visitor_rows(model,day,600)
+        self.assertEqual(rows['scheduled'],[])
+        by_key={v['key']:v for v in rows['other']}
+        for key in ['redd','gulliver','gullivarrr','leif','cj','flick','kicks','label','saharah']:
+            self.assertIn('Possible now · not confirmed',by_key[key]['note'])
+        self.assertIn('Possible later',by_key['celeste']['note'])
+        self.assertIn('Daily opportunity',by_key['kappn']['note'])
+        self.assertIn('scallops',by_key['pascal']['note'])
+        after={v['key']:v for v in visitor_rows(model,day,1320)['other']}
+        self.assertIn('Usual hours ended',after['leif']['note'])
+        self.assertIn('Possible now',after['redd']['note'])
+
+    def test_concert_shift_and_weekend_rotation(self):
+        # August Bug-Off Saturday + Sunday fireworks moves K.K. to Monday.
+        day=date(2026,8,22); model=self.model(day)
+        self.assertEqual(visitor_rows(model,day,600)['scheduled'],[])
+        self.assertEqual([v['key'] for v in visitor_rows(model,date(2026,8,23),600)['scheduled']],['daisy'])
+        monday=visitor_rows(model,date(2026,8,24),600)
+        self.assertEqual([v['key'] for v in monday['scheduled']],['kk'])
+        self.assertNotIn('celeste',[v['key'] for v in monday['other']])
+        self.assertNotIn('redd',[v['key'] for v in monday['other']])
+        # Northern January tournament moves K.K. to Sunday.
+        day=date(2026,1,10); model=self.model(day)
+        self.assertEqual([v['key'] for v in visitor_rows(model,date(2026,1,11),600)['scheduled']],['daisy','kk'])
+
+    @unittest.skipUnless(shutil.which('node'),'Node unavailable')
+    def test_browser_and_server_projection_agree(self):
+        for hemi in ['north','south']:
+            day=date(2026,12,31); model=self.model(day,hemi)
+            cases=[[d,m] for d in model['visitors'] for m in [0,239,240,299,300,719,720,1080,1140,1200,1320,1439]]
+            script="const {visitorRows}=require('./app/static/today.js');const x=JSON.parse(require('fs').readFileSync(0,'utf8'));console.log(JSON.stringify(x.cases.map(([d,m])=>visitorRows(x.model,d,m))));"
+            result=subprocess.run(['node','-e',script],input=json.dumps({'model':model,'cases':cases}),text=True,capture_output=True,check=True,cwd=ROOT)
+            self.assertEqual(json.loads(result.stdout),[visitor_rows(model,date.fromisoformat(d),m) for d,m in cases])
+
+    def test_server_render_pinned_today_and_visitor_rows(self):
+        from jinja2 import Environment, FileSystemLoader
+        from app.dashboard import default_layout, section_rows, catch_recommendations, SECTIONS
+        day=date(2026,12,6); model=dict(self.model(day),events=[],critters=[])
+        layout=default_layout();layout['order'].reverse()
+        env=Environment(loader=FileSystemLoader(str(ROOT/'app'/'templates')),autoescape=True)
+        env.globals.update(url_for=lambda endpoint, **kwargs: '/'+endpoint, get_flashed_messages=lambda **kwargs: [])
+        html=env.get_template('home.html').render(dashboard_day=day,dashboard=model,dashboard_sections=SECTIONS,
+            layout=layout,layout_state={'layout':layout,'revision':1},sections=list(reversed(SECTIONS)),
+            rows=section_rows(model,day),recommendations=catch_recommendations(model,day,600),
+            visitors=visitor_rows(model,day,600),user={'display_name':'Player','id':1,'theme':'light'},
+            categories={},icons={},hemisphere='north',overview_owned=0,overview_total=316,overview_percent=0)
+        self.assertLess(html.index('YOUR ISLAND JOURNAL'),html.index('data-section="today"'))
+        self.assertLess(html.index('data-section="today"'),html.index('data-overview="owned"'))
+        self.assertEqual(html.count('data-section="today"'),1)
+        self.assertIn('Daisy Mae',html.split('id="visitor-scheduled"')[1].split('</ul>')[0])
+        self.assertIn('Kapp’n',html.split('id="visitor-other"')[1].split('</ul>')[0])
+        self.assertNotIn('href=""',html)
+        self.assertEqual(html.count('<details'),1)
+        self.assertIn('data-section-list',html)
+        self.assertNotIn('data-more-label',html)
+
+
+if __name__ == "__main__":
+    unittest.main()

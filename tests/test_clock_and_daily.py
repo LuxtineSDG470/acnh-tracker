@@ -1,27 +1,114 @@
-"""v0.1.15 regression checks for progressive recipe browsing and local-day behavior."""
+"""Regression coverage: clock and daily."""
 from __future__ import annotations
 
+import datetime as datetime_module
+import json
 import os
 import sqlite3
 import tempfile
 import unittest
-from datetime import date, datetime, timezone
+from app.display import catch_schedule, currently_catchable
+from app.seed import BUNDLE_DIR, install_bundled_data
+from app.timezone_utils import DEFAULT_TIMEZONE, local_date, timezone_name, valid_timezone
+from datetime import datetime, date, timezone
+from jinja2 import Environment, FileSystemLoader
 from pathlib import Path
 from unittest.mock import patch
+from zoneinfo import ZoneInfo
+from support import DIY_COUNT, ITEM_COUNT, create_app, fresh_database
 
-from jinja2 import Environment, FileSystemLoader
-from app.timezone_utils import valid_timezone, local_date
 
-from test_seed import DIY_COUNT, ITEM_COUNT
+# Timezone
 
-try:
-    from app.web import create_app
-except ModuleNotFoundError as exc:
-    if exc.name in ('flask', 'werkzeug'):
-        create_app = None
-    else:
-        raise
+class TimezoneTests(unittest.TestCase):
+    def test_missing_and_blank_tz_default_to_chicago(self):
+        for value in (None, '', ' ', '\t\n'):
+            with self.subTest(tz=value):
+                self.assertEqual(timezone_name(value), DEFAULT_TIMEZONE)
+                self.assertIsInstance(local_date(value), datetime_module.date)
 
+    def test_valid_timezones_are_preserved(self):
+        for supplied, expected in (('UTC', 'UTC'), ('America/New_York', 'America/New_York'),
+                                   (' America/Chicago ', DEFAULT_TIMEZONE)):
+            with self.subTest(tz=supplied):
+                self.assertEqual(timezone_name(supplied), expected)
+
+    def test_invalid_zone_does_not_crash_login_page_context(self):
+        for invalid in ('NotAPlace/Nowhere', '/etc/passwd', '../foo', ':', 'America/Chicago\\n'):
+            with self.subTest(tz=invalid):
+                self.assertEqual(timezone_name(invalid), DEFAULT_TIMEZONE)
+                self.assertIsInstance(local_date(invalid), datetime_module.date)
+
+    def test_missing_tz_database_falls_back_to_utc(self):
+        from zoneinfo import ZoneInfoNotFoundError
+        with patch('app.timezone_utils.ZoneInfo', side_effect=ZoneInfoNotFoundError):
+            self.assertEqual(timezone_name('America/Chicago'), 'UTC')
+            self.assertIsInstance(local_date(''), datetime_module.date)
+
+
+# Catalog clock
+
+class CatalogClockTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.items = {(i['category'], i['name']): i for i in json.loads((BUNDLE_DIR/'catalog.json').read_text())['items']}
+
+    def test_all_critter_requirements_and_schedules(self):
+        for (category, name), item in self.items.items():
+            if category not in ('fish','bugs','deepsea'): continue
+            with self.subTest(category=category, name=name):
+                m = item['metadata']
+                self.assertIn(m['catches'], (0,5,20,40,50,80,100))
+                self.assertEqual(m['months']['south'], m['months']['north'][6:] + m['months']['north'][:6])
+                for hemisphere in ('north','south'):
+                    schedule = catch_schedule(m, hemisphere)
+                    self.assertEqual(len(schedule), 12)
+                    self.assertEqual([bool(w) for w in schedule], [c=='1' for c in m['months'][hemisphere]])
+                    for windows in schedule:
+                        self.assertTrue(all(0 <= start < end <= 1440 for start,end in windows))
+        self.assertEqual(self.items['fish','Coelacanth']['metadata']['catches'],100)
+        self.assertEqual(self.items['fish','Great white shark']['metadata']['catches'],50)
+        self.assertEqual(self.items['bugs','Golden stag']['metadata']['catches'],100)
+        self.assertEqual(self.items['deepsea','Red King Crab']['metadata']['catches'],80)
+
+    def test_seasonal_hours_both_hemispheres_and_boundaries(self):
+        for name in ('Char','Cherry salmon'):
+            m = self.items['fish',name]['metadata']
+            for hemisphere,fall,spring in [('north',10,4),('south',4,10)]:
+                self.assertTrue(currently_catchable(m,hemisphere,datetime(2026,fall,15,12)))
+                self.assertFalse(currently_catchable(m,hemisphere,datetime(2026,spring,15,9)))
+                self.assertTrue(currently_catchable(m,hemisphere,datetime(2026,spring,15,8,59)))
+                self.assertTrue(currently_catchable(m,hemisphere,datetime(2026,spring,15,16)))
+        zone=ZoneInfo('America/Chicago')
+        self.assertEqual(datetime(2026,1,1,tzinfo=zone).utcoffset().total_seconds(),-21600)
+        self.assertEqual(datetime(2026,7,1,tzinfo=zone).utcoffset().total_seconds(),-18000)
+
+    def test_existing_database_corrected_once_preserves_ownership_and_custom_data(self):
+        with tempfile.TemporaryDirectory() as temp:
+            db=Path(temp)/'db.sqlite3';fresh_database(db)
+            with sqlite3.connect(db) as con:
+                con.execute('INSERT INTO catalog_items VALUES(?,?,?,?,?)',('fish','Barreleye',1,777,json.dumps({'custom':'keep','catches':1})))
+                con.execute('INSERT INTO owned_items VALUES(?,?,?)',(1,'fish','Barreleye'))
+            install_bundled_data(str(db),temp)
+            with sqlite3.connect(db) as con:
+                price,raw=con.execute("SELECT price,metadata FROM catalog_items WHERE name='Barreleye'").fetchone()
+                self.assertEqual(price,777);metadata=json.loads(raw)
+                self.assertEqual(metadata['custom'],'keep');self.assertEqual(metadata['catches'],100)
+                self.assertEqual(metadata['rarity'],'Rare');self.assertIn('rarity_source',metadata)
+                self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
+                con.execute("UPDATE catalog_items SET metadata=? WHERE name='Barreleye'",(json.dumps({'catches':99}),))
+            install_bundled_data(str(db),temp)
+            with sqlite3.connect(db) as con:
+                self.assertEqual(json.loads(con.execute("SELECT metadata FROM catalog_items WHERE name='Barreleye'").fetchone()[0])['catches'],99)
+
+    def test_no_empty_diy_material_lists(self):
+        for (c,n),i in self.items.items():
+            if c=='diy':
+                self.assertTrue(i['metadata']['materials'],n)
+                self.assertTrue(all(m['quantity']>0 for m in i['metadata']['materials']),n)
+
+
+# Diy and daily timezone
 
 class TimezoneAndTemplateUnitTests(unittest.TestCase):
     def test_iana_validation_and_dst_local_day(self):
@@ -151,5 +238,6 @@ class DatabaseSchemaUpgradeTests(unittest.TestCase):
                 self.assertEqual(row, ('alice',None,'automatic'))
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM daily_tasks').fetchone()[0],1)
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     unittest.main()
