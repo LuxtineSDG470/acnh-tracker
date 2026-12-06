@@ -2,9 +2,9 @@
  * seasonal filtering, checklist dates and no-JS fallback. No account changes. */
 (function () {
   'use strict';
-  const {deviceZone, activeZone, partsFor, writeCookie} = typeof module !== 'undefined' ? require('./clock-utils.js') : globalThis.acnhClock;
+  const {deviceZone, activeZone, partsFor, writeCookie, windowActive} = typeof module !== 'undefined' ? require('./clock-utils.js') : globalThis.acnhClock;
   function eligible(schedule, month, minute) {
-    return Array.isArray(schedule) && Array.isArray(schedule[month-1]) && schedule[month-1].some(([start,end])=>start<=minute && minute<end);
+    return Array.isArray(schedule) && windowActive(schedule[month-1], minute);
   }
   function eventStatus(start,end,today) {
     return today<start?'upcoming':today>end?'past':'active';

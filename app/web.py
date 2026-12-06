@@ -24,11 +24,11 @@ from werkzeug.security import check_password_hash, generate_password_hash
 from .catalog import CATEGORIES
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .visitors import visitor_calendar, visitor_rows
-from .dashboard import SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals
+from .dashboard import SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
-from .display import (display_metadata, calendar_badges, currently_catchable, catch_schedule)
+from .display import (display_metadata, calendar_badges, catch_schedule, window_active)
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -45,7 +45,6 @@ TASKS = [
 TASK_KEYS = {k for k, _, _ in TASKS}
 ICONS = {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️'}
 MONTHS = list(enumerate(calendar.month_abbr))[1:]
-SIZES = (12, 24, 48, 96)
 _lock = threading.Lock()
 _restore_lock = threading.Lock()
 
@@ -109,16 +108,6 @@ def create_app(test_config=None):
             'SELECT name FROM owned_items WHERE user_id=? AND category=?',
             (g.user['id'], category))}
 
-    def stats():
-        result = {}
-        for cat in CATEGORIES:
-            r = get_db().execute('''SELECT COUNT(*) total, COUNT(o.name) owned FROM catalog_items c
-                LEFT JOIN owned_items o ON o.category=c.category AND o.name=c.name AND o.user_id=?
-                WHERE c.category=?''', (g.user['id'], cat)).fetchone()
-            result[cat] = dict(total=r['total'], owned=r['owned'],
-                               percent=round(100*r['owned']/r['total']) if r['total'] else 0)
-        return result
-
     def requires_login(view):
         @functools.wraps(view)
         def wrapper(*args, **kwargs):
@@ -131,7 +120,7 @@ def create_app(test_config=None):
 
     @app.context_processor
     def context():
-        return {'categories':CATEGORIES, 'icons':ICONS, 'user':getattr(g,'user',None),
+        return {'categories':CATEGORIES, 'icons':ICONS, 'dashboard_sections':SECTIONS, 'user':getattr(g,'user',None),
                 'csrf': session.get('csrf'), 'current_year':local_today().year,
                 'offline_namespace':app.config['OFFLINE_NAMESPACE'],
                 'effective_clock_zone':user_timezone(),
@@ -252,7 +241,7 @@ def create_app(test_config=None):
     def index():
         if g.user['landing_page'] == 'collection':
             return redirect(url_for('collection', category='fish'))
-        return overview()
+        return render_island_dashboard()
 
     @app.get('/overview')
     @requires_login
@@ -284,7 +273,7 @@ def create_app(test_config=None):
                         image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
             critters.append(item)
-        collection_stats = stats()
+        collection_stats = collection_progress(get_db(), g.user['id'])
         return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi, stats=collection_stats,
                     overview=overview_totals(collection_stats), visitors=visitor_calendar(day, calendar))
 
@@ -396,16 +385,16 @@ def create_app(test_config=None):
             hemi = g.user['hemisphere']
         selected_month = int(month) if month != 'all' else this_moment.month
         # Separate current real-time availability from the selected calendar month.
+        minute = this_moment.hour * 60 + this_moment.minute
         for item in items:
             item['badges'] = (calendar_badges(item['meta'], hemi, selected_month)
                 if month != 'all' else {'year_round': False, 'new': False, 'leaving': False})
             if category in ('fish','bugs','deepsea'):
                 item['catch_schedule'] = catch_schedule(item['meta'], hemi)
+                item['available_now'] = window_active(item['catch_schedule'][this_moment.month-1], minute)
                 override = item['meta'].get('time_by_month', {}).get(hemi, {})
                 if override:
                     item['meta']['seasonal_hours_note'] = 'All day: ' + ', '.join(calendar.month_abbr[int(m)] for m in override)
-            item['available_now'] = (category in ('fish','bugs','deepsea')
-                and currently_catchable(item['meta'], hemi, this_moment))
         def include(item):
             m = item['meta']
             if q:
@@ -438,8 +427,6 @@ def create_app(test_config=None):
         elif order == 'catalog': items.sort(key=lambda i: (i['position'],i['name'].casefold()))
         else: items.sort(key=lambda i: i['name'].casefold())
         total_filtered = len(items)
-        try: page = max(1,int(request.args.get('page','1')))
-        except ValueError: page = 1
         # DIY has hundreds of recipes. Keep filters server-side and show the
         # first 60, with progressive 'Show more' and optional 'Show all'.
         # This avoids page hopping and still works when JavaScript is disabled.
@@ -447,8 +434,6 @@ def create_app(test_config=None):
         # collide with url_for's category or reserved keyword arguments.
         filter_keys = ('q', 'month', 'status', 'season', 'sort', 'hemisphere', *facet_fields)
         page_params = {key: request.args.getlist(key) for key in filter_keys if key in request.args}
-        page = last_page = 1
-        prev_page_url = next_page_url = None
         diy_more_url = diy_all_url = None
         if category == 'diy':
             try:
@@ -476,14 +461,11 @@ def create_app(test_config=None):
             for item in items:
                 (sculptures if item['meta'].get('kind') == 'Sculpture' else paintings).append(item)
         return render_template('collection.html', category=category, items=items,
-            current_page_url=request.full_path.rstrip('?'),
             current_collection_url=url_for('collection', category=category),
             available_now_items=seasonal_items, always_available_items=year_round_items,
             paintings=paintings, sculptures=sculptures, current_month_name=selected_month_name,
             facets=facets, q=request.args.get('q','')[:100], month=month, month_choice=month_choice, status=status,
-            selected=selected, season=season, sort=order, page=page,
-            prev_page_url=prev_page_url, next_page_url=next_page_url,
-            last_page=last_page, total_filtered=total_filtered,
+            selected=selected, season=season, sort=order, total_filtered=total_filtered,
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
             overall_total=len(raw), total_owned=len(owned & {r['name'] for r in raw}),
             months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url,

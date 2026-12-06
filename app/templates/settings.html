@@ -43,6 +43,6 @@
   <div id="today-customize" hidden><div id="today-customize-list"></div><button class="button subtle small" id="today-reset" type="button">Restore default layout</button></div>
   <p id="today-storage-note" class="muted small-copy" role="status" hidden></p>
   <noscript>Dashboard customization requires JavaScript.</noscript>
-  <script type="application/json" id="today-layout">{{ layout_state|tojson }}</script>
+  {% include '_dashboard_state.html' %}
 </section>
 {% endblock %}

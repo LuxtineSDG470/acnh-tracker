@@ -41,7 +41,7 @@
 {% block content %}
 <div class="today-page merged-dashboard" id="island-today" data-date="{{ dashboard_day.isoformat() }}" data-endpoint="{{ url_for('island_today_data') }}" data-layout-endpoint="{{ url_for('island_today_layout') }}">
   <section class="today-hero panel accent-panel"><div><span class="eyebrow">YOUR ISLAND JOURNAL</span><h1>🌿 Island Today</h1><p>Welcome back, {{ user['display_name'] }}</p><p id="today-date">{{ dashboard_day.strftime('%A, %B %d, %Y') }}</p><p class="muted small-copy" id="today-hemisphere">{{ 'Northern' if hemisphere=='north' else 'Southern' }} Hemisphere</p><p class="muted small-copy" data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</p></div><span class="today-leaf" aria-hidden="true">❧</span></section>
-  <div id="today-pinned">{{ section("today","Happening today","🎉") }}</div>
+  <div id="today-pinned">{% for key,label,icon in sections if key == "today" %}{{ section(key,label,icon) }}{% endfor %}</div>
   <p class="today-intro muted">Your collections and island calendar, together.</p>
   <p class="muted small-copy" id="today-sync-note" role="status" hidden></p>
 <div class="summary-row">
@@ -79,7 +79,7 @@
   <div class="today-links"><a href="{{ url_for('settings') }}">Dashboard & profile settings</a><a href="{{ url_for('checklist') }}">Daily checklist</a><a href="{{ url_for('events') }}">Full event calendar</a></div>
   <p class="muted small-copy today-footer">Events use calendar dates, not necessarily host opening hours. Dates and catch windows follow the tracker clock, not a time-travelled Switch.</p>
   <noscript><p class="muted small-copy">Refresh this page for current information. Dashboard customization requires JavaScript.</p></noscript>
-  <script type="application/json" id="today-layout">{{ layout_state|tojson }}</script>
+  {% include '_dashboard_state.html' %}
   <script type="application/json" id="today-model">{{ dashboard|tojson }}</script>
 </div>
 {% endblock %}

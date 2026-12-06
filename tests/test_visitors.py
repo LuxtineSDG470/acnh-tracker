@@ -64,7 +64,7 @@ class VisitorTests(unittest.TestCase):
         layout=default_layout();layout['order'].reverse()
         env=Environment(loader=FileSystemLoader(str(ROOT/'app'/'templates')),autoescape=True)
         env.globals.update(url_for=lambda endpoint, **kwargs: '/'+endpoint, get_flashed_messages=lambda **kwargs: [])
-        html=env.get_template('home.html').render(dashboard_day=day,dashboard=model,
+        html=env.get_template('home.html').render(dashboard_day=day,dashboard=model,dashboard_sections=SECTIONS,
             layout=layout,layout_state={'layout':layout,'revision':1},sections=list(reversed(SECTIONS)),
             rows=section_rows(model,day),recommendations=catch_recommendations(model,day,600),
             visitors=visitor_rows(model,day,600),user={'display_name':'Player','id':1,'theme':'light'},

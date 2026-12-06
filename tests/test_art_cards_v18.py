@@ -15,6 +15,7 @@ class ArtGalleryTests(unittest.TestCase):
                           autoescape=True, undefined=StrictUndefined)
         env.globals['url_for'] = lambda endpoint, **kwargs: '/' + endpoint
         cls.item_card = env.get_template('_item_card.html').module.item_card
+        cls.card_group = env.get_template('_item_card.html').module.card_group
 
     def art(self, metadata):
         return str(self.item_card({
@@ -81,7 +82,16 @@ class ArtGalleryTests(unittest.TestCase):
         template = (ROOT / 'app' / 'templates' / 'collection.html').read_text()
         self.assertIn('.item-grid.item-grid-art', css)
         self.assertIn('.item-card-art .item-artwork', css)
-        self.assertEqual(template.count('class="item-grid item-grid-art"'), 2)
+        item = {'name':'Test', 'position':1, 'price':None, 'image':False,
+                'owned':False, 'meta':{}}
+        for title in ('Paintings', 'Sculptures'):
+            html = str(self.card_group([item],title,'art','csrf','north'))
+            self.assertIn('class="item-grid item-grid-art" data-collection-grid',html)
+            self.assertIn(title,html)
+        self.assertIn('card_group(paintings,',template)
+        self.assertIn('card_group(sculptures,',template)
+        self.assertNotIn('item-grid-art',str(self.card_group([item],'Fish','fish','csrf','north')))
+        self.assertNotIn('group-block',str(self.card_group([],'Empty','art','csrf','north')))
         self.assertIn('grid-template-rows:subgrid', css)
 
 

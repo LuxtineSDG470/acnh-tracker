@@ -1,12 +1,13 @@
 """The browser consumes authoritative server ranking metadata, with local time updates."""
 import json
 import shutil
+import sqlite3
 import subprocess
 import unittest
 from datetime import date
 from pathlib import Path
 
-from app.dashboard import critter_entry, catch_recommendations, overview_totals
+from app.dashboard import critter_entry, catch_recommendations, overview_totals, collection_progress, SECTIONS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -19,6 +20,30 @@ class DashboardParityTests(unittest.TestCase):
         self.assertEqual(overview_totals({'diy': stats['diy']}), {'owned': 0, 'total': 0, 'percent': 0})
         # Avoid divergent Python/JavaScript rounding at exact half-percent boundaries.
         self.assertEqual(overview_totals({'fish': {'owned': 1, 'total': 40}})['percent'], 2)
+
+    def test_collection_progress_uses_one_query_and_excludes_orphans(self):
+        from contextlib import closing
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.executescript("""
+                CREATE TABLE catalog_items(category TEXT, name TEXT);
+                CREATE TABLE owned_items(user_id INTEGER, category TEXT, name TEXT);
+                INSERT INTO catalog_items VALUES ('fish','A'), ('fish','B'), ('diy','C');
+                INSERT INTO owned_items VALUES (1,'fish','A'), (1,'fish','retired'),
+                    (2,'fish','B'), (1,'diy','C');
+            """)
+            queries = []
+            db.set_trace_callback(queries.append)
+            stats = collection_progress(db, 1)
+            self.assertEqual(len(queries), 1)
+            self.assertEqual(stats['fish'], {'total': 2, 'owned': 1, 'percent': 50})
+            self.assertEqual(stats['diy'], {'total': 1, 'owned': 1, 'percent': 100})
+            self.assertEqual(stats['bugs'], {'total': 0, 'owned': 0, 'percent': 0})
+            self.assertEqual(overview_totals(stats), {'total': 2, 'owned': 1, 'percent': 50})
+
+    def test_section_config_shared_with_browser(self):
+        data = json.loads((ROOT / 'app/static/dashboard-sections.json').read_text())
+        self.assertEqual(tuple(map(tuple, data)), SECTIONS)
+        self.assertEqual(len({row[0] for row in data}), len(data))
 
     @unittest.skipUnless(shutil.which('node'), 'Node.js unavailable')
     def test_full_catalog_browser_server_ranking_parity(self):

@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% from '_item_card.html' import item_card %}
+{% from '_item_card.html' import card_grid, card_group %}
 {% block title %}{{ categories[category] }}{% endblock %}
 {% block collection_preferences %}
   <script src="{{ url_for('static', filename='collection-preferences.js') }}" data-filter-install="{{ offline_namespace }}" data-filter-user="{{ user['id'] }}" data-filter-category="{{ category }}" data-clock-mode="{{ clock_mode }}" data-clock-zone="{{ effective_clock_zone }}" data-clock-month="{{ month if month_choice|default(month)=='current' else '' }}"></script>
@@ -71,25 +71,13 @@
 <div id="collection-results" aria-busy="false" data-clock-month="{{ month if month_choice|default(month)=='current' else '' }}"><div class="results-heading"><div><h2 aria-live="polite">{{ total_filtered }} result{{ '' if total_filtered==1 else 's' }}</h2><span class="muted small-copy" id="collection-remaining" data-remaining="{{ overall_total - total_owned }}">{% if category == 'diy' %}Showing {{ diy_displayed }} of {{ total_filtered }} matching recipes{% else %}{{ total_filtered }} matching items{% endif %} · {{ overall_total - total_owned }} still to collect</span></div><a class="button small {{ 'primary' if status=='missing' else 'subtle' }}" href="{{ show_missing_url }}">{{ '✓ Show all' if status=='missing' else '☐ Uncollected only' }}</a></div>
 {% if items %}
   {% if month != 'all' and category in ['fish','bugs','deepsea'] %}
-    {% if available_now_items %}
-    <section class="group-block">
-      <div class="group-heading"><h3>🗓️ Available in {{ current_month_name }}</h3><span class="pill">{{ available_now_items|length }} items</span></div>
-      <div class="item-grid" data-collection-grid>{% for item in available_now_items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
-    </section>
-    {% endif %}
-    {% if always_available_items %}
-    <section class="group-block">
-      <div class="group-heading"><h3>♾️ Available year-round</h3><span class="pill">{{ always_available_items|length }} items</span></div>
-      <div class="item-grid" data-collection-grid>{% for item in always_available_items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
-    </section>
-    {% endif %}
+    {{ card_group(available_now_items,'🗓️ Available in ' ~ current_month_name,category,csrf,hemisphere) }}
+    {{ card_group(always_available_items,'♾️ Available year-round',category,csrf,hemisphere) }}
   {% elif category == 'art' %}
-    {% if paintings %}<section class="group-block"><div class="group-heading"><h3>🖼️ Paintings</h3><span class="pill">{{ paintings|length }} items</span></div>
-      <div class="item-grid item-grid-art" data-collection-grid>{% for item in paintings %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div></section>{% endif %}
-    {% if sculptures %}<section class="group-block"><div class="group-heading"><h3>🗿 Sculptures</h3><span class="pill">{{ sculptures|length }} items</span></div>
-      <div class="item-grid item-grid-art" data-collection-grid>{% for item in sculptures %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div></section>{% endif %}
+    {{ card_group(paintings,'🖼️ Paintings',category,csrf,hemisphere) }}
+    {{ card_group(sculptures,'🗿 Sculptures',category,csrf,hemisphere) }}
   {% else %}
-  <div class="item-grid" data-collection-grid>{% for item in items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
+    {{ card_grid(items,category,csrf,hemisphere,true) }}
   {% endif %}
 {% else %}<div class="empty panel"><div>🔎</div><h2>No matching items</h2><p class="muted">{% if overall_total == 0 %}No collection items are available. Check the application startup logs for catalog initialization errors.{% else %}Try adjusting the filters or selecting all months.{% endif %}</p><a class="button subtle" href="{{ url_for('data_page') if overall_total==0 else reset_filters_url }}">{{ 'View status' if overall_total==0 else 'Reset filters' }}</a></div>{% endif %}
 {% if category == 'diy' and diy_more_url %}
@@ -98,7 +86,6 @@
   <div class="button-row"><a class="button primary" href="{{ diy_more_url }}" data-collection-page>Show {{ [60, total_filtered - diy_displayed]|min }} more recipes</a><a class="button subtle" href="{{ diy_all_url }}" data-collection-page>Show all {{ total_filtered }}</a></div>
 </div>
 {% endif %}
-{% if last_page>1 %}<div class="pagination">{% if prev_page_url %}<a class="button subtle" data-collection-page href="{{ prev_page_url }}">← Previous</a>{% endif %}<span>{{ page }} / {{ last_page }}</span>{% if next_page_url %}<a class="button subtle" data-collection-page href="{{ next_page_url }}">Next →</a>{% endif %}</div>{% endif %}
 </div>
 </section>
 </div>

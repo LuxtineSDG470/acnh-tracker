@@ -81,3 +81,14 @@
   </form>
 </article>
 {% endmacro %}
+
+{% macro card_grid(items, category, csrf, hemisphere, collection=false) %}
+<div class="item-grid{% if category == 'art' %} item-grid-art{% endif %}"{% if collection %} data-collection-grid{% endif %}>{% for item in items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
+{% endmacro %}
+
+{% macro card_group(items, title, category, csrf, hemisphere) %}
+{% if items %}<section class="group-block">
+  <div class="group-heading"><h3>{{ title }}</h3><span class="pill">{{ items|length }} items</span></div>
+  {{ card_grid(items,category,csrf,hemisphere,true) }}
+</section>{% endif %}
+{% endmacro %}

@@ -1,17 +1,13 @@
 """Compact Island Today projections; reuse the existing calendar and catch rules."""
 from datetime import timedelta
 import json
-from .display import catch_schedule, calendar_badges, display_metadata, available_months, YEAR_ROUND
+from pathlib import Path
+from .display import catch_schedule, calendar_badges, display_metadata, available_months, YEAR_ROUND, window_active
 from .events import occurrences
+from .catalog import CATEGORIES
 
-SECTIONS = (
-    ('today', 'Happening today', '🎉'),
-    ('catch', 'Available to catch', '🎣'),
-    ('upcoming', 'Upcoming events', '📅'),
-    ('shopping', 'Limited-time shopping', '🛍️'),
-    ('season', 'Seasonal crafting', '🍂'),
-    ('leaving', 'Leaving this month', '⏳'),
-)
+# Shared section definitions for server rendering and browser customization.
+SECTIONS = tuple(map(tuple, json.loads((Path(__file__).parent / 'static/dashboard-sections.json').read_text(encoding='utf-8'))))
 CRITTERS = ('fish', 'bugs', 'deepsea')
 
 
@@ -83,6 +79,16 @@ def season_remaining(months, month):
     return remaining
 
 
+def collection_progress(db, uid):
+    """All category totals in one query; ignore retired/orphan checkmarks."""
+    counts = {category: (total, owned) for category, total, owned in db.execute(
+        """SELECT c.category, COUNT(*), COUNT(o.name) FROM catalog_items c
+           LEFT JOIN owned_items o ON o.category=c.category AND o.name=c.name AND o.user_id=?
+           GROUP BY c.category""", (uid,))}
+    return {cat: dict(total=total, owned=owned, percent=round(100*owned/total) if total else 0)
+            for cat in CATEGORIES for total, owned in [counts.get(cat, (0, 0))]}
+
+
 def overview_totals(stats):
     main = [value for cat, value in stats.items() if cat != 'diy']
     owned = sum(value['owned'] for value in main)
@@ -138,7 +144,7 @@ def catch_recommendations(model, day, minute):
         windows = item['schedule'][month]
         if not windows or item['category'] not in result:
             continue
-        active = any(start <= minute < end for start, end in windows)
+        active = window_active(windows, minute)
         later = any(start > minute for start, _ in windows)
         remaining = item['season_remaining'][month]
         season = ('Year-round' if remaining == 12 else 'Leaving this month' if remaining == 0

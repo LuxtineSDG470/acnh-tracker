@@ -51,7 +51,7 @@ env.globals.update(url_for=url_for,get_flashed_messages=lambda **kwargs:[])
 model['visitors']=visitor_calendar(day, [])
 model['stats']={k:dict(total=sum(r['category']==k for r in catalog['items']),owned=0,percent=0) for k in CATEGORIES}
 model['overview']=overview_totals(model['stats'])
-common=dict(layout_state={'layout':None,'revision':0},user={'id':1,'theme':'light','display_name':'Tester','hemisphere':'north','landing_page':'overview','daily_reset_mode':'automatic','timezone':None},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
+common=dict(dashboard_sections=SECTIONS,layout_state={'layout':None,'revision':0},user={'id':1,'theme':'light','display_name':'Tester','hemisphere':'north','landing_page':'overview','daily_reset_mode':'automatic','timezone':None},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
 css=(ROOT/'app/static/style.css').read_text()
 import re
 def markup(account,profile=False):
@@ -120,6 +120,9 @@ with sync_playwright() as p:
     assert fish.locator('li:visible').count()==3
     assert fish.get_by_text('Shadow',exact=True).count()==3
     assert fish.get_by_text('Rarity',exact=True).count()==3
+    page.evaluate("window.originalCatchRow=document.querySelector('[data-catch-category=fish] li')")
+    page.clock.fast_forward(60000)
+    assert page.evaluate("window.originalCatchRow===document.querySelector('[data-catch-category=fish] li')")
     # Ensure visible images either decode or use a fallback.
     page.wait_for_function("[...document.querySelectorAll('[data-catch-category=fish] img')].every(i=>i.complete)")
     assert fish.locator('.today-catch-artwork:visible').count()+fish.locator('.today-catch-fallback:visible').count()==3

@@ -1,7 +1,10 @@
 /* Island Today: local calendar projections and account-scoped layout. */
 (function () {
   'use strict';
-  const ids = ['today','catch','upcoming','shopping','season','leaving'];
+  const {windowActive} = typeof module !== 'undefined' ? require('./clock-utils.js') : globalThis.acnhClock;
+  const definitions = typeof module !== 'undefined' ? require('./dashboard-sections.json') : JSON.parse(document.getElementById('today-sections-config').textContent);
+  const ids = definitions.map(([key])=>key);
+  const labels = Object.fromEntries(definitions.map(([key,label])=>[key,label]));
   const defaults = () => ({order:[...ids], hidden:[]});
   function normalize(raw) {
     const clean = key => Array.isArray(raw?.[key]) ? [...new Set(raw[key].filter(v=>ids.includes(v)))] : null;
@@ -37,7 +40,7 @@
     const month=Number(day.slice(5,7))-1, result=Object.fromEntries(categories.map(k=>[k,[]]));
     for(const item of model.critters){
       const windows=item.schedule[month];if(!windows?.length||!result[item.category])continue;
-      const active=windows.some(([start,end])=>start<=minute&&minute<end);
+      const active=windowActive(windows,minute);
       const later=windows.some(([start])=>start>minute);
       const remaining=item.season_remaining[month];
       const season=remaining===12?'Year-round':remaining===0?'Leaving this month':`${remaining} month${remaining===1?'':'s'} left after this month`;
@@ -82,10 +85,9 @@
       else if(state.layout===null&&revision===0&&legacy){prefs=normalize(legacy);dirty=true;}
       else if(state.layout!==null){localStorage.removeItem(storageKey);}
     }catch(_){storageAvailable=false;}
-    const labels={today:'Happening today',catch:'Available to catch',upcoming:'Upcoming events',shopping:'Limited-time shopping',season:'Seasonal crafting',leaving:'Leaving this month'};
     const catchPanels=Object.fromEntries([...root.querySelectorAll('[data-catch-category]')].map(el=>[el.dataset.catchCategory,el]));
     let counts=Object.fromEntries(Object.entries(sections).map(([k,el])=>[k,Number(el.querySelector('[data-count]').textContent)]));
-    let lastTick=null, previousSignature={}, inFlight=false, lastRefresh=0;
+    let lastTick=null, previousSignature=new WeakMap(), inFlight=false, lastRefresh=0;
     function save(){
       dirty=true;generation++;storePending();message('Saving dashboard layout…');syncLayout();
     }
@@ -174,29 +176,32 @@
       if(item.recipe_url)content.append(link(item.recipe_url,'today-recipe small-copy','Track recipes'));
       li.append(media,content);return li;
     }
+    // All dashboard lists use the same update path. Compare rendered fields,
+    // not the full schedule payload, so unchanged rows keep their DOM and artwork.
+    function renderList(list, items, catchRow=false){
+      if(!list)return;
+      const signature=JSON.stringify(items.map(i=>[i.name,i.icon,i.url,i.note,i.start,i.end,i.hours,i.recipe_url,
+        ...(catchRow?[i.image_url,i.catch_hours,i.details]:[])]));
+      if(previousSignature.get(list)===signature)return;
+      previousSignature.set(list,signature);
+      list.replaceChildren(...items.map(item=>entry(item,catchRow)));
+    }
     function render(tick){
       const rows=rowsFor(model,tick.day);
       document.getElementById('today-date').textContent=new Intl.DateTimeFormat(undefined,{weekday:'long',year:'numeric',month:'long',day:'numeric',timeZone:'UTC'}).format(new Date(tick.day+'T00:00:00Z'));
       document.getElementById('today-hemisphere').textContent=(model.hemisphere==='north'?'Northern':'Southern')+' Hemisphere';
       for(const k of Object.keys(sections)){
-        const items=rows[k], signature=JSON.stringify(items.map(i=>[i.url,i.start,i.end,i.note,i.hours,i.image_url,i.details]));
-        if(previousSignature[k]===signature)continue;
-        previousSignature[k]=signature;counts[k]=items.length;
+        const items=rows[k];counts[k]=items.length;
         const section=sections[k];
         section.querySelector('[data-count]').textContent=String(items.length);
-        section.querySelector('[data-section-list]').replaceChildren(...items.map(item=>entry(item)));
+        renderList(section.querySelector('[data-section-list]'),items);
       }
       const visits=visitorRows(model,tick.day,tick.minute);
       if(sections.today){counts.today=rows.today.length+visits.scheduled.length;sections.today.querySelector('[data-count]').textContent=String(counts.today);}
-      const visitSignature=JSON.stringify(visits);
-      if(previousSignature.visitors!==visitSignature){
-        previousSignature.visitors=visitSignature;
-        for(const k of ['scheduled','other'])document.getElementById('visitor-'+k)?.replaceChildren(...visits[k].map(i=>entry(i)));
-      }
+      for(const k of ['scheduled','other'])renderList(document.getElementById('visitor-'+k),visits[k]);
       const recommendations=recommendationsFor(model,tick.day,tick.minute);
       for(const [k,panel] of Object.entries(catchPanels)){
-        const items=recommendations[k], signature=JSON.stringify(items);
-        if(previousSignature['catch-'+k]!==signature){previousSignature['catch-'+k]=signature;panel.querySelector('[data-catch-list]').replaceChildren(...items.map(i=>entry(i,true)));}
+        renderList(panel.querySelector('[data-catch-list]'),recommendations[k],true);
       }
       if(model.stats){
         for(const [k,st] of Object.entries(model.stats)){

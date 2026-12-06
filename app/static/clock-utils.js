@@ -15,7 +15,8 @@
     doc.cookie = `${pair}; Path=/; Max-Age=${maxAge}; SameSite=Lax${loc.protocol==='https:'?'; Secure':''}`;
     return present();
   }
-  const api = {deviceZone, activeZone, partsFor, writeCookie};
+  const windowActive = (windows, minute) => Array.isArray(windows) && windows.some(([start,end])=>start<=minute && minute<end);
+  const api = {deviceZone, activeZone, partsFor, writeCookie, windowActive};
   if (typeof module !== 'undefined' && typeof require === 'function') module.exports = api;
   else globalThis.acnhClock = api;
 })();

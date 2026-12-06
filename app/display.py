@@ -83,10 +83,15 @@ def catch_schedule(metadata: dict[str, Any], hemisphere: str) -> list[list[list[
             if months and months[i] == '1' else [] for i in range(12)]
 
 
+def window_active(windows, minute):
+    """Half-open catch intervals, shared by collection and dashboard."""
+    return any(start <= minute < end for start, end in windows)
+
+
 def currently_catchable(metadata: dict[str, Any], hemisphere: str, now: datetime) -> bool:
     """Season and hours only; actual island weather/unlocks are not observed."""
     minute = now.hour * 60 + now.minute
-    return any(start <= minute < end for start, end in catch_schedule(metadata, hemisphere)[now.month-1])
+    return window_active(catch_schedule(metadata, hemisphere)[now.month-1], minute)
 
 
 def display_metadata(category: str, original: dict[str, Any]) -> dict[str, Any]:
