@@ -23,7 +23,7 @@
     <div class="event-date">{{ event.start.strftime('%b %d, %Y') }}{% if event.end != event.start %} – {{ event.end.strftime('%b %d, %Y') }}{% endif %}</div>
     {% if event.hours %}<div class="muted small-copy">{{ event.hours }}</div>{% endif %}
     <p>{{ event.description }}</p>
-    {% if event.recipe %}<a class="button subtle small" href="{{ url_for('bunny') if event.recipe == 'Bunny Day' else url_for('event_recipes',event_key=event.key) }}">View & track recipes</a>{% endif %}
+    {% if event.recipe or event.key in reward_groups|default({}) %}<a class="button subtle small" href="{{ url_for('event_recipes',event_key=event.key) }}">View &amp; track {{ 'recipes and rewards' if event.recipe and event.key in reward_groups|default({}) else ('recipes' if event.recipe else 'rewards') }}</a>{% endif %}
   </article>
 {% endfor %}
 </div>

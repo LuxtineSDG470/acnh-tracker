@@ -5,6 +5,7 @@ import sqlite3
 from pathlib import Path
 from .sqlite_backup import make_backup
 from .collection_history import initialize_history
+from .journal import SCHEMA as JOURNAL_SCHEMA, initialize_reward_history
 from flask import g, current_app
 
 SCHEMA = """
@@ -72,7 +73,7 @@ def init_db(path: str) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
     with connect(path) as con:
         con.execute('PRAGMA journal_mode=WAL')
-        con.executescript(SCHEMA)
+        con.executescript(SCHEMA + JOURNAL_SCHEMA)
         # Add-only migration for databases created by ACNH Tracker v0.1.14.
         # An unset timezone uses the Docker server default until a user selects one.
         columns = {row['name'] for row in con.execute('PRAGMA table_info(users)')}
@@ -86,6 +87,7 @@ def init_db(path: str) -> None:
             if name not in columns:
                 con.execute(f'ALTER TABLE users ADD COLUMN {name} {definition}')
         initialize_history(con)
+        initialize_reward_history(con)
 
 
 def get_db() -> sqlite3.Connection:

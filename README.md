@@ -8,6 +8,7 @@ An independent, English-language Animal Crossing: New Horizons collection tracke
 - **Per-user:** accounts, checkmarks, hemisphere, timezone, checklist preferences, and theme
 - **Tracker:** seasonal/current-time availability, a hidden left-edge filter drawer with live filters, typo-tolerant search, compact cards, larger Art cards, DIY progressive browsing and event/checklist pages
 - **Collection history:** Recently collected, Oldest collected and Recently changed sorting in every category, a Recent changes shortcut, local-time collection timestamps, and a 12-second Undo notification. Older checkmarks receive one shared upgrade timestamp labeled Previously collected. Offline changes retain their interaction time; personal progress exports and complete backups preserve history.
+- **Island journal:** temporary collection milestones, global collectible search, event rewards, golden-tool progress and weekly turnip price tracking. See [Journal features](#island-journal-features) for details.
 - **Recovery:** personal progress export/import, timestamped complete backup, database backup, admin-only verified restore, and persistent `/data` storage
 
 ## Deploy to a Raspberry Pi with Portainer
@@ -86,3 +87,14 @@ See [EVENT_CALENDAR.md](EVENT_CALENDAR.md) for the expanded island calendar, sea
 ### Island Today
 
 Open **Island Today** for the combined Overview and island journal. Each creature collection shows up to three uncollected in-season recommendations below its progress: seasonal before year-round, then available now, later today, hours ended today, then fewest consecutive months remaining, then rarity. Off-hours seasonal entries can outrank currently available year-round creatures; all show catch hours. Calendar sections remain collapsible with three-entry previews. Use **Preferences → Customize your dashboard** to enable recommendations, hide/reorder calendar sections, or reset the account layout. Choose Island Today / Overview or Collections as the opening page. Both old dashboard URLs still work. See [ISLAND_TODAY.md](ISLAND_TODAY.md).
+
+## Island journal features
+
+- Search via the navigation search icon, independently of collection filters. Exact collectible pages reuse the collection card and checkmark. Search displays at most 100 results; refine the query for more.
+- Collection milestones at 25%, 50%, 75% and 100% are recorded per account; only newly crossed thresholds produce a transient notification. Seasonal recipe milestones share the same mechanism. Previously achieved thresholds are recorded silently when the relevant group is next changed.
+- Event pages include the 92 Nook Shopping seasonal item names and a selection of celebration rewards, with item references, account-owned checkmarks, and dates. Color variants and all event prizes are not exhaustively included. Existing DIY entries reuse their recipe checkmarks; the legacy Spooky wall, flooring and rug checkmarks are copied to the reward group once. No new reward image binaries were obtained; existing matching artwork is reused, otherwise an item-reference link is shown.
+- Golden tools: open DIY Recipes. Fish and insect totals use the existing catalog checkmarks; other unlock counters are manually entered. A completed unlock count does not automatically mark its recipe learned.
+- Turnip journal: follow the link under Island Today visitors or Daily checklist. Enter one purchase price, optional quantity, and Monday–Saturday AM/PM prices, and save the week. The journal shows recorded highs and hypothetical profit/loss, not predicted future prices or confirmed sales. Previous weeks remain accessible. The week changes at Sunday 5 AM using the tracker clock.
+- New tables are additive and initialized automatically. Full SQLite/ZIP backups include milestones, golden progress and turnip journals; personal collection exports include rewards and dates, but not the golden counters, turnip journal or milestones.
+
+Game references: [seasonal shopping list](https://nookipedia.com/wiki/Nook_Shopping_seasonal_event), [event calendar](https://nookipedia.com/wiki/Event/New_Horizons), [Fishing Tourney](https://nookipedia.com/wiki/Fishing_Tourney), [Bug-Off](https://nookipedia.com/wiki/Bug-Off), [Wedding Season](https://nookipedia.com/wiki/Wedding_Season), [Toy Day](https://nookipedia.com/wiki/Toy_Day), [Turkey Day](https://nookipedia.com/wiki/Turkey_Day), [golden tools](https://nookipedia.com/wiki/Golden_Tool), and [turnip rules](https://nookipedia.com/wiki/Item:Turnips_(New_Horizons)).

@@ -377,14 +377,14 @@ def collection_history():
             errors=[]; page.on('pageerror',lambda e: errors.append(str(e)))
             page.set_content('''<meta name="csrf-token" content="fixture"><body data-user="1" data-install="fixture" data-clock-mode="manual" data-clock-zone="America/Chicago">
                 <div id="offline-status" hidden><span id="offline-status-message"></span></div>
-                <aside id="collection-undo" hidden><span id="collection-undo-message"></span><button id="collection-undo-button">Undo</button><button id="collection-undo-dismiss">Dismiss</button></aside>
+                <aside id="collection-milestone" hidden><span id="milestone-message"></span><button id="milestone-dismiss">Dismiss</button></aside><aside id="collection-undo" hidden><span id="collection-undo-message"></span><button id="collection-undo-button">Undo</button><button id="collection-undo-dismiss">Dismiss</button></aside>
                 <article class="item-card" data-item-category="fish" data-item-name="Anchovy" data-item-owned="0"><form class="collect-form" action="/collection/set" method="post"><input name="category" value="fish"><input name="name" value="Anchovy"><input name="have" value="1"><small data-collection-date hidden></small><button type="submit" class="collect-button">Mark collected</button></form></article></body>''')
             page.evaluate('''offline => {
               const records={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>records[k]||null,setItem:(k,v)=>records[k]=v}});
               window.fixtureRecords=records; window.requests=[]; window.disconnected=offline; window.alert=m=>{throw Error(m)};
               window.fetch=async(url,options)=>{const data=Object.fromEntries(options.body.entries()); window.requests.push(data);
                 if(window.disconnected)throw new TypeError('offline');
-                return {ok:true,json:async()=>({ok:true,owned:data.have==='1',changed_at:Number(data.changed_at),history_label:'Saved date'})};};
+                return {ok:true,json:async()=>({ok:true,owned:data.have==='1',changed_at:Number(data.changed_at),history_label:'Saved date',milestones:data.have==='1'?['Fish: 25% milestone reached!']:[]})};};
             }''',offline)
             for name in ('clock-utils.js','app.js'): page.add_script_tag(content=(static/name).read_text())
             page.evaluate("document.dispatchEvent(new Event('DOMContentLoaded'))")
@@ -397,6 +397,10 @@ def collection_history():
                 stamp=next(iter(pending.values()))['changed_at']; assert stamp>0
                 page.evaluate('window.disconnected=false')
             else:
+                assert page.locator('#collection-milestone').is_visible()
+                assert '25%' in page.locator('#milestone-message').inner_text()
+                page.locator('#milestone-dismiss').click()
+                assert not page.locator('#collection-milestone').is_visible()
                 stamp=int(page.locator('.item-card').get_attribute('data-changed-at'))
                 # Check Undo still works when a collected card vanished from the filtered page.
                 page.locator('.item-card').evaluate('el=>el.remove()')

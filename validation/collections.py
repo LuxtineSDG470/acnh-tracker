@@ -237,6 +237,30 @@ class AuthenticatedPagesTests(unittest.TestCase):
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
 
+    def test_journal_routes(self):
+        response=self.client.get('/search?q=golden+fishing+rod')
+        self.assertEqual(response.status_code,200); self.assertIn(b'Golden rod',response.data)
+        self.assertIn(b'Golden rod',self.client.get('/collectible/diy/Golden%20rod').data)
+        self.assertEqual(self.client.get('/collectible/fish/Nonexistent').status_code,404)
+        self.assertIn(b'Golden tools',self.client.get('/collections/diy').data)
+        base={'_csrf':'test-csrf-token'}
+        response=self.client.post('/golden-progress',data=base|{'tool':'Golden axe','progress':'12'})
+        self.assertEqual(response.status_code,302)
+        self.assertIn(b'12 / 100',self.client.get('/collections/diy').data)
+        self.assertEqual(self.client.post('/golden-progress',data=base|{'tool':'Golden rod','progress':'99'}).status_code,400)
+        response=self.client.get('/events/recipes/toy-day')
+        self.assertEqual(response.status_code,200); self.assertIn(b'Toy Day stockings',response.data)
+        response=self.client.post('/collection/set',data=base|{'category':'reward','name':'Toy Day stockings','have':'1'},headers={'Accept':'application/json'})
+        self.assertEqual(response.status_code,200); self.assertTrue(response.json['owned'])
+        self.assertIn('Toy Day stockings',self.client.get('/data/export').json['collections']['reward'])
+        self.assertEqual(self.client.post('/collection/set',data=base|{'category':'reward','name':'made up','have':'1'}).status_code,404)
+        response=self.client.post('/turnips',data=base|{'week':'2026-12-06','buy':'95','quantity':'100','price0':'82','price1':'156'})
+        self.assertEqual(response.status_code,302)
+        response=self.client.get('/turnips?week=2026-12-06')
+        self.assertEqual(response.status_code,200);self.assertIn(b'6,100 Bells',response.data)
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM turnip_weeks').fetchone()[0],1)
+
     def test_collection_history_routes_and_progress_export(self):
         with sqlite3.connect(self.app.config['DATABASE']) as db:
             names = [r[0] for r in db.execute("SELECT name FROM catalog_items WHERE category='fish' ORDER BY position LIMIT 2")]

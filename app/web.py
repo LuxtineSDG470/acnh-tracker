@@ -22,6 +22,8 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES, collection_rows
+from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows,
+                      milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips, turnip_summary)
 from .collection_history import HISTORY_SORTS, history_sort, history_label, set_owned, valid_stamp, now_ms, write_history
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .visitors import visitor_calendar, visitor_rows
@@ -477,7 +479,8 @@ def create_app(test_config=None):
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
             overall_total=overall_total, total_owned=total_owned,
             months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url,
-            reset_filters_url=reset_filters_url, history_sorting=order in HISTORY_SORTS)
+            reset_filters_url=reset_filters_url, history_sorting=order in HISTORY_SORTS,
+            golden=golden_rows(get_db(),g.user['id']) if category=='diy' else None)
 
     @app.post('/collection/set')
     @requires_login
@@ -485,9 +488,11 @@ def create_app(test_config=None):
         category = request.form.get('category','')
         name = request.form.get('name','')
         have = request.form.get('have') == '1'
-        if category not in CATEGORIES or not name or len(name) > 200:
+        if category not in (*CATEGORIES, 'reward') or not name or len(name) > 200:
             abort(400)
-        if not get_db().execute('SELECT 1 FROM catalog_items WHERE category=? AND name=?',(category,name)).fetchone():
+        if category == 'reward':
+            if name not in REWARD_EVENTS or reward_identity(get_db(),name)[0] != 'reward': abort(404)
+        elif not get_db().execute('SELECT 1 FROM catalog_items WHERE category=? AND name=?',(category,name)).fetchone():
             abort(404)
         db = get_db()
         expected = request.form.get('expected_changed_at')
@@ -497,10 +502,19 @@ def create_app(test_config=None):
                 abort(400)
         with db:
             db.execute('BEGIN IMMEDIATE')
-            result = set_owned(db, g.user['id'], category, name, have,
-                               request.form.get('changed_at'), expected)
+            uid = g.user['id']
+            before = milestone_groups(db, uid, category, name)
+            record_milestones(db, uid, before)
+            result = set_owned(db, uid, category, name, have, request.form.get('changed_at'), expected)
+            achievements = record_milestones(db, uid, milestone_groups(db, uid, category, name), True) if have and not result.get('conflict') else []
         if request.headers.get('Accept') == 'application/json':
-            return jsonify(ok=True, **result, history_label=history_label(result, user_timezone()))
+            return jsonify(ok=True, **result, history_label=history_label(result, user_timezone()), milestones=achievements)
+        for message in achievements: flash(message, 'success')
+        event_key = request.form.get('event_key')
+        if event_key in EVENT_INFO and (category == 'diy' or name in REWARD_GROUPS.get(event_key, ())):
+            return redirect(url_for('event_recipes',event_key=event_key))
+        if request.form.get('detail') == '1' and category in CATEGORIES: return redirect(url_for('collectible_detail',category=category,name=name))
+        if category == 'reward': return redirect(url_for('event_recipes',event_key=REWARD_EVENTS[name][0]))
         return redirect(url_for('collection', category=category))
 
     @app.get('/checklist')
@@ -635,7 +649,7 @@ def create_app(test_config=None):
                                event_group=group, event_status=status, event_today=today.isoformat(),
                                event_years=sorted(set(range(min(today.year,year)-2,max(today.year,year)+4)) & set(range(2001,2061))),
                                event_months=list(enumerate(calendar.month_name))[1:], lunar_supported=year in LUNAR,
-                               hemisphere=g.user['hemisphere'])
+                               hemisphere=g.user['hemisphere'], reward_groups=REWARD_GROUPS)
 
     @app.get('/events/nature')
     @requires_login
@@ -644,13 +658,13 @@ def create_app(test_config=None):
 
     def render_event_recipes(event_key):
         event = EVENT_INFO.get(event_key)
-        if not event or not event['recipe']:
+        if not event or not (event['recipe'] or event_key in REWARD_GROUPS):
             abort(404)
         items = []
         materials = {}
         for r in collection_rows(get_db(), g.user['id'], 'diy'):
             m = json.loads(r['metadata'])
-            if not recipe_matches(m,event['recipe']):
+            if not event['recipe'] or not recipe_matches(m,event['recipe']):
                 continue
             item = dict(r) | {'meta':display_metadata('diy',m)}
             item['history_label'] = history_label(item, user_timezone())
@@ -661,7 +675,7 @@ def create_app(test_config=None):
                 if name and isinstance(qty,(int,float)):
                     materials[name] = materials.get(name,0) + qty
         return render_template('event_recipes.html',event=event,items=items,materials=sorted(materials.items()),
-                               hemisphere=g.user['hemisphere'])
+                               hemisphere=g.user['hemisphere'], rewards=[r for r in reward_rows(get_db(),g.user['id'],event_key,user_timezone()) if not (r['category']=='diy' and r['name'] in {i['name'] for i in items})])
 
     @app.get('/events/bunny')
     @requires_login
@@ -672,6 +686,79 @@ def create_app(test_config=None):
     @requires_login
     def event_recipes(event_key):
         return render_event_recipes(event_key)
+
+    @app.get('/search')
+    @requires_login
+    def global_search():
+        q = request.args.get('q','').strip()[:100]
+        found = []
+        if q:
+            db = get_db()
+            for category in CATEGORIES:
+                for row in collection_rows(db,g.user['id'],category):
+                    name = row['name']; meta=json.loads(row['metadata'])
+                    if q.casefold() in ' '.join((name,str(meta.get('real_name','')),str(meta.get('artist','')), 'golden fishing rod' if name=='Golden rod' and category=='diy' else '')).casefold():
+                        found.append(dict(name=name, category=CATEGORIES[category], owned=row['owned'], image=row['image'],
+                            url=url_for('collectible_detail',category=category,name=name),
+                            artwork=url_for('item_artwork',category=category,name=name)))
+            for name,keys in REWARD_EVENTS.items():
+                if q.casefold() in name.casefold() and reward_identity(db,name)[0]=='reward':
+                    owned=db.execute("SELECT 1 FROM owned_items WHERE user_id=? AND category='reward' AND name=?",(g.user['id'],name)).fetchone()
+                    found.append(dict(name=name,category='Event reward',owned=bool(owned),image=False,url=url_for('event_recipes',event_key=keys[0])))
+            found.sort(key=lambda r:(not r['name'].casefold().startswith(q.casefold()),r['name'].casefold()))
+        return render_template('journal.html', mode='search', query=q, found=found[:100], total=len(found))
+
+    @app.get('/collectible/<category>/<path:name>')
+    @requires_login
+    def collectible_detail(category,name):
+        if category not in CATEGORIES: abort(404)
+        row=next((r for r in collection_rows(get_db(),g.user['id'],category) if r['name']==name),None)
+        if row is None: abort(404)
+        item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
+        item['history_label']=history_label(item,user_timezone())
+        hemi=g.user['hemisphere']
+        if category in CRITTERS:
+            moment=datetime.now(ZoneInfo(user_timezone()))
+            item['catch_schedule']=catch_schedule(item['meta'],hemi)
+            item['available_now']=window_active(item['catch_schedule'][moment.month-1],moment.hour*60+moment.minute)
+            item['badges']=calendar_badges(item['meta'],hemi,moment.month)
+        return render_template('journal.html',mode='detail',item=item,category=category,hemisphere=hemi)
+
+    @app.post('/golden-progress')
+    @requires_login
+    def golden_progress():
+        tool=request.form.get('tool','')
+        if tool not in GOLDEN or GOLDEN[tool][2]: abort(400)
+        value=request.form.get('progress',type=int)
+        if value is None or not 0<=value<=GOLDEN[tool][1]: abort(400)
+        db=get_db()
+        with db:
+            db.execute('INSERT INTO golden_progress VALUES(?,?,?) ON CONFLICT(user_id,tool) DO UPDATE SET progress=excluded.progress',(g.user['id'],tool,value))
+        return redirect(url_for('collection',category='diy')+'#golden-tools')
+
+    @app.route('/turnips',methods=['GET','POST'])
+    @requires_login
+    def turnips():
+        moment=datetime.now(ZoneInfo(user_timezone()))
+        today=moment.date() - timedelta(days=int(moment.hour<5))
+        try: week=parse_week(request.values.get('week'),today)
+        except (ValueError,OverflowError): abort(400,'Invalid journal week')
+        db=get_db(); uid=g.user['id']; key=week.isoformat()
+        if request.method=='POST':
+            try: buy,quantity,prices=parse_turnips(request.form)
+            except ValueError as exc:
+                flash(str(exc),'error'); return redirect(url_for('turnips',week=key))
+            with db:
+                db.execute('INSERT INTO turnip_weeks VALUES(?,?,?,?,?) ON CONFLICT(user_id,week) DO UPDATE SET buy=excluded.buy,quantity=excluded.quantity,prices=excluded.prices',(uid,key,buy,quantity,json.dumps(prices)))
+            flash('Turnip journal saved.','success')
+            return redirect(url_for('turnips',week=key))
+        row=db.execute('SELECT buy,quantity,prices FROM turnip_weeks WHERE user_id=? AND week=?',(uid,key)).fetchone()
+        buy,quantity,prices=(row[0],row[1],json.loads(row[2])) if row else (None,None,[None]*12)
+        best,profit=turnip_summary(buy,quantity,prices)
+        weeks=[r[0] for r in db.execute('SELECT week FROM turnip_weeks WHERE user_id=? ORDER BY week DESC',(uid,))]
+        return render_template('journal.html',mode='turnips',week=week,previous=week-timedelta(days=7),following=week+timedelta(days=7),
+            buy=buy,quantity=quantity,prices=prices,best=best,profit=profit,weeks=weeks,deadline=week+timedelta(days=6),
+            active=week<=today<=week+timedelta(days=6))
 
     @app.route('/settings',methods=['GET','POST'])
     @requires_login
@@ -723,7 +810,7 @@ def create_app(test_config=None):
     def export_progress():
         rows = get_db().execute('SELECT category, name FROM owned_items WHERE user_id=? ORDER BY category,name',
                                 (g.user['id'],)).fetchall()
-        collections = {category:[] for category in CATEGORIES}
+        collections = {category:[] for category in (*CATEGORIES, 'reward')}
         for row in rows:
             if row['category'] in collections:
                 collections[row['category']].append(row['name'])
@@ -752,11 +839,13 @@ def create_app(test_config=None):
             collections = doc.get('collections')
             if not isinstance(collections,dict): raise ValueError('Expected collections object')
             valid = {}
-            for category in CATEGORIES:
+            for category in (*CATEGORIES, 'reward'):
+                if category == 'reward' and category not in collections: continue
                 values = collections.get(category,[])
                 if not isinstance(values,list): raise ValueError(f'Invalid {category} collection')
                 if len(values) > 10000 or not all(isinstance(x,str) and 0<len(x)<=200 for x in values):
                     raise ValueError(f'Invalid items in {category}')
+                if category == 'reward' and any(x not in REWARD_EVENTS or reward_identity(get_db(),x)[0]!='reward' for x in values): raise ValueError('Invalid event reward')
                 valid[category] = list(dict.fromkeys(values))
             raw_history = doc.get('collectionHistory', [])
             if not isinstance(raw_history,list) or len(raw_history)>60000:
@@ -766,7 +855,7 @@ def create_app(test_config=None):
                 if not isinstance(entry,dict): raise ValueError('Invalid history entry')
                 cat,name = entry.get('category'),entry.get('name')
                 stamp = valid_stamp(entry.get('changed_at'))
-                if cat not in CATEGORIES or not isinstance(name,str) or not 0<len(name)<=200 or stamp is None or entry.get('legacy') not in (0,1):
+                if cat not in (*CATEGORIES, 'reward') or (cat == 'reward' and (not isinstance(name,str) or name not in REWARD_EVENTS)) or not isinstance(name,str) or not 0<len(name)<=200 or stamp is None or entry.get('legacy') not in (0,1):
                     raise ValueError('Invalid history entry')
                 history[cat,name] = (stamp, bool(entry['legacy']))
             db = get_db()
@@ -777,6 +866,7 @@ def create_app(test_config=None):
                 existing = {(r[0],r[1]) for r in db.execute('SELECT category,name FROM owned_items WHERE user_id=?',(uid,))}
                 if mode == 'replace':
                     for cat,name in existing-incoming:
+                        if cat not in valid: continue
                         set_owned(db,uid,cat,name,False)
                 for cat,name in incoming:
                     if (cat,name) not in existing:

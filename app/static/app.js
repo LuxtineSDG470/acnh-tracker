@@ -116,6 +116,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (navigator.onLine) await syncOfflineQueue();
   });
   document.querySelector('#collection-undo-dismiss')?.addEventListener('click',hideUndo);
+  const milestonePanel = document.querySelector('#collection-milestone');
+  let milestoneTimer;
+  function showMilestones(messages) {
+    if (!milestonePanel || !Array.isArray(messages) || !messages.length) return;
+    document.querySelector('#milestone-message').textContent = '🏆 ' + messages.join(' · ');
+    milestonePanel.hidden = false;
+    clearTimeout(milestoneTimer);
+    milestoneTimer = setTimeout(() => {milestonePanel.hidden = true;}, 10000);
+  }
+  document.querySelector('#milestone-dismiss')?.addEventListener('click', () => {milestonePanel.hidden = true; clearTimeout(milestoneTimer);});
   function saveCardSnapshot(card) {
     if (!card || !offlinePrefix) return;
     const {itemCategory: category, itemName: name} = card.dataset;
@@ -197,6 +207,7 @@ document.addEventListener('DOMContentLoaded', () => {
         try { result = await response.json(); }
         catch (_) { break; /* An expired login can return an HTML page. */ }
         if (!result.ok) break;
+        showMilestones(result.milestones);
         // A change may have been edited in another tab while syncing. Never
         // remove a newer pending state that differs from this request.
         const latest = getStored(pendingKey);
@@ -461,6 +472,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (!data.ok) throw new Error('The update was not saved');
+      showMilestones(data.milestones);
       const input = form.querySelector('input[name="have"], input[name="done"]');
       if (input?.name === 'have') {
         // Only change the UI after a successful server acknowledgement.

@@ -437,3 +437,77 @@ class VisitorTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class JournalValidation(unittest.TestCase):
+    def setUp(self):
+        from app.journal import SCHEMA
+        from app.collection_history import SCHEMA as HISTORY
+        self.db=sqlite3.connect(':memory:'); self.addCleanup(self.db.close)
+        self.db.row_factory=sqlite3.Row
+        self.db.executescript('''CREATE TABLE users(id INTEGER PRIMARY KEY);
+            INSERT INTO users VALUES(1),(2);
+            CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT,PRIMARY KEY(category,name));
+            CREATE TABLE catalog_images(category TEXT,name TEXT,path TEXT,PRIMARY KEY(category,name));
+            CREATE TABLE owned_items(user_id INTEGER,category TEXT,name TEXT,PRIMARY KEY(user_id,category,name));'''+HISTORY+SCHEMA)
+
+    def test_milestones_only_new_and_once_per_account(self):
+        from app.journal import milestone_groups,record_milestones
+        from app.collection_history import set_owned
+        self.db.executemany("INSERT INTO catalog_items VALUES('fish',?,'{}')",[(str(i),) for i in range(4)])
+        set_owned(self.db,1,'fish','0',True)
+        self.assertFalse(record_milestones(self.db,1,milestone_groups(self.db,1,'fish','1')))
+        set_owned(self.db,1,'fish','1',True)
+        self.assertEqual(record_milestones(self.db,1,milestone_groups(self.db,1,'fish','1'),True),['Fish: 50% milestone reached! (2/4)'])
+        set_owned(self.db,1,'fish','1',False); set_owned(self.db,1,'fish','1',True)
+        self.assertFalse(record_milestones(self.db,1,milestone_groups(self.db,1,'fish','1'),True))
+        set_owned(self.db,2,'fish','1',True)
+        self.assertEqual(record_milestones(self.db,2,milestone_groups(self.db,2,'fish','1'),True),['Fish: 25% milestone reached! (1/4)'])
+
+    def test_seasonal_recipe_milestone(self):
+        from app.journal import milestone_groups,record_milestones
+        from app.collection_history import set_owned
+        self.db.executemany('INSERT INTO catalog_items VALUES(?,?,?)',[('diy','A','{"season_event":"Bunny Day"}'),('diy','B','{"season_event":"Bunny Day"}'),('diy','C','{}')])
+        set_owned(self.db,1,'diy','A',True)
+        record_milestones(self.db,1,milestone_groups(self.db,1,'diy','B'))
+        set_owned(self.db,1,'diy','B',True)
+        self.assertIn('Bunny Day: 100% milestone reached! (2/2)',record_milestones(self.db,1,milestone_groups(self.db,1,'diy','B'),True))
+
+    def test_event_rewards_and_legacy_history(self):
+        from app.journal import REWARD_GROUPS,reward_rows,initialize_reward_history
+        from app.collection_history import set_owned,state
+        self.assertTrue(set(REWARD_GROUPS)<=set(INFO))
+        self.assertEqual(len({n for k,items in REWARD_GROUPS.items() if INFO[k]['group']=='shopping' for n in items}),92)
+        self.assertTrue(all(k in REWARD_GROUPS for k,v in INFO.items() if v['group']=='shopping'))
+        set_owned(self.db,1,'diy','Spooky wall',True)
+        initialize_reward_history(self.db)
+        self.assertTrue(state(self.db,1,'reward','Spooky wall')['owned'])
+        self.assertFalse(state(self.db,2,'reward','Spooky wall')['owned'])
+        set_owned(self.db,1,'reward','Spooky wall',False)
+        initialize_reward_history(self.db)
+        self.assertFalse(state(self.db,1,'reward','Spooky wall')['owned'])
+        self.db.execute("INSERT INTO catalog_items VALUES('diy','Bunny Day basket','{}')")
+        set_owned(self.db,1,'diy','Bunny Day basket',True)
+        row=next(r for r in reward_rows(self.db,1,'bunny','UTC') if r['name']=='Bunny Day basket')
+        self.assertTrue(row['owned']); self.assertEqual(row['category'],'diy')
+
+    def test_golden_progress_uses_actual_catalog_and_manual_account_values(self):
+        from app.journal import golden_rows
+        from app.collection_history import set_owned
+        self.db.execute("INSERT INTO catalog_items VALUES('fish','A','{}')")
+        set_owned(self.db,1,'fish','A',True); set_owned(self.db,1,'fish','orphan',True)
+        self.db.execute("INSERT INTO golden_progress VALUES(1,'Golden axe',12)")
+        rows={r['name']:r for r in golden_rows(self.db,1)}
+        self.assertEqual(rows['Golden rod']['progress'],1);self.assertEqual(rows['Golden axe']['progress'],12)
+        self.assertEqual(next(r for r in golden_rows(self.db,2) if r['name']=='Golden axe')['progress'],0)
+
+    def test_turnip_week_prices_and_profit(self):
+        from app.journal import parse_week,parse_turnips,turnip_summary
+        self.assertEqual(parse_week('',date(2026,12,5)),date(2026,11,29))
+        self.assertEqual(parse_week('',date(2026,12,6)),date(2026,12,6))
+        with self.assertRaises(ValueError): parse_week('2026-12-05',date.today())
+        buy,qty,prices=parse_turnips({'buy':'95','quantity':'100','price0':'82','price1':'156'})
+        self.assertEqual(len(prices),12);self.assertIsNone(prices[2]);self.assertEqual(turnip_summary(buy,qty,prices),(156,6100))
+        self.assertEqual(turnip_summary(95,100,[82]),(82,-1300))
+        self.assertEqual(turnip_summary(None,None,[None]*12),(None,None))
+        for bad in ({'buy':'89'},{'price0':'661'},{'price2':'-1'},{'quantity':'1.2'}):
+            with self.assertRaises(ValueError): parse_turnips(bad)

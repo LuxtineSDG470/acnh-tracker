@@ -26,6 +26,7 @@
         <a href="{{ url_for('collection',category='fish') }}">Collections</a>
         <a href="{{ url_for('checklist') }}">Checklist</a>
         <a href="{{ url_for('events') }}">Events</a>
+        <a href="{{ url_for('global_search') }}" title="Search all collectibles" aria-label="Search all collectibles">⌕</a>
         <a href="{{ url_for('data_page') }}">Data</a>
       </nav>
       <div class="nav-right">
@@ -50,6 +51,8 @@
     {% endfor %}
     <a href="{{ url_for('checklist') }}">☀️ Daily checklist</a>
     <a href="{{ url_for('events') }}">🎉 Events</a>
+    <a href="{{ url_for('global_search') }}">⌕ Find a collectible</a>
+    <a href="{{ url_for('turnips') }}">Turnip journal</a>
     <a href="{{ url_for('data_page') }}">💾 Data & backups</a>
     <a href="{{ url_for('settings') }}">⚙️ Settings</a>
     <form method="post" action="{{ url_for('logout') }}"><input type="hidden" name="_csrf" value="{{ csrf }}"><button type="submit">Sign out</button></form>
@@ -59,7 +62,7 @@
     <span id="offline-status-message">Connection unavailable. Your last saved checkmarks remain visible.</span>
     <button type="button" id="offline-retry">Retry sync</button>
   </div>
-  {% if user %}<aside id="collection-undo" class="collection-undo" hidden><span role="status" id="collection-undo-message"></span><button type="button" class="button small subtle" id="collection-undo-button">Undo</button><button type="button" class="button small subtle" id="collection-undo-dismiss" aria-label="Dismiss">✕</button></aside>{% endif %}
+  {% if user %}<aside id="collection-milestone" class="collection-milestone panel" role="status" hidden><span id="milestone-message"></span><button type="button" id="milestone-dismiss" class="button small subtle" aria-label="Dismiss achievement">✕</button></aside><aside id="collection-undo" class="collection-undo" hidden><span role="status" id="collection-undo-message"></span><button type="button" class="button small subtle" id="collection-undo-button">Undo</button><button type="button" class="button small subtle" id="collection-undo-dismiss" aria-label="Dismiss">✕</button></aside>{% endif %}
   <main class="shell main">
     {% with flashes = get_flashed_messages(with_categories=true) %}
       {% for kind,message in flashes %}<div class="flash {{ kind }}" role="status">{{ message }}</div>{% endfor %}

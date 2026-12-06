@@ -1,0 +1,175 @@
+"""Small account-owned journal features. All writes use caller's transaction."""
+from datetime import date, timedelta
+import json
+from .catalog import CATEGORIES
+from .events import INFO, recipe_matches
+from .collection_history import state, history_label, write_history, now_ms
+
+SCHEMA = '''
+CREATE TABLE IF NOT EXISTS milestones (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ scope TEXT NOT NULL, threshold INTEGER NOT NULL,
+ PRIMARY KEY(user_id,scope,threshold));
+CREATE TABLE IF NOT EXISTS golden_progress (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ tool TEXT NOT NULL, progress INTEGER NOT NULL,
+ PRIMARY KEY(user_id,tool));
+CREATE TABLE IF NOT EXISTS turnip_weeks (
+ user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+ week TEXT NOT NULL, buy INTEGER, quantity INTEGER, prices TEXT NOT NULL,
+ PRIMARY KEY(user_id,week));
+'''
+GOLDEN = {
+ 'Golden rod': ('Complete the fish Critterpedia',80,'fish'),
+ 'Golden net': ('Complete the insect Critterpedia',80,'bugs'),
+ 'Golden axe': ('Break 100 axes',100,None),
+ 'Golden shovel': ('Help Gulliver (not Gullivarrr) 30 times',30,None),
+ 'Golden slingshot': ('Pop 300 balloons, then shoot the golden balloon',300,None),
+ 'Golden watering can': ('Reach a five-star island rating',5,None),
+}
+
+# One entry per item, not per color variation. The same name across events
+# shares its checkmark. These are tracked separately from the museum totals.
+REWARD_GROUPS = {
+ 'nanakusa':'Nanakusa gayu', 'big-game':'Football rug|Fiery cheer megaphone|Football cheer megaphone|Glittery cheer megaphone|Starry cheer megaphone',
+ 'setsubun-shop':'Bean-tossing kit','groundhog':'Resetti model', 'valentine-shop':'Chocolate heart|Heart-shaped bouquet',
+ 'hinamatsuri':'Hinaningyo|Blossom lantern','pi':'π pie','shamrock-shop':'Shamrock doorplate|Shamrock rug|Shamrock soda',
+ 'fools':'Whoopee cushion','singmogil':'Forsythia','prom':'Prom sash|Prom wall|Prom flooring','nature':'Cool globe',
+ 'children':'Carp banner|Newsprint helmet','mothers':'Thank-you Mom mug|Carnations','international-children':'Handmade cape|Handmade crown',
+ 'wedding-shop':'Nuptial bell|Nuptial doorplate|Nuptial ring pillow|Flower-petal basket','fathers':'Thank-you Dad mug|Thank-you Dad apron',
+ 'tanabata':'Bamboo grass','bastille':'Phrygian cap','cowboy':'Rodeo-style springy ride-on','obon':'Cucumber horse|Eggplant cow',
+ 'tomato':'Tomato Festival tee','grape':'Grape-harvest basket','dead':'Marigold decoration','lantern':'Handheld lantern','shichi':'Chitose ame',
+ 'omisoka':"New Year's noodles",'silvester':'Berliner','nochevieja':'Twelve-grape dish','nye-shop':'Olivier salad|Sparkling cider',
+ 'shogatsu':"Kadomatsu|Kagamimochi|New Year's shimekazari|Osechi|Otoshidama envelope",'new-year-shop':'2021 celebratory arch|2022 celebratory arch|Yut Nori|'+'|'.join(f'Zodiac {animal} figurine' for animal in ('rat','ox','tiger','rabbit','dragon','snake','horse','sheep','monkey','rooster','dog','pig','boar')),
+ 'summer-solstice':'Sunflower crown|Sunflower rug|Sunflower sunglasses|Maypole','winter-solstice':'Midwinter sweater|Aurora wall|Bathtub with yuzu|Tangyuan',
+ 'cheese':'Double Gloucester cheese','marine':'Ship-wheel door decoration','venice':'Venetian carnival mask',
+ 'lunar-shop':'Lunar New Year decoration|Lucky red envelope','seollal':'Bokjumeoni lucky pouch','dano':'Surichwi tteok','dragon-boat':'Festival zongzi',
+ 'cowherd':'Orihime outfit|Hikoboshi outfit','moon':'Moon rug|Dango|Moon cakes','chuseok':'Songpyeon',
+ 'toy-day':"Toy Day stockings|Toy Day sleigh|Jingle's photo","halloween":"Spooky wall|Spooky flooring|Spooky rug|Jack's face|Jack's robe",
+ 'museum':'Fish plaque|Bug plaque|Fossil plaque|Art plaque','may-day':"Rover's briefcase|Rover's photo",
+ 'fishing':'Fish print|Fish rug|Fish pochette|Fish-print tee|Fish doorplate|Fish-drying rack|Fish wand|Fishing-rod stand|Fresh cooler|Marine pop wall|Anchor statue|Fish umbrella|Tackle bag|Bronze fish trophy|Silver fish trophy|Gold fish trophy',
+ 'bug-off':'Artisanal bug cage|Bug cage|Bug aloha shirt|Bug wand|Butterflies wall|Butterfly backpack|Ladybug rug|Ladybug umbrella|Spider doorplate|Spider web|Termite mound|Toy centipede|Toy cockroach|Bronze bug trophy|Silver bug trophy|Gold bug trophy',
+ 'festivale':'Festivale balloon lamp|Festivale confetti machine|Festivale drum|Festivale flag|Festivale float|Festivale garland|Festivale lamp|Festivale parasol|Festivale stage|Festivale stall',
+ 'turkey':'Turkey Day rug|Turkey Day wall|Turkey Day flooring|Cornucopia',
+ 'fireworks':'Star bopper|Heart bopper|Flower bopper|Bulb bopper',
+ 'wedding':"Wedding bench|Wedding table|Wedding chair|Wedding flower stand|Wedding decoration|Wedding head table|Wedding pipe organ|Wedding arch|Wedding cake|Wedding candle set|Wedding welcome board|Wedding dress|Wedding tuxedo|Bridal veil|Wedding pumps|Wedding shoes|Wedding-party wall|White wedding wall|Brown wedding wall|Green wedding wall|White wedding flooring|Brown wedding flooring|Green wedding flooring|White wedding rug|Red wedding rug|Blue wedding rug|Reese & Cyrus photo plate",
+ 'bunny':'Bunny Day basket|Bunny Day candy|Bunny Day garden flag|Bunny Day planter box|Bunny Day topiary|Bunny Day tree',
+}
+REWARD_GROUPS = {key: tuple(names.split('|')) for key,names in REWARD_GROUPS.items()}
+REWARD_EVENTS = {}
+for key,names in REWARD_GROUPS.items():
+    for name in names:
+        REWARD_EVENTS.setdefault(name, []).append(key)
+
+
+def reward_identity(db, name):
+    """Reuse existing recipe identity where the catalog already tracks it."""
+    row = db.execute("SELECT name FROM catalog_items WHERE category='diy' AND name=? COLLATE NOCASE",(name,)).fetchone()
+    return ('diy',row[0]) if row else ('reward',name)
+
+
+def reward_source(key, name):
+    if name.startswith(('2021 celebratory','2022 celebratory')):
+        return 'Historical year-specific Nook Shopping item; check trading or time travel availability.'
+    if name.startswith('Zodiac '): return 'Nook Shopping in the corresponding zodiac year; also possible from Katrina.'
+    if key == 'toy-day':
+        return {'Toy Day stockings':'Give Jingle three festive wrapping papers.', 'Toy Day sleigh':'Deliver all presents to villagers for Jingle.', "Jingle's photo":'Interact with the stockings after Toy Day.'}[name]
+    if INFO[key]['group']=='shopping': return 'Nook Shopping during the seasonal offer.'
+    if key=='turkey': return 'Complete Franklin’s four holiday dishes.'
+    if key=='museum': return 'Complete the corresponding museum stamp rally.'
+    if key in ('fishing','bug-off'): return 'Redeem event points; trophies are awarded at lifetime event-point milestones.'
+    if key=='wedding': return 'Wedding photo sessions and heart-crystal exchanges on Harv’s Island.'
+    if key=='fireworks': return 'Speak to Isabelle during the fireworks show.'
+    return INFO[key]['description']
+
+
+def initialize_reward_history(db):
+    # Preserve the three old non-craftable Halloween items as rewards without
+    # deleting the historical DIY rows. An existing reward history wins.
+    for name in ('Spooky wall','Spooky flooring','Spooky rug'):
+        for uid,stamp,legacy in db.execute("""SELECT o.user_id,h.changed_at,h.legacy FROM owned_items o
+                LEFT JOIN collection_history h USING(user_id,category,name)
+                WHERE o.category='diy' AND o.name=?""",(name,)).fetchall():
+            if state(db,uid,'reward',name)['changed_at'] is not None: continue
+            db.execute('INSERT OR IGNORE INTO owned_items VALUES(?,?,?)',(uid,'reward',name))
+            write_history(db,uid,'reward',name,stamp or now_ms(),bool(legacy) if stamp else True)
+
+
+def reward_rows(db, uid, key, zone):
+    rows=[]
+    for name in REWARD_GROUPS.get(key, ()):
+        cat,canonical=reward_identity(db,name)
+        item=state(db,uid,cat,canonical)
+        rows.append(dict(item, name=canonical, category=cat, label=history_label(item,zone),
+            source=reward_source(key,name),
+            image=bool(db.execute('SELECT 1 FROM catalog_images WHERE category=? AND name=?',(cat,canonical)).fetchone())))
+    return rows
+
+
+def milestone_groups(db, uid, category, name):
+    if category not in CATEGORIES: return {}
+    total,owned=db.execute("""SELECT COUNT(*),COUNT(o.name) FROM catalog_items c
+        LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
+        WHERE c.category=?""",(uid,category)).fetchone()
+    groups={category:(CATEGORIES[category],total,owned)}
+    if category=='diy':
+        item=db.execute("SELECT metadata FROM catalog_items WHERE category='diy' AND name=?",(name,)).fetchone()
+        match=json.loads(item[0]) if item else {}
+        tokens={e['recipe'] for e in INFO.values() if e['recipe'] and recipe_matches(match,e['recipe'])}
+        if tokens:
+            rows=[(json.loads(meta),owned) for meta,owned in db.execute("""SELECT c.metadata,o.name IS NOT NULL FROM catalog_items c
+                LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name WHERE c.category='diy'""",(uid,))]
+            for token in tokens:
+                chosen=[owned for meta,owned in rows if recipe_matches(meta,token)]
+                groups['recipe:'+token]=(token,len(chosen),sum(chosen))
+    return groups
+
+
+def record_milestones(db, uid, groups, notify=False):
+    messages=[]
+    for scope,(label,total,owned) in groups.items():
+        if not total: continue
+        reached=[]
+        for threshold in (25,50,75,100):
+            if owned*100>=total*threshold:
+                result=db.execute('INSERT OR IGNORE INTO milestones VALUES(?,?,?)',(uid,scope,threshold))
+                if result.rowcount and notify: reached.append(threshold)
+        if reached: messages.append(f'{label}: {max(reached)}% milestone reached! ({owned}/{total})')
+    return messages
+
+
+def golden_rows(db, uid):
+    manual=dict(db.execute('SELECT tool,progress FROM golden_progress WHERE user_id=?',(uid,)))
+    result=[]
+    for name,(label,total,category) in GOLDEN.items():
+        count=(db.execute('SELECT COUNT(*) FROM owned_items o JOIN catalog_items c USING(category,name) WHERE o.user_id=? AND c.category=?',(uid,category)).fetchone()[0] if category else manual.get(name,0))
+        learned=state(db,uid,'diy',name)['owned']
+        result.append(dict(name=name,label=label,total=total,progress=min(total,count),manual=category is None,learned=learned))
+    return result
+
+
+def sunday(day):
+    return day-timedelta(days=(day.weekday()+1)%7)
+
+
+def parse_week(value, today):
+    if not value: return sunday(today)
+    d=date.fromisoformat(value)
+    if d.weekday()!=6 or d.year<2000 or d.year>2100: raise ValueError('Select a Sunday between 2000 and 2100.')
+    return d
+
+
+def parse_turnips(form):
+    def number(key,low,high):
+        raw=form.get(key,'').strip()
+        if not raw: return None
+        if not raw.isascii() or not raw.isdecimal() or len(raw)>9: raise ValueError('Use whole numbers for turnip prices and quantity.')
+        value=int(raw)
+        if not low<=value<=high: raise ValueError(f'{key}: enter a value from {low} to {high}.')
+        return value
+    return number('buy',90,110),number('quantity',0,999999),[number(f'price{i}',9,660) for i in range(12)]
+
+
+def turnip_summary(buy, quantity, prices):
+    best=max((p for p in prices if p is not None),default=None)
+    return best, (best-buy)*quantity if best is not None and buy is not None and quantity is not None else None

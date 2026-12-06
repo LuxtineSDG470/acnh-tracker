@@ -1,4 +1,4 @@
-{% macro item_card(item, category, csrf, hemisphere) %}
+{% macro item_card(item, category, csrf, hemisphere, detail=false) %}
 <article class="item-card item-card-{{ category }} {{ 'is-owned' if item.owned else '' }}" data-item-name="{{ item.name }}" data-item-category="{{ category }}" data-item-owned="{{ '1' if item.owned else '0' }}" data-changed-at="{{ item.get('changed_at') or '' }}">
   <div class="item-top"><span class="item-category">{{ item.meta.get('kind') or category }}</span><span class="item-position">#{{ item.position }}</span></div>
   <div class="item-media">
@@ -77,6 +77,7 @@
     <input type="hidden" name="category" value="{{ category }}">
     <input type="hidden" name="name" value="{{ item.name }}">
     <input type="hidden" name="have" value="{{ '0' if item.owned else '1' }}">
+    {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
     <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{{ '✓ Collected' if item.owned else '+ Mark collected' }}</button>
   </form>

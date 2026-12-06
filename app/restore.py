@@ -7,6 +7,8 @@ an open WAL database file. The previous database is retained as a safety snapsho
 from __future__ import annotations
 
 import os
+import json
+from datetime import date
 import sqlite3
 import tempfile
 import zipfile
@@ -17,6 +19,7 @@ from pathlib import PurePosixPath
 
 from .sqlite_backup import make_backup
 from .collection_history import now_ms
+from .journal import GOLDEN, parse_week
 
 MAX_ARCHIVE_BYTES = 80_000_000
 MAX_DB_BYTES = 40_000_000
@@ -85,6 +88,36 @@ def _check_backup_db(db_bytes: bytes, artwork_names: set[str]) -> dict:
                         OR changed_at<=0 OR changed_at>? OR typeof(legacy)!='integer' OR legacy NOT IN (0,1)
                         OR NOT EXISTS (SELECT 1 FROM users WHERE users.id=collection_history.user_id) LIMIT 1''', (now_ms()+300000,)).fetchone():
                         raise ValueError('Backup contains invalid collection history')
+                # Journal tables were introduced after older valid backups.
+                for table,fields,key in (
+                    ('milestones',{'user_id','scope','threshold'},['user_id','scope','threshold']),
+                    ('golden_progress',{'user_id','tool','progress'},['user_id','tool']),
+                    ('turnip_weeks',{'user_id','week','buy','quantity','prices'},['user_id','week'])):
+                    if not db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",(table,)).fetchone(): continue
+                    definitions=list(db.execute(f'PRAGMA table_info({table})'))
+                    primary=[r[1] for r in sorted(definitions,key=lambda r:r[5]) if r[5]]
+                    if not fields.issubset({r[1] for r in definitions}) or primary!=key:
+                        raise ValueError(f'Backup has an incompatible {table} table')
+                    if db.execute(f'SELECT 1 FROM {table} WHERE user_id NOT IN (SELECT id FROM users) OR user_id IS NULL LIMIT 1').fetchone():
+                        raise ValueError(f'Backup contains an invalid {table} account')
+                    if table=='milestones':
+                        if db.execute('SELECT 1 FROM milestones WHERE threshold NOT IN (25,50,75,100) OR threshold IS NULL OR scope IS NULL LIMIT 1').fetchone():
+                            raise ValueError('Backup contains an invalid milestone')
+                    elif table=='golden_progress':
+                        for tool,progress in db.execute('SELECT tool,progress FROM golden_progress'):
+                            if tool not in GOLDEN or GOLDEN[tool][2] or type(progress) is not int or not 0<=progress<=GOLDEN[tool][1]:
+                                raise ValueError('Backup contains invalid golden tool progress')
+                    else:
+                        for week,buy,quantity,prices in db.execute('SELECT week,buy,quantity,prices FROM turnip_weeks'):
+                            try:
+                                if not isinstance(week,str) or parse_week(week,date.today()).isoformat()!=week: raise ValueError()
+                                values=json.loads(prices)
+                                if not isinstance(values,list) or len(values)!=12: raise ValueError()
+                                if any(p is not None and (type(p) is not int or not 9<=p<=660) for p in values): raise ValueError()
+                                if buy is not None and (type(buy) is not int or not 90<=buy<=110): raise ValueError()
+                                if quantity is not None and (type(quantity) is not int or not 0<=quantity<=999999): raise ValueError()
+                            except (ValueError,TypeError,OverflowError):
+                                raise ValueError('Backup contains an invalid turnip week') from None
                 if db.execute('PRAGMA foreign_key_check').fetchone() is not None:
                     raise ValueError('Backup has broken database relationships')
                 counts = {table: db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]
