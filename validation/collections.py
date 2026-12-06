@@ -202,6 +202,7 @@ class CollectionQueryTests(unittest.TestCase):
                 CREATE TABLE catalog_items(category TEXT, name TEXT, position INT, price INT, metadata TEXT, PRIMARY KEY(category,name));
                 CREATE TABLE owned_items(user_id INT, category TEXT, name TEXT, PRIMARY KEY(user_id,category,name));
                 CREATE TABLE catalog_images(category TEXT, name TEXT, path TEXT, PRIMARY KEY(category,name));
+                CREATE TABLE collection_history(user_id INT,category TEXT,name TEXT,changed_at INT,legacy INT);
                 INSERT INTO catalog_items VALUES ('fish','B',2,100,'{}'),('fish','A',1,50,'{}'),('diy','A',1,10,'{}');
                 INSERT INTO owned_items VALUES (1,'fish','B'),(2,'fish','A'),(1,'fish','orphan'),(1,'diy','A');
                 INSERT INTO catalog_images VALUES ('fish','A','a.png'),('diy','B','b.png');
@@ -235,6 +236,31 @@ class AuthenticatedPagesTests(unittest.TestCase):
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
+
+    def test_collection_history_routes_and_progress_export(self):
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            names = [r[0] for r in db.execute("SELECT name FROM catalog_items WHERE category='fish' ORDER BY position LIMIT 2")]
+        def set_item(name, have, stamp, expected=None):
+            data = {'_csrf':'test-csrf-token','category':'fish','name':name,'have':str(int(have)),'changed_at':str(stamp)}
+            if expected is not None: data['expected_changed_at'] = str(expected)
+            response = self.client.post('/collection/set',data=data,headers={'Accept':'application/json'})
+            self.assertEqual(response.status_code,200)
+            return response.json
+        first, second = names
+        self.assertEqual(set_item(first,True,1000)['changed_at'],1000)
+        self.assertEqual(set_item(second,True,2000)['changed_at'],2000)
+        for order,expected in [('collected_recent',[second,first]),('collected_oldest',[first,second])]:
+            page = self.client.get('/collections/fish?status=missing&month=1&sort='+order)
+            self.assertEqual(page.status_code,200)
+            html = page.data.decode()
+            self.assertEqual(re.findall(r'data-item-name="([^"]+)"',html),expected)
+        self.assertFalse(set_item(first,False,3000,expected=1000)['owned'])
+        page=self.client.get('/collections/fish?sort=changed_recent')
+        self.assertEqual(re.findall(r'data-item-name="([^"]+)"',page.data.decode()),[first,second])
+        self.assertIn(b'Uncollected',page.data)
+        exported=self.client.get('/data/export').json
+        self.assertEqual(len(exported['collectionHistory']),2)
+        self.assertEqual(exported['collections']['fish'],[second])
 
     def test_overview_excludes_diy_but_shows_separate_recipe_progress(self):
         with sqlite3.connect(self.app.config['DATABASE']) as conn:
@@ -591,3 +617,56 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CollectionHistoryValidation(unittest.TestCase):
+    def setUp(self):
+        self.db = sqlite3.connect(':memory:')
+        self.addCleanup(self.db.close)
+        self.db.executescript('''PRAGMA foreign_keys=ON;
+            CREATE TABLE users(id INTEGER PRIMARY KEY);
+            INSERT INTO users VALUES(1),(2);
+            CREATE TABLE owned_items(user_id INTEGER,category TEXT,name TEXT,PRIMARY KEY(user_id,category,name));
+            INSERT INTO owned_items VALUES(1,'fish','A'),(1,'fish','B'),(2,'fish','A');''')
+
+    def test_upgrade_initializes_once_and_preserves_checkmarks(self):
+        from app.collection_history import initialize_history, state
+        with patch('app.collection_history.now_ms',return_value=1000): initialize_history(self.db)
+        with patch('app.collection_history.now_ms',return_value=2000): initialize_history(self.db)
+        self.assertEqual(state(self.db,1,'fish','A'),dict(owned=True,changed_at=1000,legacy=True))
+        self.assertEqual(state(self.db,2,'fish','A')['changed_at'],1000)
+        self.assertEqual(self.db.execute('SELECT count(*) FROM owned_items').fetchone()[0],3)
+
+    def test_offline_timestamp_retry_undo_and_isolation(self):
+        from app.collection_history import initialize_history,set_owned,state
+        initialize_history(self.db)
+        self.assertEqual(set_owned(self.db,1,'fish','A',False,2000)['changed_at'],2000)
+        self.assertEqual(set_owned(self.db,1,'fish','A',True,3000,expected=2000)['changed_at'],3000)
+        self.assertEqual(set_owned(self.db,1,'fish','A',True,4000)['changed_at'],3000)
+        self.assertTrue(set_owned(self.db,1,'fish','A',False,2500)['conflict'])
+        self.assertTrue(set_owned(self.db,1,'fish','A',False,5000,expected=2000)['conflict'])
+        self.assertTrue(state(self.db,2,'fish','A')['legacy'])
+        self.assertTrue(state(self.db,1,'fish','A')['owned'])
+        self.assertFalse(set_owned(self.db,1,'fish','A',False,6000,expected=3000)['owned'])
+        self.assertEqual(state(self.db,1,'fish','A')['changed_at'],6000)
+        self.assertEqual(set_owned(self.db,1,'diy','Recipe',True,7000)['changed_at'],7000)
+
+    def test_sort_and_timezone(self):
+        from app.collection_history import history_sort,history_label
+        stamp = 1796479200000
+        items = [dict(name='B',changed_at=stamp,owned=True,legacy=True),dict(name='A',changed_at=stamp,owned=True,legacy=True),dict(name='C',changed_at=stamp+1000,owned=True,legacy=False),dict(name='D',changed_at=None,owned=False)]
+        history_sort(items,'collected_recent'); self.assertEqual([i['name'] for i in items],['C','A','B','D'])
+        history_sort(items,'collected_oldest'); self.assertEqual([i['name'] for i in items],['A','B','C','D'])
+        self.assertIn('Previously collected',history_label(items[0],'America/Chicago'))
+        self.assertIn('CST',history_label(items[0],'America/Chicago'))
+        self.assertIn('JST',history_label(items[0],'Asia/Tokyo'))
+
+    def test_sqlite_backup_preserves_collection_history(self):
+        from app.collection_history import initialize_history,set_owned,state
+        initialize_history(self.db); set_owned(self.db,1,'fish','A',False,12345)
+        self.db.commit()
+        other = sqlite3.connect(':memory:'); self.addCleanup(other.close)
+        self.db.backup(other)
+        self.assertEqual(state(other,1,'fish','A'),state(self.db,1,'fish','A'))
+        initialize_history(other)
+        self.assertEqual(state(other,1,'fish','A')['changed_at'],12345)

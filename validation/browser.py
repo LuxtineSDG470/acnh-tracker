@@ -364,9 +364,58 @@ This is a browser fixture, not a replacement for authenticated Flask route tests
     print('Merged dashboard Chromium fixture passed: ranked previews, catch-window updates, profile settings, account reload, offline sync, mobile widths and no-JavaScript fallback.')
 
 
+def collection_history():
+    """Real browser interaction with a simulated collection endpoint and storage."""
+    from pathlib import Path
+    import os
+    from playwright.sync_api import sync_playwright
+    static = Path(__file__).resolve().parents[1] / 'app/static'
+    with sync_playwright() as p:
+        browser = p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+        for offline in (False,True):
+            page = browser.new_page(viewport={'width':360,'height':600})
+            errors=[]; page.on('pageerror',lambda e: errors.append(str(e)))
+            page.set_content('''<meta name="csrf-token" content="fixture"><body data-user="1" data-install="fixture" data-clock-mode="manual" data-clock-zone="America/Chicago">
+                <div id="offline-status" hidden><span id="offline-status-message"></span></div>
+                <aside id="collection-undo" hidden><span id="collection-undo-message"></span><button id="collection-undo-button">Undo</button><button id="collection-undo-dismiss">Dismiss</button></aside>
+                <article class="item-card" data-item-category="fish" data-item-name="Anchovy" data-item-owned="0"><form class="collect-form" action="/collection/set" method="post"><input name="category" value="fish"><input name="name" value="Anchovy"><input name="have" value="1"><small data-collection-date hidden></small><button type="submit" class="collect-button">Mark collected</button></form></article></body>''')
+            page.evaluate('''offline => {
+              const records={}; Object.defineProperty(window,'localStorage',{value:{getItem:k=>records[k]||null,setItem:(k,v)=>records[k]=v}});
+              window.fixtureRecords=records; window.requests=[]; window.disconnected=offline; window.alert=m=>{throw Error(m)};
+              window.fetch=async(url,options)=>{const data=Object.fromEntries(options.body.entries()); window.requests.push(data);
+                if(window.disconnected)throw new TypeError('offline');
+                return {ok:true,json:async()=>({ok:true,owned:data.have==='1',changed_at:Number(data.changed_at),history_label:'Saved date'})};};
+            }''',offline)
+            for name in ('clock-utils.js','app.js'): page.add_script_tag(content=(static/name).read_text())
+            page.evaluate("document.dispatchEvent(new Event('DOMContentLoaded'))")
+            page.locator('.collect-button').click()
+            page.locator('#collection-undo').wait_for(state='visible')
+            assert page.locator('.item-card').get_attribute('data-item-owned')=='1'
+            assert page.locator('[data-collection-date]').is_visible()
+            if offline:
+                pending=page.evaluate("JSON.parse(Object.values(window.fixtureRecords).find(v=>v.includes('changed_at')))")
+                stamp=next(iter(pending.values()))['changed_at']; assert stamp>0
+                page.evaluate('window.disconnected=false')
+            else:
+                stamp=int(page.locator('.item-card').get_attribute('data-changed-at'))
+                # Check Undo still works when a collected card vanished from the filtered page.
+                page.locator('.item-card').evaluate('el=>el.remove()')
+            page.locator('#collection-undo-button').click()
+            page.wait_for_function("window.requests.some(r=>r.have==='0')")
+            request=page.evaluate("window.requests.find(r=>r.have==='0')")
+            assert int(request['changed_at'])>stamp
+            if not offline: assert int(request['expected_changed_at'])==stamp
+            assert not page.locator('#collection-undo').is_visible()
+            if offline: assert page.locator('.item-card').get_attribute('data-item-owned')=='0'
+            assert not errors,errors
+            page.close()
+        browser.close()
+    print('Collection history browser fixture passed: original offline date, Undo after card removal, timestamp guard and pending reversal.')
+
+
 if __name__ == '__main__':
     groups = {'clock': clock, 'collection_preferences': collection_preferences,
-              'filter_drawer': filter_drawer, 'today': today}
+              'filter_drawer': filter_drawer, 'today': today, 'collection_history': collection_history}
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('groups', nargs='*', metavar='GROUP',
                         help='Optional groups: ' + ', '.join(groups))

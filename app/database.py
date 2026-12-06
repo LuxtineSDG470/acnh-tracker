@@ -4,6 +4,7 @@ from __future__ import annotations
 import sqlite3
 from pathlib import Path
 from .sqlite_backup import make_backup
+from .collection_history import initialize_history
 from flask import g, current_app
 
 SCHEMA = """
@@ -84,6 +85,7 @@ def init_db(path: str) -> None:
         ):
             if name not in columns:
                 con.execute(f'ALTER TABLE users ADD COLUMN {name} {definition}')
+        initialize_history(con)
 
 
 def get_db() -> sqlite3.Connection:

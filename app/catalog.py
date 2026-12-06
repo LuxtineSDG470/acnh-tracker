@@ -45,8 +45,9 @@ def read_open_catalog(blob: bytes) -> list[tuple]:
 
 def collection_rows(db, uid, category):
     """Fetch catalog rows, account checkmarks and artwork in one snapshot."""
-    return db.execute("""SELECT c.*, o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image
+    return db.execute("""SELECT c.*, o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, h.changed_at, COALESCE(h.legacy,0) AS legacy
         FROM catalog_items c
         LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
         LEFT JOIN catalog_images i ON i.category=c.category AND i.name=c.name
-        WHERE c.category=? ORDER BY c.position,c.name""", (uid, category))
+        LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name
+        WHERE c.category=? ORDER BY c.position,c.name""", (uid, uid, category))

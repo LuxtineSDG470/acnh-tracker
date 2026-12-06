@@ -22,6 +22,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
 from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES, collection_rows
+from .collection_history import HISTORY_SORTS, history_sort, history_label, set_owned, valid_stamp, now_ms, write_history
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .visitors import visitor_calendar, visitor_rows
 from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress
@@ -376,6 +377,10 @@ def create_app(test_config=None):
         status = request.args.get('status', 'all')
         season = request.args.get('season','all')
         order = request.args.get('sort', 'catalog')
+        if order in HISTORY_SORTS:
+            status = 'all' if order == 'changed_recent' else 'owned'
+            month = month_choice = 'all'
+            season = 'all'
         hemi = request.args.get('hemisphere', g.user['hemisphere'])
         if hemi not in ('north','south'):
             hemi = g.user['hemisphere']
@@ -418,10 +423,15 @@ def create_app(test_config=None):
                 return False
             return True
         items = [item for item in items if include(item)]
-        if order == 'price_high': items.sort(key=lambda i: (-(i['price'] or 0), i['name'].casefold()))
+        if order in HISTORY_SORTS:
+            items = [item for item in items if item['changed_at'] is not None or item['owned']]
+            history_sort(items, order)
+        elif order == 'price_high': items.sort(key=lambda i: (-(i['price'] or 0), i['name'].casefold()))
         elif order == 'price_low': items.sort(key=lambda i: ((i['price'] or 0), i['name'].casefold()))
         elif order == 'catalog': items.sort(key=lambda i: (i['position'],i['name'].casefold()))
         else: items.sort(key=lambda i: i['name'].casefold())
+        for item in items:
+            item['history_label'] = history_label(item, user_timezone())
         total_filtered = len(items)
         # DIY has hundreds of recipes. Keep filters server-side and show the
         # first 60, with progressive 'Show more' and optional 'Show all'.
@@ -430,6 +440,8 @@ def create_app(test_config=None):
         # collide with url_for's category or reserved keyword arguments.
         filter_keys = ('q', 'month', 'status', 'season', 'sort', 'hemisphere', *facet_fields)
         page_params = {key: request.args.getlist(key) for key in filter_keys if key in request.args}
+        if order in HISTORY_SORTS:
+            page_params.update(status=[status], month=['all'], season=['all'])
         diy_more_url = diy_all_url = None
         if category == 'diy':
             try:
@@ -453,7 +465,7 @@ def create_app(test_config=None):
         if month != 'all' and category in CRITTERS:
             for item in items:
                 (year_round_items if item['badges']['year_round'] else seasonal_items).append(item)
-        if category == 'art':
+        if category == 'art' and order not in HISTORY_SORTS:
             for item in items:
                 (sculptures if item['meta'].get('kind') == 'Sculpture' else paintings).append(item)
         return render_template('collection.html', category=category, items=items,
@@ -465,7 +477,7 @@ def create_app(test_config=None):
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
             overall_total=overall_total, total_owned=total_owned,
             months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url,
-            reset_filters_url=reset_filters_url)
+            reset_filters_url=reset_filters_url, history_sorting=order in HISTORY_SORTS)
 
     @app.post('/collection/set')
     @requires_login
@@ -477,15 +489,18 @@ def create_app(test_config=None):
             abort(400)
         if not get_db().execute('SELECT 1 FROM catalog_items WHERE category=? AND name=?',(category,name)).fetchone():
             abort(404)
-        with get_db():
-            if have:
-                get_db().execute('INSERT OR IGNORE INTO owned_items(user_id,category,name) VALUES(?,?,?)',
-                                 (g.user['id'],category,name))
-            else:
-                get_db().execute('DELETE FROM owned_items WHERE user_id=? AND category=? AND name=?',
-                                 (g.user['id'],category,name))
+        db = get_db()
+        expected = request.form.get('expected_changed_at')
+        if expected is not None:
+            expected = valid_stamp(expected)
+            if expected is None:
+                abort(400)
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            result = set_owned(db, g.user['id'], category, name, have,
+                               request.form.get('changed_at'), expected)
         if request.headers.get('Accept') == 'application/json':
-            return jsonify(ok=True, owned=have)
+            return jsonify(ok=True, **result, history_label=history_label(result, user_timezone()))
         return redirect(url_for('collection', category=category))
 
     @app.get('/checklist')
@@ -637,7 +652,9 @@ def create_app(test_config=None):
             m = json.loads(r['metadata'])
             if not recipe_matches(m,event['recipe']):
                 continue
-            items.append(dict(r) | {'meta':display_metadata('diy',m)})
+            item = dict(r) | {'meta':display_metadata('diy',m)}
+            item['history_label'] = history_label(item, user_timezone())
+            items.append(item)
             for entry in m.get('materials') or []:
                 if not isinstance(entry,dict): continue
                 name, qty = str(entry.get('name','')), entry.get('quantity',0)
@@ -712,7 +729,8 @@ def create_app(test_config=None):
                 collections[row['category']].append(row['name'])
         generated_at = datetime.now(ZoneInfo(user_timezone()))
         filename = timestamped_filename('acnh-progress', 'json', generated_at)
-        payload = {'version':'2.0','exportDate':generated_at.isoformat(), 'collections':collections}
+        changes = [dict(row) for row in get_db().execute('SELECT category,name,changed_at,legacy FROM collection_history WHERE user_id=? ORDER BY category,name', (g.user['id'],))]
+        payload = {'version':'2.1','exportDate':generated_at.isoformat(), 'collections':collections, 'collectionHistory':changes}
         return app.response_class(json.dumps(payload,indent=2,ensure_ascii=False),mimetype='application/json',
             headers={'Content-Disposition':f'attachment; filename="{filename}"'})
 
@@ -740,11 +758,38 @@ def create_app(test_config=None):
                 if len(values) > 10000 or not all(isinstance(x,str) and 0<len(x)<=200 for x in values):
                     raise ValueError(f'Invalid items in {category}')
                 valid[category] = list(dict.fromkeys(values))
-            with get_db():
+            raw_history = doc.get('collectionHistory', [])
+            if not isinstance(raw_history,list) or len(raw_history)>60000:
+                raise ValueError('Invalid collection history')
+            history = {}
+            for entry in raw_history:
+                if not isinstance(entry,dict): raise ValueError('Invalid history entry')
+                cat,name = entry.get('category'),entry.get('name')
+                stamp = valid_stamp(entry.get('changed_at'))
+                if cat not in CATEGORIES or not isinstance(name,str) or not 0<len(name)<=200 or stamp is None or entry.get('legacy') not in (0,1):
+                    raise ValueError('Invalid history entry')
+                history[cat,name] = (stamp, bool(entry['legacy']))
+            db = get_db()
+            uid = g.user['id']
+            incoming = {(cat,name) for cat,names in valid.items() for name in names}
+            with db:
+                db.execute('BEGIN IMMEDIATE')
+                existing = {(r[0],r[1]) for r in db.execute('SELECT category,name FROM owned_items WHERE user_id=?',(uid,))}
                 if mode == 'replace':
-                    get_db().execute('DELETE FROM owned_items WHERE user_id=?', (g.user['id'],))
-                get_db().executemany('INSERT OR IGNORE INTO owned_items VALUES(?,?,?)',
-                    ((g.user['id'],cat,name) for cat, names in valid.items() for name in names))
+                    for cat,name in existing-incoming:
+                        set_owned(db,uid,cat,name,False)
+                for cat,name in incoming:
+                    if (cat,name) not in existing:
+                        db.execute('INSERT OR IGNORE INTO owned_items VALUES(?,?,?)',(uid,cat,name))
+                        stamp,legacy = history.get((cat,name),(now_ms(),True))
+                        write_history(db,uid,cat,name,stamp,legacy)
+                    elif mode == 'replace' and (cat,name) in history:
+                        write_history(db,uid,cat,name,*history[cat,name])
+                # A full progress replacement can restore removal history too.
+                if mode == 'replace':
+                    for (cat,name),(stamp,legacy) in history.items():
+                        if (cat,name) not in incoming:
+                            write_history(db,uid,cat,name,stamp,legacy)
             count = sum(map(len,valid.values()))
             flash(f'{count} collected-item names imported ({mode}).', 'success')
         except (ValueError,TypeError,UnicodeDecodeError) as ex:

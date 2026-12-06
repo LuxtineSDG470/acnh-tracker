@@ -16,6 +16,7 @@ from pathlib import Path
 from pathlib import PurePosixPath
 
 from .sqlite_backup import make_backup
+from .collection_history import now_ms
 
 MAX_ARCHIVE_BYTES = 80_000_000
 MAX_DB_BYTES = 40_000_000
@@ -73,6 +74,17 @@ def _check_backup_db(db_bytes: bytes, artwork_names: set[str]) -> dict:
                     primary = [row[1] for row in sorted(definitions, key=lambda item: item[5]) if row[5]]
                     if primary != PRIMARY_KEYS[table]:
                         raise ValueError(f'Backup has an incompatible {table} primary key')
+                # Older backups need not have the additive history table.
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name='collection_history' AND type='table'").fetchone():
+                    definitions = list(db.execute('PRAGMA table_info(collection_history)'))
+                    fields = {row[1] for row in definitions}
+                    primary = [row[1] for row in sorted(definitions, key=lambda item: item[5]) if row[5]]
+                    if not {'user_id','category','name','changed_at','legacy'}.issubset(fields) or primary != ['user_id','category','name']:
+                        raise ValueError('Backup has an incompatible collection history table')
+                    if db.execute('''SELECT 1 FROM collection_history WHERE typeof(changed_at)!='integer'
+                        OR changed_at<=0 OR changed_at>? OR typeof(legacy)!='integer' OR legacy NOT IN (0,1)
+                        OR NOT EXISTS (SELECT 1 FROM users WHERE users.id=collection_history.user_id) LIMIT 1''', (now_ms()+300000,)).fetchone():
+                        raise ValueError('Backup contains invalid collection history')
                 if db.execute('PRAGMA foreign_key_check').fetchone() is not None:
                     raise ValueError('Backup has broken database relationships')
                 counts = {table: db.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0]

@@ -56,10 +56,18 @@ document.addEventListener('DOMContentLoaded', () => {
     if (offlineStatus) offlineStatus.hidden = true;
   }
   function cardSnapshotKey(category) { return offlinePrefix ? `${offlinePrefix}${category}` : null; }
-  function changeCard(card, owned) {
+  function changeCard(card, owned, stamp, label) {
     if (!card) return;
     card.dataset.itemOwned = owned ? '1' : '0';
     card.classList.toggle('is-owned', owned);
+    if (stamp !== undefined) {
+      card.dataset.changedAt = stamp == null ? '' : String(stamp);
+      const date = card.querySelector('[data-collection-date]');
+      if (date && 'hidden' in date) {
+        date.textContent = label || (stamp ? localChangeLabel(owned, stamp) : '');
+        date.hidden = !date.textContent;
+      }
+    }
     const input = card.querySelector('input[name="have"]');
     const button = card.querySelector('.collect-button');
     if (input) input.value = owned ? '0' : '1';
@@ -69,6 +77,45 @@ document.addEventListener('DOMContentLoaded', () => {
       button.textContent = owned ? '✓ Collected' : '+ Mark collected';
     }
   }
+  function localChangeLabel(owned, stamp) {
+    const zone = globalThis.acnhClock?.activeZone(document.body.dataset);
+    const formatted = new Date(stamp).toLocaleString(undefined, {timeZone:zone || undefined,
+      year:'numeric',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
+    return `${owned ? 'Collected' : 'Uncollected'} · ${formatted} (pending)`;
+  }
+  const undoPanel = document.querySelector('#collection-undo');
+  const undoButton = document.querySelector('#collection-undo-button');
+  const undoMessage = document.querySelector('#collection-undo-message');
+  let lastChange = null, undoTimer;
+  function hideUndo() {
+    lastChange = null;
+    if (undoPanel) undoPanel.hidden = true;
+    if (undoTimer !== undefined) clearTimeout(undoTimer);
+  }
+  function offerUndo(category, name, before, stamp, confirmed) {
+    if (!undoPanel || !stamp) return;
+    hideUndo();
+    lastChange = {category,name,before,stamp,confirmed};
+    undoMessage.textContent = `${name} ${before ? 'uncollected' : 'collected'}${confirmed ? '' : ' (pending sync)'}`;
+    undoPanel.hidden = false;
+    undoTimer = setTimeout(hideUndo, 12000);
+  }
+  undoButton?.addEventListener('click', async () => {
+    const action = lastChange;
+    if (!action) return;
+    const card = [...document.querySelectorAll('.item-card[data-item-name]')].find(c =>
+      c.dataset.itemCategory === action.category && c.dataset.itemName === action.name);
+    const pending = getStored(pendingKey)[queuedId(action.category, action.name)];
+    // A newer pending action must not be reversed by an older notification.
+    if (pending && pending.changed_at !== action.stamp) { hideUndo(); return; }
+    if (!queueLocalChange(card, action.before, Math.max(Date.now(), action.stamp+1), action,
+        pending ? undefined : action.stamp)) {
+      alert('Undo could not be stored. Please change the item again manually.'); return;
+    }
+    hideUndo();
+    if (navigator.onLine) await syncOfflineQueue();
+  });
+  document.querySelector('#collection-undo-dismiss')?.addEventListener('click',hideUndo);
   function saveCardSnapshot(card) {
     if (!card || !offlinePrefix) return;
     const {itemCategory: category, itemName: name} = card.dataset;
@@ -96,17 +143,17 @@ document.addEventListener('DOMContentLoaded', () => {
     document.querySelectorAll('.item-card[data-item-name]').forEach(card => {
       const {itemCategory: category, itemName: name} = card.dataset;
       const entry = queued[queuedId(category, name)];
-      if (entry && typeof entry.owned === 'boolean') changeCard(card, entry.owned);
+      if (entry && typeof entry.owned === 'boolean') changeCard(card, entry.owned, entry.changed_at);
     });
   }
-  function queueLocalChange(card, owned) {
-    if (!offlinePrefix || !card) return false;
-    const {itemCategory: category, itemName: name} = card.dataset;
+  function queueLocalChange(card, owned, stamp=Date.now(), ref=null, expected=undefined) {
+    if (!offlinePrefix || (!card && !ref)) return false;
+    const {category,name} = ref || {category:card.dataset.itemCategory,name:card.dataset.itemName};
     if (!category || !name) return false;
     const queued = getStored(pendingKey);
-    queued[queuedId(category, name)] = {category, name, owned};
+    queued[queuedId(category, name)] = {category, name, owned, changed_at:stamp, expected_changed_at:expected};
     if (!setStored(pendingKey, queued)) return false;
-    changeCard(card, owned);
+    changeCard(card, owned, stamp);
     saveCardSnapshot(card);
     markOffline('Your checkmark is saved in this browser and is waiting to sync with the Pi.');
     return true;
@@ -124,7 +171,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const queued = getStored(pendingKey);
     if (!Object.keys(queued).length) return;
     syncing = true;
-    let completed = 0;
+    let completed = 0, conflicts = 0;
     const csrf = document.querySelector('meta[name="csrf-token"]')?.content;
     try {
       if (!csrf) return;
@@ -135,6 +182,8 @@ document.addEventListener('DOMContentLoaded', () => {
         form.append('category', entry.category);
         form.append('name', entry.name);
         form.append('have', entry.owned ? '1' : '0');
+        if (entry.changed_at) form.append('changed_at', String(entry.changed_at));
+        if (entry.expected_changed_at) form.append('expected_changed_at', String(entry.expected_changed_at));
         let response;
         try {
           response = await fetch('/collection/set', {
@@ -151,7 +200,17 @@ document.addEventListener('DOMContentLoaded', () => {
         // A change may have been edited in another tab while syncing. Never
         // remove a newer pending state that differs from this request.
         const latest = getStored(pendingKey);
-        if (latest[id] && latest[id].owned === entry.owned) {
+        if (latest[id] && latest[id].owned === entry.owned && latest[id].changed_at === entry.changed_at) {
+          if (result.conflict) conflicts++;
+          if (lastChange && lastChange.category === entry.category && lastChange.name === entry.name && lastChange.stamp === entry.changed_at) {
+            if (result.conflict) hideUndo();
+            else { lastChange.stamp = result.changed_at; lastChange.confirmed = true; undoMessage.textContent = `${entry.name} ${entry.owned ? 'collected' : 'uncollected'}`; }
+          }
+          for (const card of document.querySelectorAll('.item-card[data-item-name]')) {
+            if (card.dataset.itemCategory === entry.category && card.dataset.itemName === entry.name) {
+              changeCard(card, Boolean(result.owned), result.changed_at, result.history_label); saveCardSnapshot(card);
+            }
+          }
           delete latest[id];
           if (setStored(pendingKey, latest)) completed += 1;
           else break;
@@ -164,6 +223,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (completed && results) await replaceCollectionResults(location.href);
       }
       if (completed) document.dispatchEvent(new Event('acnh:progress-synced'));
+      if (conflicts) alert('A newer collection change was already saved on another device. Your current collection has been kept.');
     } finally { syncing = false; }
   }
   offlineRetry?.addEventListener('click', () => syncOfflineQueue());
@@ -324,6 +384,11 @@ document.addEventListener('DOMContentLoaded', () => {
     });
     filters.addEventListener('change', event => {
       if (event.target.name === 'q') return;
+      if (event.target.name === 'sort' && ['collected_recent','collected_oldest','changed_recent'].includes(event.target.value)) {
+        for (const [key,value] of Object.entries({status:event.target.value === 'changed_recent' ? 'all' : 'owned',month:'all',season:'all'})) {
+          const field=filters.querySelector(`[name="${key}"]`); if(field) field.value=value;
+        }
+      }
       clearTimeout(debounce);
       applyFilters();
     });
@@ -369,21 +434,27 @@ document.addEventListener('DOMContentLoaded', () => {
     const button = form.querySelector('button[type="submit"]');
     if (!button || button.disabled) return;
     button.disabled = true;
+    let stamp = Date.now();
     try {
       const card = form.closest('.item-card');
       const itemValue = form.querySelector('input[name="have"]');
+      if (card && itemValue) stamp = Math.max(stamp, Number(card.dataset.changedAt || 0)+1);
       // Never bypass a pending offline change for the same item. Doing so
       // would let the older queued value overwrite a newer online checkmark.
       if (card && itemValue && (syncing || getStored(pendingKey)[queuedId(card.dataset.itemCategory, card.dataset.itemName)])) {
-        if (!queueLocalChange(card, itemValue.value === '1')) {
+        const before = itemValue.value === '0';
+        if (!queueLocalChange(card, !before, stamp)) {
           alert('Browser storage is unavailable. The change was not saved.');
           return;
         }
+        offerUndo(card.dataset.itemCategory, card.dataset.itemName, before, stamp, false);
         if (!syncing) await syncOfflineQueue();
         return;
       }
+      const payload = new FormData(form);
+      if (itemValue) payload.set?.('changed_at', String(stamp));
       const response = await fetch(form.action, {
-        method:'POST', body:new FormData(form),
+        method:'POST', body:payload,
         headers:{'Accept':'application/json'}, credentials:'same-origin',
         signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined
       });
@@ -395,7 +466,9 @@ document.addEventListener('DOMContentLoaded', () => {
         // Only change the UI after a successful server acknowledgement.
         const nowOwned = Boolean(data.owned);
         const wasOwned = input.value === '0';
-        changeCard(card, nowOwned);
+        changeCard(card, nowOwned, data.changed_at, data.history_label);
+        if (data.conflict) alert('A newer collection change was already saved.');
+        else if (nowOwned !== wasOwned) offerUndo(card.dataset.itemCategory, card.dataset.itemName, wasOwned, data.changed_at, true);
         saveCardSnapshot(card);
         const progress = document.querySelector('#collection-progress');
         if (progress && nowOwned !== wasOwned) {
@@ -427,7 +500,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const card = form.closest('.item-card');
       const itemValue = form.querySelector('input[name="have"]');
       const isNetworkFailure = error instanceof TypeError || error.name === 'AbortError' || error.name === 'TimeoutError' || !navigator.onLine;
-      if (card && itemValue && isNetworkFailure && queueLocalChange(card, itemValue.value === '1')) {
+      const before = itemValue?.value === '0';
+      if (card && itemValue && isNetworkFailure && queueLocalChange(card, !before, stamp)) {
+        offerUndo(card.dataset.itemCategory, card.dataset.itemName, before, stamp, false);
         // This is explicitly pending; do not tell the user the Pi saved it.
       } else {
         alert('Could not save this change on the Pi. Please refresh or sign in again.');

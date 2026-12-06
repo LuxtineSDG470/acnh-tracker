@@ -7,6 +7,7 @@ An independent, English-language Animal Crossing: New Horizons collection tracke
 - **Data:** six collection categories and offline bundled artwork. Includes all 924 documented DIY and cooking recipes with artwork. For the catalog audit and migration, see [DIY catalog update](DIY_CATALOG_UPDATE.md).
 - **Per-user:** accounts, checkmarks, hemisphere, timezone, checklist preferences, and theme
 - **Tracker:** seasonal/current-time availability, a hidden left-edge filter drawer with live filters, typo-tolerant search, compact cards, larger Art cards, DIY progressive browsing and event/checklist pages
+- **Collection history:** Recently collected, Oldest collected and Recently changed sorting in every category, a Recent changes shortcut, local-time collection timestamps, and a 12-second Undo notification. Older checkmarks receive one shared upgrade timestamp labeled Previously collected. Offline changes retain their interaction time; personal progress exports and complete backups preserve history.
 - **Recovery:** personal progress export/import, timestamped complete backup, database backup, admin-only verified restore, and persistent `/data` storage
 
 ## Deploy to a Raspberry Pi with Portainer

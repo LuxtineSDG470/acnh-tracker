@@ -144,6 +144,7 @@ async function offline() {
       assert.equal(fetches, 0); // pending state is updated instead of bypassed
     } else {
       assert.equal(JSON.parse(records[key])['fish\u0000Anchovy'].owned, true);
+      assert.ok(JSON.parse(records[key])['fish\u0000Anchovy'].changed_at > 0);
       assert.equal(card.dataset.itemOwned, '1');
       assert.equal(alerts.length, 0);
     }

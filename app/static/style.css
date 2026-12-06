@@ -302,3 +302,8 @@ body:not(.filter-drawer-ready) .filter-drawer-close{display:none}
 
 /* A bare collection URL restoring saved filters must never paint unfiltered cards. */
 html.collection-redirect .collection-layout{visibility:hidden}
+
+.collection-date {display:block;font-size:.71rem;line-height:1.35;margin:0 0 5px;overflow-wrap:anywhere;}
+.collection-date[hidden],.collection-undo[hidden]{display:none;}
+.collection-undo{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);z-index:80;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);padding:10px 12px;background:var(--paper);border:1px solid var(--stroke);box-shadow:var(--shadow);border-radius:12px;font-size:.85rem;}
+.collection-undo span{min-width:0;overflow-wrap:anywhere;}

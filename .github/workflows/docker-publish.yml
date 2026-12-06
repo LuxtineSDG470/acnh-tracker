@@ -152,6 +152,14 @@ jobs:
           with sqlite3.connect('/data/tracker.sqlite3') as db:
               assert db.execute('SELECT COUNT(*) FROM owned_items WHERE user_id=? AND category=? AND name=?',
                                 (uid, 'fish', fish)).fetchone()[0] == 1, 'Fish check-off was not persisted'
+              stamp, legacy = db.execute('SELECT changed_at,legacy FROM collection_history WHERE user_id=? AND category=? AND name=?', (uid,'fish',fish)).fetchone()
+              assert stamp > 0 and legacy == 0, 'New collection timestamp missing'
+          with app.test_client() as client:
+              with client.session_transaction() as sess:
+                  sess['uid'] = uid
+                  sess['csrf'] = 'ci-check'
+              page = client.get('/collections/fish?sort=collected_recent&status=missing')
+              assert page.status_code == 200 and b'Collected' in page.data and b'1 result' in page.data, 'Collection history sort failed'
           print('Authenticated collection rendering and check-off validation passed')
           PYTEST
           echo "Restarting container to verify persistence"

@@ -59,6 +59,7 @@
     <span id="offline-status-message">Connection unavailable. Your last saved checkmarks remain visible.</span>
     <button type="button" id="offline-retry">Retry sync</button>
   </div>
+  {% if user %}<aside id="collection-undo" class="collection-undo" hidden><span role="status" id="collection-undo-message"></span><button type="button" class="button small subtle" id="collection-undo-button">Undo</button><button type="button" class="button small subtle" id="collection-undo-dismiss" aria-label="Dismiss">✕</button></aside>{% endif %}
   <main class="shell main">
     {% with flashes = get_flashed_messages(with_categories=true) %}
       {% for kind,message in flashes %}<div class="flash {{ kind }}" role="status">{{ message }}</div>{% endfor %}
