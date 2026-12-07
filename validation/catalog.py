@@ -135,6 +135,29 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(mapped)+len(report['missing']),99)
         self.assertTrue(all(not blank_track(m.get('asset','')) for m in report['matches'].values()))
 
+    def test_complete_miles_artwork(self):
+        from PIL import Image
+        from scripts.prepare_miles_artwork import checked_stamp
+        report = json.loads((BUNDLE_DIR/'miles-artwork-audit.json').read_text())
+        expected = {i['name'] for i in MANIFEST['items'] if i['category']=='miles'}
+        mappings = {n:p for c,n,p in MANIFEST['image_mappings'] if c=='miles'}
+        self.assertEqual(len(expected), 99)
+        self.assertEqual(set(mappings), expected)
+        self.assertEqual(set(report['matches']), expected)
+        self.assertFalse(report['missing'])
+        self.assertEqual(Counter(m['kind'] for m in report['matches'].values()),
+                         {'completed_stamp':84, 'game_icon_fallback':15})
+        with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as pack:
+            for name, match in report['matches'].items():
+                self.assertEqual(mappings[name], match['path'])
+                data = pack.read(match['path'])
+                with Image.open(io.BytesIO(data)) as image:
+                    image.load()
+                if match['kind']=='completed_stamp':
+                    checked_stamp(data)
+        self.assertEqual({(c,n) for c,n,_ in MANIFEST['image_mappings']},
+                         {(i['category'],i['name']) for i in MANIFEST['items']})
+
     def test_normalized_catalog_schema(self):
         raw = json.dumps({'items':[{'category':'fish','name':'Sample fish','price':100,
             'metadata':{'months':{'north':'1'*12,'south':'0'*12}}}]}).encode()
