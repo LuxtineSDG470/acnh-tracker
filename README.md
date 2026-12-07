@@ -34,6 +34,10 @@ Collections are grouped into Museum, Island, Achievements, Memorabilia, Home and
 
 The Docker entrypoint starts one unprivileged artwork worker on startup. It checks the full manifest, reuses existing files, and retries incomplete passes with exponential backoff (30 seconds to one hour). It exits when all indexed files exist. A container update or restart starts a new check. Set `ACNH_AUTO_ARTWORK=0` in the container environment to disable this behavior. Administrators can see the last reported cache counts on Data & backups. The status is a cache-presence report, not a full image integrity audit. Existing manual downloader commands still work and share a cross-process lock. The spreadsheet artwork cache is not included in the portable account backup; preserve the separate artwork archive.
 
+## Development workflow
+
+For this personal project, routine updates are committed directly to `main` without opening pull requests. Review the changes and run available regression checks before committing. Use descriptive commit messages and preserve existing catalog identities and persistent data. GitHub Actions validates and publishes the Docker image after each applicable push; only redeploy after the build and publication succeed. If validation fails, correct the issue or revert the offending commit rather than deploying an unverified image. Do not rewrite published history to remove routine development records.
+
 ## Release validation
 
 ```bash
@@ -100,7 +104,7 @@ Open **Island Today** for the combined Overview and island journal. Each creatur
 
 - Gyroids: 36 unique types, not color variants; Music: 107 obtainable K.K. songs; Nook Miles: 99 permanent achievements, each with one checkmark for full completion. No tier tracking, manual counters or Nook Miles+ task list.
 - In Profile, each collection can be set to Automatic (visible until fully collected), Always show, or Always hide. Hidden collections remain accessible by search and Profile. Automatic visibility recalculates from exact counts, including after an uncheck or a catalog expansion. Museum totals remain limited to fish, insects, sea creatures, fossils and art.
-- New records seed without overwriting existing checkmarks and custom images. This release includes 1,571 main collection records and 1,571 bundled artwork mappings, including all 107 song covers, all 36 gyroids and all 99 Nook Miles achievements. The optional **Prepare gyroid and music artwork** workflow retrieves missing exact-name artwork into a separate artifact, not the live database. The supplied artwork bundle has been integrated; no workflow is needed to install it. Brewstoid uses the supplied game icon, converted losslessly to PNG.
+- New records seed without overwriting existing checkmarks and custom images. The current catalog includes 7,180 base collectibles across 21 collections; the original artwork bundle is supplemented by the persistent spreadsheet artwork cache. Full Nook Miles postcard coverage remains a separate task. The optional **Prepare gyroid and music artwork** workflow retrieves missing exact-name artwork into a separate artifact, not the live database. The supplied artwork bundle has been integrated; no workflow is needed to install it. Brewstoid uses the supplied game icon, converted losslessly to PNG.
 - References: [Gyroids](https://nookipedia.com/wiki/Gyroid/New_Horizons), [K.K. songs](https://nookipedia.com/wiki/K.K._Slider_song_list), [Nook Miles](https://nookipedia.com/wiki/Nook_Miles), [community data](https://github.com/Norviah/animal-crossing). The larger audit of older event rewards and remaining catalog details is not complete.
 
 ## Island journal features
