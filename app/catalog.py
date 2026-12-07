@@ -11,8 +11,13 @@ CATEGORIES = {
     'fish': 'Fish', 'bugs': 'Bugs', 'deepsea': 'Sea Creatures',
     'fossil': 'Fossils', 'art': 'Art', 'diy': 'DIY Recipes', 'garden': 'Gardening',
     'gyroid': 'Gyroids', 'music': 'Music', 'miles': 'Nook Miles',
+    'reactions':'Reactions','photos':'Photos','posters':'Posters','wallpaper':'Wallpaper',
+    'flooring':'Flooring','rugs':'Rugs','fencing':'Fencing','cards':'Message cards',
+    'furniture':'Furniture','clothing':'Clothing','goods':'Tools & goods',
 }
 
+
+EXPANDED = frozenset(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods'))
 
 def read_open_catalog(blob: bytes) -> list[tuple]:
     """Validate normalized bundled records, returning SQLite insert tuples."""

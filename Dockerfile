@@ -12,6 +12,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
 COPY app ./app
 # The included bundle has only normalized item records and approved imagery.
 COPY bundle ./bundle
+COPY scripts/fetch_spreadsheet_artwork.py ./scripts/fetch_spreadsheet_artwork.py
 COPY wsgi.py ./wsgi.py
 COPY docker_entrypoint.py ./docker_entrypoint.py
 # Docker will start this short initialization step as root to handle host bind

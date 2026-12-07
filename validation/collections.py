@@ -231,7 +231,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid

@@ -21,7 +21,8 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .catalog import CATEGORIES, collection_rows
+from .catalog import CATEGORIES, EXPANDED, collection_rows
+from . import spreadsheet as sheet
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
 from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, selling_window
@@ -48,6 +49,7 @@ TASKS = [
 ]
 TASK_KEYS = {k for k, _, _ in TASKS}
 ICONS = {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}
+ICONS.update(dict(zip(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods'),('💬','📷','🖼️','🏠','🪵','🧶','🪚','✉️','🪑','👕','🧰'))))
 MONTHS = list(enumerate(calendar.month_abbr))[1:]
 _lock = threading.Lock()
 _restore_lock = threading.Lock()
@@ -83,6 +85,7 @@ def create_app(test_config=None):
     init_db(app.config['DATABASE'])
     seed_result = install_bundled_data(app.config['DATABASE'], app.config['DATA_DIR'])
     app.logger.info('Bundled collection initialization: %s', seed_result)
+    sheet.install(app.config['DATABASE'])
     app.teardown_appcontext(close_db)
 
     def device_timezone():
@@ -125,10 +128,14 @@ def create_app(test_config=None):
             return dict.fromkeys(CATEGORIES, True)
         return collection_visibility(collection_progress(get_db(), g.user['id']), visibility_modes(g.user['collection_visibility']))
 
+    def image_asset(category,name,original=False):
+        pref=sheet.preferences(g.user['artwork_preferences']).get(category,'original') if g.user else 'original'
+        return sheet.preferred(app.config['DATA_DIR'],category,name,pref,original)
+
     @app.context_processor
     def context():
         shown = visible_collections()
-        return {'categories':CATEGORIES, 'visible_collections':shown, 'first_visible_collection':next((cat for cat, visible in shown.items() if visible), None), 'icons':ICONS, 'dashboard_sections':SECTIONS, 'user':getattr(g,'user',None),
+        return {'categories':CATEGORIES, 'artwork_options':sheet.STYLE_OPTIONS, 'artwork_labels':sheet.STYLE_LABELS, 'artwork_preferences':sheet.preferences(g.user['artwork_preferences']) if g.user else {}, 'visible_collections':shown, 'first_visible_collection':next((cat for cat, visible in shown.items() if visible), None), 'icons':ICONS, 'dashboard_sections':SECTIONS, 'user':getattr(g,'user',None),
                 'csrf': session.get('csrf'), 'current_year':local_today().year,
                 'offline_namespace':app.config['OFFLINE_NAMESPACE'],
                 'effective_clock_zone':user_timezone(),
@@ -279,7 +286,7 @@ def create_app(test_config=None):
                 ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):
             item = critter_entry(row['category'], row['name'], json.loads(row['metadata']), hemi)
             item.update(icon=ICONS[row['category']], note=CATEGORIES[row['category']],
-                        image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] else None,
+                        image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] or image_asset(row['category'],row['name']) else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
             critters.append(item)
         collection_stats = collection_progress(get_db(), g.user['id'])
@@ -359,6 +366,9 @@ def create_app(test_config=None):
             return redirect(reset_filters_url)
         items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']))}
                  for r in collection_rows(get_db(), g.user['id'], category)]
+        for item in items:
+            item['image'] = bool(item['image'] or image_asset(category,item['name']))
+            if category=='art': item['artwork_variants']=sheet.local_variants(app.config['DATA_DIR'],category,item['name'])
         overall_total = len(items)
         total_owned = sum(item['owned'] for item in items)
         # A filter within one property allows multiple selected values (OR).
@@ -453,7 +463,7 @@ def create_app(test_config=None):
         if order in HISTORY_SORTS:
             page_params.update(status=[status], month=['all'], season=['all'])
         diy_more_url = diy_all_url = None
-        if category == 'diy':
+        if category == 'diy' or category in EXPANDED:
             try:
                 limit = int(request.args.get('limit', '60'))
             except (ValueError, OverflowError):
@@ -466,7 +476,7 @@ def create_app(test_config=None):
                 diy_more_url = url_for('collection', category=category,
                                        limit=min(limit + 60, total_filtered), **page_params)
                 diy_all_url = url_for('collection', category=category, view='all', **page_params)
-        diy_displayed = len(items) if category == 'diy' else None
+        diy_displayed = len(items) if category == 'diy' or category in EXPANDED else None
         missing_params = dict(page_params)
         missing_params['status'] = ['all' if status == 'missing' else 'missing']
         show_missing_url = url_for('collection', category=category, **missing_params)
@@ -706,7 +716,7 @@ def create_app(test_config=None):
                 for row in collection_rows(db,g.user['id'],category):
                     name = row['name']; meta=json.loads(row['metadata'])
                     if q.casefold() in ' '.join((name,str(meta.get('real_name','')),str(meta.get('artist','')), 'golden fishing rod' if name=='Golden rod' and category=='diy' else '')).casefold():
-                        found.append(dict(name=name, category=CATEGORIES[category], owned=row['owned'], image=row['image'],
+                        found.append(dict(name=name, category=CATEGORIES[category], owned=row['owned'], image=bool(row['image'] or image_asset(category,name)),
                             url=url_for('collectible_detail',category=category,name=name),
                             artwork=url_for('item_artwork',category=category,name=name)))
             for name,keys in REWARD_EVENTS.items():
@@ -723,6 +733,8 @@ def create_app(test_config=None):
         row=next((r for r in collection_rows(get_db(),g.user['id'],category) if r['name']==name),None)
         if row is None: abort(404)
         item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
+        item['image']=bool(item['image'] or image_asset(category,name))
+        item['artwork_variants']=sheet.local_variants(app.config['DATA_DIR'],category,name)
         item['history_label']=history_label(item,user_timezone())
         hemi=g.user['hemisphere']
         if category in CRITTERS:
@@ -810,14 +822,17 @@ def create_app(test_config=None):
             if request.form.get('collection_visibility_present') == '1':
                 modes = {cat: request.form.get('visibility_'+cat, 'auto') for cat in CATEGORIES}
                 if any(mode not in ('auto','show','hide') for mode in modes.values()): abort(400)
+            artwork_prefs=sheet.preferences(g.user['artwork_preferences'])
+            if request.form.get('artwork_preferences_present')=='1':
+                artwork_prefs=sheet.preferences(json.dumps({cat:request.form.get('artwork_'+cat) for cat in sheet.STYLE_OPTIONS}))
             with get_db():
                 if new_day != current_day and reset_mode != old_mode:
                     get_db().execute('''INSERT OR IGNORE INTO daily_tasks(user_id,day,task_key)
                         SELECT user_id,?,task_key FROM daily_tasks WHERE user_id=? AND day=?''',
                         (new_day, g.user['id'], current_day))
                 get_db().execute('''UPDATE users
-                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=?, landing_page=?, collection_visibility=? WHERE id=?''',
-                      (hemi, theme, chosen_timezone or None, reset_mode, landing_page, json.dumps(modes), g.user['id']))
+                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=?, landing_page=?, collection_visibility=?, artwork_preferences=? WHERE id=?''',
+                      (hemi, theme, chosen_timezone or None, reset_mode, landing_page, json.dumps(modes), json.dumps(artwork_prefs), g.user['id']))
             flash('Preferences saved.', 'success')
             return redirect(url_for('settings'))
         return render_template('settings.html', effective_timezone=user_timezone(),
@@ -962,6 +977,7 @@ def create_app(test_config=None):
                     # A v0.1.14 backup has no per-user timezone/reset columns.
                     # Upgrade it before allowing any restored account to log in.
                     init_db(app.config['DATABASE'])
+                    sheet.install(app.config['DATABASE'])
                     os.replace(pending, secret_file)
                 finally:
                     pending.unlink(missing_ok=True)
@@ -1010,6 +1026,9 @@ def create_app(test_config=None):
             abort(404)
         row = get_db().execute('SELECT path FROM catalog_images WHERE category=? AND name=?',
                                (category, name)).fetchone()
+        asset=image_asset(category,name,original=bool(row))
+        if asset:
+            return send_file(sheet.asset_path(app.config['DATA_DIR'],asset),mimetype='image/png',conditional=True,max_age=0)
         if row is None:
             abort(404)
         root = Path(app.config['DATA_DIR']) / 'artwork'
@@ -1017,7 +1036,14 @@ def create_app(test_config=None):
         if not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
             abort(404)
         return send_file(path, mimetype='image/webp' if path.suffix == '.webp' else 'image/png',
-                         conditional=True, max_age=86400)
+                         conditional=True, max_age=0)
+
+    @app.get('/spreadsheet-artwork/<asset>')
+    @requires_login
+    def spreadsheet_artwork(asset):
+        path=sheet.asset_path(app.config['DATA_DIR'],asset)
+        if path is None: abort(404)
+        return send_file(path,mimetype='image/png',conditional=True,max_age=86400)
 
     @app.get('/data/database-backup')
     @requires_login

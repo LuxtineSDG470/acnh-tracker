@@ -1,9 +1,9 @@
-name: Prepare Nook Miles artwork
+name: Prepare Nook Miles card artwork
 on:
   workflow_dispatch:
     inputs:
       stamps_only:
-        description: 'Only completed stamps (skip game icon fallbacks)'
+        description: 'Only postcard-style achievement cards (skip verified game icon fallbacks)'
         type: boolean
         default: false
 permissions:
@@ -21,14 +21,14 @@ jobs:
         run: |
           python -m pip install Pillow playwright
           python -m playwright install --with-deps chromium
-      - name: Retrieve completed stamps and verify artwork
+      - name: Retrieve achievement cards and verify artwork
         env:
           STAMPS_ONLY: ${{ inputs.stamps_only }}
         run: |
           args=()
           if [[ "$STAMPS_ONLY" == true ]]; then args+=(--stamps-only); fi
           python scripts/prepare_miles_artwork.py --output generated-miles "${args[@]}"
-      - name: Upload Nook Miles artwork bundle
+      - name: Upload Nook Miles card artwork bundle
         if: always()
         uses: actions/upload-artifact@v7
         with:

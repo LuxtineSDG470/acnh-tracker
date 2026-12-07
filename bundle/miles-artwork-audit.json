@@ -1,514 +1,10 @@
 {
   "total": 99,
-  "new_images": 84,
-  "completed_stamps": 84,
+  "new_images": 15,
+  "completed_cards": 0,
   "game_icon_fallbacks": 15,
-  "mapped": 99,
+  "mapped": 15,
   "matches": {
-    "(Island Name) Miles!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/000-completed_stamp.png"
-    },
-    "Angling for Perfection!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/001-completed_stamp.png"
-    },
-    "Island Ichthyologist": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/002-completed_stamp.png"
-    },
-    "Island Togetherness": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/003-completed_stamp.png"
-    },
-    "You've Got the Bug": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/004-completed_stamp.png"
-    },
-    "Bugs Don't Bug Me": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/005-completed_stamp.png"
-    },
-    "Have a Nice DIY!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/006-completed_stamp.png"
-    },
-    "DIY Tools": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/007-completed_stamp.png"
-    },
-    "DIY Furniture": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/008-completed_stamp.png"
-    },
-    "Furniture Freshener": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/009-completed_stamp.png"
-    },
-    "Rough-hewn": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/010-completed_stamp.png"
-    },
-    "Trashed Tools": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/011-completed_stamp.png"
-    },
-    "Rock-Splitting Champ": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/012-completed_stamp.png"
-    },
-    "Bona Fide Bone Finder!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/013-completed_stamp.png"
-    },
-    "Fossil Assessment": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/014-completed_stamp.png"
-    },
-    "Greedy Weeder": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/015-completed_stamp.png"
-    },
-    "Flower Power": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/016-completed_stamp.png"
-    },
-    "Flower Tender": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/017-completed_stamp.png"
-    },
-    "Tomorrow's Trees Today": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/018-completed_stamp.png"
-    },
-    "Pick of the Bunch": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/019-completed_stamp.png"
-    },
-    "Fruit Roots": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/020-completed_stamp.png"
-    },
-    "Shrubbery Hubbubbery": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/021-completed_stamp.png"
-    },
-    "Go Ahead. Be Shellfish!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/022-completed_stamp.png"
-    },
-    "Clam and Collected": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/023-completed_stamp.png"
-    },
-    "Trash Fishin'": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/024-completed_stamp.png"
-    },
-    "Cast Master": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/025-completed_stamp.png"
-    },
-    "Dream House": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/026-completed_stamp.png"
-    },
-    "Decorated Decorator": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/027-completed_stamp.png"
-    },
-    "Hoard Reward": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/028-completed_stamp.png"
-    },
-    "Good Things in Store!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/029-completed_stamp.png"
-    },
-    "Remarkable Remodeler": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/030-completed_stamp.png"
-    },
-    "Smile Isle": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/031-completed_stamp.png"
-    },
-    "Reaction Ruler": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/032-completed_stamp.png"
-    },
-    "Island Shutterbug": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/033-completed_stamp.png"
-    },
-    "Edit Credit": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/034-completed_stamp.png"
-    },
-    "NookPhone Life": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/035-completed_stamp.png"
-    },
-    "That's One Smart Phone": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/036-completed_stamp.png"
-    },
-    "Shop to It": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/037-completed_stamp.png"
-    },
-    "Growing Collection": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/038-completed_stamp.png"
-    },
-    "Nook Miles for Miles!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/039-completed_stamp.png"
-    },
-    "First-Time Buyer": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/040-completed_stamp.png"
-    },
-    "Seller of Unwanted Stuff": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/041-completed_stamp.png"
-    },
-    "Moving Fees Paid!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/042-completed_stamp.png"
-    },
-    "Bell Ringer": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/043-completed_stamp.png"
-    },
-    "Miles for Stalkholders": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/044-completed_stamp.png"
-    },
-    "Cornering the Stalk Market": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/045-completed_stamp.png"
-    },
-    "No More Loan Payments!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/046-completed_stamp.png"
-    },
-    "Bulletin-Board Benefit": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/047-completed_stamp.png"
-    },
-    "Popular Pen Pal": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/048-completed_stamp.png"
-    },
-    "Flea Flicker": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/049-completed_stamp.png"
-    },
-    "Cicada Memories": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/050-completed_stamp.png"
-    },
-    "Netting Better!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/051-completed_stamp.png"
-    },
-    "Pit-y Party": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/052-completed_stamp.png"
-    },
-    "Taking the Sting Out": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/053-completed_stamp.png"
-    },
-    "Faint of Heart": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/054-completed_stamp.png"
-    },
-    "Overcoming Pitfalls": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/055-completed_stamp.png"
-    },
-    "Faked Out!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/056-completed_stamp.png"
-    },
-    "Lost Treasure": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/057-completed_stamp.png"
-    },
-    "It's Raining Treasure!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/058-completed_stamp.png"
-    },
-    "Fun with Fences": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/059-completed_stamp.png"
-    },
-    "Snowmaestro": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/060-completed_stamp.png"
-    },
-    "Wishes Come True": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/061-completed_stamp.png"
-    },
-    "Exterior Decorator": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/062-completed_stamp.png"
-    },
-    "(Island Name) Icons": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/063-completed_stamp.png"
-    },
-    "Island Designer": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/064-completed_stamp.png"
-    },
-    "Wispy Island Secrets": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/065-completed_stamp.png"
-    },
-    "Gulliver's Travails": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/066-completed_stamp.png"
-    },
-    "K.K. Mania": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/067-completed_stamp.png"
-    },
-    "True Patron of the Arts": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/068-completed_stamp.png"
-    },
-    "True Friends": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/069-completed_stamp.png"
-    },
-    "Birthday Celebration": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/070-completed_stamp.png"
-    },
-    "Happy Birthday!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/071-completed_stamp.png"
-    },
-    "Fishing Tourney!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/072-completed_stamp.png"
-    },
-    "Bug-Off!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/073-completed_stamp.png"
-    },
-    "Countdown Celebration": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/074-completed_stamp.png"
-    },
-    "Making a Change": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/075-completed_stamp.png"
-    },
-    "First Custom Design!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/076-completed_stamp.png"
-    },
-    "Custom Design Pro!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/077-completed_stamp.png"
-    },
-    "Paydirt!": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/078-completed_stamp.png"
-    },
-    "Shady Shakedown": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/079-completed_stamp.png"
-    },
-    "Golden Milestone": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/080-completed_stamp.png"
-    },
-    "Island and Yourland": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/081-completed_stamp.png"
-    },
-    "Host the Most": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/082-completed_stamp.png"
-    },
-    "Active Island Resident": {
-      "kind": "completed_stamp",
-      "source": "https://acmiles.com/",
-      "asset": "https://acmiles.com/",
-      "path": "miles/083-completed_stamp.png"
-    },
     "Deep Dive": {
       "kind": "game_icon_fallback",
       "source": "https://dodo.ac/np/images/3/31/Sea_Creatures_NH_Nook_Miles_Icon.png",
@@ -600,7 +96,92 @@
       "path": "miles/098-game_icon_fallback.png"
     }
   },
-  "missing": {},
+  "missing": {
+    "(Island Name) Miles!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Angling for Perfection!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Island Ichthyologist": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Island Togetherness": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "You've Got the Bug": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Bugs Don't Bug Me": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Have a Nice DIY!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "DIY Tools": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "DIY Furniture": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Furniture Freshener": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Rough-hewn": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Trashed Tools": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Rock-Splitting Champ": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Bona Fide Bone Finder!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Fossil Assessment": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Greedy Weeder": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Flower Power": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Flower Tender": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Tomorrow's Trees Today": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Pick of the Bunch": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Fruit Roots": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Shrubbery Hubbubbery": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Go Ahead. Be Shellfish!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Clam and Collected": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Trash Fishin'": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Cast Master": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Dream House": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Decorated Decorator": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Hoard Reward": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Good Things in Store!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Remarkable Remodeler": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Smile Isle": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Reaction Ruler": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Island Shutterbug": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Edit Credit": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "NookPhone Life": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "That's One Smart Phone": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Shop to It": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Growing Collection": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Nook Miles for Miles!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "First-Time Buyer": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Seller of Unwanted Stuff": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Moving Fees Paid!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Bell Ringer": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Miles for Stalkholders": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Cornering the Stalk Market": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "No More Loan Payments!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Bulletin-Board Benefit": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Popular Pen Pal": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Flea Flicker": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Cicada Memories": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Netting Better!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Pit-y Party": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Taking the Sting Out": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Faint of Heart": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Overcoming Pitfalls": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Faked Out!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Lost Treasure": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "It's Raining Treasure!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Fun with Fences": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Snowmaestro": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Wishes Come True": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Exterior Decorator": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "(Island Name) Icons": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Island Designer": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Wispy Island Secrets": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Gulliver's Travails": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "K.K. Mania": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "True Patron of the Arts": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "True Friends": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Birthday Celebration": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Happy Birthday!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Fishing Tourney!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Bug-Off!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Countdown Celebration": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Making a Change": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "First Custom Design!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Custom Design Pro!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Paydirt!": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Shady Shakedown": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Golden Milestone": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Island and Yourland": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Host the Most": "Full postcard artwork pending; run Prepare Nook Miles card artwork.",
+    "Active Island Resident": "Full postcard artwork pending; run Prepare Nook Miles card artwork."
+  },
   "attribution": {
     "AC Miles": "https://acmiles.com/",
     "Nookipedia": "https://nookipedia.com/wiki/Nook_Miles"

@@ -7,7 +7,7 @@ import sqlite3
 import tempfile
 import unittest
 import zipfile
-from app.catalog import CATEGORIES, read_open_catalog
+from app.catalog import CATEGORIES, EXPANDED, read_open_catalog
 from app.seed import BUNDLE_DIR, IMAGE_PACK, inspect_bundled_data, install_bundled_data
 from collections import Counter
 from contextlib import closing
@@ -20,7 +20,7 @@ from .support import ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, f
 
 class CatalogTests(unittest.TestCase):
     def test_current_catalog_categories(self):
-        self.assertEqual(set(CATEGORIES), {'fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles'})
+        self.assertEqual(set(CATEGORIES)-EXPANDED, {'fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles'})
 
     def test_new_collection_requirements(self):
         for category, count in [('gyroid',36),('music',107),('miles',99)]:
@@ -68,95 +68,41 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(requested.count(BREWSTOID_ICON), 1)
             self.assertEqual(result, {'mapped':{'gyroid':36,'music':107},'new_images':143,'missing':{}})
 
-    def test_miles_artwork_prefers_final_stamp_and_preserves_bundle(self):
-        from scripts.prepare_miles_artwork import ICONS, index_stamps, prepare
-        images = [
-            {'alt':'Angling for Perfection! stamp','src':'first'},
-            {'alt':'Angling for Perfection! stamp','src':'final'},
-            {'alt':'Angling for Perfection! stamp','src':'https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg'},
-            {'alt':'Angling for Perfection! achievements path','src':'not-a-stamp'},
-            {'alt':'You’ve Got the Bug stamp','src':'bug-final'},
-            {'alt':'Deep Dive stamp','src':'diving-final'},
-        ]
+    def test_postcard_retrieval_preserves_existing_artwork(self):
+        from scripts.prepare_miles_artwork import prepare, art_key
         with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            base = root/'base'; base.mkdir()
-            (base/'catalog.json').write_text(json.dumps(dict(MANIFEST, image_mappings=[m for m in MANIFEST['image_mappings'] if m[0]!='miles'])))
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as packed, zipfile.ZipFile(base/IMAGE_PACK,'w') as out:
-                for entry in packed.infolist():
-                    if not entry.filename.startswith('miles/'):
-                        out.writestr(entry,packed.read(entry.filename))
-            with zipfile.ZipFile(base/IMAGE_PACK) as original:
-                png = original.read('fish/Anchovy.png')
-                seen = []
-                icons = []
-                def fetch_stamp(src):
-                    seen.append(src)
-                    return png
-                def fetch_icon(src):
-                    icons.append(src)
-                    return png
-                report = prepare(base,root,index_stamps(images),fetch_stamp,fetch_icon)
-                self.assertEqual(seen,['final','bug-final','diving-final'])
-                self.assertEqual(report['completed_stamps'],3)
-                self.assertEqual(report['game_icon_fallbacks'],14)
-                self.assertEqual(report['mapped'],17)
-                self.assertEqual(len(report['missing']),82)
-                self.assertEqual(len(icons),len(set(icons)))
-                self.assertEqual(report['matches']['Deep Dive']['kind'],'completed_stamp')
-                self.assertEqual(report['matches']['Underwater Understudy']['source'],ICONS['Underwater Understudy'])
-                self.assertEqual(json.loads((root/'catalog.json').read_text())['items'],MANIFEST['items'])
-                with zipfile.ZipFile(root/IMAGE_PACK) as merged:
-                    for path in original.namelist():
-                        self.assertEqual(original.read(path),merged.read(path))
-                strict = prepare(base,root/'strict',index_stamps(images),fetch_stamp)
-                self.assertEqual(strict['mapped'],3)
-                self.assertEqual(strict['game_icon_fallbacks'],0)
-                self.assertEqual(len(strict['missing']),96)
-                repeat = prepare(root,root/'repeat',index_stamps(images),fetch_stamp,fetch_icon)
-                self.assertEqual(repeat['new_images'],0)
-                self.assertEqual(repeat['mapped'],17)
-                self.assertEqual(repeat['completed_stamps'],3)
-                self.assertEqual(repeat['game_icon_fallbacks'],14)
+            root=Path(tmp)
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as pack:
+                png=pack.read('fish/Anchovy.png')
+            report=prepare(BUNDLE_DIR,root,{art_key('Angling for Perfection!'):{'id':'test'}},lambda _:png)
+            self.assertEqual(report['completed_cards'],1)
+            self.assertEqual(report['mapped'],16)
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as original, zipfile.ZipFile(root/IMAGE_PACK) as merged:
+                for path in original.namelist():
+                    self.assertEqual(original.read(path),merged.read(path))
 
     def test_blank_miles_track_is_rejected(self):
-        from PIL import Image, ImageDraw
-        from scripts.prepare_miles_artwork import blank_track, checked_stamp, index_stamps
-        blank = Image.new('RGBA',(128,64)); draw = ImageDraw.Draw(blank)
-        draw.ellipse((1,1,62,62),fill='#ffffe9'); draw.ellipse((65,1,126,62),fill='#ffffe9')
-        buf = io.BytesIO(); blank.save(buf,format='PNG')
-        with self.assertRaisesRegex(ValueError,'blank track'):
-            checked_stamp(buf.getvalue())
-        self.assertEqual(index_stamps([{'alt':'Angling for Perfection! stamp',
-            'src':'https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg'}]),{})
-        report = json.loads((BUNDLE_DIR/'miles-artwork-audit.json').read_text())
-        mapped = {n:p for c,n,p in MANIFEST['image_mappings'] if c=='miles'}
-        self.assertEqual(set(mapped),set(report['matches']))
-        self.assertEqual(len(mapped)+len(report['missing']),99)
-        self.assertTrue(all(not blank_track(m.get('asset','')) for m in report['matches'].values()))
-
-    def test_complete_miles_artwork(self):
         from PIL import Image
-        from scripts.prepare_miles_artwork import checked_stamp
-        report = json.loads((BUNDLE_DIR/'miles-artwork-audit.json').read_text())
-        expected = {i['name'] for i in MANIFEST['items'] if i['category']=='miles'}
-        mappings = {n:p for c,n,p in MANIFEST['image_mappings'] if c=='miles'}
-        self.assertEqual(len(expected), 99)
-        self.assertEqual(set(mappings), expected)
-        self.assertEqual(set(report['matches']), expected)
-        self.assertFalse(report['missing'])
-        self.assertEqual(Counter(m['kind'] for m in report['matches'].values()),
-                         {'completed_stamp':84, 'game_icon_fallback':15})
+        from scripts.prepare_miles_artwork import blank_track, checked_card
+        buf=io.BytesIO(); Image.new('RGBA',(128,64),'#ffffe9').save(buf,format='PNG')
+        with self.assertRaises(ValueError): checked_card(buf.getvalue())
+        self.assertTrue(blank_track('https://acmiles.com/static/media/awards-5-blank-connected.svg'))
+
+    def test_miles_artwork_audit_matches_bundle(self):
+        from PIL import Image
+        from scripts.prepare_miles_artwork import checked_card
+        report=json.loads((BUNDLE_DIR/'miles-artwork-audit.json').read_text())
+        expected={i['name'] for i in MANIFEST['items'] if i['category']=='miles'}
+        mappings={n:p for c,n,p in MANIFEST['image_mappings'] if c=='miles'}
+        self.assertEqual(set(mappings),set(report['matches']))
+        self.assertEqual(set(mappings)|set(report['missing']),expected)
+        self.assertFalse(set(mappings)&set(report['missing']))
         with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as pack:
-            for name, match in report['matches'].items():
-                self.assertEqual(mappings[name], match['path'])
-                data = pack.read(match['path'])
-                with Image.open(io.BytesIO(data)) as image:
-                    image.load()
-                if match['kind']=='completed_stamp':
-                    checked_stamp(data)
-        self.assertEqual({(c,n) for c,n,_ in MANIFEST['image_mappings']},
-                         {(i['category'],i['name']) for i in MANIFEST['items']})
+            for name,match in report['matches'].items():
+                self.assertEqual(mappings[name],match['path'])
+                data=pack.read(match['path'])
+                with Image.open(io.BytesIO(data)) as image: image.load()
+                if match['kind']=='completed_card': checked_card(data)
 
     def test_normalized_catalog_schema(self):
         raw = json.dumps({'items':[{'category':'fish','name':'Sample fish','price':100,

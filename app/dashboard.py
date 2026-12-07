@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from .display import catch_schedule, calendar_badges, display_metadata, available_months, YEAR_ROUND, window_active
 from .events import occurrences
-from .catalog import CATEGORIES
+from .catalog import CATEGORIES, EXPANDED
 
 # Shared section definitions for server rendering and browser customization.
 SECTIONS = tuple(map(tuple, json.loads((Path(__file__).parent / 'static/dashboard-sections.json').read_text(encoding='utf-8'))))
@@ -166,7 +166,7 @@ def visibility_modes(raw):
         values = {}
     if not isinstance(values, dict):
         values = {}
-    return {cat: values.get(cat) if values.get(cat) in ('show', 'hide') else 'auto' for cat in CATEGORIES}
+    return {cat: values.get(cat) if values.get(cat) in ('show', 'hide', 'auto') else ('hide' if cat in EXPANDED else 'auto') for cat in CATEGORIES}
 
 
 def collection_visibility(stats, modes):

@@ -15,7 +15,8 @@ app-data
 validation/
 # Also exclude retired directories if an older checkout is merged.
 tests/
-scripts/
+scripts/*
+!scripts/fetch_spreadsheet_artwork.py
 .github/
 *.md
 compose*.yaml

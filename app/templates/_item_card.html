@@ -15,7 +15,7 @@
     {% set recipe_icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦','Wall-mounted':'🧱','Ceiling decor':'💡','Wallpaper / Flooring / Rug':'🧵','Equipment':'👕','Other':'🪵','Savory cooking':'🍲','Sweet cooking':'🍰','Cooking':'🍳'} %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
-  <h3>{{ item.name }}</h3>
+  <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</h3>
   {% set badges = item.get('badges', {}) %}
   <div class="availability-tags" aria-label="Availability status">
       {% if category in ['fish','bugs','deepsea'] %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}
@@ -80,6 +80,17 @@
     <details><summary>🧰 Materials ({{ item.meta.materials|length }})</summary><p class="tiny-copy">{% for m in item.meta.materials %}{{ m.quantity }} × {{ m.name }}{% if not loop.last %} · {% endif %}{% endfor %}</p></details>
   {% endif %}
   </div>
+  {% if category == 'art' and item.meta.get('forgery') and item.get('artwork_variants') %}
+    {% set real = item.artwork_variants|selectattr('style','equalto','texture')|list or item.artwork_variants|selectattr('style','equalto','item')|list %}
+    {% set fake = item.artwork_variants|selectattr('style','equalto','counterfeit_texture')|list or item.artwork_variants|selectattr('style','equalto','counterfeit_item')|list %}
+    {% if real and fake %}<div class="sheet-comparison">{% for entry,label in [(real[0],'Genuine'),(fake[0],'Counterfeit')] %}<a href="{{ url_for('spreadsheet_artwork',asset=entry.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=entry.asset) }}" alt="{{ label }} {{ item.name }}" loading="lazy"><strong>{{ label }}</strong></a>{% endfor %}</div>{% endif %}
+  {% endif %}
+  {% if detail %}
+    {% if item.meta.get('description') %}<p class="small-copy">{{ item.meta.description }}</p>{% endif %}
+    {% if item.meta.get('achievement_tiers') %}<div class="item-sources"><strong>Achievement tiers</strong>{% for tier in item.meta.achievement_tiers %}<p>{{ tier.target }} · {{ tier.reward }} miles</p>{% endfor %}</div>{% endif %}
+    {% if item.artwork_variants %}<div class="item-sources"><strong>Game appearances</strong><div class="sheet-gallery">{% for variant in item.artwork_variants %}<a href="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" alt="{{ variant.style }} {{ variant.get('variant','') }}" loading="lazy"><small>{{ variant.style|replace('_',' ')|capitalize }} {{ variant.get('variant','') }}</small></a>{% endfor %}</div></div>{% endif %}
+  {% endif %}
+  {% if category in ('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods') and item.meta.get('sources') %}<p class="item-sources">{{ item.meta.sources|join(' · ') }}</p>{% endif %}
   <div class="item-months">
   {% if item.meta.get('months') is mapping %}
     {% set months = item.meta.months.get(hemisphere, '') %}

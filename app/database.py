@@ -85,6 +85,7 @@ def init_db(path: str) -> None:
             ('landing_page', "TEXT NOT NULL DEFAULT 'overview'"),
             ('dashboard_layout', 'TEXT'),
             ('collection_visibility', 'TEXT'),
+            ('artwork_preferences', 'TEXT'),
             ('dashboard_revision', 'INTEGER NOT NULL DEFAULT 0'),
         ):
             if name not in columns:
