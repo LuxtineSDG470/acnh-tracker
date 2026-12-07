@@ -60,9 +60,9 @@ def download(url, max_bytes, hosts):
             time.sleep(2**attempt)
 
 
-def get_artwork(url):
+def get_artwork(url, hosts=None):
     from PIL import Image
-    data = download(url, 2_000_000, {'acnhcdn.com', 'www.acnhcdn.com'})
+    data = download(url, 2_000_000, hosts if hosts is not None else {'acnhcdn.com', 'www.acnhcdn.com'})
     with Image.open(io.BytesIO(data)) as image:
         if image.width * image.height > 4_000_000:
             raise ValueError(f'Oversized artwork: {url}')

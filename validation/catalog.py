@@ -33,7 +33,7 @@ class CatalogTests(unittest.TestCase):
                 self.assertNotIn('progress', item['metadata'])
 
     def test_new_artwork_preparation_uses_exact_matches(self):
-        from scripts.prepare_collection_artwork import prepare
+        from scripts.prepare_collection_artwork import BREWSTOID_ICON, prepare
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             base = root/'base'; base.mkdir()
@@ -49,9 +49,15 @@ class CatalogTests(unittest.TestCase):
                 if cat not in rows: continue
                 row = {'name':item['metadata']['artwork_key']}
                 if cat == 'music': row['albumImage'] = 'https://acnhcdn.com/example.png'
+                elif item['name'] == 'Brewstoid': row['variations'] = []
                 else: row['variations'] = [{'variantId':'0_0','image':'https://acnhcdn.com/example.png'}]
                 rows[cat].append(row)
-            result = prepare(base,root/'output',rows,fetch=lambda _:png)
+            requested = []
+            def fetch(url):
+                requested.append(url)
+                return png
+            result = prepare(base,root/'output',rows,fetch=fetch)
+            self.assertEqual(requested.count(BREWSTOID_ICON), 1)
             self.assertEqual(result, {'mapped':{'gyroid':36,'music':107},'new_images':143,'missing':{}})
 
     def test_normalized_catalog_schema(self):

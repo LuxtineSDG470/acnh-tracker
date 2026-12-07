@@ -14,9 +14,17 @@ from scripts.expand_diy import download, get_artwork
 
 SOURCE = 'https://raw.githubusercontent.com/Norviah/animal-crossing/master/json/data/'
 SHEETS = {'gyroid': 'Gyroids.json', 'music': 'Music.json'}
+# Verified exact item icon: https://nookipedia.com/wiki/File:Brewstoid_NH_Icon.png
+BREWSTOID_ICON = 'https://dodo.ac/np/images/9/95/Brewstoid_NH_Icon.png'
 
 
-def prepare(bundle, output, sheets, fetch=get_artwork):
+def fetch_collection_artwork(url):
+    if url == BREWSTOID_ICON:
+        return get_artwork(url, hosts={'dodo.ac'})
+    return get_artwork(url)
+
+
+def prepare(bundle, output, sheets, fetch=fetch_collection_artwork):
     if bundle.resolve() == output.resolve():
         raise ValueError('Output must be separate from input bundle')
     manifest = json.loads((bundle / 'catalog.json').read_text())
@@ -43,7 +51,10 @@ def prepare(bundle, output, sheets, fetch=get_artwork):
             defaults = [v for v in variants if v.get('variantId') == '0_0']
             url = defaults[0].get('image') if len(defaults) == 1 else (variants[0].get('image') if len(variants)==1 else None)
         if not isinstance(url, str) or not url.startswith('https://acnhcdn.com/'):
-            return cat, name, None, 'No verified artwork URL'
+            if (cat, name) == ('gyroid', 'Brewstoid'):
+                url = BREWSTOID_ICON
+            else:
+                return cat, name, None, 'No verified artwork URL'
         try:
             return cat, name, fetch(url), url
         except Exception as exc:

@@ -46566,6 +46566,716 @@
       "garden",
       "Weeds",
       "garden/Weeds.png"
+    ],
+    [
+      "gyroid",
+      "Aluminoid",
+      "gyroid/000.png"
+    ],
+    [
+      "gyroid",
+      "Arfoid",
+      "gyroid/001.png"
+    ],
+    [
+      "gyroid",
+      "Babbloid",
+      "gyroid/002.png"
+    ],
+    [
+      "gyroid",
+      "Bendoid",
+      "gyroid/003.png"
+    ],
+    [
+      "gyroid",
+      "Bloopoid",
+      "gyroid/004.png"
+    ],
+    [
+      "gyroid",
+      "Boioingoid",
+      "gyroid/005.png"
+    ],
+    [
+      "gyroid",
+      "Boomoid",
+      "gyroid/006.png"
+    ],
+    [
+      "gyroid",
+      "Bubbloid",
+      "gyroid/008.png"
+    ],
+    [
+      "gyroid",
+      "Bwongoid",
+      "gyroid/009.png"
+    ],
+    [
+      "gyroid",
+      "Clatteroid",
+      "gyroid/010.png"
+    ],
+    [
+      "gyroid",
+      "Crumploid",
+      "gyroid/011.png"
+    ],
+    [
+      "gyroid",
+      "Dootoid",
+      "gyroid/012.png"
+    ],
+    [
+      "gyroid",
+      "Drummoid",
+      "gyroid/013.png"
+    ],
+    [
+      "gyroid",
+      "Flutteroid",
+      "gyroid/014.png"
+    ],
+    [
+      "gyroid",
+      "Jingloid",
+      "gyroid/015.png"
+    ],
+    [
+      "gyroid",
+      "Laseroid",
+      "gyroid/016.png"
+    ],
+    [
+      "gyroid",
+      "Oinkoid",
+      "gyroid/017.png"
+    ],
+    [
+      "gyroid",
+      "Petaloid",
+      "gyroid/018.png"
+    ],
+    [
+      "gyroid",
+      "Rattloid",
+      "gyroid/019.png"
+    ],
+    [
+      "gyroid",
+      "Ringoid",
+      "gyroid/020.png"
+    ],
+    [
+      "gyroid",
+      "Rumbloid",
+      "gyroid/021.png"
+    ],
+    [
+      "gyroid",
+      "Scatteroid",
+      "gyroid/022.png"
+    ],
+    [
+      "gyroid",
+      "Spikenoid",
+      "gyroid/023.png"
+    ],
+    [
+      "gyroid",
+      "Sproingoid",
+      "gyroid/024.png"
+    ],
+    [
+      "gyroid",
+      "Squeakoid",
+      "gyroid/025.png"
+    ],
+    [
+      "gyroid",
+      "Squeezoid",
+      "gyroid/026.png"
+    ],
+    [
+      "gyroid",
+      "Stelloid",
+      "gyroid/027.png"
+    ],
+    [
+      "gyroid",
+      "Thwopoid",
+      "gyroid/028.png"
+    ],
+    [
+      "gyroid",
+      "Tockoid",
+      "gyroid/029.png"
+    ],
+    [
+      "gyroid",
+      "Tremoloid",
+      "gyroid/030.png"
+    ],
+    [
+      "gyroid",
+      "Twangoid",
+      "gyroid/031.png"
+    ],
+    [
+      "gyroid",
+      "Wallopoid",
+      "gyroid/032.png"
+    ],
+    [
+      "gyroid",
+      "Whirroid",
+      "gyroid/033.png"
+    ],
+    [
+      "gyroid",
+      "Whistloid",
+      "gyroid/034.png"
+    ],
+    [
+      "gyroid",
+      "Xylophoid",
+      "gyroid/035.png"
+    ],
+    [
+      "music",
+      "K.K. Chorale",
+      "music/000.png"
+    ],
+    [
+      "music",
+      "K.K. March",
+      "music/001.png"
+    ],
+    [
+      "music",
+      "K.K. Waltz",
+      "music/002.png"
+    ],
+    [
+      "music",
+      "K.K. Swing",
+      "music/003.png"
+    ],
+    [
+      "music",
+      "K.K. Jazz",
+      "music/004.png"
+    ],
+    [
+      "music",
+      "K.K. Fusion",
+      "music/005.png"
+    ],
+    [
+      "music",
+      "K.K. Étude",
+      "music/006.png"
+    ],
+    [
+      "music",
+      "K.K. Lullaby",
+      "music/007.png"
+    ],
+    [
+      "music",
+      "K.K. Aria",
+      "music/008.png"
+    ],
+    [
+      "music",
+      "K.K. Samba",
+      "music/009.png"
+    ],
+    [
+      "music",
+      "K.K. Bossa",
+      "music/010.png"
+    ],
+    [
+      "music",
+      "K.K. Calypso",
+      "music/011.png"
+    ],
+    [
+      "music",
+      "K.K. Salsa",
+      "music/012.png"
+    ],
+    [
+      "music",
+      "K.K. Mambo",
+      "music/013.png"
+    ],
+    [
+      "music",
+      "K.K. Reggae",
+      "music/014.png"
+    ],
+    [
+      "music",
+      "K.K. Ska",
+      "music/015.png"
+    ],
+    [
+      "music",
+      "K.K. Tango",
+      "music/016.png"
+    ],
+    [
+      "music",
+      "K.K. Faire",
+      "music/017.png"
+    ],
+    [
+      "music",
+      "Aloha K.K.",
+      "music/018.png"
+    ],
+    [
+      "music",
+      "Lucky K.K.",
+      "music/019.png"
+    ],
+    [
+      "music",
+      "K.K. Condor",
+      "music/020.png"
+    ],
+    [
+      "music",
+      "K.K. Steppe",
+      "music/021.png"
+    ],
+    [
+      "music",
+      "Imperial K.K.",
+      "music/022.png"
+    ],
+    [
+      "music",
+      "K.K. Casbah",
+      "music/023.png"
+    ],
+    [
+      "music",
+      "K.K. Safari",
+      "music/024.png"
+    ],
+    [
+      "music",
+      "K.K. Folk",
+      "music/025.png"
+    ],
+    [
+      "music",
+      "K.K. Rock",
+      "music/026.png"
+    ],
+    [
+      "music",
+      "Rockin' K.K.",
+      "music/027.png"
+    ],
+    [
+      "music",
+      "K.K. Ragtime",
+      "music/028.png"
+    ],
+    [
+      "music",
+      "K.K. Gumbo",
+      "music/029.png"
+    ],
+    [
+      "music",
+      "The K. Funk",
+      "music/030.png"
+    ],
+    [
+      "music",
+      "K.K. Blues",
+      "music/031.png"
+    ],
+    [
+      "music",
+      "Soulful K.K.",
+      "music/032.png"
+    ],
+    [
+      "music",
+      "K.K. Soul",
+      "music/033.png"
+    ],
+    [
+      "music",
+      "K.K. Cruisin'",
+      "music/034.png"
+    ],
+    [
+      "music",
+      "K.K. Love Song",
+      "music/035.png"
+    ],
+    [
+      "music",
+      "K.K. D&B",
+      "music/036.png"
+    ],
+    [
+      "music",
+      "K.K. Technopop",
+      "music/037.png"
+    ],
+    [
+      "music",
+      "DJ K.K.",
+      "music/038.png"
+    ],
+    [
+      "music",
+      "Only Me",
+      "music/039.png"
+    ],
+    [
+      "music",
+      "K.K. Country",
+      "music/040.png"
+    ],
+    [
+      "music",
+      "Surfin' K.K.",
+      "music/041.png"
+    ],
+    [
+      "music",
+      "K.K. Ballad",
+      "music/042.png"
+    ],
+    [
+      "music",
+      "Comrade K.K.",
+      "music/043.png"
+    ],
+    [
+      "music",
+      "K.K. Lament",
+      "music/044.png"
+    ],
+    [
+      "music",
+      "Go K.K. Rider",
+      "music/045.png"
+    ],
+    [
+      "music",
+      "K.K. Dirge",
+      "music/046.png"
+    ],
+    [
+      "music",
+      "K.K. Western",
+      "music/047.png"
+    ],
+    [
+      "music",
+      "Mr. K.K.",
+      "music/048.png"
+    ],
+    [
+      "music",
+      "Café K.K.",
+      "music/049.png"
+    ],
+    [
+      "music",
+      "K.K. Parade",
+      "music/050.png"
+    ],
+    [
+      "music",
+      "K.K. Mariachi",
+      "music/051.png"
+    ],
+    [
+      "music",
+      "K.K. Song",
+      "music/052.png"
+    ],
+    [
+      "music",
+      "I Love You",
+      "music/053.png"
+    ],
+    [
+      "music",
+      "Two Days Ago",
+      "music/054.png"
+    ],
+    [
+      "music",
+      "My Place",
+      "music/055.png"
+    ],
+    [
+      "music",
+      "Forest Life",
+      "music/056.png"
+    ],
+    [
+      "music",
+      "To the Edge",
+      "music/057.png"
+    ],
+    [
+      "music",
+      "Pondering",
+      "music/058.png"
+    ],
+    [
+      "music",
+      "K.K. Dixie",
+      "music/059.png"
+    ],
+    [
+      "music",
+      "K.K. Marathon",
+      "music/060.png"
+    ],
+    [
+      "music",
+      "King K.K.",
+      "music/061.png"
+    ],
+    [
+      "music",
+      "Mountain Song",
+      "music/062.png"
+    ],
+    [
+      "music",
+      "Marine Song 2001",
+      "music/063.png"
+    ],
+    [
+      "music",
+      "Neapolitan",
+      "music/064.png"
+    ],
+    [
+      "music",
+      "Steep Hill",
+      "music/065.png"
+    ],
+    [
+      "music",
+      "K.K. Rockabilly",
+      "music/066.png"
+    ],
+    [
+      "music",
+      "Agent K.K.",
+      "music/067.png"
+    ],
+    [
+      "music",
+      "K.K. Rally",
+      "music/068.png"
+    ],
+    [
+      "music",
+      "K.K. Metal",
+      "music/069.png"
+    ],
+    [
+      "music",
+      "Stale Cupcakes",
+      "music/070.png"
+    ],
+    [
+      "music",
+      "Spring Blossoms",
+      "music/071.png"
+    ],
+    [
+      "music",
+      "Wandering",
+      "music/072.png"
+    ],
+    [
+      "music",
+      "K.K. House",
+      "music/073.png"
+    ],
+    [
+      "music",
+      "K.K. Sonata",
+      "music/074.png"
+    ],
+    [
+      "music",
+      "Hypno K.K.",
+      "music/075.png"
+    ],
+    [
+      "music",
+      "K.K. Stroll",
+      "music/076.png"
+    ],
+    [
+      "music",
+      "K.K. Island",
+      "music/077.png"
+    ],
+    [
+      "music",
+      "Space K.K.",
+      "music/078.png"
+    ],
+    [
+      "music",
+      "K.K. Adventure",
+      "music/079.png"
+    ],
+    [
+      "music",
+      "K.K. Oasis",
+      "music/080.png"
+    ],
+    [
+      "music",
+      "K.K. Bazaar",
+      "music/081.png"
+    ],
+    [
+      "music",
+      "K.K. Milonga",
+      "music/082.png"
+    ],
+    [
+      "music",
+      "K.K. Groove",
+      "music/083.png"
+    ],
+    [
+      "music",
+      "K.K. Jongara",
+      "music/084.png"
+    ],
+    [
+      "music",
+      "K.K. Flamenco",
+      "music/085.png"
+    ],
+    [
+      "music",
+      "K.K. Moody",
+      "music/086.png"
+    ],
+    [
+      "music",
+      "Bubblegum K.K.",
+      "music/087.png"
+    ],
+    [
+      "music",
+      "K.K. Synth",
+      "music/088.png"
+    ],
+    [
+      "music",
+      "K.K. Disco",
+      "music/089.png"
+    ],
+    [
+      "music",
+      "K.K. Birthday",
+      "music/090.png"
+    ],
+    [
+      "music",
+      "Animal City",
+      "music/091.png"
+    ],
+    [
+      "music",
+      "Drivin'",
+      "music/092.png"
+    ],
+    [
+      "music",
+      "Farewell",
+      "music/093.png"
+    ],
+    [
+      "music",
+      "Welcome Horizons",
+      "music/094.png"
+    ],
+    [
+      "music",
+      "K.K. Fugue",
+      "music/095.png"
+    ],
+    [
+      "music",
+      "K.K. Polka",
+      "music/096.png"
+    ],
+    [
+      "music",
+      "K.K. Slack-Key",
+      "music/097.png"
+    ],
+    [
+      "music",
+      "K.K. Chorinho",
+      "music/098.png"
+    ],
+    [
+      "music",
+      "Chillwave",
+      "music/099.png"
+    ],
+    [
+      "music",
+      "K.K. Dub",
+      "music/100.png"
+    ],
+    [
+      "music",
+      "K.K. Lovers",
+      "music/101.png"
+    ],
+    [
+      "music",
+      "K.K. Bashment",
+      "music/102.png"
+    ],
+    [
+      "music",
+      "K.K. Hop",
+      "music/103.png"
+    ],
+    [
+      "music",
+      "K.K. Break",
+      "music/104.png"
+    ],
+    [
+      "music",
+      "K.K. Khoomei",
+      "music/105.png"
+    ],
+    [
+      "music",
+      "K.K. Robot Synth",
+      "music/106.png"
     ]
   ],
   "diy_source": {
