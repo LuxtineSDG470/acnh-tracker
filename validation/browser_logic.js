@@ -26,6 +26,7 @@ function collection_preferences() {
   const {categoryOf,filterQuery,start} = require('../app/static/collection-preferences.js');
   assert.equal(filterQuery('?month=current&status=missing&limit=120&view=all&page=3&reset=1&location=River&location=Pond'),'?month=current&status=missing&location=River&location=Pond');
   assert.equal(filterQuery('?limit=60'), '');
+  assert.equal(filterQuery('?status=all&variation=missing&limit=60'), '?status=all&variation=missing');
   assert.equal(categoryOf('/collections/diy'),'diy');
   assert.equal(categoryOf('/collections/unknown'),undefined);
   const prefix='acnh-tracker:filters:install:1:';
