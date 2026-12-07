@@ -370,6 +370,11 @@ def create_app(test_config=None):
         items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']))}
                  for r in collection_rows(get_db(), g.user['id'], category)]
         skeletons = fossil_progress(items) if category == 'fossil' else []
+        variant_progress = variations.progress(get_db(),g.user['id'],category) if g.user['track_variations'] else {}
+        variant_totals = variations.totals(variant_progress)
+        variant_filter = request.args.get('variation','all') if variant_progress else 'all'
+        if variant_filter not in ('all','missing','complete'):
+            variant_filter = 'all'
         overall_total = len(items)
         total_owned = sum(item['owned'] for item in items)
         # A filter within one property allows multiple selected values (OR).
@@ -395,7 +400,7 @@ def create_app(test_config=None):
         month = automatic_month if month_choice == 'current' else month_choice
         if month not in [str(x) for x in range(1,13)] + ['all']:
             month = month_choice = 'all'
-        status = request.args.get('status', reset_params['status'])
+        status = request.args.get('status', 'all' if variant_filter != 'all' else reset_params['status'])
         season = request.args.get('season','all')
         order = request.args.get('sort', 'catalog')
         if order in HISTORY_SORTS:
@@ -429,6 +434,8 @@ def create_app(test_config=None):
                     if len(q) < 4 or not any(SequenceMatcher(None, q, value).ratio() >= .78
                                                     for value in clean + words):
                         return False
+            if not variations.matches(variant_progress.get(item['name']),variant_filter):
+                return False
             if status == 'missing' and item['owned'] or status == 'owned' and not item['owned']:
                 return False
             if any(chosen and not set(facet_values(item, field)).intersection(chosen)
@@ -457,7 +464,7 @@ def create_app(test_config=None):
         # This avoids page hopping and still works when JavaScript is disabled.
         # Only propagate actual filter parameters; arbitrary query keys can
         # collide with url_for's category or reserved keyword arguments.
-        filter_keys = ('q', 'month', 'status', 'season', 'sort', 'hemisphere', *facet_fields)
+        filter_keys = ('q', 'month', 'status', 'season', 'sort', 'hemisphere', 'variation', *facet_fields)
         page_params = {key: request.args.getlist(key) for key in filter_keys if key in request.args}
         if order in HISTORY_SORTS:
             page_params.update(status=[status], month=['all'], season=['all'])
@@ -480,6 +487,7 @@ def create_app(test_config=None):
         for item in items:
             item['image'] = bool(item['image'] or image_asset(category,item['name']))
             item['history_label'] = history_label(item, zone)
+            item['variation_progress'] = variant_progress.get(item['name'])
             if category == 'art':
                 item['artwork_variants'] = sheet.local_variants(app.config['DATA_DIR'],category,item['name'])
         diy_displayed = len(items) if category == 'diy' or category in EXPANDED else None
@@ -502,6 +510,7 @@ def create_app(test_config=None):
             selected=selected, season=season, sort=order, total_filtered=total_filtered,
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
             overall_total=overall_total, total_owned=total_owned, skeletons=skeletons,
+            variation_totals=variant_totals, variation_filter=variant_filter,
             months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url,
             reset_filters_url=reset_filters_url, history_sorting=order in HISTORY_SORTS,
             golden=golden_rows(get_db(),g.user['id']) if category=='diy' else None)
@@ -868,7 +877,9 @@ def create_app(test_config=None):
                       (hemi, theme, chosen_timezone or None, reset_mode, landing_page, json.dumps(modes), json.dumps(artwork_prefs), track_variations, g.user['id']))
             flash('Preferences saved.', 'success')
             return redirect(url_for('settings'))
-        return render_template('settings.html', effective_timezone=user_timezone(),
+        variation_stats = {cat:variations.totals(variations.progress(get_db(),g.user['id'],cat))
+                           for cat in variations.CATEGORIES} if g.user['track_variations'] else {}
+        return render_template('settings.html', variation_stats=variation_stats, effective_timezone=user_timezone(),
                                server_timezone=app.config['TIMEZONE'],
                                visibility_modes=visibility_modes(g.user['collection_visibility']), collection_stats=collection_progress(get_db(),g.user['id']),
                                layout_state=layout_state(get_db(), g.user['id']))
@@ -876,13 +887,19 @@ def create_app(test_config=None):
     @app.get('/data')
     @requires_login
     def data_page():
-        artwork_status = None
-        if g.user['is_admin']:
+        def read_artwork_report(filename):
+            if not g.user['is_admin']:
+                return None
             try:
-                artwork_status = json.loads((Path(app.config['DATA_DIR'])/'artwork-status.json').read_text())
-            except (OSError,ValueError):
+                report=json.loads((Path(app.config['DATA_DIR'])/filename).read_text())
+                if isinstance(report,dict):
+                    report['reported_at']=datetime.fromtimestamp(report['updated_at'],ZoneInfo(user_timezone())).strftime('%Y-%m-%d %I:%M %p %Z')
+                    return report
+            except (OSError,ValueError,TypeError,KeyError,OverflowError):
                 pass
-        return render_template('data.html', artwork_status=artwork_status,
+            return None
+        return render_template('data.html', artwork_status=read_artwork_report('artwork-status.json'),
+                               artwork_integrity=read_artwork_report('artwork-integrity.json'),
                                auto_artwork=os.environ.get('ACNH_AUTO_ARTWORK','1') == '1')
 
     @app.get('/data/export')

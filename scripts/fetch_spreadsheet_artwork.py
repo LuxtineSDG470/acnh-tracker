@@ -44,6 +44,41 @@ def write_status(data_dir, total, cached, failed, state):
         if os.path.exists(tmp): os.unlink(tmp)
 
 
+def verify_cache(data_dir, index):
+    """Decode every indexed PNG; never mutate or remove any artwork."""
+    from PIL import Image
+    root = data_dir/'spreadsheet-artwork'
+    missing, invalid = [], []
+    valid = 0
+    for asset in index['urls']:
+        path = root/asset[:2]/(asset+'.png')
+        if not path.is_file():
+            missing.append(asset)
+            continue
+        try:
+            with Image.open(path) as im:
+                if im.format != 'PNG' or im.width*im.height > 16_000_000:
+                    raise ValueError('Invalid image format or dimensions')
+                im.verify()
+            with Image.open(path) as im:
+                im.load()
+            valid += 1
+        except (OSError,ValueError,SyntaxError,Image.DecompressionBombError):
+            invalid.append(asset)
+    report = dict(total=len(index['urls']),valid=valid,missing=len(missing),
+                  invalid=len(invalid),missing_ids=missing,invalid_ids=invalid,
+                  updated_at=int(time.time()))
+    fd,tmp=tempfile.mkstemp(prefix='.artwork-verify-',dir=data_dir)
+    try:
+        with os.fdopen(fd,'w') as out:
+            json.dump(report,out)
+        os.replace(tmp,data_dir/'artwork-integrity.json')
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+    print(f"Verified {valid}; missing {len(missing)}; invalid {len(invalid)}.",flush=True)
+    return int(bool(missing or invalid))
+
+
 def run_pass(args, index):
     data_dir = Path(args.data_dir)
     root = data_dir/'spreadsheet-artwork'
@@ -95,7 +130,10 @@ def main():
     p.add_argument('--workers',type=int,default=3)
     p.add_argument('--limit',type=int)
     p.add_argument('--watch',action='store_true',help='Retry missing assets with backoff')
+    p.add_argument('--verify',action='store_true',help='Read-only integrity check of all indexed files')
     args=p.parse_args()
+    if args.verify and (args.watch or args.category or args.limit):
+        p.error('--verify checks the full cache and cannot be combined with watch, category or limit')
     if args.watch:
         if args.category or args.limit: p.error('--watch requires a full cache')
         args.all=True
@@ -115,7 +153,7 @@ def main():
                 result=1
             else:
                 try:
-                    result=run_pass(args,index)
+                    result=verify_cache(data_dir,index) if args.verify else run_pass(args,index)
                 except OSError as exc:
                     print(f'Artwork cache error: {exc}',flush=True)
                     result=1

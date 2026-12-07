@@ -72,3 +72,18 @@ class VariationTests(unittest.TestCase):
             v.parse_history([{'category':'gyroid','name':self.name,'variant_id':self.key,
                               'owned':True,'changed_at':now_ms()}])
         self.assertEqual(v.export_history(self.db,1),[])
+
+    def test_category_summary_and_filters_ignore_unknown_history(self):
+        self.db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT)')
+        self.db.execute("INSERT INTO catalog_items VALUES('gyroid','Aluminoid')")
+        v.set_owned(self.db,1,self.category,self.name,self.key,True)
+        self.db.execute('INSERT INTO variation_history VALUES(?,?,?,?,?,?)',
+                        (1,self.category,self.name,'0'*64,1,now_ms()))
+        p=v.progress(self.db,1,'gyroid')
+        self.assertEqual(p[self.name]['owned'],1)
+        self.assertEqual(v.totals(p)['total'],len(v.options(self.category,self.name)))
+        self.assertEqual(v.totals(v.progress(self.db,2,'gyroid'))['owned'],0)
+        self.assertTrue(v.matches(p[self.name],'missing'))
+        self.assertFalse(v.matches(p[self.name],'complete'))
+        self.assertFalse(v.matches(None,'missing'))
+        self.assertTrue(v.matches(None,'all'))

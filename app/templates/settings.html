@@ -41,6 +41,7 @@
   <input type="hidden" name="collection_visibility_present" value="1">
   {% for group,keys in collection_groups %}<h3 class="settings-collection-heading">{{ group }}</h3><div class="settings-grid-two">{% for key in keys %}
     <label><a href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ categories[key] }}</a> · {{ collection_stats[key].owned }}/{{ collection_stats[key].total }}
+    {% if variation_stats|default({}) and key in variation_stats and variation_stats[key].total %}<span class="muted small-copy">{{ variation_stats[key].owned }}/{{ variation_stats[key].total }} variations</span>{% endif %}
     <select name="visibility_{{ key }}">{% for mode,caption in [('auto','Automatic'),('show','Always show'),('hide','Always hide')] %}<option value="{{ mode }}" {{ 'selected' if visibility_modes[key]==mode }}>{{ caption }}</option>{% endfor %}</select></label>
   {% endfor %}</div>{% endfor %}
   <h2>Variation tracking</h2>

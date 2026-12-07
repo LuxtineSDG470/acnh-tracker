@@ -50,6 +50,42 @@ def rows(db, uid, category, name, root):
                              if sheet.asset_path(root,entry['asset'])),None))
             for key,label,entries in options(category,name)]
 
+def progress(db, uid, category):
+    """One query for the category's progress; ignore retired or unknown IDs."""
+    if category not in CATEGORIES:
+        return {}
+    result = {}
+    for (name,) in db.execute('SELECT name FROM catalog_items WHERE category=?',(category,)):
+        choices = options(category,name)
+        if choices:
+            result[name] = {'total':len(choices), 'owned':0}
+    for name,key in db.execute(
+            'SELECT name,variant_id FROM variation_history WHERE user_id=? AND category=? AND owned=1',
+            (uid,category)):
+        if name in result and known(category,name,key):
+            result[name]['owned'] += 1
+    return result
+
+
+def totals(progress_by_item):
+    return dict(total=sum(p['total'] for p in progress_by_item.values()),
+                owned=sum(p['owned'] for p in progress_by_item.values()),
+                items=len(progress_by_item),
+                complete=sum(p['owned']==p['total'] for p in progress_by_item.values()))
+
+
+def matches(progress, mode):
+    if mode == 'all':
+        return True
+    if not progress:
+        return False
+    if mode == 'missing':
+        return progress['owned'] < progress['total']
+    if mode == 'complete':
+        return progress['owned'] == progress['total']
+    return True
+
+
 def known(category,name,key):
     return any(option[0]==key for option in options(category,name))
 

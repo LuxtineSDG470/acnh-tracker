@@ -144,3 +144,21 @@ class CollectionModernizationTests(unittest.TestCase):
                 self.assertEqual(run_pass(args,{'items':{},'urls':{asset:'unused'}}),1)
             report=json.loads((Path(tmp)/'artwork-status.json').read_text())
             self.assertEqual((report['cached'],report['failed'],report['state']),(0,1,'retry pending'))
+
+    def test_read_only_integrity_scan(self):
+        from scripts.fetch_spreadsheet_artwork import verify_cache
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest('Pillow unavailable')
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            assets=['a'*64,'b'*64,'c'*64]
+            paths=[root/'spreadsheet-artwork'/a[:2]/(a+'.png') for a in assets]
+            for p in paths[:2]: p.parent.mkdir(parents=True)
+            Image.new('RGBA',(2,2)).save(paths[0])
+            paths[1].write_bytes(b'corrupt')
+            self.assertEqual(verify_cache(root,{'urls':dict.fromkeys(assets,'unused')}),1)
+            report=json.loads((root/'artwork-integrity.json').read_text())
+            self.assertEqual((report['valid'],report['missing'],report['invalid']),(1,1,1))
+            self.assertEqual(paths[1].read_bytes(),b'corrupt')

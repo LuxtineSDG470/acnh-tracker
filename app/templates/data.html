@@ -12,8 +12,11 @@
     <p class="muted">Automatic retrieval is {{ 'enabled' if auto_artwork else 'disabled' }}. Existing images are reused; failed network downloads retry with backoff. This never changes your collection progress.</p>
     {% if artwork_status %}<p><strong>{{ artwork_status.cached }} / {{ artwork_status.total }}</strong> indexed assets cached · {{ artwork_status.state }}</p>
     <progress value="{{ artwork_status.cached }}" max="{{ artwork_status.total or 1 }}" aria-label="Artwork download progress"></progress>
-    <p class="small-copy muted">{{ artwork_status.failed }} failures in the last reported pass. Last report: {{ artwork_status.updated_at }} (UTC epoch seconds). Reload this page to refresh.</p>
+    <p class="small-copy muted">{{ artwork_status.failed }} failures in the last reported pass. Last report: {{ artwork_status.reported_at }}. Reload this page to refresh.</p>
     {% else %}<p class="muted">No full-library report yet.</p>{% endif %}
+    <h3>Integrity verification</h3>
+    {% if artwork_integrity|default(None) %}<p>{{ artwork_integrity.valid }} / {{ artwork_integrity.total }} verified · {{ artwork_integrity.missing }} missing · {{ artwork_integrity.invalid }} invalid</p><p class="muted small-copy">Last verified: {{ artwork_integrity.reported_at }}. Results describe the cache at that time.</p>{% else %}<p class="muted small-copy">No full integrity scan recorded yet.</p>{% endif %}
+    <p class="small-copy muted">Run the read-only <code>--verify</code> artwork command on the Docker host to check every image. It does not delete or replace files.</p>
     <p class="small-copy muted">The spreadsheet cache is separate from the portable database/custom-art backup. Keep your existing local artwork backup.</p>
   </section>
   <section class="panel"><h2>Restore full backup ZIP</h2>

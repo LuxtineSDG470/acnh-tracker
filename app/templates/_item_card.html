@@ -50,6 +50,9 @@
       <div class="item-detail{{ ' is-empty' if item.meta.get('forgery') is none else '' }}"{% if item.meta.get('forgery') is none %} aria-hidden="true"{% endif %}>{% if item.meta.get('forgery') is not none %}<span>🔎 Forgery</span><strong>{{ 'Fake version exists' if item.meta.forgery else 'Always genuine' }}</strong>{% endif %}</div>
     {% endif %}
   </div>
+  {% if item.get('variation_progress') %}
+    <a class="small-copy" href="{{ url_for('collectible_detail',category=category,name=item.name) }}#variations">{{ item.variation_progress.owned }} / {{ item.variation_progress.total }} variations{% if item.variation_progress.owned == item.variation_progress.total %} · Complete{% endif %}</a>
+  {% endif %}
   <div class="item-extras">
   {% if category in ['fish','bugs','deepsea'] %}
     {% if category != 'deepsea' and item.meta.get('catches') is not none %}<div class="item-sources">🎣 Unlock: {{ item.meta.catches }} total {{ 'fish' if category == 'fish' else 'bugs' }} caught</div>{% endif %}
