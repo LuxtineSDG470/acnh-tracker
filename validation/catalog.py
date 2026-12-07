@@ -32,6 +32,14 @@ class CatalogTests(unittest.TestCase):
                 self.assertNotIn('tiers', item['metadata'])
                 self.assertNotIn('progress', item['metadata'])
 
+    def test_complete_gyroid_and_music_artwork(self):
+        expected = {(i['category'], i['name']) for i in MANIFEST['items']
+                    if i['category'] in ('gyroid', 'music')}
+        _, mappings, _ = inspect_bundled_data()
+        actual = {(c, n) for c, n, _ in mappings if c in ('gyroid', 'music')}
+        self.assertEqual(len(expected), 143)
+        self.assertEqual(actual, expected)
+
     def test_new_artwork_preparation_uses_exact_matches(self):
         from scripts.prepare_collection_artwork import BREWSTOID_ICON, prepare
         with tempfile.TemporaryDirectory() as tmp:
