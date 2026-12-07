@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Resumable offline artwork cache. Run explicitly, never during web requests."""
-import argparse, concurrent.futures, hashlib, io, json, os, tempfile, urllib.request
+"""Resumable offline artwork cache, with an optional independent Docker worker."""
+import argparse, concurrent.futures, fcntl, hashlib, io, json, os, tempfile, time, urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
-from PIL import Image
 
 HOSTS={'acnhcdn.com','www.acnhcdn.com','nh-cdn.catalogue.ac'}
 MAX=16*1024*1024
@@ -13,6 +12,7 @@ class SafeRedirect(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req,fp,code,msg,headers,newurl)
 
 def fetch(root,asset,url):
+    from PIL import Image
     if hashlib.sha256(url.encode()).hexdigest()!=asset or urlsplit(url).hostname not in HOSTS or urlsplit(url).scheme not in ('https','http'): raise ValueError('Invalid asset reference')
     target=root/asset[:2]/(asset+'.png')
     if target.is_file(): return 'cached'
@@ -31,22 +31,98 @@ def fetch(root,asset,url):
             if os.path.exists(tmp): os.unlink(tmp)
     return 'downloaded'
 
-def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument('--data-dir',default=os.getenv('DATA_DIR','/data')); p.add_argument('--manifest',type=Path,default=Path(__file__).resolve().parents[1]/'bundle/spreadsheet-artwork.json'); p.add_argument('--category',action='append'); p.add_argument('--all',action='store_true',help='Include every indexed workbook image, even unused categories'); p.add_argument('--workers',type=int,default=3); p.add_argument('--limit',type=int); a=p.parse_args()
-    index=json.loads(a.manifest.read_text()); cats=a.category or list(index['items']); ids=list(dict.fromkeys(e['asset'] for cat in cats for entries in index['items'].get(cat,{}).values() for e in entries))
-    if a.all: ids=list(index['urls'])
-    root=Path(a.data_dir)/'spreadsheet-artwork'; pending=[i for i in ids if not (root/i[:2]/(i+'.png')).is_file()]; pending=pending[:a.limit] if a.limit else pending
-    print(f'{len(ids)} selected; {len(ids)-sum(not (root/i[:2]/(i+".png")).is_file() for i in ids)} cached; {len(pending)} queued',flush=True)
-    errors=0; done=0; consecutive=0
-    with concurrent.futures.ThreadPoolExecutor(max_workers=max(1,min(a.workers,8))) as pool:
-        # Batches prevent a network outage from queuing tens of thousands of requests.
-        for start in range(0,len(pending),max(1,min(a.workers,8))):
-            batch=pending[start:start+max(1,min(a.workers,8))]
-            for future in concurrent.futures.as_completed({pool.submit(fetch,root,i,index['urls'][i]):i for i in batch}):
-                try: future.result(); done+=1; consecutive=0
+def write_status(data_dir, total, cached, failed, state):
+    """Atomic status file; no database writes or web-request scans."""
+    payload = dict(total=total, cached=cached, failed=failed, state=state,
+                   updated_at=int(time.time()))
+    fd, tmp = tempfile.mkstemp(prefix='.artwork-status-', dir=data_dir)
+    try:
+        with os.fdopen(fd,'w') as out:
+            json.dump(payload,out)
+        os.replace(tmp, data_dir/'artwork-status.json')
+    finally:
+        if os.path.exists(tmp): os.unlink(tmp)
+
+
+def run_pass(args, index):
+    data_dir = Path(args.data_dir)
+    root = data_dir/'spreadsheet-artwork'
+    cats = args.category or list(index['items'])
+    ids = (list(index['urls']) if args.all else
+           list(dict.fromkeys(e['asset'] for cat in cats
+                             for entries in index['items'].get(cat,{}).values()
+                             for e in entries)))
+    pending = [i for i in ids if not (root/i[:2]/(i+'.png')).is_file()]
+    cached = len(ids)-len(pending)
+    pending = pending[:args.limit] if args.limit else pending
+    full = args.all and not args.limit
+    def report(done, errors, state):
+        if full: write_status(data_dir,len(ids),cached+done,errors,state)
+    print(f'{len(ids)} selected; {cached} cached; {len(pending)} queued',flush=True)
+    done = errors = consecutive = 0
+    report(0,0,'downloading' if pending else 'complete')
+    workers = max(1,min(args.workers,8))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        for start in range(0,len(pending),workers):
+            batch = pending[start:start+workers]
+            for future in concurrent.futures.as_completed(
+                    {pool.submit(fetch,root,i,index['urls'][i]):i for i in batch}):
+                try:
+                    future.result()
+                    done += 1
+                    consecutive = 0
                 except Exception as exc:
-                    errors+=1; consecutive+=1; print(f'Image failed: {exc}',flush=True)
-            if (start+len(batch))%100 < len(batch): print(f'{done} saved; {errors} failed',flush=True)
-            if consecutive>=9: print('Repeated failures; stopping. Rerun to resume.',flush=True); break
-    print(f'Saved {done}; failed {errors}.',flush=True); return int(errors>0)
+                    errors += 1
+                    consecutive += 1
+                    print(f'Image failed: {exc}',flush=True)
+            if (start+len(batch)) % 100 < len(batch):
+                print(f'{done} saved; {errors} failed',flush=True)
+                report(done,errors,'downloading')
+            if consecutive >= 9:
+                print('Repeated failures; stopping this pass.',flush=True)
+                break
+    report(done,errors,'complete' if cached+done==len(ids) else 'retry pending')
+    print(f'Saved {done}; failed {errors}.',flush=True)
+    return int(errors>0)
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--data-dir',default=os.getenv('DATA_DIR','/data'))
+    p.add_argument('--manifest',type=Path,default=Path(__file__).resolve().parents[1]/'bundle/spreadsheet-artwork.json')
+    p.add_argument('--category',action='append')
+    p.add_argument('--all',action='store_true',help='Include every indexed workbook image')
+    p.add_argument('--workers',type=int,default=3)
+    p.add_argument('--limit',type=int)
+    p.add_argument('--watch',action='store_true',help='Retry missing assets with backoff')
+    args=p.parse_args()
+    if args.watch:
+        if args.category or args.limit: p.error('--watch requires a full cache')
+        args.all=True
+    index=json.loads(args.manifest.read_text())
+    data_dir=Path(args.data_dir)
+    data_dir.mkdir(parents=True,exist_ok=True)
+    delay=30
+    while True:
+        # Manual commands and the automatic worker share one cross-process lock.
+        with (data_dir/'.artwork-download.lock').open('a') as lock:
+            try:
+                fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            except BlockingIOError:
+                if not args.watch:
+                    print('Artwork downloader is already running.',flush=True)
+                    return 0
+                result=1
+            else:
+                try:
+                    result=run_pass(args,index)
+                except OSError as exc:
+                    print(f'Artwork cache error: {exc}',flush=True)
+                    result=1
+        if not args.watch: return result
+        # Once complete, stop. The next image/container update runs a new pass.
+        if result == 0: return 0
+        time.sleep(delay)
+        delay=min(delay*2,3600)
+
 if __name__=='__main__': raise SystemExit(main())

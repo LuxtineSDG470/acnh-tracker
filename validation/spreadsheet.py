@@ -92,3 +92,55 @@ class SpreadsheetTests(unittest.TestCase):
         self.assertIn('Pachy skull',html)
         self.assertIn('Pachycephalosaurus',html)
         self.assertIn('name="name" value="Pachysaurus skull"',html)
+
+class CollectionModernizationTests(unittest.TestCase):
+    def test_navigation_covers_every_collection_exactly_once(self):
+        from app.catalog import COLLECTION_GROUPS
+        keys = [key for _, group in COLLECTION_GROUPS for key in group]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(set(keys), set(CATEGORIES))
+
+    def test_artwork_preferences_use_manifest_styles(self):
+        for category, options in sheet.STYLE_OPTIONS.items():
+            actual = {entry['style'] for entries in sheet.index()['items'][category].values()
+                      for entry in entries}
+            self.assertTrue(set(options) <= actual, category)
+        self.assertEqual(sheet.preferences('{"garden":"item"}')['garden'], 'inventory')
+
+    def test_missing_preferred_asset_uses_original_or_local_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            entry = next(e for e in sheet.variants('fish','Anchovy') if e['style']=='inventory')
+            target = Path(tmp)/'spreadsheet-artwork'/entry['asset'][:2]/(entry['asset']+'.png')
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'test')
+            self.assertIsNone(sheet.preferred(tmp,'fish','Anchovy','furniture',True))
+            self.assertEqual(sheet.preferred(tmp,'fish','Anchovy','furniture',False),entry['asset'])
+
+    def test_artwork_pass_reuses_cached_files_and_writes_status(self):
+        from argparse import Namespace
+        from scripts.fetch_spreadsheet_artwork import run_pass
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            asset='a'*64
+            target=root/'spreadsheet-artwork'/asset[:2]/(asset+'.png')
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'cached')
+            args=Namespace(data_dir=tmp,category=None,all=True,limit=None,workers=1)
+            with patch('scripts.fetch_spreadsheet_artwork.fetch') as fetch:
+                self.assertEqual(run_pass(args,{'items':{},'urls':{asset:'unused'}}),0)
+                fetch.assert_not_called()
+            report=json.loads((root/'artwork-status.json').read_text())
+            self.assertEqual((report['cached'],report['total'],report['state']),(1,1,'complete'))
+
+    def test_artwork_pass_reports_failure_without_removing_cached_images(self):
+        from argparse import Namespace
+        from scripts.fetch_spreadsheet_artwork import run_pass
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            args=Namespace(data_dir=tmp,category=None,all=True,limit=None,workers=1)
+            asset='b'*64
+            with patch('scripts.fetch_spreadsheet_artwork.fetch',side_effect=OSError('offline')):
+                self.assertEqual(run_pass(args,{'items':{},'urls':{asset:'unused'}}),1)
+            report=json.loads((Path(tmp)/'artwork-status.json').read_text())
+            self.assertEqual((report['cached'],report['failed'],report['state']),(0,1,'retry pending'))
