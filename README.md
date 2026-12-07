@@ -44,6 +44,18 @@ Enable **Track individual colors and patterns** under Preferences, then open a c
 
 Personal progress JSON version 2.2 includes variation ownership and last-change timestamps (including unchecks); older exports without that field leave variation progress unchanged even in replace mode. Full SQLite backups include the new table and account setting. Current variation IDs use the immutable base key and exact workbook label, independent of artwork URLs; a future source-label rename will require explicit reconciliation. Variations with indistinguishable labels or no distinct workbook labels cannot be tracked independently. Variation controls currently require a connection to the tracker.
 
+### Collection-wide variation progress and artwork integrity
+
+With variation tracking enabled, applicable collection pages show full-category totals and per-item counts. Missing/completed variation filters are separate from base ownership; the summary links use all base items so already-owned objects remain accessible. Preferences show each category's variant total. No old history is rekeyed or reset.
+
+For an on-demand full image decode and integrity check on the Docker host:
+
+```sh
+docker exec --user 10001:10001 ACNH-Tracker python /srv/tracker/scripts/fetch_spreadsheet_artwork.py --verify
+```
+
+This scans all indexed local files, verifies and decodes each PNG, and records valid, missing, and invalid counts in `/data/artwork-integrity.json`. Data & backups displays this report with the account-local verification date. It uses the existing cross-process downloader lock and does not modify or delete any artwork. It is not automatically run, so routine restarts remain lightweight. Downloading missing files is separate; existing invalid files are reported, not automatically overwritten.
+
 ## Release validation
 
 ```bash
