@@ -20,7 +20,39 @@ from .support import ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, f
 
 class CatalogTests(unittest.TestCase):
     def test_current_catalog_categories(self):
-        self.assertEqual(set(CATEGORIES), {'fish','bugs','deepsea','fossil','art','diy','garden'})
+        self.assertEqual(set(CATEGORIES), {'fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles'})
+
+    def test_new_collection_requirements(self):
+        for category, count in [('gyroid',36),('music',107),('miles',99)]:
+            records = [i for i in MANIFEST['items'] if i['category']==category]
+            self.assertEqual(len(records), count)
+            self.assertEqual(len({i['name'] for i in records}), count)
+            for item in records:
+                self.assertTrue(item['metadata']['requirement'])
+                self.assertNotIn('tiers', item['metadata'])
+                self.assertNotIn('progress', item['metadata'])
+
+    def test_new_artwork_preparation_uses_exact_matches(self):
+        from scripts.prepare_collection_artwork import prepare
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            base = root/'base'; base.mkdir()
+            (base/'catalog.json').write_text(json.dumps(dict(MANIFEST, image_mappings=[m for m in MANIFEST['image_mappings'] if m[0] not in ('gyroid','music')])))
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as old, zipfile.ZipFile(base/IMAGE_PACK,'w') as out:
+                png = old.read('fish/Anchovy.png')
+                for entry in old.infolist():
+                    if not entry.filename.startswith(('gyroid/','music/')):
+                        out.writestr(entry,old.read(entry.filename))
+            rows = {cat:[] for cat in ('gyroid','music')}
+            for item in MANIFEST['items']:
+                cat = item['category']
+                if cat not in rows: continue
+                row = {'name':item['metadata']['artwork_key']}
+                if cat == 'music': row['albumImage'] = 'https://acnhcdn.com/example.png'
+                else: row['variations'] = [{'variantId':'0_0','image':'https://acnhcdn.com/example.png'}]
+                rows[cat].append(row)
+            result = prepare(base,root/'output',rows,fetch=lambda _:png)
+            self.assertEqual(result, {'mapped':{'gyroid':36,'music':107},'new_images':143,'missing':{}})
 
     def test_normalized_catalog_schema(self):
         raw = json.dumps({'items':[{'category':'fish','name':'Sample fish','price':100,
@@ -58,7 +90,7 @@ class SeedTests(unittest.TestCase):
         self.assertEqual(len(records), ITEM_COUNT)
         self.assertEqual(Counter(row[0] for row in records), {
             'fish': 80, 'bugs': 80, 'deepsea': 40, 'fossil': 73,
-            'art': 43, 'diy': DIY_COUNT, 'garden':89,
+            'art': 43, 'diy': DIY_COUNT, 'garden':89, 'gyroid':36, 'music':107, 'miles':99,
         })
         self.assertEqual(len(data['image_mappings']), LINK_COUNT)
         self.assertTrue((BUNDLE_DIR / IMAGE_PACK).is_file())
@@ -234,8 +266,8 @@ class IntegratedDIYTests(unittest.TestCase):
         mappings = {(c,n) for c,n,p in manifest['image_mappings']}
         self.assertEqual(len(recipes), 924)
         self.assertEqual(len({i['metadata']['recipe_id'] for i in recipes}), 924)
-        self.assertEqual(len([i for i in manifest['items'] if i['category']!='garden']), 1240)
-        self.assertEqual(len({(c,n) for c,n in mappings if c!='garden'}), 1240)
+        self.assertEqual(len([i for i in manifest['items'] if i['category'] in ('fish','bugs','deepsea','fossil','art','diy')]), 1240)
+        self.assertEqual(len({(c,n) for c,n in mappings if c in ('fish','bugs','deepsea','fossil','art','diy')}), 1240)
         self.assertEqual(sum(i['metadata']['type'] in ('savory','sweet') for i in recipes), 141)
         self.assertFalse(set(manifest['retired_diy_recipes']) & {i['name'] for i in recipes})
         for i in recipes:
@@ -244,7 +276,7 @@ class IntegratedDIYTests(unittest.TestCase):
                 self.assertTrue(i['metadata']['sources'])
                 self.assertTrue(i['metadata']['materials'])
                 self.assertTrue(all(m['quantity']>0 for m in i['metadata']['materials']))
-        self.assertEqual(len([p for p in inspect_bundled_data()[2] if not p.startswith('garden/')]),1276)
+        self.assertEqual(len([p for p in inspect_bundled_data()[2] if not p.startswith(('garden/','gyroid/','music/','miles/','reward/'))]),1276)
 
     def test_retired_legacy_rows_do_not_count_but_checkmarks_survive(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -257,8 +289,8 @@ class IntegratedDIYTests(unittest.TestCase):
                 con.execute("INSERT INTO catalog_images VALUES('diy','Spooky rug','custom/rug.png')")
                 con.execute("INSERT INTO catalog_images VALUES('diy','Flimsy axe','custom/axe.png')")
             result = install_bundled_data(str(db),tmp)
-            self.assertEqual(result['catalog_total'],1329)
-            self.assertEqual(result['catalog_added'],1328)
+            self.assertEqual(result['catalog_total'],ITEM_COUNT)
+            self.assertEqual(result['catalog_added'],ITEM_COUNT-1)
             with closing(sqlite3.connect(db)) as con, con:
                 self.assertEqual(con.execute("SELECT count(*) FROM catalog_items WHERE category='diy'").fetchone()[0],924)
                 self.assertEqual(con.execute('SELECT count(*) FROM owned_items').fetchone()[0],4)
@@ -334,7 +366,7 @@ class GardeningValidation(unittest.TestCase):
         from scripts.prepare_gardening_artwork import prepare
         plants = [i for i in MANIFEST['items'] if i['category']=='garden']
         records, links, paths = inspect_bundled_data()
-        self.assertEqual({(c,n) for c,n,_ in links}, {(r[0],r[1]) for r in records})
+        self.assertEqual({(c,n) for c,n,_ in links}, {(r[0],r[1]) for r in records if r[0] not in ('gyroid','music','miles')} | {(c,n) for c,n,_ in links if c in ('gyroid','music','miles')})
         self.assertEqual(len([p for p in paths if p.startswith('garden/')]),89)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
@@ -355,9 +387,9 @@ class GardeningValidation(unittest.TestCase):
             self.assertEqual(report['mapped'],89)
             self.assertFalse(report['missing'])
             records,links,paths = inspect_bundled_data(output)
-            self.assertEqual(len(records),1329)
-            self.assertEqual(len(links),1329)
-            self.assertEqual(len(paths),1365)
+            self.assertEqual(len(records),ITEM_COUNT)
+            self.assertEqual(len(links),LINK_COUNT)
+            self.assertEqual(len(paths),ASSET_COUNT)
             with zipfile.ZipFile(output/IMAGE_PACK) as after, zipfile.ZipFile(old/IMAGE_PACK) as before:
                 self.assertTrue(all(after.read(n)==before.read(n) for n in before.namelist()))
             # A completed bundle should be a no-op for artwork preparation.

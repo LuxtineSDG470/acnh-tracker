@@ -9,7 +9,7 @@ import sqlite3
 import subprocess
 import tempfile
 import unittest
-from app.dashboard import event_windows, critter_entry, section_rows, SECTIONS, catch_recommendations, overview_totals, collection_progress
+from app.dashboard import event_windows, critter_entry, section_rows, SECTIONS, catch_recommendations, overview_totals, collection_progress, visibility_modes, collection_visibility
 from app.events import INFO, LUNAR, calendar_events, occurrences, recipe_matches
 from app.visitors import visitor_calendar, visitor_rows
 from datetime import date
@@ -239,12 +239,24 @@ class LayoutPersistenceTests(unittest.TestCase):
 
 class DashboardParityTests(unittest.TestCase):
     def test_overview_totals_exclude_recipes_and_handle_empty_catalog(self):
-        stats = {'fish': {'owned': 10, 'total': 80}, 'other': {'owned': 0, 'total': 236},
-                 'diy': {'owned': 16, 'total': 924}, 'garden': {'owned': 5, 'total': 89}}
+        stats = {'fish': {'owned': 10, 'total': 80}, 'bugs': {'owned': 0, 'total': 80}, 'deepsea': {'owned': 0, 'total': 40}, 'fossil': {'owned': 0, 'total': 73}, 'art': {'owned': 0, 'total': 43},
+                 'diy': {'owned': 16, 'total': 924}, 'garden': {'owned': 5, 'total': 89}, 'miles': {'owned': 20, 'total': 99}, 'gyroid': {'owned': 10, 'total': 36}, 'music': {'owned': 10, 'total': 107}}
         self.assertEqual(overview_totals(stats), {'owned': 10, 'total': 316, 'percent': 3})
         self.assertEqual(overview_totals({'diy': stats['diy']}), {'owned': 0, 'total': 0, 'percent': 0})
         # Avoid divergent Python/JavaScript rounding at exact half-percent boundaries.
         self.assertEqual(overview_totals({'fish': {'owned': 1, 'total': 40}})['percent'], 2)
+
+    def test_visibility_uses_exact_completion_and_manual_overrides(self):
+        stats = {'diy': {'owned': 923, 'total': 924, 'percent': 100},
+                 'miles': {'owned': 99, 'total': 99}, 'music': {'owned': 1, 'total': 107}}
+        modes = visibility_modes(None)
+        self.assertEqual(collection_visibility(stats, modes), {'diy': True, 'miles': False, 'music': True})
+        stats['miles']['total'] += 1
+        self.assertTrue(collection_visibility(stats, modes)['miles'])
+        modes = visibility_modes('{"miles":"show","music":"hide","diy":"invalid"}')
+        stats['miles']['owned'] += 1
+        self.assertEqual(collection_visibility(stats, modes), {'diy': True, 'miles': True, 'music': False})
+        self.assertEqual(visibility_modes('[]'), visibility_modes(None))
 
     def test_collection_progress_uses_one_query_and_excludes_orphans(self):
         from contextlib import closing

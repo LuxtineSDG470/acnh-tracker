@@ -7,7 +7,7 @@
     <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ item.name }}" loading="lazy" decoding="async">
     {% if category == 'art' %}</a>{% endif %}
   {% else %}
-    <div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>
+    <div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>
   {% endif %}
   </div>
   {% if category == 'diy' %}
@@ -58,6 +58,11 @@
   {% endif %}
   {% if category == 'art' and item.meta.get('forgery') and item.meta.get('clues') %}
     <div class="art-forgery-warning" role="note"><span aria-hidden="true">⚠️</span><span>{% for clue in item.meta.clues|unique %}{{ clue }}{% if not loop.last %} {% endif %}{% endfor %}</span></div>
+  {% endif %}
+  {% if category in ('gyroid','music','miles') %}
+    {% if item.meta.get('type') %}<div class="item-sources">{{ item.meta.type }}</div>{% endif %}
+    <div class="item-sources"><strong>{{ 'Completion' if category == 'miles' else 'Acquisition' }}:</strong> {{ item.meta.requirement }}</div>
+    {% if not item.image and item.meta.get('reference') %}<a class="small-copy" href="{{ item.meta.reference }}" target="_blank" rel="noopener noreferrer">Game reference</a>{% endif %}
   {% endif %}
   {% if category == 'garden' %}
     {% if item.meta.get('bloom') %}<div class="item-sources">🌸 Blooms: {{ item.meta.bloom.get(hemisphere) }}</div>{% endif %}

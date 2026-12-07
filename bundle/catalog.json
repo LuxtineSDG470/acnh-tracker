@@ -36350,6 +36350,3575 @@
         "reference": "https://nookipedia.com/wiki/Item:Clump_of_weeds_(New_Horizons)",
         "planting": "Plant a clump; appearances vary by growth stage and season."
       }
+    },
+    {
+      "category": "gyroid",
+      "name": "Aluminoid",
+      "position": 0,
+      "price": 828,
+      "metadata": {
+        "type": "Drum set",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Aluminoid",
+        "artwork_key": "Aluminoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Arfoid",
+      "position": 1,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Arfoid",
+        "artwork_key": "Arfoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Babbloid",
+      "position": 2,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Babbloid",
+        "artwork_key": "Babbloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Bendoid",
+      "position": 3,
+      "price": 828,
+      "metadata": {
+        "type": "Kick",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Bendoid",
+        "artwork_key": "Bendoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Bloopoid",
+      "position": 4,
+      "price": 828,
+      "metadata": {
+        "type": "Snare",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Bloopoid",
+        "artwork_key": "Bloopoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Boioingoid",
+      "position": 5,
+      "price": 828,
+      "metadata": {
+        "type": "Crash",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Boioingoid",
+        "artwork_key": "Boioingoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Boomoid",
+      "position": 6,
+      "price": 828,
+      "metadata": {
+        "type": "Kick",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Boomoid",
+        "artwork_key": "Boomoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Brewstoid",
+      "position": 7,
+      "price": 828,
+      "metadata": {
+        "type": "Snare",
+        "sources": [
+          "Brewster"
+        ],
+        "requirement": "Drink coffee at The Roost on 50 separate days.",
+        "reference": "https://nookipedia.com/wiki/Brewstoid",
+        "artwork_key": "Brewstoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Bubbloid",
+      "position": 8,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Bubbloid",
+        "artwork_key": "Bubbloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Bwongoid",
+      "position": 9,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Bwongoid",
+        "artwork_key": "Bwongoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Clatteroid",
+      "position": 10,
+      "price": 828,
+      "metadata": {
+        "type": "Snare",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Clatteroid",
+        "artwork_key": "Clatteroid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Crumploid",
+      "position": 11,
+      "price": 828,
+      "metadata": {
+        "type": "Snare",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Crumploid",
+        "artwork_key": "Crumploid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Dootoid",
+      "position": 12,
+      "price": 828,
+      "metadata": {
+        "type": "Drum set",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Dootoid",
+        "artwork_key": "Dootoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Drummoid",
+      "position": 13,
+      "price": 828,
+      "metadata": {
+        "type": "Drum set",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Drummoid",
+        "artwork_key": "Drummoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Flutteroid",
+      "position": 14,
+      "price": 828,
+      "metadata": {
+        "type": "Hi-hat",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Flutteroid",
+        "artwork_key": "Flutteroid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Jingloid",
+      "position": 15,
+      "price": 828,
+      "metadata": {
+        "type": "Crash",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Jingloid",
+        "artwork_key": "Jingloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Laseroid",
+      "position": 16,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Laseroid",
+        "artwork_key": "Laseroid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Oinkoid",
+      "position": 17,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Oinkoid",
+        "artwork_key": "Oinkoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Petaloid",
+      "position": 18,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Petaloid",
+        "artwork_key": "Petaloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Rattloid",
+      "position": 19,
+      "price": 828,
+      "metadata": {
+        "type": "Crash",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Rattloid",
+        "artwork_key": "Rattloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Ringoid",
+      "position": 20,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Ringoid",
+        "artwork_key": "Ringoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Rumbloid",
+      "position": 21,
+      "price": 828,
+      "metadata": {
+        "type": "Kick",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Rumbloid",
+        "artwork_key": "Rumbloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Scatteroid",
+      "position": 22,
+      "price": 828,
+      "metadata": {
+        "type": "Hi-hat",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Scatteroid",
+        "artwork_key": "Scatteroid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Spikenoid",
+      "position": 23,
+      "price": 828,
+      "metadata": {
+        "type": "Hi-hat",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Spikenoid",
+        "artwork_key": "Spikenoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Sproingoid",
+      "position": 24,
+      "price": 828,
+      "metadata": {
+        "type": "Snare",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Sproingoid",
+        "artwork_key": "Sproingoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Squeakoid",
+      "position": 25,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Squeakoid",
+        "artwork_key": "Squeakoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Squeezoid",
+      "position": 26,
+      "price": 828,
+      "metadata": {
+        "type": "Hi-hat",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Squeezoid",
+        "artwork_key": "Squeezoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Stelloid",
+      "position": 27,
+      "price": 828,
+      "metadata": {
+        "type": "Crash",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Stelloid",
+        "artwork_key": "Stelloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Thwopoid",
+      "position": 28,
+      "price": 828,
+      "metadata": {
+        "type": "Kick",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Thwopoid",
+        "artwork_key": "Thwopoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Tockoid",
+      "position": 29,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Tockoid",
+        "artwork_key": "Tockoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Tremoloid",
+      "position": 30,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Tremoloid",
+        "artwork_key": "Tremoloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Twangoid",
+      "position": 31,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Twangoid",
+        "artwork_key": "Twangoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Wallopoid",
+      "position": 32,
+      "price": 828,
+      "metadata": {
+        "type": "Drum set",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Wallopoid",
+        "artwork_key": "Wallopoid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Whirroid",
+      "position": 33,
+      "price": 828,
+      "metadata": {
+        "type": "Drum set",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Whirroid",
+        "artwork_key": "Whirroid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Whistloid",
+      "position": 34,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Whistloid",
+        "artwork_key": "Whistloid"
+      }
+    },
+    {
+      "category": "gyroid",
+      "name": "Xylophoid",
+      "position": 35,
+      "price": 828,
+      "metadata": {
+        "type": "Melody",
+        "sources": [
+          "Gyroid fragment",
+          "Dig spot"
+        ],
+        "requirement": "Bury and water a gyroid fragment, then dig it up the following day; whole gyroids can also appear in dig spots.",
+        "reference": "https://nookipedia.com/wiki/Xylophoid",
+        "artwork_key": "Xylophoid"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Chorale",
+      "position": 0,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Chorale",
+        "artwork_key": "K.K. Chorale"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. March",
+      "position": 1,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._March",
+        "artwork_key": "K.K. March"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Waltz",
+      "position": 2,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Waltz",
+        "artwork_key": "K.K. Waltz"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Swing",
+      "position": 3,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Swing",
+        "artwork_key": "K.K. Swing"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Jazz",
+      "position": 4,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Jazz",
+        "artwork_key": "K.K. Jazz"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Fusion",
+      "position": 5,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Fusion",
+        "artwork_key": "K.K. Fusion"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Étude",
+      "position": 6,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._%C3%89tude",
+        "artwork_key": "K.K. Étude"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Lullaby",
+      "position": 7,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Lullaby",
+        "artwork_key": "K.K. Lullaby"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Aria",
+      "position": 8,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Aria",
+        "artwork_key": "K.K. Aria"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Samba",
+      "position": 9,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Samba",
+        "artwork_key": "K.K. Samba"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Bossa",
+      "position": 10,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Bossa",
+        "artwork_key": "K.K. Bossa"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Calypso",
+      "position": 11,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Calypso",
+        "artwork_key": "K.K. Calypso"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Salsa",
+      "position": 12,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Salsa",
+        "artwork_key": "K.K. Salsa"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Mambo",
+      "position": 13,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Mambo",
+        "artwork_key": "K.K. Mambo"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Reggae",
+      "position": 14,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Reggae",
+        "artwork_key": "K.K. Reggae"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Ska",
+      "position": 15,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Ska",
+        "artwork_key": "K.K. Ska"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Tango",
+      "position": 16,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Tango",
+        "artwork_key": "K.K. Tango"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Faire",
+      "position": 17,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Faire",
+        "artwork_key": "K.K. Faire"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Aloha K.K.",
+      "position": 18,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Aloha_K.K.",
+        "artwork_key": "Aloha K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "Lucky K.K.",
+      "position": 19,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Lucky_K.K.",
+        "artwork_key": "Lucky K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Condor",
+      "position": 20,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Condor",
+        "artwork_key": "K.K. Condor"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Steppe",
+      "position": 21,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Steppe",
+        "artwork_key": "K.K. Steppe"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Imperial K.K.",
+      "position": 22,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Imperial_K.K.",
+        "artwork_key": "Imperial K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Casbah",
+      "position": 23,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Casbah",
+        "artwork_key": "K.K. Casbah"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Safari",
+      "position": 24,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Safari",
+        "artwork_key": "K.K. Safari"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Folk",
+      "position": 25,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Folk",
+        "artwork_key": "K.K. Folk"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Rock",
+      "position": 26,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Rock",
+        "artwork_key": "K.K. Rock"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Rockin' K.K.",
+      "position": 27,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Rockin%27_K.K.",
+        "artwork_key": "Rockin' K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Ragtime",
+      "position": 28,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Ragtime",
+        "artwork_key": "K.K. Ragtime"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Gumbo",
+      "position": 29,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Gumbo",
+        "artwork_key": "K.K. Gumbo"
+      }
+    },
+    {
+      "category": "music",
+      "name": "The K. Funk",
+      "position": 30,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/The_K._Funk",
+        "artwork_key": "The K. Funk"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Blues",
+      "position": 31,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Blues",
+        "artwork_key": "K.K. Blues"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Soulful K.K.",
+      "position": 32,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Soulful_K.K.",
+        "artwork_key": "Soulful K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Soul",
+      "position": 33,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Soul",
+        "artwork_key": "K.K. Soul"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Cruisin'",
+      "position": 34,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Cruisin%27",
+        "artwork_key": "K.K. Cruisin'"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Love Song",
+      "position": 35,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Love_Song",
+        "artwork_key": "K.K. Love Song"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. D&B",
+      "position": 36,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._D%26B",
+        "artwork_key": "K.K. D&B"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Technopop",
+      "position": 37,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Technopop",
+        "artwork_key": "K.K. Technopop"
+      }
+    },
+    {
+      "category": "music",
+      "name": "DJ K.K.",
+      "position": 38,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/DJ_K.K.",
+        "artwork_key": "DJ K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "Only Me",
+      "position": 39,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Only_Me",
+        "artwork_key": "Only Me"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Country",
+      "position": 40,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Country",
+        "artwork_key": "K.K. Country"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Surfin' K.K.",
+      "position": 41,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Surfin%27_K.K.",
+        "artwork_key": "Surfin' K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Ballad",
+      "position": 42,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Ballad",
+        "artwork_key": "K.K. Ballad"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Comrade K.K.",
+      "position": 43,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Comrade_K.K.",
+        "artwork_key": "Comrade K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Lament",
+      "position": 44,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Lament",
+        "artwork_key": "K.K. Lament"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Go K.K. Rider",
+      "position": 45,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Go_K.K._Rider",
+        "artwork_key": "Go K.K. Rider"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Dirge",
+      "position": 46,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Dirge",
+        "artwork_key": "K.K. Dirge"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Western",
+      "position": 47,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Western",
+        "artwork_key": "K.K. Western"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Mr. K.K.",
+      "position": 48,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Mr._K.K.",
+        "artwork_key": "Mr. K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "Café K.K.",
+      "position": 49,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Caf%C3%A9_K.K.",
+        "artwork_key": "Café K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Parade",
+      "position": 50,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Parade",
+        "artwork_key": "K.K. Parade"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Mariachi",
+      "position": 51,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Mariachi",
+        "artwork_key": "K.K. Mariachi"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Song",
+      "position": 52,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Song",
+        "artwork_key": "K.K. Song"
+      }
+    },
+    {
+      "category": "music",
+      "name": "I Love You",
+      "position": 53,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/I_Love_You",
+        "artwork_key": "I Love You"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Two Days Ago",
+      "position": 54,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Two_Days_Ago",
+        "artwork_key": "Two Days Ago"
+      }
+    },
+    {
+      "category": "music",
+      "name": "My Place",
+      "position": 55,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/My_Place",
+        "artwork_key": "My Place"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Forest Life",
+      "position": 56,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Forest_Life",
+        "artwork_key": "Forest Life"
+      }
+    },
+    {
+      "category": "music",
+      "name": "To the Edge",
+      "position": 57,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/To_the_Edge",
+        "artwork_key": "To the Edge"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Pondering",
+      "position": 58,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Pondering",
+        "artwork_key": "Pondering"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Dixie",
+      "position": 59,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Dixie",
+        "artwork_key": "K.K. Dixie"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Marathon",
+      "position": 60,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Marathon",
+        "artwork_key": "K.K. Marathon"
+      }
+    },
+    {
+      "category": "music",
+      "name": "King K.K.",
+      "position": 61,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/King_K.K.",
+        "artwork_key": "King K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "Mountain Song",
+      "position": 62,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Mountain_Song",
+        "artwork_key": "Mountain Song"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Marine Song 2001",
+      "position": 63,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Marine_Song_2001",
+        "artwork_key": "Marine Song 2001"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Neapolitan",
+      "position": 64,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Neapolitan",
+        "artwork_key": "Neapolitan"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Steep Hill",
+      "position": 65,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Steep_Hill",
+        "artwork_key": "Steep Hill"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Rockabilly",
+      "position": 66,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Rockabilly",
+        "artwork_key": "K.K. Rockabilly"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Agent K.K.",
+      "position": 67,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Agent_K.K.",
+        "artwork_key": "Agent K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Rally",
+      "position": 68,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Rally",
+        "artwork_key": "K.K. Rally"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Metal",
+      "position": 69,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Metal",
+        "artwork_key": "K.K. Metal"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Stale Cupcakes",
+      "position": 70,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Stale_Cupcakes",
+        "artwork_key": "Stale Cupcakes"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Spring Blossoms",
+      "position": 71,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Spring_Blossoms",
+        "artwork_key": "Spring Blossoms"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Wandering",
+      "position": 72,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Wandering",
+        "artwork_key": "Wandering"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. House",
+      "position": 73,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._House",
+        "artwork_key": "K.K. House"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Sonata",
+      "position": 74,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Sonata",
+        "artwork_key": "K.K. Sonata"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Hypno K.K.",
+      "position": 75,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Hypno_K.K.",
+        "artwork_key": "Hypno K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Stroll",
+      "position": 76,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Stroll",
+        "artwork_key": "K.K. Stroll"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Island",
+      "position": 77,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Island",
+        "artwork_key": "K.K. Island"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Space K.K.",
+      "position": 78,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Space_K.K.",
+        "artwork_key": "Space K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Adventure",
+      "position": 79,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Adventure",
+        "artwork_key": "K.K. Adventure"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Oasis",
+      "position": 80,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Oasis",
+        "artwork_key": "K.K. Oasis"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Bazaar",
+      "position": 81,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Bazaar",
+        "artwork_key": "K.K. Bazaar"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Milonga",
+      "position": 82,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Milonga",
+        "artwork_key": "K.K. Milonga"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Groove",
+      "position": 83,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Groove",
+        "artwork_key": "K.K. Groove"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Jongara",
+      "position": 84,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Jongara",
+        "artwork_key": "K.K. Jongara"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Flamenco",
+      "position": 85,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Flamenco",
+        "artwork_key": "K.K. Flamenco"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Moody",
+      "position": 86,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Moody",
+        "artwork_key": "K.K. Moody"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Bubblegum K.K.",
+      "position": 87,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Bubblegum_K.K.",
+        "artwork_key": "Bubblegum K.K."
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Synth",
+      "position": 88,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Synth",
+        "artwork_key": "K.K. Synth"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Disco",
+      "position": 89,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Disco",
+        "artwork_key": "K.K. Disco"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Birthday",
+      "position": 90,
+      "price": null,
+      "metadata": {
+        "type": "Special",
+        "sources": [
+          "K.K. Slider"
+        ],
+        "requirement": "Attend the birthday performance.",
+        "reference": "https://nookipedia.com/wiki/K.K._Birthday",
+        "artwork_key": "K.K. Birthday"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Animal City",
+      "position": 91,
+      "price": null,
+      "metadata": {
+        "type": "Special",
+        "sources": [
+          "K.K. Slider"
+        ],
+        "requirement": "Request the exact song title at a K.K. concert.",
+        "reference": "https://nookipedia.com/wiki/Animal_City",
+        "artwork_key": "Animal City"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Drivin'",
+      "position": 92,
+      "price": null,
+      "metadata": {
+        "type": "Special",
+        "sources": [
+          "K.K. Slider"
+        ],
+        "requirement": "Request the exact song title at a K.K. concert.",
+        "reference": "https://nookipedia.com/wiki/Drivin%27",
+        "artwork_key": "Drivin'"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Farewell",
+      "position": 93,
+      "price": null,
+      "metadata": {
+        "type": "Special",
+        "sources": [
+          "K.K. Slider"
+        ],
+        "requirement": "Request the exact song title at a K.K. concert.",
+        "reference": "https://nookipedia.com/wiki/Farewell",
+        "artwork_key": "Farewell"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Welcome Horizons",
+      "position": 94,
+      "price": null,
+      "metadata": {
+        "type": "Special",
+        "sources": [
+          "K.K. Slider"
+        ],
+        "requirement": "Receive it at the first island concert; later request it by name.",
+        "reference": "https://nookipedia.com/wiki/Welcome_Horizons",
+        "artwork_key": "Welcome Horizons"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Fugue",
+      "position": 95,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Fugue",
+        "artwork_key": "K.K. Fugue"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Polka",
+      "position": 96,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Polka",
+        "artwork_key": "K.K. Polka"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Slack-Key",
+      "position": 97,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Slack-Key",
+        "artwork_key": "K.K. Slack-Key"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Chorinho",
+      "position": 98,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Chorinho",
+        "artwork_key": "K.K. Chorinho"
+      }
+    },
+    {
+      "category": "music",
+      "name": "Chillwave",
+      "position": 99,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/Chillwave",
+        "artwork_key": "Chillwave"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Dub",
+      "position": 100,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Dub",
+        "artwork_key": "K.K. Dub"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Lovers",
+      "position": 101,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Lovers",
+        "artwork_key": "K.K. Lovers"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Bashment",
+      "position": 102,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Bashment",
+        "artwork_key": "K.K. Bashment"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Hop",
+      "position": 103,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Hop",
+        "artwork_key": "K.K. Hop"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Break",
+      "position": 104,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Break",
+        "artwork_key": "K.K. Break"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Khoomei",
+      "position": 105,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Khoomei",
+        "artwork_key": "K.K. Khoomei"
+      }
+    },
+    {
+      "category": "music",
+      "name": "K.K. Robot Synth",
+      "position": 106,
+      "price": null,
+      "metadata": {
+        "type": "Standard",
+        "sources": [
+          "K.K. Slider",
+          "Nook Shopping"
+        ],
+        "requirement": "Request at a K.K. concert or buy from Nook Shopping for 3,200 Bells.",
+        "reference": "https://nookipedia.com/wiki/K.K._Robot_Synth",
+        "artwork_key": "K.K. Robot Synth"
+      }
+    },
+    {
+      "category": "miles",
+      "name": "(Island Name) Miles!",
+      "position": 0,
+      "price": null,
+      "metadata": {
+        "requirement": "Move onto the island and unlock the mileage program.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Angling for Perfection!",
+      "position": 1,
+      "price": null,
+      "metadata": {
+        "requirement": "Catch 5,000 fish in total.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Island Ichthyologist",
+      "position": 2,
+      "price": null,
+      "metadata": {
+        "requirement": "Discover all 80 fish species.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Island Togetherness",
+      "position": 3,
+      "price": null,
+      "metadata": {
+        "requirement": "Speak with every resident on 50 different days.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "You've Got the Bug",
+      "position": 4,
+      "price": null,
+      "metadata": {
+        "requirement": "Catch 5,000 bugs in total.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Bugs Don't Bug Me",
+      "position": 5,
+      "price": null,
+      "metadata": {
+        "requirement": "Discover all 80 bug species.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Have a Nice DIY!",
+      "position": 6,
+      "price": null,
+      "metadata": {
+        "requirement": "Learn 200 DIY recipes.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "DIY Tools",
+      "position": 7,
+      "price": null,
+      "metadata": {
+        "requirement": "Craft 3,000 tools.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "DIY Furniture",
+      "position": 8,
+      "price": null,
+      "metadata": {
+        "requirement": "Craft 3,000 furniture items.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Furniture Freshener",
+      "position": 9,
+      "price": null,
+      "metadata": {
+        "requirement": "Customize 200 items at a workbench.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Rough-hewn",
+      "position": 10,
+      "price": null,
+      "metadata": {
+        "requirement": "Chop 5,000 pieces of wood.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Trashed Tools",
+      "position": 11,
+      "price": null,
+      "metadata": {
+        "requirement": "Wear out 200 tools.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Rock-Splitting Champ",
+      "position": 12,
+      "price": null,
+      "metadata": {
+        "requirement": "Obtain eight items from a single rock in one sequence.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Bona Fide Bone Finder!",
+      "position": 13,
+      "price": null,
+      "metadata": {
+        "requirement": "Dig up a fossil.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Fossil Assessment",
+      "position": 14,
+      "price": null,
+      "metadata": {
+        "requirement": "Have 500 fossils assessed by Blathers.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Greedy Weeder",
+      "position": 15,
+      "price": null,
+      "metadata": {
+        "requirement": "Sell 3,000 weed clumps.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Flower Power",
+      "position": 16,
+      "price": null,
+      "metadata": {
+        "requirement": "Plant 300 flower seeds.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Flower Tender",
+      "position": 17,
+      "price": null,
+      "metadata": {
+        "requirement": "Water 1,000 flowers.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Tomorrow's Trees Today",
+      "position": 18,
+      "price": null,
+      "metadata": {
+        "requirement": "Plant 30 saplings, not fruit or relocated trees.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Pick of the Bunch",
+      "position": 19,
+      "price": null,
+      "metadata": {
+        "requirement": "Sell 3,000 fruits.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Fruit Roots",
+      "position": 20,
+      "price": null,
+      "metadata": {
+        "requirement": "Plant each of the six fruit tree types: apple, cherry, orange, peach, pear and coconut.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Shrubbery Hubbubbery",
+      "position": 21,
+      "price": null,
+      "metadata": {
+        "requirement": "Plant 20 shrub starts.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Go Ahead. Be Shellfish!",
+      "position": 22,
+      "price": null,
+      "metadata": {
+        "requirement": "Sell 1,000 shells.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Clam and Collected",
+      "position": 23,
+      "price": null,
+      "metadata": {
+        "requirement": "Dig up 200 clams.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Trash Fishin'",
+      "position": 24,
+      "price": null,
+      "metadata": {
+        "requirement": "Reel in 20 pieces of trash.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Cast Master",
+      "position": 25,
+      "price": null,
+      "metadata": {
+        "requirement": "Catch 100 fish consecutively without one escaping.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Dream House",
+      "position": 26,
+      "price": null,
+      "metadata": {
+        "requirement": "Finish all seven house expansion stages.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Decorated Decorator",
+      "position": 27,
+      "price": null,
+      "metadata": {
+        "requirement": "Earn an S rank from the Happy Home Academy.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Hoard Reward",
+      "position": 28,
+      "price": null,
+      "metadata": {
+        "requirement": "Place 150 furniture items inside your house.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Good Things in Store!",
+      "position": 29,
+      "price": null,
+      "metadata": {
+        "requirement": "Store 300 items at home.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Remarkable Remodeler",
+      "position": 30,
+      "price": null,
+      "metadata": {
+        "requirement": "Remodel your home's exterior five times.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Smile Isle",
+      "position": 31,
+      "price": null,
+      "metadata": {
+        "requirement": "Fulfill 300 resident requests.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Reaction Ruler",
+      "position": 32,
+      "price": null,
+      "metadata": {
+        "requirement": "Learn 42 reactions.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Island Shutterbug",
+      "position": 33,
+      "price": null,
+      "metadata": {
+        "requirement": "Take a photograph using the NookPhone camera.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Edit Credit",
+      "position": 34,
+      "price": null,
+      "metadata": {
+        "requirement": "Edit your passport.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "NookPhone Life",
+      "position": 35,
+      "price": null,
+      "metadata": {
+        "requirement": "Open the NookPhone 10 times.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "That's One Smart Phone",
+      "position": 36,
+      "price": null,
+      "metadata": {
+        "requirement": "Open the NookPhone 1,000 times.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Shop to It",
+      "position": 37,
+      "price": null,
+      "metadata": {
+        "requirement": "Place 200 Nook Shopping orders.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Growing Collection",
+      "position": 38,
+      "price": null,
+      "metadata": {
+        "requirement": "Register 500 different furniture items in the catalog.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Nook Miles for Miles!",
+      "position": 39,
+      "price": null,
+      "metadata": {
+        "requirement": "Finish 3,000 Nook Miles+ tasks.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "First-Time Buyer",
+      "position": 40,
+      "price": null,
+      "metadata": {
+        "requirement": "Buy an item at a shop.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Seller of Unwanted Stuff",
+      "position": 41,
+      "price": null,
+      "metadata": {
+        "requirement": "Sell an item to a shop.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Moving Fees Paid!",
+      "position": 42,
+      "price": null,
+      "metadata": {
+        "requirement": "Pay the initial getaway fees with Miles.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Bell Ringer",
+      "position": 43,
+      "price": null,
+      "metadata": {
+        "requirement": "Spend 5,000,000 Bells in shops.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Miles for Stalkholders",
+      "position": 44,
+      "price": null,
+      "metadata": {
+        "requirement": "Buy turnips.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Cornering the Stalk Market",
+      "position": 45,
+      "price": null,
+      "metadata": {
+        "requirement": "Earn 10,000,000 Bells in cumulative turnip profits.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "No More Loan Payments!",
+      "position": 46,
+      "price": null,
+      "metadata": {
+        "requirement": "Repay the first home loan in Bells.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Bulletin-Board Benefit",
+      "position": 47,
+      "price": null,
+      "metadata": {
+        "requirement": "Post a bulletin-board message.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Popular Pen Pal",
+      "position": 48,
+      "price": null,
+      "metadata": {
+        "requirement": "Send 200 letters.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Flea Flicker",
+      "position": 49,
+      "price": null,
+      "metadata": {
+        "requirement": "Catch 10 fleas from residents.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Cicada Memories",
+      "position": 50,
+      "price": null,
+      "metadata": {
+        "requirement": "Catch a cicada shell.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Netting Better!",
+      "position": 51,
+      "price": null,
+      "metadata": {
+        "requirement": "Catch five consecutive wasps without fleeing or being stung.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Pit-y Party",
+      "position": 52,
+      "price": null,
+      "metadata": {
+        "requirement": "Bury a pitfall seed.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Taking the Sting Out",
+      "position": 53,
+      "price": null,
+      "metadata": {
+        "requirement": "Faint after being stung by wasps twice without healing.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Faint of Heart",
+      "position": 54,
+      "price": null,
+      "metadata": {
+        "requirement": "Faint from a tarantula or scorpion attack.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Overcoming Pitfalls",
+      "position": 55,
+      "price": null,
+      "metadata": {
+        "requirement": "Fall into a pitfall.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Faked Out!",
+      "position": 56,
+      "price": null,
+      "metadata": {
+        "requirement": "Try to donate counterfeit art to Blathers.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Lost Treasure",
+      "position": 57,
+      "price": null,
+      "metadata": {
+        "requirement": "Shoot down a balloon whose present lands in water.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "It's Raining Treasure!",
+      "position": 58,
+      "price": null,
+      "metadata": {
+        "requirement": "Shoot down 300 balloons.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Fun with Fences",
+      "position": 59,
+      "price": null,
+      "metadata": {
+        "requirement": "Place 20 fence pieces.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Snowmaestro",
+      "position": 60,
+      "price": null,
+      "metadata": {
+        "requirement": "Build 20 perfect Snowboys.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Wishes Come True",
+      "position": 61,
+      "price": null,
+      "metadata": {
+        "requirement": "Wish on 200 shooting stars.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Exterior Decorator",
+      "position": 62,
+      "price": null,
+      "metadata": {
+        "requirement": "Place furniture outdoors.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "(Island Name) Icons",
+      "position": 63,
+      "price": null,
+      "metadata": {
+        "requirement": "Change both the island tune and the island flag.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Island Designer",
+      "position": 64,
+      "price": null,
+      "metadata": {
+        "requirement": "Use all three terrain tools: path construction, waterscaping and cliff construction.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Wispy Island Secrets",
+      "position": 65,
+      "price": null,
+      "metadata": {
+        "requirement": "Return Wisp's spirit pieces on 20 visits.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Gulliver's Travails",
+      "position": 66,
+      "price": null,
+      "metadata": {
+        "requirement": "Help Gulliver recover his communicator parts 20 times.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "K.K. Mania",
+      "position": 67,
+      "price": null,
+      "metadata": {
+        "requirement": "Attend 100 K.K. concerts.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "True Patron of the Arts",
+      "position": 68,
+      "price": null,
+      "metadata": {
+        "requirement": "Buy 20 genuine art pieces from Redd.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "True Friends",
+      "position": 69,
+      "price": null,
+      "metadata": {
+        "requirement": "Become close friends with three residents.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Birthday Celebration",
+      "position": 70,
+      "price": null,
+      "metadata": {
+        "requirement": "Attend 20 villager birthday parties.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Happy Birthday!",
+      "position": 71,
+      "price": null,
+      "metadata": {
+        "requirement": "Play on your character's birthday.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Fishing Tourney!",
+      "position": 72,
+      "price": null,
+      "metadata": {
+        "requirement": "Participate in all four seasonal Fishing Tourneys.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Bug-Off!",
+      "position": 73,
+      "price": null,
+      "metadata": {
+        "requirement": "Participate in all four scheduled Bug-Offs.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Countdown Celebration",
+      "position": 74,
+      "price": null,
+      "metadata": {
+        "requirement": "Attend the New Year countdown through midnight.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Making a Change",
+      "position": 75,
+      "price": null,
+      "metadata": {
+        "requirement": "Change outfits using a wardrobe.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "First Custom Design!",
+      "position": 76,
+      "price": null,
+      "metadata": {
+        "requirement": "Create or edit a custom design.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Custom Design Pro!",
+      "position": 77,
+      "price": null,
+      "metadata": {
+        "requirement": "Create or edit a pro design.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Paydirt!",
+      "position": 78,
+      "price": null,
+      "metadata": {
+        "requirement": "Dig up Bells from a glowing spot.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Shady Shakedown",
+      "position": 79,
+      "price": null,
+      "metadata": {
+        "requirement": "Shake 100 furniture items from trees.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Golden Milestone",
+      "position": 80,
+      "price": null,
+      "metadata": {
+        "requirement": "Equip all six golden tools: axe, net, rod, shovel, slingshot and watering can.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Island and Yourland",
+      "position": 81,
+      "price": null,
+      "metadata": {
+        "requirement": "Visit other players' islands 10 times.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Host the Most",
+      "position": 82,
+      "price": null,
+      "metadata": {
+        "requirement": "Host visitors 10 times.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Active Island Resident",
+      "position": 83,
+      "price": null,
+      "metadata": {
+        "requirement": "Play on 300 separate days.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Deep Dive",
+      "position": 84,
+      "price": null,
+      "metadata": {
+        "requirement": "Catch 2,500 sea creatures.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Underwater Understudy",
+      "position": 85,
+      "price": null,
+      "metadata": {
+        "requirement": "Discover all 40 sea creature species.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "You Otter Know",
+      "position": 86,
+      "price": null,
+      "metadata": {
+        "requirement": "Give Pascal 20 scallops.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Writing a Cookbook?",
+      "position": 87,
+      "price": null,
+      "metadata": {
+        "requirement": "Learn 50 cooking recipes.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Mmm-Mmm-Miles!",
+      "position": 88,
+      "price": null,
+      "metadata": {
+        "requirement": "Cook 500 dishes.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Sprout Out Loud",
+      "position": 89,
+      "price": null,
+      "metadata": {
+        "requirement": "Plant 200 produce starts.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Executive Producer",
+      "position": 90,
+      "price": null,
+      "metadata": {
+        "requirement": "Harvest 1,000 crops.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Nice to Meet You, Gyroid!",
+      "position": 91,
+      "price": null,
+      "metadata": {
+        "requirement": "Dig up a gyroid.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Gyroid Getter",
+      "position": 92,
+      "price": null,
+      "metadata": {
+        "requirement": "Obtain 20 unique gyroid types.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Set Sail for Adventure",
+      "position": 93,
+      "price": null,
+      "metadata": {
+        "requirement": "Take 50 Kapp'n boat tours.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Come Home to the Roost",
+      "position": 94,
+      "price": null,
+      "metadata": {
+        "requirement": "Have coffee at The Roost on 50 separate days.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Stretch to Refresh!",
+      "position": 95,
+      "price": null,
+      "metadata": {
+        "requirement": "Participate in group stretching on 50 separate days.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Decorate a Hotel Room",
+      "position": 96,
+      "price": null,
+      "metadata": {
+        "requirement": "Decorate hotel rooms on 20 different days.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "Take Tourists to the Hotel",
+      "position": 97,
+      "price": null,
+      "metadata": {
+        "requirement": "Escort 10 tourists to the hotel.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
+    },
+    {
+      "category": "miles",
+      "name": "DIY Goods Wanted!",
+      "position": 98,
+      "price": null,
+      "metadata": {
+        "requirement": "Submit 500 requested DIY items at the pier.",
+        "reference": "https://nookipedia.com/wiki/Nook_Miles",
+        "sources": [
+          "Nook Miles"
+        ]
+      }
     }
   ],
   "image_mappings": [

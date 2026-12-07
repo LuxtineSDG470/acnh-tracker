@@ -10,6 +10,7 @@ import json
 CATEGORIES = {
     'fish': 'Fish', 'bugs': 'Bugs', 'deepsea': 'Sea Creatures',
     'fossil': 'Fossils', 'art': 'Art', 'diy': 'DIY Recipes', 'garden': 'Gardening',
+    'gyroid': 'Gyroids', 'music': 'Music', 'miles': 'Nook Miles',
 }
 
 

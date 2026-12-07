@@ -237,6 +237,28 @@ class AuthenticatedPagesTests(unittest.TestCase):
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
 
+    def test_achievement_checkmark_and_collection_visibility(self):
+        html = self.client.get('/collections/miles?status=all').get_data(as_text=True)
+        self.assertEqual(html.count('data-item-category="miles"'), 99)
+        self.assertIn('Catch 5,000 fish in total.', html)
+        name = 'Angling for Perfection!'
+        payload = {'_csrf':'test-csrf-token','category':'miles','name':name,'have':'1'}
+        response = self.client.post('/collection/set',data=payload,headers={'Accept':'application/json'})
+        self.assertEqual(response.status_code,200)
+        self.assertTrue(response.json['owned'])
+        self.assertEqual(self.client.get('/data/export').json['collections']['miles'],[name])
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            db.execute("INSERT OR IGNORE INTO owned_items(user_id,category,name) SELECT ?,'miles',name FROM catalog_items WHERE category='miles'",(self.uid,))
+        self.assertFalse(self.client.get('/api/today').json['visibility']['miles'])
+        prefs = {'_csrf':'test-csrf-token','hemisphere':'north','theme':'light',
+                 'collection_visibility_present':'1','visibility_miles':'show','visibility_music':'hide'}
+        self.assertEqual(self.client.post('/settings',data=prefs).status_code,302)
+        modes = self.client.get('/api/today').json['visibility']
+        self.assertTrue(modes['miles'])
+        self.assertFalse(modes['music'])
+        self.assertEqual(self.client.get('/collections/music').status_code,200)
+        self.assertIn(b'Angling for Perfection!',self.client.get('/search?q=Angling+for+Perfection').data)
+
     def test_journal_routes(self):
         response=self.client.get('/search?q=golden+fishing+rod')
         self.assertEqual(response.status_code,200); self.assertIn(b'Golden rod',response.data)
@@ -318,14 +340,14 @@ class AuthenticatedPagesTests(unittest.TestCase):
 
     def test_overview_excludes_diy_and_gardening_but_shows_separate_progress(self):
         with sqlite3.connect(self.app.config['DATABASE']) as conn:
-            for category, limit in (('fish', 10), ('diy', 16), ('garden', 7)):
+            for category, limit in (('fish', 10), ('diy', 16), ('garden', 7), ('gyroid', 2), ('music', 3), ('miles', 4)):
                 names = [row[0] for row in conn.execute(
                     'SELECT name FROM catalog_items WHERE category=? LIMIT ?', (category, limit))]
                 conn.executemany(
                     'INSERT INTO owned_items(user_id,category,name) VALUES (?,?,?)',
                     ((self.uid, category, name) for name in names))
             main_count = conn.execute(
-                "SELECT COUNT(*) FROM catalog_items WHERE category NOT IN ('diy','garden')").fetchone()[0]
+                "SELECT COUNT(*) FROM catalog_items WHERE category IN ('fish','bugs','deepsea','fossil','art')").fetchone()[0]
             recipe_count = conn.execute(
                 "SELECT COUNT(*) FROM catalog_items WHERE category='diy'").fetchone()[0]
             garden_count = conn.execute(
@@ -345,7 +367,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
                     rf'<strong\b[^>]*\bdata-overview="{field}"[^>]*>\s*{re.escape(expected)}\s*</strong>',
                     f'Main collection statistic {field} should exclude DIY and Gardening')
         # Verify both non-museum collections independently.
-        for category, owned, total in (('diy', 16, recipe_count), ('garden', 7, garden_count)):
+        for category, owned, total in (('diy', 16, recipe_count), ('garden', 7, garden_count), ('gyroid', 2, 36), ('music', 3, 107), ('miles', 4, 99)):
             with self.subTest(category=category):
                 card = re.search(rf'<article\b[^>]*\bdata-category="{category}"[^>]*>(.*?)</article>',
                                  html, re.DOTALL)
@@ -368,7 +390,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         from urllib.parse import parse_qs, urlsplit
         with sqlite3.connect(self.app.config['DATABASE']) as conn:
             conn.execute("INSERT INTO owned_items(user_id,category,name) VALUES(?,?,?)", (self.uid,'fish',self.first_fish))
-        for category in ('fish','bugs','deepsea','fossil','art','diy','garden'):
+        for category in ('fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles'):
             with self.subTest(category=category):
                 response = self.client.get(f'/collections/{category}?reset=1&status=owned&month=5&q=old')
                 self.assertEqual(response.status_code,302)
@@ -382,7 +404,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
                 if 'month' in expected: self.assertIn('value="current" selected',html)
 
     def test_initial_collection_filters_match_reset_and_allow_explicit_status(self):
-        categories = ('fish','bugs','deepsea','fossil','art','diy','garden')
+        categories = ('fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles')
         # Choose a year-round creature so the default month cannot hide the
         # collected item independently of the status filter.
         with sqlite3.connect(self.app.config['DATABASE']) as conn:
@@ -411,8 +433,8 @@ class AuthenticatedPagesTests(unittest.TestCase):
                 self.assertEqual(owned.data.count(b'data-item-owned="1"'),1)
                 self.assertNotIn(b'data-item-owned="0"',owned.data)
 
-    def test_all_seven_collection_pages_render_with_populated_cards(self):
-        for category in ('fish','bugs','deepsea','fossil','art','diy','garden'):
+    def test_all_collection_pages_render_with_populated_cards(self):
+        for category in ('fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles'):
             with self.subTest(category=category):
                 response = self.client.get(f'/collections/{category}?month=all')
                 self.assertEqual(response.status_code, 200, response.data[:500])
@@ -643,7 +665,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
             session['csrf'] = 'valid-csrf'
 
     def test_full_small_category_and_grouped_pagination(self):
-        for category, expected in [('fish',80),('bugs',80),('deepsea',40),('fossil',73),('art',43),('garden',89)]:
+        for category, expected in [('fish',80),('bugs',80),('deepsea',40),('fossil',73),('art',43),('garden',89),('gyroid',36),('music',107),('miles',99)]:
             with self.subTest(category=category):
                 response = self.client.get(f'/collections/{category}?month=all')
                 self.assertEqual(response.status_code, 200)

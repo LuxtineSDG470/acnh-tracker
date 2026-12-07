@@ -4,7 +4,7 @@ An independent, English-language Animal Crossing: New Horizons collection tracke
 
 - **Runtime:** Python 3.12, Flask, Gunicorn, SQLite, HTML/CSS and JavaScript
 - **One Docker container:** no Node.js runtime, external database, or Home Assistant required
-- **Data:** seven collection categories and offline bundled artwork. Includes all 924 documented DIY and cooking recipes with artwork. For the catalog audit and migration, see [DIY catalog update](DIY_CATALOG_UPDATE.md).
+- **Data:** ten collection categories and offline bundled artwork. Includes all 924 documented DIY and cooking recipes with artwork. For the catalog audit and migration, see [DIY catalog update](DIY_CATALOG_UPDATE.md).
 - **Per-user:** accounts, checkmarks, hemisphere, timezone, checklist preferences, and theme
 - **Tracker:** seasonal/current-time availability, a hidden left-edge filter drawer with live filters, typo-tolerant search, compact cards, larger Art cards, DIY progressive browsing and event/checklist pages
 - **Collection history:** Recently collected, Oldest collected and Recently changed sorting in every category, a Recent changes shortcut, local-time collection timestamps, and a 12-second Undo notification. Older checkmarks receive one shared upgrade timestamp labeled Previously collected. Offline changes retain their interaction time; personal progress exports and complete backups preserve history.
@@ -53,7 +53,7 @@ python -m unittest -v validation.dashboard
 ```
 
 The four JavaScript groups run through `node validation/browser_logic.js`.
-The four optional browser fixtures use Playwright and Chromium:
+The five optional browser fixtures use Playwright and Chromium:
 
 ```bash
 CHROMIUM_PATH=/usr/bin/chromium python -m validation.browser
@@ -86,7 +86,14 @@ See [EVENT_CALENDAR.md](EVENT_CALENDAR.md) for the expanded island calendar, sea
 
 ### Island Today
 
-Open **Island Today** for the combined Overview and island journal. Each creature collection shows up to three uncollected in-season recommendations below its progress: seasonal before year-round, then available now, later today, hours ended today, then fewest consecutive months remaining, then rarity. Off-hours seasonal entries can outrank currently available year-round creatures; all show catch hours. Calendar sections remain collapsible with three-entry previews. Use **Preferences → Customize your dashboard** to enable recommendations, hide/reorder calendar sections, or reset the account layout. Choose Island Today / Overview or Collections as the opening page. Both old dashboard URLs still work. See [ISLAND_TODAY.md](ISLAND_TODAY.md).
+Open **Island Today** for the combined Overview and island journal. Each creature collection shows up to three uncollected in-season recommendations below its progress: seasonal before year-round, then available now, later today, hours ended today, then fewest consecutive months remaining, then rarity. Off-hours seasonal entries can outrank currently available year-round creatures; all show catch hours. Calendar sections are expanded with compact three-entry previews; possible visitors and daily activities remain collapsible. Use **Preferences → Customize your dashboard** to enable recommendations, hide/reorder calendar sections, or reset the account layout. Choose Island Today / Overview or Collections as the opening page. Both old dashboard URLs still work. See [ISLAND_TODAY.md](ISLAND_TODAY.md).
+
+## Extended collections and visibility
+
+- Gyroids: 36 unique types, not color variants; Music: 107 obtainable K.K. songs; Nook Miles: 99 permanent achievements, each with one checkmark for full completion. No tier tracking, manual counters or Nook Miles+ task list.
+- In Profile, each collection can be set to Automatic (visible until fully collected), Always show, or Always hide. Hidden collections remain accessible by search and Profile. Automatic visibility recalculates from exact counts, including after an uncheck or a catalog expansion. Museum totals remain limited to fish, insects, sea creatures, fossils and art.
+- New records seed without overwriting existing checkmarks and custom images. This release includes 1,571 main collection records and the existing 1,329 artwork mappings. The optional **Prepare gyroid and music artwork** workflow retrieves exact-name album covers and representative gyroid variants into a separate artifact, not the live database. Download `acnh-collection-artwork-bundle` for integration. Live artwork retrieval has not been verified; achievement images remain unbundled. Missing images use a labeled placeholder.
+- References: [Gyroids](https://nookipedia.com/wiki/Gyroid/New_Horizons), [K.K. songs](https://nookipedia.com/wiki/K.K._Slider_song_list), [Nook Miles](https://nookipedia.com/wiki/Nook_Miles), [community data](https://github.com/Norviah/animal-crossing). The larger audit of older event rewards and remaining catalog details is not complete.
 
 ## Island journal features
 

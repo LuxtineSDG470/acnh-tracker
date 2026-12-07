@@ -90,7 +90,7 @@ def collection_progress(db, uid):
 
 
 def overview_totals(stats):
-    main = [value for cat, value in stats.items() if cat not in ('diy','garden')]
+    main = [value for cat, value in stats.items() if cat in ('fish','bugs','deepsea','fossil','art')]
     owned = sum(value['owned'] for value in main)
     total = sum(value['total'] for value in main)
     return dict(owned=owned, total=total, percent=round(100 * owned / total) if total else 0)
@@ -157,3 +157,18 @@ def catch_recommendations(model, day, minute):
         items.sort(key=lambda i: (i['months_left'] == 12, {'Available now': 0, 'Later today': 1, 'Hours ended today': 2}[i['catch_status']], i['months_left'], -i['rarity_rank'], i['name'].casefold(), i['name']))
         result[category] = items[:3]
     return result
+
+
+def visibility_modes(raw):
+    try:
+        values = json.loads(raw) if raw else {}
+    except (ValueError, TypeError):
+        values = {}
+    if not isinstance(values, dict):
+        values = {}
+    return {cat: values.get(cat) if values.get(cat) in ('show', 'hide') else 'auto' for cat in CATEGORIES}
+
+
+def collection_visibility(stats, modes):
+    return {cat: modes.get(cat) == 'show' or (modes.get(cat, 'auto') != 'hide' and
+            (not st['total'] or st['owned'] < st['total'])) for cat, st in stats.items()}

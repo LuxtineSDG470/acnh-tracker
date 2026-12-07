@@ -19,7 +19,7 @@ from .catalog import read_open_catalog
 
 BUNDLE_DIR = Path(__file__).resolve().parent.parent / 'bundle'
 IMAGE_PACK = 'artwork-pack.zip'
-MAX_IMAGES = 1_500
+MAX_IMAGES = 2_000
 MAX_IMAGE_SIZE = 2_000_000
 MAX_TOTAL_IMAGE_BYTES = 64_000_000
 

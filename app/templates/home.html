@@ -55,7 +55,7 @@
 <div class="section-heading"><h2>Your collections</h2><p class="muted">Up to three uncollected, in-season creatures per category. Seasonal catches come before year-round ones, even outside catch hours. Weather and catch prerequisites still apply.</p></div>
 <div class="category-grid merged-collections">
 {% for key,label in categories.items() %}{% set st=stats[key] %}
-  <article class="panel merged-category" data-category="{{ key }}">
+  <article class="panel merged-category" data-category="{{ key }}" {% if visible_collections is defined and not visible_collections.get(key,true) %}hidden{% endif %}>
     <a href="{{ url_for('collection',category=key) }}" class="merged-progress">
       <span class="category-icon icon-{{ key }}">{{ icons[key] }}</span>
       <span class="card-line"><strong>{{ label }}</strong><span class="pill" data-progress-percent>{{ st.percent }}%</span></span>

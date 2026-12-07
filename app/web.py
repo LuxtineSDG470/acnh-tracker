@@ -28,7 +28,7 @@ from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, 
 from .collection_history import HISTORY_SORTS, history_sort, history_label, set_owned, valid_stamp, now_ms, write_history
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
 from .visitors import visitor_calendar, visitor_rows
-from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress
+from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress, visibility_modes, collection_visibility
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -47,7 +47,7 @@ TASKS = [
     ('islandVisitors', 'Island visitors', '🏝️'), ('treeFurniture', 'Shake trees for furniture', '🌳'),
 ]
 TASK_KEYS = {k for k, _, _ in TASKS}
-ICONS = {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱'}
+ICONS = {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}
 MONTHS = list(enumerate(calendar.month_abbr))[1:]
 _lock = threading.Lock()
 _restore_lock = threading.Lock()
@@ -120,9 +120,15 @@ def create_app(test_config=None):
             return view(*args, **kwargs)
         return wrapper
 
+    def visible_collections():
+        if getattr(g, 'user', None) is None:
+            return dict.fromkeys(CATEGORIES, True)
+        return collection_visibility(collection_progress(get_db(), g.user['id']), visibility_modes(g.user['collection_visibility']))
+
     @app.context_processor
     def context():
-        return {'categories':CATEGORIES, 'icons':ICONS, 'dashboard_sections':SECTIONS, 'user':getattr(g,'user',None),
+        shown = visible_collections()
+        return {'categories':CATEGORIES, 'visible_collections':shown, 'first_visible_collection':next((cat for cat, visible in shown.items() if visible), None), 'icons':ICONS, 'dashboard_sections':SECTIONS, 'user':getattr(g,'user',None),
                 'csrf': session.get('csrf'), 'current_year':local_today().year,
                 'offline_namespace':app.config['OFFLINE_NAMESPACE'],
                 'effective_clock_zone':user_timezone(),
@@ -242,7 +248,8 @@ def create_app(test_config=None):
     @requires_login
     def index():
         if g.user['landing_page'] == 'collection':
-            return redirect(url_for('collection', category='fish'))
+            category = next((cat for cat, shown in visible_collections().items() if shown), None)
+            if category: return redirect(url_for('collection', category=category))
         return render_island_dashboard()
 
     @app.get('/overview')
@@ -277,7 +284,7 @@ def create_app(test_config=None):
             critters.append(item)
         collection_stats = collection_progress(get_db(), g.user['id'])
         return dict(events=windows, critters=critters, year=day.year, hemisphere=hemi, stats=collection_stats,
-                    overview=overview_totals(collection_stats), visitors=visitor_calendar(day, calendar))
+                    overview=overview_totals(collection_stats), visibility=collection_visibility(collection_stats, visibility_modes(g.user['collection_visibility'])), visitors=visitor_calendar(day, calendar))
 
     @app.get('/today')
     @requires_login
@@ -799,18 +806,23 @@ def create_app(test_config=None):
                 new_day = 'manual'
             else:
                 new_day = local_date(chosen_timezone or device_timezone() or app.config['TIMEZONE']).isoformat()
+            modes = visibility_modes(g.user['collection_visibility'])
+            if request.form.get('collection_visibility_present') == '1':
+                modes = {cat: request.form.get('visibility_'+cat, 'auto') for cat in CATEGORIES}
+                if any(mode not in ('auto','show','hide') for mode in modes.values()): abort(400)
             with get_db():
                 if new_day != current_day and reset_mode != old_mode:
                     get_db().execute('''INSERT OR IGNORE INTO daily_tasks(user_id,day,task_key)
                         SELECT user_id,?,task_key FROM daily_tasks WHERE user_id=? AND day=?''',
                         (new_day, g.user['id'], current_day))
                 get_db().execute('''UPDATE users
-                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=?, landing_page=? WHERE id=?''',
-                      (hemi, theme, chosen_timezone or None, reset_mode, landing_page, g.user['id']))
+                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=?, landing_page=?, collection_visibility=? WHERE id=?''',
+                      (hemi, theme, chosen_timezone or None, reset_mode, landing_page, json.dumps(modes), g.user['id']))
             flash('Preferences saved.', 'success')
             return redirect(url_for('settings'))
         return render_template('settings.html', effective_timezone=user_timezone(),
                                server_timezone=app.config['TIMEZONE'],
+                               visibility_modes=visibility_modes(g.user['collection_visibility']), collection_stats=collection_progress(get_db(),g.user['id']),
                                layout_state=layout_state(get_db(), g.user['id']))
 
     @app.get('/data')
@@ -854,7 +866,7 @@ def create_app(test_config=None):
             valid = {}
             for category in (*CATEGORIES, 'reward'):
                 # Older exports predate these collections; do not erase them.
-                if category in ('reward', 'garden') and category not in collections: continue
+                if category in ('garden', 'gyroid', 'music', 'miles', 'reward') and category not in collections: continue
                 values = collections.get(category,[])
                 if not isinstance(values,list): raise ValueError(f'Invalid {category} collection')
                 if len(values) > 10000 or not all(isinstance(x,str) and 0<len(x)<=200 for x in values):

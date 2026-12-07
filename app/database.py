@@ -22,6 +22,7 @@ CREATE TABLE IF NOT EXISTS users (
   timezone TEXT,
   daily_reset_mode TEXT NOT NULL DEFAULT 'automatic',
   landing_page TEXT NOT NULL DEFAULT 'overview',
+  collection_visibility TEXT,
   dashboard_layout TEXT,
   dashboard_revision INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -83,6 +84,7 @@ def init_db(path: str) -> None:
             ('daily_reset_mode', "TEXT NOT NULL DEFAULT 'automatic'"),
             ('landing_page', "TEXT NOT NULL DEFAULT 'overview'"),
             ('dashboard_layout', 'TEXT'),
+            ('collection_visibility', 'TEXT'),
             ('dashboard_revision', 'INTEGER NOT NULL DEFAULT 0'),
         ):
             if name not in columns:

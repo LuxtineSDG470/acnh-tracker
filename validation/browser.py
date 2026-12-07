@@ -218,7 +218,7 @@ This is a browser fixture, not a replacement for authenticated Flask route tests
     from app.dashboard import SECTIONS, event_windows, critter_entry, section_rows, default_layout, catch_recommendations, overview_totals
     from app.catalog import CATEGORIES
     from app.visitors import visitor_calendar, visitor_rows
-    ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱'}
+    ICONS={'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}
     day=date(2026,12,5)
     model={'year':2026,'hemisphere':'north','events':[],'critters':[]}
     for e in event_windows(day,'north'):
@@ -262,7 +262,7 @@ This is a browser fixture, not a replacement for authenticated Flask route tests
         labels={k:(k,l,i) for k,l,i in SECTIONS}
         args=dict(common,layout_state=account)
         if profile:
-            page=env.get_template('settings.html').render(**args,effective_timezone='America/Chicago',server_timezone='UTC')
+            page=env.get_template('settings.html').render(**args,effective_timezone='America/Chicago',server_timezone='UTC',visibility_modes=dict.fromkeys(CATEGORIES,'auto'),collection_stats=model['stats'])
         else:
             page=env.get_template('home.html').render(**args,dashboard=model,sections=[labels[k] for k in layout['order'] if k!='catch'],layout=layout,rows=section_rows(model,day),recommendations=catch_recommendations(model,day,8*60+59),visitors=visitor_rows(model,day,8*60+59),dashboard_day=day,hemisphere='north',stats=model['stats'],overview_owned=0,overview_total=316,overview_percent=0)
         return re.sub(r'<script src="[^"]*"[^>]*></script>', '',page.replace('</head>','<style>'+css+'</style></head>'))

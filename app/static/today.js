@@ -206,6 +206,7 @@
       if(model.stats){
         for(const [k,st] of Object.entries(model.stats)){
           const card=root.querySelector(`[data-category="${k}"]`);if(!card)continue;
+          if(model.visibility&&Object.hasOwn(model.visibility,k)){card.hidden=!model.visibility[k];document.querySelectorAll(`[data-collection-nav="${k}"]`).forEach(a=>a.hidden=!model.visibility[k]);}
           card.querySelector('[data-progress-percent]').textContent=st.percent+'%';card.querySelector('[data-progress-count]').textContent=`${st.owned} / ${st.total} collected`;card.querySelector('progress').value=st.percent;
         }
         for(const [k,value] of Object.entries(model.overview||{})){const el=root.querySelector(`[data-overview="${k}"]`);if(el)el.textContent=k==='percent'?value+'%':value;}
