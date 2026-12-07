@@ -16,6 +16,15 @@ CATEGORIES = {
     'furniture':'Furniture','clothing':'Clothing','goods':'Tools & goods',
 }
 
+# Shared navigation order; categories keep their existing database keys.
+COLLECTION_GROUPS = (
+    ('Museum', ('fish', 'bugs', 'deepsea', 'fossil', 'art')),
+    ('Island', ('garden', 'diy', 'gyroid', 'fencing', 'goods')),
+    ('Achievements', ('miles', 'reactions')),
+    ('Memorabilia', ('music', 'photos', 'posters', 'cards')),
+    ('Home', ('furniture', 'wallpaper', 'flooring', 'rugs')),
+    ('Wardrobe', ('clothing',)),
+)
 
 EXPANDED = frozenset(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods'))
 

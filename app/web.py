@@ -21,7 +21,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .catalog import CATEGORIES, EXPANDED, collection_rows
+from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, collection_rows
 from . import spreadsheet as sheet
 from .identity import display_name, search_names, resolve, alias_index, fossil_progress
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows,
@@ -136,7 +136,7 @@ def create_app(test_config=None):
     @app.context_processor
     def context():
         shown = visible_collections()
-        return {'categories':CATEGORIES, 'artwork_options':sheet.STYLE_OPTIONS, 'artwork_labels':sheet.STYLE_LABELS, 'artwork_preferences':sheet.preferences(g.user['artwork_preferences']) if g.user else {}, 'visible_collections':shown, 'first_visible_collection':next((cat for cat, visible in shown.items() if visible), None), 'icons':ICONS, 'dashboard_sections':SECTIONS, 'user':getattr(g,'user',None),
+        return {'categories':CATEGORIES, 'collection_groups':COLLECTION_GROUPS, 'artwork_options':sheet.STYLE_OPTIONS, 'artwork_labels':sheet.STYLE_LABELS, 'artwork_preferences':sheet.preferences(g.user['artwork_preferences']) if g.user else {}, 'visible_collections':shown, 'first_visible_collection':next((cat for cat, visible in shown.items() if visible), None), 'icons':ICONS, 'dashboard_sections':SECTIONS, 'user':getattr(g,'user',None),
                 'csrf': session.get('csrf'), 'current_year':local_today().year,
                 'offline_namespace':app.config['OFFLINE_NAMESPACE'],
                 'effective_clock_zone':user_timezone(),
@@ -368,9 +368,6 @@ def create_app(test_config=None):
             return redirect(reset_filters_url)
         items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']))}
                  for r in collection_rows(get_db(), g.user['id'], category)]
-        for item in items:
-            item['image'] = bool(item['image'] or image_asset(category,item['name']))
-            if category=='art': item['artwork_variants']=sheet.local_variants(app.config['DATA_DIR'],category,item['name'])
         skeletons = fossil_progress(items) if category == 'fossil' else []
         overall_total = len(items)
         total_owned = sum(item['owned'] for item in items)
@@ -453,8 +450,6 @@ def create_app(test_config=None):
         elif order == 'price_low': items.sort(key=lambda i: ((i['price'] or 0), i['name'].casefold()))
         elif order == 'catalog': items.sort(key=lambda i: (i['position'],i['name'].casefold()))
         else: items.sort(key=lambda i: display_name(i['name'],i['meta']).casefold())
-        for item in items:
-            item['history_label'] = history_label(item, user_timezone())
         total_filtered = len(items)
         # DIY has hundreds of recipes. Keep filters server-side and show the
         # first 60, with progressive 'Show more' and optional 'Show all'.
@@ -479,6 +474,13 @@ def create_app(test_config=None):
                 diy_more_url = url_for('collection', category=category,
                                        limit=min(limit + 60, total_filtered), **page_params)
                 diy_all_url = url_for('collection', category=category, view='all', **page_params)
+        # Resolve local files and format history only for the cards being rendered.
+        zone = user_timezone()
+        for item in items:
+            item['image'] = bool(item['image'] or image_asset(category,item['name']))
+            item['history_label'] = history_label(item, zone)
+            if category == 'art':
+                item['artwork_variants'] = sheet.local_variants(app.config['DATA_DIR'],category,item['name'])
         diy_displayed = len(items) if category == 'diy' or category in EXPANDED else None
         missing_params = dict(page_params)
         missing_params['status'] = ['all' if status == 'missing' else 'missing']

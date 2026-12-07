@@ -39,14 +39,14 @@
   <h2>Collection visibility</h2>
   <p class="muted small-copy">Automatic hides a collection when every item is collected. Always show or hide overrides this. Hidden collections remain accessible here and through global search.</p>
   <input type="hidden" name="collection_visibility_present" value="1">
-  <div class="settings-grid-two">{% for key,label in categories.items() %}
-    <label><a href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ label }}</a> · {{ collection_stats[key].owned }}/{{ collection_stats[key].total }}
+  {% for group,keys in collection_groups %}<h3 class="settings-collection-heading">{{ group }}</h3><div class="settings-grid-two">{% for key in keys %}
+    <label><a href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ categories[key] }}</a> · {{ collection_stats[key].owned }}/{{ collection_stats[key].total }}
     <select name="visibility_{{ key }}">{% for mode,caption in [('auto','Automatic'),('show','Always show'),('hide','Always hide')] %}<option value="{{ mode }}" {{ 'selected' if visibility_modes[key]==mode }}>{{ caption }}</option>{% endfor %}</select></label>
-  {% endfor %}</div>
+  {% endfor %}</div>{% endfor %}
   <h2>Artwork preferences</h2>
   <p class="muted small-copy">Choose your preferred game image. Original artwork remains the fallback while additional images are downloaded.</p>
   <input type="hidden" name="artwork_preferences_present" value="1">
-  <div class="settings-grid-two">{% for cat,styles in artwork_options.items() %}<label>{{ categories[cat] }}<select name="artwork_{{ cat }}"><option value="original">Original / automatic</option>{% for style in styles %}<option value="{{ style }}" {{ 'selected' if artwork_preferences[cat]==style }}>{{ artwork_labels[style] }}</option>{% endfor %}</select></label>{% endfor %}</div>
+  <div class="settings-grid-two">{% for cat,styles in artwork_options.items() %}<label>{{ categories[cat] }}<select name="artwork_{{ cat }}"><option value="original" {{ 'selected' if artwork_preferences[cat]=='original' }}>Original / automatic</option>{% for style in styles %}<option value="{{ style }}" {{ 'selected' if artwork_preferences[cat]==style }}>{{ artwork_labels[style] }}</option>{% endfor %}</select></label>{% endfor %}</div>
   <p class="muted small-copy">Game data: <a href="https://tinyurl.com/acnh-sheet">Editors' Copy – Data Spreadsheet for ACNH</a>. Expanded collections are hidden by default; enable them above.</p>
   <div class="settings-actions"><button class="button primary" type="submit">Save preferences</button></div>
 </form>

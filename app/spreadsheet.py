@@ -9,13 +9,16 @@ from .display import catch_schedule
 from .sqlite_backup import make_backup
 
 BUNDLE = Path(__file__).resolve().parent.parent / 'bundle'
-STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('item','storage'), 'art':('item','texture')}
+STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'),
+    **dict.fromkeys(('fossil','diy','gyroid','reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','goods'), ('item',))}
 STYLE_LABELS = {'item':'In-game item','critterpedia':'Critterpedia','inventory':'Inventory','furniture':'Placed furniture','album':'Album cover','framed':'Framed album','wardrobe':'Wardrobe','storage':'Storage / 3D','texture':'High-resolution artwork'}
 
 def preferences(raw):
     try: data=json.loads(raw or '{}')
     except (ValueError,TypeError): data={}
     if not isinstance(data,dict): data={}
+    if data.get('garden') == 'item':
+        data['garden'] = 'inventory'
     return {cat:data[cat] if data.get(cat) in styles else 'original' for cat,styles in STYLE_OPTIONS.items()}
 
 def install(db_path, bundle=BUNDLE):
@@ -79,6 +82,12 @@ def local_variants(root,category,name):
 
 def preferred(root,category,name,style,original=False):
     if style=='original' and original: return None
-    entries=local_variants(root,category,name)
-    entries=[e for e in entries if not e['style'].startswith('counterfeit_') and e['style']!='southern']
-    return next((e['asset'] for e in entries if e['style']==style), None) or (None if original else next((e['asset'] for e in entries),None))
+    entries = [e for e in variants(category,name)
+               if not e['style'].startswith('counterfeit_') and e['style'] != 'southern']
+    # Most expanded items have many variants. Stop at the first usable image.
+    for entry in entries:
+        if entry['style'] == style and asset_path(root,entry['asset']):
+            return entry['asset']
+    if not original:
+        return next((e['asset'] for e in entries if asset_path(root,e['asset'])), None)
+    return None

@@ -46,9 +46,10 @@
   <nav class="mobile-menu" id="mobile-menu" aria-label="Mobile navigation" hidden>
     <div class="mobile-menu-heading"><strong>🗺️ Your island</strong><button id="mobile-menu-close" type="button" aria-label="Close navigation">✕</button></div>
     <a href="{{ url_for('overview') }}">🌿 Island Today</a>
-    {% for category,label in categories.items() %}
-    <a data-collection-nav="{{ category }}" {% if visible_collections is defined and not visible_collections.get(category,true) %}hidden{% endif %} href="{{ url_for('collection',category=category) }}">{{ icons[category] }} {{ label }}</a>
-    {% endfor %}
+    {% for group,keys in collection_groups %}
+    <section class="mobile-collection-group"><h3>{{ group }}</h3>
+    {% for key in keys %}<a data-collection-nav="{{ key }}" {% if visible_collections is defined and not visible_collections.get(key,true) %}hidden{% endif %} href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ categories[key] }}</a>{% endfor %}
+    </section>{% endfor %}
     <a href="{{ url_for('checklist') }}">☀️ Daily checklist</a>
     <a href="{{ url_for('events') }}">🎉 Events</a>
     <a href="{{ url_for('global_search') }}">⌕ Find a collectible</a>

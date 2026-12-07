@@ -92,3 +92,26 @@ class SpreadsheetTests(unittest.TestCase):
         self.assertIn('Pachy skull',html)
         self.assertIn('Pachycephalosaurus',html)
         self.assertIn('name="name" value="Pachysaurus skull"',html)
+
+class CollectionModernizationTests(unittest.TestCase):
+    def test_navigation_covers_every_collection_exactly_once(self):
+        from app.catalog import COLLECTION_GROUPS
+        keys = [key for _, group in COLLECTION_GROUPS for key in group]
+        self.assertEqual(len(keys), len(set(keys)))
+        self.assertEqual(set(keys), set(CATEGORIES))
+
+    def test_artwork_preferences_use_manifest_styles(self):
+        for category, options in sheet.STYLE_OPTIONS.items():
+            actual = {entry['style'] for entries in sheet.index()['items'][category].values()
+                      for entry in entries}
+            self.assertTrue(set(options) <= actual, category)
+        self.assertEqual(sheet.preferences('{"garden":"item"}')['garden'], 'inventory')
+
+    def test_missing_preferred_asset_uses_original_or_local_fallback(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            entry = next(e for e in sheet.variants('fish','Anchovy') if e['style']=='inventory')
+            target = Path(tmp)/'spreadsheet-artwork'/entry['asset'][:2]/(entry['asset']+'.png')
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'test')
+            self.assertIsNone(sheet.preferred(tmp,'fish','Anchovy','furniture',True))
+            self.assertEqual(sheet.preferred(tmp,'fish','Anchovy','furniture',False),entry['asset'])

@@ -4,7 +4,7 @@ An independent, English-language Animal Crossing: New Horizons collection tracke
 
 - **Runtime:** Python 3.12, Flask, Gunicorn, SQLite, HTML/CSS and JavaScript
 - **One Docker container:** no Node.js runtime, external database, or Home Assistant required
-- **Data:** ten collection categories and offline bundled artwork. Includes all 924 documented DIY and cooking recipes with artwork. For the catalog audit and migration, see [DIY catalog update](DIY_CATALOG_UPDATE.md).
+- **Data:** 21 collection categories, 7,180 base collectibles and 35,102 indexed spreadsheet artwork assets, alongside the original offline artwork bundle. Includes all 924 documented DIY and cooking recipes with artwork. For the catalog audit and migration, see [DIY catalog update](DIY_CATALOG_UPDATE.md).
 - **Per-user:** accounts, checkmarks, hemisphere, timezone, checklist preferences, and theme
 - **Tracker:** seasonal/current-time availability, a hidden left-edge filter drawer with live filters, typo-tolerant search, compact cards, larger Art cards, DIY progressive browsing and event/checklist pages
 - **Collection history:** Recently collected, Oldest collected and Recently changed sorting in every category, a Recent changes shortcut, local-time collection timestamps, and a 12-second Undo notification. Older checkmarks receive one shared upgrade timestamp labeled Previously collected. Offline changes retain their interaction time; personal progress exports and complete backups preserve history.
@@ -25,6 +25,10 @@ Image: `ghcr.io/luxtinesdg470/acnh-tracker:latest`
 The application's data directory is mounted separately as `/opt/acnh-tracker-data:/data`. **Never remove or replace it while updating the code.** The container prepares the bind mount at startup, then runs as UID 10001. A new install does not need manual `chown` on a normal local Docker filesystem.
 
 The supplied `compose.portainer.yaml` requires the existing external `shared-net` Docker network. If you do not use that network, deploy with `compose.yaml` instead. For a local build, use `docker compose -f compose.local-build.yaml up -d --build`.
+
+## Collection and artwork navigation
+
+Collections are grouped into Museum, Island, Achievements, Memorabilia, Home and Wardrobe. Account visibility remains independent, including automatic hiding of completed collections. Settings and global search still provide access to hidden collections. Artwork preferences are per account, and the existing persistent spreadsheet artwork cache is reused without downloading it again. See [spreadsheet update](SPREADSHEET_UPDATE.md) and [identity update](CATALOG_IDENTITY_UPDATE.md).
 
 ## Release validation
 

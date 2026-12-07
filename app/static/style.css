@@ -323,3 +323,12 @@ html.collection-redirect .collection-layout{visibility:hidden}
 .sheet-comparison img {width:100%;height:140px;object-fit:contain;display:block}
 
 .fossil-full-name{display:block;margin-top:4px;font-weight:500;line-height:1.25}
+
+/* Grouped collection navigation: no disclosure controls or hidden-first paint. */
+.collection-groups { display:flex; flex-wrap:wrap; gap:12px 24px; margin-bottom:17px; }
+.collection-group h3,.mobile-collection-group h3,.settings-collection-heading { color:var(--muted); font-size:.76rem; letter-spacing:.05em; margin:0 0 6px; }
+.collection-group .category-tabs { margin:0; gap:6px; }
+.collection-group .category-tabs a { padding:7px 10px; }
+.collection-group:not(:has(a:not([hidden]))),.mobile-collection-group:not(:has(a:not([hidden]))) { display:none; }
+.mobile-collection-group { margin:8px 0; }
+.settings-collection-heading { margin-top:12px; }
