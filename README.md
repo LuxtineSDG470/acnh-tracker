@@ -30,6 +30,10 @@ The supplied `compose.portainer.yaml` requires the existing external `shared-net
 
 Collections are grouped into Museum, Island, Achievements, Memorabilia, Home and Wardrobe. Account visibility remains independent, including automatic hiding of completed collections. Settings and global search still provide access to hidden collections. Artwork preferences are per account, and the existing persistent spreadsheet artwork cache is reused without downloading it again. See [spreadsheet update](SPREADSHEET_UPDATE.md) and [identity update](CATALOG_IDENTITY_UPDATE.md).
 
+### Automatic artwork recovery
+
+The Docker entrypoint starts one unprivileged artwork worker on startup. It checks the full manifest, reuses existing files, and retries incomplete passes with exponential backoff (30 seconds to one hour). It exits when all indexed files exist. A container update or restart starts a new check. Set `ACNH_AUTO_ARTWORK=0` in the container environment to disable this behavior. Administrators can see the last reported cache counts on Data & backups. The status is a cache-presence report, not a full image integrity audit. Existing manual downloader commands still work and share a cross-process lock. The spreadsheet artwork cache is not included in the portable account backup; preserve the separate artwork archive.
+
 ## Release validation
 
 ```bash

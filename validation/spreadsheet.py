@@ -115,3 +115,32 @@ class CollectionModernizationTests(unittest.TestCase):
             target.write_bytes(b'test')
             self.assertIsNone(sheet.preferred(tmp,'fish','Anchovy','furniture',True))
             self.assertEqual(sheet.preferred(tmp,'fish','Anchovy','furniture',False),entry['asset'])
+
+    def test_artwork_pass_reuses_cached_files_and_writes_status(self):
+        from argparse import Namespace
+        from scripts.fetch_spreadsheet_artwork import run_pass
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            asset='a'*64
+            target=root/'spreadsheet-artwork'/asset[:2]/(asset+'.png')
+            target.parent.mkdir(parents=True)
+            target.write_bytes(b'cached')
+            args=Namespace(data_dir=tmp,category=None,all=True,limit=None,workers=1)
+            with patch('scripts.fetch_spreadsheet_artwork.fetch') as fetch:
+                self.assertEqual(run_pass(args,{'items':{},'urls':{asset:'unused'}}),0)
+                fetch.assert_not_called()
+            report=json.loads((root/'artwork-status.json').read_text())
+            self.assertEqual((report['cached'],report['total'],report['state']),(1,1,'complete'))
+
+    def test_artwork_pass_reports_failure_without_removing_cached_images(self):
+        from argparse import Namespace
+        from scripts.fetch_spreadsheet_artwork import run_pass
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as tmp:
+            args=Namespace(data_dir=tmp,category=None,all=True,limit=None,workers=1)
+            asset='b'*64
+            with patch('scripts.fetch_spreadsheet_artwork.fetch',side_effect=OSError('offline')):
+                self.assertEqual(run_pass(args,{'items':{},'urls':{asset:'unused'}}),1)
+            report=json.loads((Path(tmp)/'artwork-status.json').read_text())
+            self.assertEqual((report['cached'],report['failed'],report['state']),(0,1,'retry pending'))

@@ -851,7 +851,14 @@ def create_app(test_config=None):
     @app.get('/data')
     @requires_login
     def data_page():
-        return render_template('data.html')
+        artwork_status = None
+        if g.user['is_admin']:
+            try:
+                artwork_status = json.loads((Path(app.config['DATA_DIR'])/'artwork-status.json').read_text())
+            except (OSError,ValueError):
+                pass
+        return render_template('data.html', artwork_status=artwork_status,
+                               auto_artwork=os.environ.get('ACNH_AUTO_ARTWORK','1') == '1')
 
     @app.get('/data/export')
     @requires_login

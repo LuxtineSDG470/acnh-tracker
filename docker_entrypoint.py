@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import os
 import stat
+import subprocess
 import sys
 from pathlib import Path
 
@@ -99,6 +100,13 @@ def main() -> None:
         raise SystemExit(f'ACNH Tracker storage initialization failed: {exc}') from exc
 
     os.umask(0o077)
+    # Start one unprivileged, independent cache worker; never block Flask startup.
+    if os.environ.get('ACNH_AUTO_ARTWORK', '1') == '1' and Path('/srv/tracker/scripts/fetch_spreadsheet_artwork.py').is_file():
+        try:
+            subprocess.Popen([sys.executable, '/srv/tracker/scripts/fetch_spreadsheet_artwork.py',
+                              '--watch', '--workers', '2'], close_fds=True)
+        except OSError as exc:
+            print(f'Artwork worker could not start: {exc}', file=sys.stderr)
     os.execvp(sys.argv[1], sys.argv[1:])
 
 

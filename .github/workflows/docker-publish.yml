@@ -70,7 +70,7 @@ jobs:
           docker run -d --name acnh-ci --read-only --tmpfs /tmp \
             --security-opt no-new-privileges --publish 127.0.0.1:18080:8080 \
             --volume acnh-ci-data:/data \
-            --env TZ= --env DATA_DIR=/data \
+            --env ACNH_AUTO_ARTWORK=0 --env TZ= --env DATA_DIR=/data \
             acnh-tracker:ci
           trap 'docker logs acnh-ci || true; docker rm -f acnh-ci || true; docker volume rm acnh-ci-data || true' EXIT
           for i in $(seq 1 40); do
@@ -188,7 +188,7 @@ jobs:
           docker run -d --name acnh-bind --read-only --tmpfs /tmp \
             --security-opt no-new-privileges --publish 127.0.0.1:18081:8080 \
             --volume "$mountdir:/data" \
-            --env TZ=America/Chicago --env DATA_DIR=/data \
+            --env ACNH_AUTO_ARTWORK=0 --env TZ=America/Chicago --env DATA_DIR=/data \
             acnh-tracker:ci
           trap 'docker logs acnh-bind || true; docker rm -f acnh-bind || true; sudo rm -rf "$mountdir"' EXIT
           for i in $(seq 1 40); do
