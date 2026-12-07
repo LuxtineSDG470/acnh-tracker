@@ -1,0 +1,695 @@
+{
+  "total": 99,
+  "new_images": 15,
+  "completed_stamps": 0,
+  "game_icon_fallbacks": 15,
+  "mapped": 15,
+  "matches": {
+    "Deep Dive": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/3/31/Sea_Creatures_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/3/31/Sea_Creatures_NH_Nook_Miles_Icon.png",
+      "path": "miles/084-game_icon_fallback.png"
+    },
+    "Underwater Understudy": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/3/31/Sea_Creatures_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/3/31/Sea_Creatures_NH_Nook_Miles_Icon.png",
+      "path": "miles/085-game_icon_fallback.png"
+    },
+    "You Otter Know": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "path": "miles/086-game_icon_fallback.png"
+    },
+    "Writing a Cookbook?": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/2/29/Cooking_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/2/29/Cooking_NH_Nook_Miles_Icon.png",
+      "path": "miles/087-game_icon_fallback.png"
+    },
+    "Mmm-Mmm-Miles!": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/2/29/Cooking_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/2/29/Cooking_NH_Nook_Miles_Icon.png",
+      "path": "miles/088-game_icon_fallback.png"
+    },
+    "Sprout Out Loud": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/9/92/Produce_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/9/92/Produce_NH_Nook_Miles_Icon.png",
+      "path": "miles/089-game_icon_fallback.png"
+    },
+    "Executive Producer": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/9/92/Produce_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/9/92/Produce_NH_Nook_Miles_Icon.png",
+      "path": "miles/090-game_icon_fallback.png"
+    },
+    "Nice to Meet You, Gyroid!": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/b/bd/Tools_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/b/bd/Tools_NH_Nook_Miles_Icon.png",
+      "path": "miles/091-game_icon_fallback.png"
+    },
+    "Gyroid Getter": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/b/bd/Tools_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/b/bd/Tools_NH_Nook_Miles_Icon.png",
+      "path": "miles/092-game_icon_fallback.png"
+    },
+    "Set Sail for Adventure": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "path": "miles/093-game_icon_fallback.png"
+    },
+    "Come Home to the Roost": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "path": "miles/094-game_icon_fallback.png"
+    },
+    "Stretch to Refresh!": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/b/b3/Communication_NH_Nook_Miles_Icon.png",
+      "path": "miles/095-game_icon_fallback.png"
+    },
+    "Decorate a Hotel Room": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/1/13/Hotel_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/1/13/Hotel_NH_Nook_Miles_Icon.png",
+      "path": "miles/096-game_icon_fallback.png"
+    },
+    "Take Tourists to the Hotel": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/1/13/Hotel_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/1/13/Hotel_NH_Nook_Miles_Icon.png",
+      "path": "miles/097-game_icon_fallback.png"
+    },
+    "DIY Goods Wanted!": {
+      "kind": "game_icon_fallback",
+      "source": "https://dodo.ac/np/images/1/13/Hotel_NH_Nook_Miles_Icon.png",
+      "asset": "https://dodo.ac/np/images/1/13/Hotel_NH_Nook_Miles_Icon.png",
+      "path": "miles/098-game_icon_fallback.png"
+    }
+  },
+  "missing": {
+    "(Island Name) Miles!": "Rejected blank track; completed stamp still needed",
+    "Angling for Perfection!": "Rejected blank track; completed stamp still needed",
+    "Island Ichthyologist": "Rejected blank track; completed stamp still needed",
+    "Island Togetherness": "Rejected blank track; completed stamp still needed",
+    "You've Got the Bug": "Rejected blank track; completed stamp still needed",
+    "Bugs Don't Bug Me": "Rejected blank track; completed stamp still needed",
+    "Have a Nice DIY!": "Rejected blank track; completed stamp still needed",
+    "DIY Tools": "Rejected blank track; completed stamp still needed",
+    "DIY Furniture": "Rejected blank track; completed stamp still needed",
+    "Furniture Freshener": "Rejected blank track; completed stamp still needed",
+    "Rough-hewn": "Rejected blank track; completed stamp still needed",
+    "Trashed Tools": "Rejected blank track; completed stamp still needed",
+    "Rock-Splitting Champ": "Rejected blank track; completed stamp still needed",
+    "Bona Fide Bone Finder!": "Rejected blank track; completed stamp still needed",
+    "Fossil Assessment": "Rejected blank track; completed stamp still needed",
+    "Greedy Weeder": "Rejected blank track; completed stamp still needed",
+    "Flower Power": "Rejected blank track; completed stamp still needed",
+    "Flower Tender": "Rejected blank track; completed stamp still needed",
+    "Tomorrow's Trees Today": "Rejected blank track; completed stamp still needed",
+    "Pick of the Bunch": "Rejected blank track; completed stamp still needed",
+    "Fruit Roots": "Rejected blank track; completed stamp still needed",
+    "Shrubbery Hubbubbery": "Rejected blank track; completed stamp still needed",
+    "Go Ahead. Be Shellfish!": "Rejected blank track; completed stamp still needed",
+    "Clam and Collected": "Rejected blank track; completed stamp still needed",
+    "Trash Fishin'": "Rejected blank track; completed stamp still needed",
+    "Cast Master": "Rejected blank track; completed stamp still needed",
+    "Dream House": "Rejected blank track; completed stamp still needed",
+    "Decorated Decorator": "Rejected blank track; completed stamp still needed",
+    "Hoard Reward": "Rejected blank track; completed stamp still needed",
+    "Good Things in Store!": "Rejected blank track; completed stamp still needed",
+    "Remarkable Remodeler": "Rejected blank track; completed stamp still needed",
+    "Smile Isle": "Rejected blank track; completed stamp still needed",
+    "Reaction Ruler": "Rejected blank track; completed stamp still needed",
+    "Island Shutterbug": "Rejected blank track; completed stamp still needed",
+    "Edit Credit": "Rejected blank track; completed stamp still needed",
+    "NookPhone Life": "Rejected blank track; completed stamp still needed",
+    "That's One Smart Phone": "Rejected blank track; completed stamp still needed",
+    "Shop to It": "Rejected blank track; completed stamp still needed",
+    "Growing Collection": "Rejected blank track; completed stamp still needed",
+    "Nook Miles for Miles!": "Rejected blank track; completed stamp still needed",
+    "First-Time Buyer": "Rejected blank track; completed stamp still needed",
+    "Seller of Unwanted Stuff": "Rejected blank track; completed stamp still needed",
+    "Moving Fees Paid!": "Rejected blank track; completed stamp still needed",
+    "Bell Ringer": "Rejected blank track; completed stamp still needed",
+    "Miles for Stalkholders": "Rejected blank track; completed stamp still needed",
+    "Cornering the Stalk Market": "Rejected blank track; completed stamp still needed",
+    "No More Loan Payments!": "Rejected blank track; completed stamp still needed",
+    "Bulletin-Board Benefit": "Rejected blank track; completed stamp still needed",
+    "Popular Pen Pal": "Rejected blank track; completed stamp still needed",
+    "Flea Flicker": "Rejected blank track; completed stamp still needed",
+    "Cicada Memories": "Rejected blank track; completed stamp still needed",
+    "Netting Better!": "Rejected blank track; completed stamp still needed",
+    "Pit-y Party": "Rejected blank track; completed stamp still needed",
+    "Taking the Sting Out": "Rejected blank track; completed stamp still needed",
+    "Faint of Heart": "Rejected blank track; completed stamp still needed",
+    "Overcoming Pitfalls": "Rejected blank track; completed stamp still needed",
+    "Faked Out!": "Rejected blank track; completed stamp still needed",
+    "Lost Treasure": "Rejected blank track; completed stamp still needed",
+    "It's Raining Treasure!": "Rejected blank track; completed stamp still needed",
+    "Fun with Fences": "Rejected blank track; completed stamp still needed",
+    "Snowmaestro": "Rejected blank track; completed stamp still needed",
+    "Wishes Come True": "Rejected blank track; completed stamp still needed",
+    "Exterior Decorator": "Rejected blank track; completed stamp still needed",
+    "(Island Name) Icons": "Rejected blank track; completed stamp still needed",
+    "Island Designer": "Rejected blank track; completed stamp still needed",
+    "Wispy Island Secrets": "Rejected blank track; completed stamp still needed",
+    "Gulliver's Travails": "Rejected blank track; completed stamp still needed",
+    "K.K. Mania": "Rejected blank track; completed stamp still needed",
+    "True Patron of the Arts": "Rejected blank track; completed stamp still needed",
+    "True Friends": "Rejected blank track; completed stamp still needed",
+    "Birthday Celebration": "Rejected blank track; completed stamp still needed",
+    "Happy Birthday!": "Rejected blank track; completed stamp still needed",
+    "Fishing Tourney!": "Rejected blank track; completed stamp still needed",
+    "Bug-Off!": "Rejected blank track; completed stamp still needed",
+    "Countdown Celebration": "Rejected blank track; completed stamp still needed",
+    "Making a Change": "Rejected blank track; completed stamp still needed",
+    "First Custom Design!": "Rejected blank track; completed stamp still needed",
+    "Custom Design Pro!": "Rejected blank track; completed stamp still needed",
+    "Paydirt!": "Rejected blank track; completed stamp still needed",
+    "Shady Shakedown": "Rejected blank track; completed stamp still needed",
+    "Golden Milestone": "Rejected blank track; completed stamp still needed",
+    "Island and Yourland": "Rejected blank track; completed stamp still needed",
+    "Host the Most": "Rejected blank track; completed stamp still needed",
+    "Active Island Resident": "Rejected blank track; completed stamp still needed"
+  },
+  "rejected_blank_tracks": {
+    "(Island Name) Miles!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/000-completed_stamp.png"
+    },
+    "Angling for Perfection!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/001-completed_stamp.png"
+    },
+    "Island Ichthyologist": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/002-completed_stamp.png"
+    },
+    "Island Togetherness": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/003-completed_stamp.png"
+    },
+    "You've Got the Bug": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/004-completed_stamp.png"
+    },
+    "Bugs Don't Bug Me": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/005-completed_stamp.png"
+    },
+    "Have a Nice DIY!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/006-completed_stamp.png"
+    },
+    "DIY Tools": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/007-completed_stamp.png"
+    },
+    "DIY Furniture": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/008-completed_stamp.png"
+    },
+    "Furniture Freshener": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/009-completed_stamp.png"
+    },
+    "Rough-hewn": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/010-completed_stamp.png"
+    },
+    "Trashed Tools": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/011-completed_stamp.png"
+    },
+    "Rock-Splitting Champ": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/012-completed_stamp.png"
+    },
+    "Bona Fide Bone Finder!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/013-completed_stamp.png"
+    },
+    "Fossil Assessment": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/014-completed_stamp.png"
+    },
+    "Greedy Weeder": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/015-completed_stamp.png"
+    },
+    "Flower Power": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/016-completed_stamp.png"
+    },
+    "Flower Tender": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/017-completed_stamp.png"
+    },
+    "Tomorrow's Trees Today": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/018-completed_stamp.png"
+    },
+    "Pick of the Bunch": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/019-completed_stamp.png"
+    },
+    "Fruit Roots": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-6-blank.96ae0c07.svg",
+      "path": "miles/020-completed_stamp.png"
+    },
+    "Shrubbery Hubbubbery": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/021-completed_stamp.png"
+    },
+    "Go Ahead. Be Shellfish!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/022-completed_stamp.png"
+    },
+    "Clam and Collected": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/023-completed_stamp.png"
+    },
+    "Trash Fishin'": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/024-completed_stamp.png"
+    },
+    "Cast Master": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/025-completed_stamp.png"
+    },
+    "Dream House": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/026-completed_stamp.png"
+    },
+    "Decorated Decorator": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/027-completed_stamp.png"
+    },
+    "Hoard Reward": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/028-completed_stamp.png"
+    },
+    "Good Things in Store!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/029-completed_stamp.png"
+    },
+    "Remarkable Remodeler": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/030-completed_stamp.png"
+    },
+    "Smile Isle": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/031-completed_stamp.png"
+    },
+    "Reaction Ruler": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/032-completed_stamp.png"
+    },
+    "Island Shutterbug": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/033-completed_stamp.png"
+    },
+    "Edit Credit": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/034-completed_stamp.png"
+    },
+    "NookPhone Life": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/035-completed_stamp.png"
+    },
+    "That's One Smart Phone": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/036-completed_stamp.png"
+    },
+    "Shop to It": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/037-completed_stamp.png"
+    },
+    "Growing Collection": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/038-completed_stamp.png"
+    },
+    "Nook Miles for Miles!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/039-completed_stamp.png"
+    },
+    "First-Time Buyer": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/040-completed_stamp.png"
+    },
+    "Seller of Unwanted Stuff": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/041-completed_stamp.png"
+    },
+    "Moving Fees Paid!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/042-completed_stamp.png"
+    },
+    "Bell Ringer": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/043-completed_stamp.png"
+    },
+    "Miles for Stalkholders": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/044-completed_stamp.png"
+    },
+    "Cornering the Stalk Market": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/045-completed_stamp.png"
+    },
+    "No More Loan Payments!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/046-completed_stamp.png"
+    },
+    "Bulletin-Board Benefit": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/047-completed_stamp.png"
+    },
+    "Popular Pen Pal": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/048-completed_stamp.png"
+    },
+    "Flea Flicker": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/049-completed_stamp.png"
+    },
+    "Cicada Memories": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/050-completed_stamp.png"
+    },
+    "Netting Better!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/051-completed_stamp.png"
+    },
+    "Pit-y Party": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/052-completed_stamp.png"
+    },
+    "Taking the Sting Out": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/053-completed_stamp.png"
+    },
+    "Faint of Heart": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/054-completed_stamp.png"
+    },
+    "Overcoming Pitfalls": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/055-completed_stamp.png"
+    },
+    "Faked Out!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/056-completed_stamp.png"
+    },
+    "Lost Treasure": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/057-completed_stamp.png"
+    },
+    "It's Raining Treasure!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/058-completed_stamp.png"
+    },
+    "Fun with Fences": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/059-completed_stamp.png"
+    },
+    "Snowmaestro": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/060-completed_stamp.png"
+    },
+    "Wishes Come True": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/061-completed_stamp.png"
+    },
+    "Exterior Decorator": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/062-completed_stamp.png"
+    },
+    "(Island Name) Icons": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-2-blank.d07126f1.svg",
+      "path": "miles/063-completed_stamp.png"
+    },
+    "Island Designer": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank.8bb5e758.svg",
+      "path": "miles/064-completed_stamp.png"
+    },
+    "Wispy Island Secrets": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/065-completed_stamp.png"
+    },
+    "Gulliver's Travails": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/066-completed_stamp.png"
+    },
+    "K.K. Mania": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/067-completed_stamp.png"
+    },
+    "True Patron of the Arts": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/068-completed_stamp.png"
+    },
+    "True Friends": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/069-completed_stamp.png"
+    },
+    "Birthday Celebration": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/070-completed_stamp.png"
+    },
+    "Happy Birthday!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/071-completed_stamp.png"
+    },
+    "Fishing Tourney!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-4-blank.bb3e78a7.svg",
+      "path": "miles/072-completed_stamp.png"
+    },
+    "Bug-Off!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-4-blank.bb3e78a7.svg",
+      "path": "miles/073-completed_stamp.png"
+    },
+    "Countdown Celebration": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/074-completed_stamp.png"
+    },
+    "Making a Change": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/075-completed_stamp.png"
+    },
+    "First Custom Design!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/076-completed_stamp.png"
+    },
+    "Custom Design Pro!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/077-completed_stamp.png"
+    },
+    "Paydirt!": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-1-blank.46d0a29f.svg",
+      "path": "miles/078-completed_stamp.png"
+    },
+    "Shady Shakedown": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/079-completed_stamp.png"
+    },
+    "Golden Milestone": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-6-blank.96ae0c07.svg",
+      "path": "miles/080-completed_stamp.png"
+    },
+    "Island and Yourland": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/081-completed_stamp.png"
+    },
+    "Host the Most": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-3-blank-connected.eeccb47e.svg",
+      "path": "miles/082-completed_stamp.png"
+    },
+    "Active Island Resident": {
+      "kind": "completed_stamp",
+      "source": "https://acmiles.com/",
+      "asset": "https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg",
+      "path": "miles/083-completed_stamp.png"
+    }
+  },
+  "attribution": {
+    "AC Miles": "https://acmiles.com/",
+    "Nookipedia": "https://nookipedia.com/wiki/Nook_Miles"
+  }
+}

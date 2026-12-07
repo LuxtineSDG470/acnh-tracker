@@ -73,13 +73,20 @@ class CatalogTests(unittest.TestCase):
         images = [
             {'alt':'Angling for Perfection! stamp','src':'first'},
             {'alt':'Angling for Perfection! stamp','src':'final'},
+            {'alt':'Angling for Perfection! stamp','src':'https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg'},
             {'alt':'Angling for Perfection! achievements path','src':'not-a-stamp'},
             {'alt':'You’ve Got the Bug stamp','src':'bug-final'},
             {'alt':'Deep Dive stamp','src':'diving-final'},
         ]
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as original:
+            base = root/'base'; base.mkdir()
+            (base/'catalog.json').write_text(json.dumps(dict(MANIFEST, image_mappings=[m for m in MANIFEST['image_mappings'] if m[0]!='miles'])))
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as packed, zipfile.ZipFile(base/IMAGE_PACK,'w') as out:
+                for entry in packed.infolist():
+                    if not entry.filename.startswith('miles/'):
+                        out.writestr(entry,packed.read(entry.filename))
+            with zipfile.ZipFile(base/IMAGE_PACK) as original:
                 png = original.read('fish/Anchovy.png')
                 seen = []
                 icons = []
@@ -89,7 +96,7 @@ class CatalogTests(unittest.TestCase):
                 def fetch_icon(src):
                     icons.append(src)
                     return png
-                report = prepare(BUNDLE_DIR,root,index_stamps(images),fetch_stamp,fetch_icon)
+                report = prepare(base,root,index_stamps(images),fetch_stamp,fetch_icon)
                 self.assertEqual(seen,['final','bug-final','diving-final'])
                 self.assertEqual(report['completed_stamps'],3)
                 self.assertEqual(report['game_icon_fallbacks'],14)
@@ -102,13 +109,31 @@ class CatalogTests(unittest.TestCase):
                 with zipfile.ZipFile(root/IMAGE_PACK) as merged:
                     for path in original.namelist():
                         self.assertEqual(original.read(path),merged.read(path))
-                strict = prepare(BUNDLE_DIR,root/'strict',index_stamps(images),fetch_stamp)
+                strict = prepare(base,root/'strict',index_stamps(images),fetch_stamp)
                 self.assertEqual(strict['mapped'],3)
                 self.assertEqual(strict['game_icon_fallbacks'],0)
                 self.assertEqual(len(strict['missing']),96)
                 repeat = prepare(root,root/'repeat',index_stamps(images),fetch_stamp,fetch_icon)
                 self.assertEqual(repeat['new_images'],0)
                 self.assertEqual(repeat['mapped'],17)
+                self.assertEqual(repeat['completed_stamps'],3)
+                self.assertEqual(repeat['game_icon_fallbacks'],14)
+
+    def test_blank_miles_track_is_rejected(self):
+        from PIL import Image, ImageDraw
+        from scripts.prepare_miles_artwork import blank_track, checked_stamp, index_stamps
+        blank = Image.new('RGBA',(128,64)); draw = ImageDraw.Draw(blank)
+        draw.ellipse((1,1,62,62),fill='#ffffe9'); draw.ellipse((65,1,126,62),fill='#ffffe9')
+        buf = io.BytesIO(); blank.save(buf,format='PNG')
+        with self.assertRaisesRegex(ValueError,'blank track'):
+            checked_stamp(buf.getvalue())
+        self.assertEqual(index_stamps([{'alt':'Angling for Perfection! stamp',
+            'src':'https://acmiles.com/static/media/awards-5-blank-connected.e7258a99.svg'}]),{})
+        report = json.loads((BUNDLE_DIR/'miles-artwork-audit.json').read_text())
+        mapped = {n:p for c,n,p in MANIFEST['image_mappings'] if c=='miles'}
+        self.assertEqual(set(mapped),set(report['matches']))
+        self.assertEqual(len(mapped)+len(report['missing']),99)
+        self.assertTrue(all(not blank_track(m.get('asset','')) for m in report['matches'].values()))
 
     def test_normalized_catalog_schema(self):
         raw = json.dumps({'items':[{'category':'fish','name':'Sample fish','price':100,
