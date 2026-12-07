@@ -26,6 +26,10 @@ The application's data directory is mounted separately as `/opt/acnh-tracker-dat
 
 The supplied `compose.portainer.yaml` requires the existing external `shared-net` Docker network. If you do not use that network, deploy with `compose.yaml` instead. For a local build, use `docker compose -f compose.local-build.yaml up -d --build`.
 
+## Repository artwork library
+
+The complete 35,102-image spreadsheet library is stored in [`spreadsheet-artwork/`](spreadsheet-artwork/README.md). Browse [images by collectible name, category, style and variation](spreadsheet-artwork/index/README.md). The original hash-based PNG paths remain unchanged below that directory. They match the persistent cache layout on the Docker host, but are excluded from Docker image builds. The repository library does not yet serve as an automatic download source for the tracker.
+
 ## Collection and artwork navigation
 
 Collections are grouped into Museum, Island, Achievements, Memorabilia, Home and Wardrobe. Account visibility remains independent, including automatic hiding of completed collections. Settings and global search still provide access to hidden collections. Artwork preferences are per account, and the existing persistent spreadsheet artwork cache is reused without downloading it again. See [spreadsheet update](SPREADSHEET_UPDATE.md) and [identity update](CATALOG_IDENTITY_UPDATE.md).
