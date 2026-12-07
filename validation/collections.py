@@ -726,8 +726,30 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
         self.assertEqual(removed.status_code,302)
 
 
-if __name__ == "__main__":
-    unittest.main()
+    def test_official_fossil_names_share_legacy_history(self):
+        import io
+        payload={'_csrf':'valid-csrf','category':'fossil','name':'Pachysaurus skull','have':'1'}
+        response=self.client.post('/collection/set',data=payload,headers={'Accept':'application/json'})
+        self.assertEqual(response.status_code,200)
+        stamp=response.json['changed_at']
+        response=self.client.post('/collection/set',data=payload|{'name':'Pachy skull'},headers={'Accept':'application/json'})
+        self.assertEqual(response.status_code,200)
+        self.assertEqual(response.json['changed_at'],stamp)
+        for name in ('Pachysaurus%20skull','Pachy%20skull'):
+            response=self.client.get('/collectible/fossil/'+name)
+            self.assertEqual(response.status_code,200)
+            self.assertIn(b'Pachycephalosaurus',response.data)
+            self.assertIn(b'Pachy skull',response.data)
+        response=self.client.get('/search?q=Pachycephalosaurus')
+        self.assertEqual(response.status_code,200)
+        self.assertIn(b'Pachy skull',response.data)
+        self.assertIn(b'Pachy tail',response.data)
+        backup={'collections':{'fossil':['Pachy skull']},'collectionHistory':[{'category':'fossil','name':'Pachy skull','changed_at':stamp,'legacy':0}]}
+        response=self.client.post('/data/import-progress',data={'_csrf':'valid-csrf','mode':'replace','file':(io.BytesIO(json.dumps(backup).encode()),'progress.json')})
+        self.assertEqual(response.status_code,302)
+        with sqlite3.connect(self.app.config['DATABASE']) as db:
+            self.assertEqual(db.execute('SELECT category,name FROM owned_items WHERE user_id=?',(self.uid,)).fetchall(),[('fossil','Pachysaurus skull')])
+            self.assertEqual(db.execute('SELECT changed_at FROM collection_history WHERE user_id=?',(self.uid,)).fetchone()[0],stamp)
 
 
 class CollectionHistoryValidation(unittest.TestCase):
@@ -781,3 +803,7 @@ class CollectionHistoryValidation(unittest.TestCase):
         self.assertEqual(state(other,1,'fish','A'),state(self.db,1,'fish','A'))
         initialize_history(other)
         self.assertEqual(state(other,1,'fish','A')['changed_at'],12345)
+
+
+if __name__ == "__main__":
+    unittest.main()

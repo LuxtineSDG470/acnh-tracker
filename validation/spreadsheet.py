@@ -42,3 +42,53 @@ class SpreadsheetTests(unittest.TestCase):
             self.assertEqual(sheet.preferred(tmp,'fish','Anchovy','original',False),chosen)
             self.assertEqual(sheet.preferences('{"fish":"inventory"}')['fish'],'inventory')
             self.assertEqual(sheet.preferences('{"fish":"fake"}')['fish'],'original')
+
+    def test_identity_upgrade_keeps_original_keys_history_and_artwork(self):
+        from app.identity import resolve, permanent_id, fossil_progress, search_names
+        from app.collection_history import initialize_history
+        from app.display import catch_schedule
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'tracker.sqlite3'; fresh_database(path)
+            install_bundled_data(str(path),tmp)
+            with sqlite3.connect(path) as db:
+                db.execute('CREATE TABLE users(id INTEGER PRIMARY KEY)')
+                db.executemany('INSERT INTO users VALUES(?)',[(1,),(2,)])
+                initialize_history(db)
+                db.executemany('INSERT INTO owned_items VALUES(?,?,?)',[(1,'fossil','Pachysaurus skull'),(2,'fossil','Pachysaurus tail')])
+                db.executemany('INSERT INTO collection_history VALUES(?,?,?,?,?)',[(1,'fossil','Pachysaurus skull',123456789,0),(1,'fossil','Pachysaurus tail',123456790,0),(2,'fossil','Pachysaurus tail',123456791,1)])
+                db.execute("UPDATE catalog_images SET path='custom.png' WHERE category='fossil' AND name='Pachysaurus skull'")
+                tables=('owned_items','collection_history','catalog_images','users')
+                before={t:db.execute('SELECT * FROM '+t+' ORDER BY 1,2,3' if t!='users' else 'SELECT * FROM users ORDER BY id').fetchall() for t in tables}
+            self.assertEqual(sheet.install(path),7177)
+            self.assertEqual(sheet.install(path),0)
+            self.assertTrue((Path(tmp)/'backups/pre-catalog-identity-v3.sqlite3').is_file())
+            with sqlite3.connect(path) as db:
+                for t,rows in before.items(): self.assertEqual(db.execute('SELECT * FROM '+t+' ORDER BY 1,2,3' if t!='users' else 'SELECT * FROM users ORDER BY id').fetchall(),rows)
+                meta=json.loads(db.execute("SELECT metadata FROM catalog_items WHERE category='fossil' AND name='Pachysaurus skull'").fetchone()[0])
+                self.assertEqual(meta['display_name'],'Pachy skull')
+                self.assertEqual(meta['full_name'],'Pachycephalosaurus')
+                self.assertEqual(resolve(db,'fossil','pachy skull'),'Pachysaurus skull')
+                self.assertEqual(resolve(db,'fossil',meta['collectible_id']),'Pachysaurus skull')
+                self.assertEqual(meta['collectible_id'],permanent_id('fossil','Pachysaurus skull'))
+                self.assertIn('Pachycephalosaurus',search_names('Pachysaurus skull',meta))
+                ids=[json.loads(r[0])['collectible_id'] for r in db.execute('SELECT metadata FROM catalog_items')]
+                self.assertEqual(len(ids),len(set(ids)))
+                self.assertEqual(len(ids),7180)
+                groups=fossil_progress([{'meta':json.loads(raw),'owned':name=='Pachysaurus skull'} for name,raw in db.execute("SELECT name,metadata FROM catalog_items WHERE category='fossil'")])
+                self.assertIn({'name':'Pachycephalosaurus','total':2,'owned':1},groups)
+                self.assertIn({'name':'Tyrannosaurus rex','total':3,'owned':0},groups)
+                self.assertEqual(len(groups),21)
+                golden=json.loads(db.execute("SELECT metadata FROM catalog_items WHERE category='fish' AND name='Golden trout'").fetchone()[0])
+                self.assertTrue(catch_schedule(golden,'north')[10])
+                self.assertTrue(sheet.variants('fossil','Pachysaurus skull'))
+
+    def test_fossil_card_displays_both_names_with_original_form_key(self):
+        from jinja2 import Environment, FileSystemLoader
+        from .support import TEMPLATES
+        env=Environment(loader=FileSystemLoader(str(TEMPLATES)),autoescape=True)
+        env.globals['url_for']=lambda endpoint,**kw: '/'+endpoint
+        card=env.get_template('_item_card.html').module.item_card
+        html=card({'name':'Pachysaurus skull','position':1,'owned':True,'price':4000,'image':True,'meta':{'display_name':'Pachy skull','full_name':'Pachycephalosaurus','fossil_group':'Pachycephalosaurus'}},'fossil','csrf','north')
+        self.assertIn('Pachy skull',html)
+        self.assertIn('Pachycephalosaurus',html)
+        self.assertIn('name="name" value="Pachysaurus skull"',html)

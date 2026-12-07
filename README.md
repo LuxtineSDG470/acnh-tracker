@@ -117,3 +117,6 @@ The optional **Prepare Nook Miles artwork** workflow retrieves the final colored
 ## Spreadsheet catalog expansion
 
 See [Spreadsheet update and artwork download instructions](SPREADSHEET_UPDATE.md) for the current 21-collection catalog, account artwork preferences, genuine/counterfeit comparison, and local artwork cache. These supersede earlier counts and Nook Miles artwork status elsewhere in this historical README.
+
+### Catalog identity and fossil names
+See [CATALOG_IDENTITY_UPDATE.md](CATALOG_IDENTITY_UPDATE.md) for the upgrade and compatibility details.

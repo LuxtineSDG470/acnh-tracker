@@ -88,6 +88,23 @@ def build(workbook,baseline):
                 if k in seen:continue
                 seen.add(k); entries.append({'style':style,'asset':k[1],**({'variant':label} if label else {})})
         if entries: variants.setdefault(category,{})[name]=entries
+        # Keep the original key forever. Names and workbook IDs are descriptive data.
+        official=primary['Name']
+        meta['official_name']=official
+        if category=='fossil':
+            group=primary.get('Fossil Group','')
+            if good(group):
+                group={'T. Rex':'Tyrannosaurus rex','australopith':'Australopithecus'}.get(group,group[:1].upper()+group[1:])
+                meta['full_name']=group
+                if len([r for r in sheets['Fossils'] if r.get('Fossil Group')==primary.get('Fossil Group')])>1:
+                    meta['fossil_group']=group
+        # Gardening intentionally groups stages; recipes can produce ten fences.
+        # Their tracker names are more useful than the name of one source row.
+        if category=='garden' or (category=='diy' and name.endswith(' x10')):
+            meta['display_name']=name
+        else:
+            meta['display_name']=official[:1].upper()+official[1:]
+        if category=='art' and good(primary.get('Artist')): meta['artist']=primary['Artist']
         out={'category':category,'name':name,'metadata':{k:v for k,v in meta.items() if v is not None}}
         if old is None: out.update(position=len(overlay),price=number(primary.get('Sell')))
         elif category in ('fish','bugs','deepsea','fossil') and number(primary.get('Sell')) is not None: out['price']=number(primary['Sell'])

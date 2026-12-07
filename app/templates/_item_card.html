@@ -1,5 +1,5 @@
 {% macro item_card(item, category, csrf, hemisphere, detail=false) %}
-<article class="item-card item-card-{{ category }} {{ 'is-owned' if item.owned else '' }}" data-item-name="{{ item.name }}" data-item-category="{{ category }}" data-item-owned="{{ '1' if item.owned else '0' }}" data-changed-at="{{ item.get('changed_at') or '' }}">
+<article class="item-card item-card-{{ category }} {{ 'is-owned' if item.owned else '' }}" data-item-name="{{ item.name }}" data-item-category="{{ category }}" data-item-owned="{{ '1' if item.owned else '0' }}" data-changed-at="{{ item.get('changed_at') or '' }}"{% if item.meta.get('fossil_group') %} data-fossil-group="{{ item.meta.fossil_group }}"{% endif %}>
   <div class="item-top"><span class="item-category">{{ item.meta.get('kind') or category }}</span><span class="item-position">#{{ item.position }}</span></div>
   <div class="item-media">
   {% if item.image %}
@@ -15,7 +15,8 @@
     {% set recipe_icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦','Wall-mounted':'🧱','Ceiling decor':'💡','Wallpaper / Flooring / Rug':'🧵','Equipment':'👕','Other':'🪵','Savory cooking':'🍲','Sweet cooking':'🍰','Cooking':'🍳'} %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
-  <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ item.name }}</a>{% else %}{{ item.name }}{% endif %}</h3>
+  {% set shown = item.meta.get('display_name') or item.name %}
+  <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ shown }}</a>{% else %}{{ shown }}{% endif %}{% if category == 'fossil' and item.meta.get('full_name') and item.meta.full_name != shown %}<span class="muted small-copy fossil-full-name">{{ item.meta.full_name }}</span>{% endif %}</h3>
   {% set badges = item.get('badges', {}) %}
   <div class="availability-tags" aria-label="Availability status">
       {% if category in ['fish','bugs','deepsea'] %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}

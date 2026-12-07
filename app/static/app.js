@@ -58,6 +58,18 @@ document.addEventListener('DOMContentLoaded', () => {
   function cardSnapshotKey(category) { return offlinePrefix ? `${offlinePrefix}${category}` : null; }
   function changeCard(card, owned, stamp, label) {
     if (!card) return;
+    const previousOwned = card.dataset.itemOwned === '1';
+    if (previousOwned !== owned && card.dataset.fossilGroup) {
+      for (const group of document.querySelectorAll('[data-skeleton]')) {
+        if (group.dataset.skeleton !== card.dataset.fossilGroup) continue;
+        const progress = group.querySelector('progress');
+        const count = group.querySelector('[data-skeleton-count]');
+        if (progress && count) {
+          progress.value = Math.min(progress.max, Math.max(0, progress.value + (owned ? 1 : -1)));
+          count.textContent = `${progress.value} / ${progress.max} pieces${progress.value === progress.max ? ' · Complete' : ''}`;
+        }
+      }
+    }
     card.dataset.itemOwned = owned ? '1' : '0';
     card.classList.toggle('is-owned', owned);
     if (stamp !== undefined) {

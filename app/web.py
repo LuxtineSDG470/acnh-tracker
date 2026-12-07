@@ -23,6 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES, EXPANDED, collection_rows
 from . import spreadsheet as sheet
+from .identity import display_name, search_names, resolve, alias_index, fossil_progress
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
 from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, selling_window
@@ -284,7 +285,8 @@ def create_app(test_config=None):
                 WHERE c.category IN ('fish','bugs','deepsea') AND NOT EXISTS
                 (SELECT 1 FROM owned_items o WHERE o.user_id=? AND o.category=c.category AND o.name=c.name)
                 ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):
-            item = critter_entry(row['category'], row['name'], json.loads(row['metadata']), hemi)
+            meta=json.loads(row['metadata'])
+            item = critter_entry(row['category'], display_name(row['name'],meta), meta, hemi)
             item.update(icon=ICONS[row['category']], note=CATEGORIES[row['category']],
                         image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] or image_asset(row['category'],row['name']) else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
@@ -369,6 +371,7 @@ def create_app(test_config=None):
         for item in items:
             item['image'] = bool(item['image'] or image_asset(category,item['name']))
             if category=='art': item['artwork_variants']=sheet.local_variants(app.config['DATA_DIR'],category,item['name'])
+        skeletons = fossil_progress(items) if category == 'fossil' else []
         overall_total = len(items)
         total_owned = sum(item['owned'] for item in items)
         # A filter within one property allows multiple selected values (OR).
@@ -415,11 +418,11 @@ def create_app(test_config=None):
                 item['available_now'] = window_active(item['catch_schedule'][this_moment.month-1], minute)
                 override = item['meta'].get('time_by_month', {}).get(hemi, {})
                 if override:
-                    item['meta']['seasonal_hours_note'] = 'All day: ' + ', '.join(calendar.month_abbr[int(m)] for m in override)
+                    item['meta']['seasonal_hours_note'] = '; '.join(f'{calendar.month_abbr[int(m)]}: {hours}' for m,hours in override.items())
         def include(item):
             m = item['meta']
             if q:
-                terms = [item['name'], str(m.get('artist','')), str(m.get('real_name',''))]
+                terms = search_names(item['name'],m)
                 clean = [value.casefold() for value in terms if value]
                 if not any(q in value for value in clean):
                     # Small spelling errors should not hide otherwise matching items.
@@ -449,7 +452,7 @@ def create_app(test_config=None):
         elif order == 'price_high': items.sort(key=lambda i: (-(i['price'] or 0), i['name'].casefold()))
         elif order == 'price_low': items.sort(key=lambda i: ((i['price'] or 0), i['name'].casefold()))
         elif order == 'catalog': items.sort(key=lambda i: (i['position'],i['name'].casefold()))
-        else: items.sort(key=lambda i: i['name'].casefold())
+        else: items.sort(key=lambda i: display_name(i['name'],i['meta']).casefold())
         for item in items:
             item['history_label'] = history_label(item, user_timezone())
         total_filtered = len(items)
@@ -495,7 +498,7 @@ def create_app(test_config=None):
             facets=facets, q=request.args.get('q','')[:100], month=month, month_choice=month_choice, status=status,
             selected=selected, season=season, sort=order, total_filtered=total_filtered,
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
-            overall_total=overall_total, total_owned=total_owned,
+            overall_total=overall_total, total_owned=total_owned, skeletons=skeletons,
             months=MONTHS, hemisphere=hemi, show_missing_url=show_missing_url,
             reset_filters_url=reset_filters_url, history_sorting=order in HISTORY_SORTS,
             golden=golden_rows(get_db(),g.user['id']) if category=='diy' else None)
@@ -510,8 +513,9 @@ def create_app(test_config=None):
             abort(400)
         if category == 'reward':
             if name not in REWARD_EVENTS or reward_identity(get_db(),name)[0] != 'reward': abort(404)
-        elif not get_db().execute('SELECT 1 FROM catalog_items WHERE category=? AND name=?',(category,name)).fetchone():
-            abort(404)
+        else:
+            name=resolve(get_db(),category,name)
+            if name is None: abort(404)
         db = get_db()
         expected = request.form.get('expected_changed_at')
         if expected is not None:
@@ -715,8 +719,8 @@ def create_app(test_config=None):
             for category in CATEGORIES:
                 for row in collection_rows(db,g.user['id'],category):
                     name = row['name']; meta=json.loads(row['metadata'])
-                    if q.casefold() in ' '.join((name,str(meta.get('real_name','')),str(meta.get('artist','')), 'golden fishing rod' if name=='Golden rod' and category=='diy' else '')).casefold():
-                        found.append(dict(name=name, category=CATEGORIES[category], owned=row['owned'], image=bool(row['image'] or image_asset(category,name)),
+                    if q.casefold() in ' '.join(search_names(name,meta)+['golden fishing rod' if name=='Golden rod' and category=='diy' else '']).casefold():
+                        found.append(dict(name=display_name(name,meta), full_name=meta.get('full_name'), category=CATEGORIES[category], owned=row['owned'], image=bool(row['image'] or image_asset(category,name)),
                             url=url_for('collectible_detail',category=category,name=name),
                             artwork=url_for('item_artwork',category=category,name=name)))
             for name,keys in REWARD_EVENTS.items():
@@ -730,6 +734,8 @@ def create_app(test_config=None):
     @requires_login
     def collectible_detail(category,name):
         if category not in CATEGORIES: abort(404)
+        name=resolve(get_db(),category,name)
+        if name is None: abort(404)
         row=next((r for r in collection_rows(get_db(),g.user['id'],category) if r['name']==name),None)
         if row is None: abort(404)
         item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
@@ -868,9 +874,9 @@ def create_app(test_config=None):
         mode = request.form.get('mode')
         if not file or mode not in ('merge','replace'):
             abort(400)
-        raw = file.read(1_000_001)
-        if len(raw) > 1_000_000:
-            flash('Progress file must be under 1 MB.', 'error')
+        raw = file.read(8_000_001)
+        if len(raw) > 8_000_000:
+            flash('Progress file must be under 8 MB.', 'error')
             return redirect(url_for('data_page'))
         try:
             doc = json.loads(raw)
@@ -879,15 +885,16 @@ def create_app(test_config=None):
             collections = doc.get('collections')
             if not isinstance(collections,dict): raise ValueError('Expected collections object')
             valid = {}
+            indexes = {cat:alias_index(get_db(),cat) for cat in CATEGORIES}
             for category in (*CATEGORIES, 'reward'):
                 # Older exports predate these collections; do not erase them.
-                if category in ('garden', 'gyroid', 'music', 'miles', 'reward') and category not in collections: continue
+                if category not in collections: continue
                 values = collections.get(category,[])
                 if not isinstance(values,list): raise ValueError(f'Invalid {category} collection')
                 if len(values) > 10000 or not all(isinstance(x,str) and 0<len(x)<=200 for x in values):
                     raise ValueError(f'Invalid items in {category}')
                 if category == 'reward' and any(x not in REWARD_EVENTS or reward_identity(get_db(),x)[0]!='reward' for x in values): raise ValueError('Invalid event reward')
-                valid[category] = list(dict.fromkeys(values))
+                valid[category] = list(dict.fromkeys(resolve(get_db(),category,x,indexes.get(category)) or x for x in values))
             raw_history = doc.get('collectionHistory', [])
             if not isinstance(raw_history,list) or len(raw_history)>60000:
                 raise ValueError('Invalid collection history')
@@ -898,7 +905,9 @@ def create_app(test_config=None):
                 stamp = valid_stamp(entry.get('changed_at'))
                 if cat not in (*CATEGORIES, 'reward') or (cat == 'reward' and (not isinstance(name,str) or name not in REWARD_EVENTS)) or not isinstance(name,str) or not 0<len(name)<=200 or stamp is None or entry.get('legacy') not in (0,1):
                     raise ValueError('Invalid history entry')
-                history[cat,name] = (stamp, bool(entry['legacy']))
+                name=resolve(get_db(),cat,name,indexes.get(cat)) or name
+                previous=history.get((cat,name))
+                if previous is None or stamp>previous[0]: history[cat,name] = (stamp, bool(entry['legacy']))
             db = get_db()
             uid = g.user['id']
             incoming = {(cat,name) for cat,names in valid.items() for name in names}
@@ -1024,6 +1033,8 @@ def create_app(test_config=None):
     def item_artwork(category, name):
         if category not in CATEGORIES:
             abort(404)
+        name=resolve(get_db(),category,name)
+        if name is None: abort(404)
         row = get_db().execute('SELECT path FROM catalog_images WHERE category=? AND name=?',
                                (category, name)).fetchone()
         asset=image_asset(category,name,original=bool(row))

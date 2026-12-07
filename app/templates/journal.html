@@ -1,14 +1,14 @@
 {% extends 'base.html' %}
 {% from '_item_card.html' import item_card %}
-{% block title %}{{ {'search':'Collectible search','detail':item.name if mode=='detail' else '', 'turnips':'Turnip advisor'}[mode] }}{% endblock %}
+{% block title %}{{ {'search':'Collectible search','detail':(item.meta.get('display_name') or item.name) if mode=='detail' else '', 'turnips':'Turnip advisor'}[mode] }}{% endblock %}
 {% block content %}
 {% if mode=='search' %}
 <div class="page-title"><div><span class="eyebrow">YOUR ISLAND JOURNAL</span><h1>Find a collectible</h1><p class="muted">Search every collection, regardless of filters or season.</p></div></div>
 <form method="get" action="{{ url_for('global_search') }}" class="panel journal-search"><label>Search<input type="search" name="q" value="{{ query }}" maxlength="100" placeholder="Name, artist or artwork" required></label><button class="button primary">Search</button></form>
 {% if query %}<p class="muted">{{ total }} matching items{% if total>100 %} · first 100, refine your search for more{% endif %}</p>{% endif %}
-{% if found %}<section class="panel"><ul class="today-entries">{% for result in found %}<li class="today-entry">{% if result.image %}<img class="journal-thumbnail" src="{{ result.artwork }}" alt="" loading="lazy">{% endif %}<div><a class="today-name" href="{{ result.url }}">{{ result.name }}</a><p class="muted small-copy">{{ result.category }} · {{ 'Collected' if result.owned else 'Not collected' }}</p></div></li>{% endfor %}</ul></section>{% elif query %}<p>No matching collectibles.</p>{% endif %}
+{% if found %}<section class="panel"><ul class="today-entries">{% for result in found %}<li class="today-entry">{% if result.image %}<img class="journal-thumbnail" src="{{ result.artwork }}" alt="" loading="lazy">{% endif %}<div><a class="today-name" href="{{ result.url }}">{{ result.name }}</a><p class="muted small-copy">{% if result.full_name and result.full_name != result.name %}{{ result.full_name }} · {% endif %}{{ result.category }} · {{ 'Collected' if result.owned else 'Not collected' }}</p></div></li>{% endfor %}</ul></section>{% elif query %}<p>No matching collectibles.</p>{% endif %}
 {% elif mode=='detail' %}
-<div class="page-title"><div><span class="eyebrow">COLLECTIONS / {{ categories[category] }}</span><h1>{{ item.name }}</h1></div><a class="button subtle" href="{{ url_for('global_search') }}">Search all</a></div>
+<div class="page-title"><div><span class="eyebrow">COLLECTIONS / {{ categories[category] }}</span><h1>{{ item.meta.get('display_name') or item.name }}</h1></div><a class="button subtle" href="{{ url_for('global_search') }}">Search all</a></div>
 <div class="item-grid journal-detail">{{ item_card(item,category,csrf,hemisphere,true) }}</div>
 {% elif mode=='turnips' %}
 <div class="page-title"><div><span class="eyebrow">YOUR ISLAND JOURNAL</span><h1>Turnip advisor</h1><p class="muted">Enter your island’s prices to find better selling windows.</p></div></div>
