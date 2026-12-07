@@ -24,3 +24,5 @@ compose*.yaml
 **/.pytest_cache/
 **/__pycache__/
 
+# The full image library lives in this repository, not in the Docker image.
+spreadsheet-artwork/
