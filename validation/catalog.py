@@ -68,6 +68,48 @@ class CatalogTests(unittest.TestCase):
             self.assertEqual(requested.count(BREWSTOID_ICON), 1)
             self.assertEqual(result, {'mapped':{'gyroid':36,'music':107},'new_images':143,'missing':{}})
 
+    def test_miles_artwork_prefers_final_stamp_and_preserves_bundle(self):
+        from scripts.prepare_miles_artwork import ICONS, index_stamps, prepare
+        images = [
+            {'alt':'Angling for Perfection! stamp','src':'first'},
+            {'alt':'Angling for Perfection! stamp','src':'final'},
+            {'alt':'Angling for Perfection! achievements path','src':'not-a-stamp'},
+            {'alt':'You’ve Got the Bug stamp','src':'bug-final'},
+            {'alt':'Deep Dive stamp','src':'diving-final'},
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as original:
+                png = original.read('fish/Anchovy.png')
+                seen = []
+                icons = []
+                def fetch_stamp(src):
+                    seen.append(src)
+                    return png
+                def fetch_icon(src):
+                    icons.append(src)
+                    return png
+                report = prepare(BUNDLE_DIR,root,index_stamps(images),fetch_stamp,fetch_icon)
+                self.assertEqual(seen,['final','bug-final','diving-final'])
+                self.assertEqual(report['completed_stamps'],3)
+                self.assertEqual(report['game_icon_fallbacks'],14)
+                self.assertEqual(report['mapped'],17)
+                self.assertEqual(len(report['missing']),82)
+                self.assertEqual(len(icons),len(set(icons)))
+                self.assertEqual(report['matches']['Deep Dive']['kind'],'completed_stamp')
+                self.assertEqual(report['matches']['Underwater Understudy']['source'],ICONS['Underwater Understudy'])
+                self.assertEqual(json.loads((root/'catalog.json').read_text())['items'],MANIFEST['items'])
+                with zipfile.ZipFile(root/IMAGE_PACK) as merged:
+                    for path in original.namelist():
+                        self.assertEqual(original.read(path),merged.read(path))
+                strict = prepare(BUNDLE_DIR,root/'strict',index_stamps(images),fetch_stamp)
+                self.assertEqual(strict['mapped'],3)
+                self.assertEqual(strict['game_icon_fallbacks'],0)
+                self.assertEqual(len(strict['missing']),96)
+                repeat = prepare(root,root/'repeat',index_stamps(images),fetch_stamp,fetch_icon)
+                self.assertEqual(repeat['new_images'],0)
+                self.assertEqual(repeat['mapped'],17)
+
     def test_normalized_catalog_schema(self):
         raw = json.dumps({'items':[{'category':'fish','name':'Sample fish','price':100,
             'metadata':{'months':{'north':'1'*12,'south':'0'*12}}}]}).encode()

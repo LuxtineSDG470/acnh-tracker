@@ -109,3 +109,7 @@ Game references: [seasonal shopping list](https://nookipedia.com/wiki/Nook_Shopp
 ### Gardening
 
 Track 89 living plant varieties in Collections → Gardening. Plant acquisition, hybrid notes, growth and hemisphere-specific shrub bloom dates are included. The museum summary remains separate. All 89 plant varieties have bundled inventory artwork. No separate artwork workflow is required for installation. The optional **Prepare gardening artwork** workflow remains a maintenance utility. Existing checkmarks and custom artwork are preserved.
+
+### Nook Miles artwork
+
+The optional **Prepare Nook Miles artwork** workflow retrieves the last completed stamp asset for each exact achievement name from [AC Miles](https://acmiles.com/), whose creator permits website reuse with attribution ([source and terms](https://github.com/MariuszDabrowski/ac-miles)). No screenshots, simulated dates, personal statistics, or tracking code are copied. For newer achievements, [Nookipedia](https://nookipedia.com/wiki/Nook_Miles) provides verified in-game icon fallbacks; select `stamps_only` to leave these as placeholders instead. Nintendo retains its underlying intellectual property. The workflow produces `acnh-nook-miles-artwork-bundle` with `catalog.json`, `artwork-pack.zip`, and `miles-artwork-audit.json` (distinguishes stamps, icons, and missing artwork). Review the images and audit before replacing the corresponding bundle files. Existing bundled and custom artwork is not overwritten. No network dependencies are introduced into the running tracker.
