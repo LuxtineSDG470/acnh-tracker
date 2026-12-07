@@ -38,6 +38,12 @@ The Docker entrypoint starts one unprivileged artwork worker on startup. It chec
 
 For this personal project, routine updates are committed directly to `main` without opening pull requests. Review the changes and run available regression checks before committing. Use descriptive commit messages and preserve existing catalog identities and persistent data. GitHub Actions validates and publishes the Docker image after each applicable push; only redeploy after the build and publication succeed. If validation fails, correct the issue or revert the offending commit rather than deploying an unverified image. Do not rewrite published history to remove routine development records.
 
+### Optional variation tracking
+
+Enable **Track individual colors and patterns** under Preferences, then open a collectible's detail page. Labeled variations are tracked separately for furniture, clothing, gyroids, fencing, tools and goods, and character photo frames. Image styles and genuine/counterfeit images never become variation checkmarks. Base completion, milestones, historical dates and existing names are unchanged; existing base ownership does not imply any particular variant. The setting is off by default and disabling it preserves the saved variation history.
+
+Personal progress JSON version 2.2 includes variation ownership and last-change timestamps (including unchecks); older exports without that field leave variation progress unchanged even in replace mode. Full SQLite backups include the new table and account setting. Current variation IDs use the immutable base key and exact workbook label, independent of artwork URLs; a future source-label rename will require explicit reconciliation. Variations with indistinguishable labels or no distinct workbook labels cannot be tracked independently. Variation controls currently require a connection to the tracker.
+
 ## Release validation
 
 ```bash

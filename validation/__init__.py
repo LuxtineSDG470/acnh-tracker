@@ -2,7 +2,7 @@
 
 GROUPS = (
     "catalog", "collections", "dashboard", "clock_and_daily",
-    "data_management", "infrastructure", "spreadsheet",
+    "data_management", "infrastructure", "spreadsheet", "variations",
 )
 
 

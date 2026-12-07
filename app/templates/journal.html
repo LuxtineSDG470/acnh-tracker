@@ -10,6 +10,30 @@
 {% elif mode=='detail' %}
 <div class="page-title"><div><span class="eyebrow">COLLECTIONS / {{ categories[category] }}</span><h1>{{ item.meta.get('display_name') or item.name }}</h1></div><a class="button subtle" href="{{ url_for('global_search') }}">Search all</a></div>
 <div class="item-grid journal-detail">{{ item_card(item,category,csrf,hemisphere,true) }}</div>
+{% if item.get('variation_available') %}
+<section class="panel" id="variations">
+  <h2>Color and pattern variations</h2>
+  {% if item.variation_options %}
+  {% set owned_count = item.variation_options|selectattr('owned')|list|length %}
+  <p><strong>{{ owned_count }} / {{ item.variation_options|length }}</strong> variations collected</p>
+  <progress value="{{ owned_count }}" max="{{ item.variation_options|length }}" aria-label="Variation completion"></progress>
+  <p class="muted small-copy">Independent of your base-item checkmark.</p>
+  <div class="variation-grid">
+  {% for option in item.variation_options %}
+  <form method="post" action="{{ url_for('set_variation') }}" class="variation-option">
+    <input type="hidden" name="_csrf" value="{{ csrf }}">
+    <input type="hidden" name="category" value="{{ category }}">
+    <input type="hidden" name="name" value="{{ item.name }}">
+    <input type="hidden" name="variant_id" value="{{ option.id }}">
+    <input type="hidden" name="have" value="{{ '0' if option.owned else '1' }}">
+    {% if option.asset %}<img src="{{ url_for('spreadsheet_artwork',asset=option.asset) }}" alt="" loading="lazy" decoding="async">{% endif %}
+    <button type="submit" class="collect-button {{ 'collected' if option.owned else '' }}" aria-pressed="{{ 'true' if option.owned else 'false' }}">{{ '✓' if option.owned else '+' }} {{ option.label }}</button>
+  </form>
+  {% endfor %}
+  </div>
+  {% else %}<p class="muted small-copy">Enable optional variation tracking in <a href="{{ url_for('settings') }}">Preferences</a>.</p>{% endif %}
+</section>
+{% endif %}
 {% elif mode=='turnips' %}
 <div class="page-title"><div><span class="eyebrow">YOUR ISLAND JOURNAL</span><h1>Turnip advisor</h1><p class="muted">Enter your island’s prices to find better selling windows.</p></div></div>
 <section class="panel journal-panel"><div class="journal-nav"><a class="button subtle small" href="{{ url_for('turnips',week=previous.isoformat()) }}">← Previous</a><strong>{{ week.strftime('%b %d, %Y') }} – {{ deadline.strftime('%b %d') }}</strong><a class="button subtle small" href="{{ url_for('turnips',week=following.isoformat()) }}">Next →</a><a href="{{ url_for('turnips') }}">This week</a></div>

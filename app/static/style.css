@@ -332,3 +332,9 @@ html.collection-redirect .collection-layout{visibility:hidden}
 .collection-group:not(:has(a:not([hidden]))),.mobile-collection-group:not(:has(a:not([hidden]))) { display:none; }
 .mobile-collection-group { margin:8px 0; }
 .settings-collection-heading { margin-top:12px; }
+
+/* Optional variation progress: a compact, responsive detail-page grid. */
+.variation-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(116px,1fr)); gap:10px; }
+.variation-option { display:flex; flex-direction:column; align-items:stretch; justify-content:flex-end; gap:6px; padding:8px; }
+.variation-option img { width:100%; height:88px; object-fit:contain; }
+.variation-option button { min-height:44px; overflow-wrap:anywhere; white-space:normal; }

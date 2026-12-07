@@ -88,6 +88,21 @@ def _check_backup_db(db_bytes: bytes, artwork_names: set[str]) -> dict:
                         OR changed_at<=0 OR changed_at>? OR typeof(legacy)!='integer' OR legacy NOT IN (0,1)
                         OR NOT EXISTS (SELECT 1 FROM users WHERE users.id=collection_history.user_id) LIMIT 1''', (now_ms()+300000,)).fetchone():
                         raise ValueError('Backup contains invalid collection history')
+                # Optional cosmetic progress is additive; old backups remain valid.
+                if db.execute("SELECT 1 FROM sqlite_master WHERE name='variation_history' AND type='table'").fetchone():
+                    definitions=list(db.execute('PRAGMA table_info(variation_history)'))
+                    fields={r[1] for r in definitions}
+                    primary=[r[1] for r in sorted(definitions,key=lambda r:r[5]) if r[5]]
+                    if not {'user_id','category','name','variant_id','owned','changed_at'}.issubset(fields) or primary!=['user_id','category','name','variant_id']:
+                        raise ValueError('Backup has an incompatible variation history table')
+                    if db.execute("""SELECT 1 FROM variation_history
+                        WHERE user_id IS NULL OR user_id NOT IN (SELECT id FROM users)
+                        OR typeof(category)!='text' OR typeof(name)!='text'
+                        OR typeof(variant_id)!='text' OR length(variant_id)!=64
+                        OR typeof(owned)!='integer' OR owned NOT IN (0,1)
+                        OR typeof(changed_at)!='integer' OR changed_at<=0 OR changed_at>?
+                        LIMIT 1""",(now_ms()+300000,)).fetchone():
+                        raise ValueError('Backup contains invalid variation history')
                 # Journal tables were introduced after older valid backups.
                 for table,fields,key in (
                     ('milestones',{'user_id','scope','threshold'},['user_id','scope','threshold']),

@@ -23,6 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, collection_rows
 from . import spreadsheet as sheet
+from . import variations
 from .identity import display_name, search_names, resolve, alias_index, fossil_progress
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
@@ -744,6 +745,8 @@ def create_app(test_config=None):
         item['image']=bool(item['image'] or image_asset(category,name))
         item['artwork_variants']=sheet.local_variants(app.config['DATA_DIR'],category,name)
         item['history_label']=history_label(item,user_timezone())
+        item['variation_options'] = variations.rows(get_db(),g.user['id'],category,name,app.config['DATA_DIR']) if g.user['track_variations'] else []
+        item['variation_available'] = bool(variations.options(category,name))
         hemi=g.user['hemisphere']
         if category in CRITTERS:
             moment=datetime.now(ZoneInfo(user_timezone()))
@@ -751,6 +754,25 @@ def create_app(test_config=None):
             item['available_now']=window_active(item['catch_schedule'][moment.month-1],moment.hour*60+moment.minute)
             item['badges']=calendar_badges(item['meta'],hemi,moment.month)
         return render_template('journal.html',mode='detail',item=item,category=category,hemisphere=hemi)
+
+    @app.post('/collection/variation')
+    @requires_login
+    def set_variation():
+        if not g.user['track_variations']:
+            abort(403)
+        category=request.form.get('category','')
+        name=request.form.get('name','')
+        key=request.form.get('variant_id','')
+        have=request.form.get('have')
+        if category not in variations.CATEGORIES or have not in ('0','1') or len(name)>200 or len(key)!=64:
+            abort(400)
+        db=get_db()
+        name=resolve(db,category,name)
+        if name is None or not variations.known(category,name,key):
+            abort(404)
+        with db:
+            variations.set_owned(db,g.user['id'],category,name,key,have=='1')
+        return redirect(url_for('collectible_detail',category=category,name=name)+'#variations')
 
     @app.post('/golden-progress')
     @requires_login
@@ -830,6 +852,9 @@ def create_app(test_config=None):
             if request.form.get('collection_visibility_present') == '1':
                 modes = {cat: request.form.get('visibility_'+cat, 'auto') for cat in CATEGORIES}
                 if any(mode not in ('auto','show','hide') for mode in modes.values()): abort(400)
+            track_variations = int(g.user['track_variations'])
+            if request.form.get('variation_preferences_present') == '1':
+                track_variations = int(request.form.get('track_variations') == '1')
             artwork_prefs=sheet.preferences(g.user['artwork_preferences'])
             if request.form.get('artwork_preferences_present')=='1':
                 artwork_prefs=sheet.preferences(json.dumps({cat:request.form.get('artwork_'+cat) for cat in sheet.STYLE_OPTIONS}))
@@ -839,8 +864,8 @@ def create_app(test_config=None):
                         SELECT user_id,?,task_key FROM daily_tasks WHERE user_id=? AND day=?''',
                         (new_day, g.user['id'], current_day))
                 get_db().execute('''UPDATE users
-                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=?, landing_page=?, collection_visibility=?, artwork_preferences=? WHERE id=?''',
-                      (hemi, theme, chosen_timezone or None, reset_mode, landing_page, json.dumps(modes), json.dumps(artwork_prefs), g.user['id']))
+                      SET hemisphere=?, theme=?, timezone=?, daily_reset_mode=?, landing_page=?, collection_visibility=?, artwork_preferences=?, track_variations=? WHERE id=?''',
+                      (hemi, theme, chosen_timezone or None, reset_mode, landing_page, json.dumps(modes), json.dumps(artwork_prefs), track_variations, g.user['id']))
             flash('Preferences saved.', 'success')
             return redirect(url_for('settings'))
         return render_template('settings.html', effective_timezone=user_timezone(),
@@ -872,7 +897,7 @@ def create_app(test_config=None):
         generated_at = datetime.now(ZoneInfo(user_timezone()))
         filename = timestamped_filename('acnh-progress', 'json', generated_at)
         changes = [dict(row) for row in get_db().execute('SELECT category,name,changed_at,legacy FROM collection_history WHERE user_id=? ORDER BY category,name', (g.user['id'],))]
-        payload = {'version':'2.1','exportDate':generated_at.isoformat(), 'collections':collections, 'collectionHistory':changes}
+        payload = {'version':'2.2','exportDate':generated_at.isoformat(), 'collections':collections, 'collectionHistory':changes, 'variationHistory':variations.export_history(get_db(),g.user['id'])}
         return app.response_class(json.dumps(payload,indent=2,ensure_ascii=False),mimetype='application/json',
             headers={'Content-Disposition':f'attachment; filename="{filename}"'})
 
@@ -917,6 +942,7 @@ def create_app(test_config=None):
                 name=resolve(get_db(),cat,name,indexes.get(cat)) or name
                 previous=history.get((cat,name))
                 if previous is None or stamp>previous[0]: history[cat,name] = (stamp, bool(entry['legacy']))
+            variant_history = variations.parse_history(doc['variationHistory']) if 'variationHistory' in doc else None
             db = get_db()
             uid = g.user['id']
             incoming = {(cat,name) for cat,names in valid.items() for name in names}
@@ -939,6 +965,7 @@ def create_app(test_config=None):
                     for (cat,name),(stamp,legacy) in history.items():
                         if (cat,name) not in incoming:
                             write_history(db,uid,cat,name,stamp,legacy)
+                variations.import_history(db,uid,variant_history,replace=mode=='replace')
             count = sum(map(len,valid.values()))
             flash(f'{count} collected-item names imported ({mode}).', 'success')
         except (ValueError,TypeError,UnicodeDecodeError) as ex:
