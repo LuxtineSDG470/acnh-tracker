@@ -4,9 +4,10 @@ import hashlib
 import json
 
 from . import spreadsheet as sheet
+from . import variation_identity as identity
 from .collection_history import now_ms, valid_stamp
 
-CATEGORIES = frozenset(('gyroid','photos','fencing','furniture','clothing','goods'))
+CATEGORIES = identity.CATEGORIES
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS variation_history (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -20,7 +21,7 @@ CREATE TABLE IF NOT EXISTS variation_history (
 """
 
 def variant_id(category, name, label):
-    # Image URL and image style are not collectible identity.
+    # label is the original immutable compatibility anchor, not the current display text.
     return hashlib.sha256(json.dumps([category,name,label],ensure_ascii=False,
                                     separators=(',',':')).encode()).hexdigest()
 
@@ -35,16 +36,25 @@ def options(category, name):
         if not isinstance(label,str) or not label.strip():
             continue
         groups.setdefault(label,[]).append(entry)
+    anchors = {label:anchor for _,anchor,label,_ in identity.records(category,name) if label is not None}
     if len(groups) < 2:
+        if anchors:
+            raise ValueError(f'Variation identity mismatch: {category}/{name}')
         return ()
-    return tuple((variant_id(category,name,label),label,tuple(sorted(entries,
+    if set(groups) != set(anchors):
+        raise ValueError(f'Variation identity mismatch: {category}/{name}')
+    return tuple((variant_id(category,name,anchors[label]),label,tuple(sorted(entries,
                  key=lambda e: (e['style'] not in ('item','wardrobe'), e['style'], e['asset']))))
                  for label,entries in sorted(groups.items(),key=lambda p:p[0].casefold()))
 
 def rows(db, uid, category, name, root):
-    saved = {r[0]:bool(r[1]) for r in db.execute(
-        'SELECT variant_id,owned FROM variation_history WHERE user_id=? AND category=? AND name=?',
-        (uid,category,name))}
+    saved = {}
+    for key, owned in db.execute(
+        'SELECT variant_id,owned FROM variation_history WHERE user_id=? AND category=? AND name=? ORDER BY changed_at,variant_id',
+        (uid,category,name)):
+        canonical = resolve_key(category,name,key)
+        if canonical:
+            saved[canonical] = bool(owned)
     return [dict(id=key,label=label,owned=saved.get(key,False),
                  asset=next((entry['asset'] for entry in entries
                              if sheet.asset_path(root,entry['asset'])),None))
@@ -59,11 +69,15 @@ def progress(db, uid, category):
         choices = options(category,name)
         if choices:
             result[name] = {'total':len(choices), 'owned':0}
-    for name,key in db.execute(
-            'SELECT name,variant_id FROM variation_history WHERE user_id=? AND category=? AND owned=1',
+    saved = {}
+    for name,key,owned in db.execute(
+            'SELECT name,variant_id,owned FROM variation_history WHERE user_id=? AND category=? ORDER BY changed_at,variant_id',
             (uid,category)):
-        if name in result and known(category,name,key):
-            result[name]['owned'] += 1
+        canonical = resolve_key(category,name,key) if name in result else None
+        if canonical:
+            saved[name,canonical] = owned
+    for (name,_),owned in saved.items():
+        result[name]['owned'] += owned
     return result
 
 
@@ -86,11 +100,31 @@ def matches(progress, mode):
     return True
 
 
+@lru_cache(maxsize=8192)
+def identity_keys(category,name):
+    active, historical = {}, {}
+    for _,anchor,label,aliases in identity.records(category,name):
+        canonical = variant_id(category,name,anchor)
+        for old in {anchor, *aliases, *([label] if label is not None else [])}:
+            key = variant_id(category,name,old)
+            historical[key] = canonical
+            if label is not None:
+                active[key] = canonical
+    return active, historical
+
+
+def resolve_key(category,name,key,include_retired=False):
+    active, historical = identity_keys(category,name)
+    return (historical if include_retired else active).get(key)
+
+
 def known(category,name,key):
-    return any(option[0]==key for option in options(category,name))
+    return resolve_key(category,name,key) is not None
+
 
 def set_owned(db,uid,category,name,key,owned,stamp=None):
-    if not known(category,name,key):
+    key = resolve_key(category,name,key)
+    if key is None:
         raise ValueError('Unknown collectible variation')
     stamp = now_ms() if stamp is None else stamp
     db.execute("""INSERT INTO variation_history(user_id,category,name,variant_id,owned,changed_at)
@@ -117,9 +151,9 @@ def parse_history(entries):
         if (not isinstance(category,str) or not isinstance(name,str) or
             not isinstance(key,str) or len(name)>200 or len(key)!=64 or
             type(owned) is not int or owned not in (0,1) or stamp is None or
-            not known(category,name,key)):
+            not resolve_key(category,name,key,include_retired=True)):
             raise ValueError('Invalid or unknown variation history entry')
-        identity=(category,name,key)
+        identity=(category,name,resolve_key(category,name,key,include_retired=True))
         if identity not in result or stamp>result[identity][1]:
             result[identity]=(owned,stamp)
     return result

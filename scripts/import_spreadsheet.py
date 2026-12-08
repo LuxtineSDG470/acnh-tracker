@@ -11,6 +11,7 @@ if __package__:
     from .name_spreadsheet_artwork import prepare_library, save_json
 else:
     from name_spreadsheet_artwork import prepare_library, save_json
+from app import variation_identity
 
 NS = {'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 BASE = {'fish':'Fish','bugs':'Insects','deepsea':'Sea Creatures','fossil':'Fossils','art':'Artwork','diy':'Recipes','garden':'Plants','gyroid':'Gyroids','music':'Music','miles':'Achievements'}
@@ -100,7 +101,7 @@ def workbook_details(rows):
             fields[col] = values
     return fields
 
-def build(workbook,baseline):
+def build(workbook,baseline,variation_sources=None):
     sheets=dict(read_workbook(workbook)); urls={asset_id(url):url for rows in sheets.values() for r in rows for _,url in images(r)}
     indexes={s:collections.defaultdict(list) for s in sheets}
     for s,rows in sheets.items():
@@ -142,6 +143,21 @@ def build(workbook,baseline):
                 if k in seen:continue
                 seen.add(k); entries.append({'style':style,'asset':k[1],**({'variant':label} if label else {})})
         if entries: variants.setdefault(category,{})[name]=entries
+        if variation_sources is not None and category in variation_identity.CATEGORIES:
+            labels = variation_identity.labels(entries)
+            if len(labels) >= 2:
+                source_rows = {}
+                for r in rows:
+                    label = ' / '.join(r[c] for c in ('Variation','Pattern') if good(r.get(c)))
+                    if label not in labels:
+                        continue
+                    source = r.get('Unique Entry ID')
+                    if not good(source) or source in source_rows or label in source_rows.values():
+                        raise ValueError(f'Ambiguous source variation: {category}/{name}/{label}')
+                    source_rows[source] = label
+                if set(source_rows.values()) != labels:
+                    raise ValueError(f'Missing source variation: {category}/{name}')
+                variation_sources[category,name] = source_rows
         # Keep the original key forever. Names and workbook IDs are descriptive data.
         official=primary['Name']
         meta['official_name']=official
@@ -225,17 +241,24 @@ def main():
     p=argparse.ArgumentParser(); p.add_argument('workbook'); p.add_argument('--bundle',type=Path,default=Path('bundle'))
     p.add_argument('--metadata-only',action='store_true',help='Update source metadata without rebuilding artwork or changing identities')
     p.add_argument('--source-inventory',type=Path,help='Write every named workbook row and field coverage to a review file')
+    p.add_argument('--variation-source-reassign',type=Path,help='Reviewed old-to-new source IDs with reasons')
     a=p.parse_args()
     if a.source_inventory:
         save_json(a.source_inventory, source_inventory(a.workbook))
-    data,art=build(a.workbook,json.loads((a.bundle/'catalog.json').read_text(encoding='utf-8')))
+    sources = None if a.metadata_only else {}
+    data,art=build(a.workbook,json.loads((a.bundle/'catalog.json').read_text(encoding='utf-8')),sources)
     if a.metadata_only:
         target = a.bundle/'spreadsheet-catalog.json'
         data = refresh_metadata(json.loads(target.read_text(encoding='utf-8')), data)
         save_json(target, data)
         print('Refreshed metadata for', len(data['records']), 'existing identities; artwork unchanged.')
         return
+    decisions = json.loads(a.variation_source_reassign.read_text(encoding='utf-8')) if a.variation_source_reassign else None
+    identities = variation_identity.reconcile(variation_identity.load(a.bundle),sources,decisions)
+    variation_identity.validate_catalog(identities,art)
     prepare_library(a.bundle.resolve(), data, art)
+    for category,items in identities.items():
+        save_json(a.bundle/variation_identity.DIRECTORY/(category+'.json'),items)
     for filename,value in [('spreadsheet-catalog.json',data),('spreadsheet-artwork.json',art)]:
         save_json(a.bundle/filename, value)
     print('Matched and new records:',collections.Counter(r['category'] for r in data['records'])); print('Unmatched:',data['unmatched']); print('Image URLs:',len(art['urls']))

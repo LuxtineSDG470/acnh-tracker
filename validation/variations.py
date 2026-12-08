@@ -8,7 +8,9 @@ from app.collection_history import now_ms
 class VariationTests(unittest.TestCase):
     def setUp(self):
         v.options.cache_clear()
+        v.identity_keys.cache_clear()
         self.addCleanup(v.options.cache_clear)
+        self.addCleanup(v.identity_keys.cache_clear)
         self.db=sqlite3.connect(':memory:')
         self.addCleanup(self.db.close)
         self.db.executescript("""PRAGMA foreign_keys=ON;
@@ -35,7 +37,8 @@ class VariationTests(unittest.TestCase):
         entries=[{'style':'item','variant':'Blue','asset':'a'},
                  {'style':'storage','variant':'Blue','asset':'b'},
                  {'style':'item','variant':'Red','asset':'c'}]
-        with patch.object(v.sheet,'variants',return_value=entries):
+        identity_rows = [[['blue'],'Blue','Blue',[]],[['red'],'Red','Red',[]]]
+        with patch.object(v.sheet,'variants',return_value=entries), patch.object(v.identity,'records',return_value=identity_rows):
             choices=v.options('furniture','Example')
         self.assertEqual(len(choices),2)
         self.assertEqual(choices[0][0],v.variant_id('furniture','Example','Blue'))
@@ -87,3 +90,50 @@ class VariationTests(unittest.TestCase):
         self.assertFalse(v.matches(p[self.name],'complete'))
         self.assertFalse(v.matches(None,'missing'))
         self.assertTrue(v.matches(None,'all'))
+
+    def test_registry_matches_current_catalog_and_legacy_keys(self):
+        registry = v.identity.registry()
+        self.assertEqual(v.identity.validate_catalog(registry,v.sheet.index()),22204)
+        for category,items in registry.items():
+            for name,rows in items.items():
+                self.assertEqual({key for key,_,_ in v.options(category,name)},
+                    {v.variant_id(category,name,row[1]) for row in rows if row[2] is not None})
+
+    def test_rename_retirement_and_historical_import(self):
+        registry = {cat:{} for cat in v.CATEGORIES}
+        registry[self.category][self.name] = [[['id1'],'Blue','Blue',[]],
+                                              [['id2'],'Red','Red',[]]]
+        incoming = {(self.category,self.name):{'id1':'Navy','id2':'Red'}}
+        updated = v.identity.reconcile(registry,incoming)
+        self.assertEqual(v.identity.reconcile(updated,incoming),updated)
+        rows = updated[self.category][self.name]
+        old = v.variant_id(self.category,self.name,'Blue')
+        alias = v.variant_id(self.category,self.name,'Navy')
+        stamp = now_ms()-1000
+        with patch.object(v.identity,'records',return_value=rows):
+            v.identity_keys.cache_clear()
+            v.set_owned(self.db,1,self.category,self.name,old,True,stamp)
+            v.import_history(self.db,1,v.parse_history([dict(category=self.category,name=self.name,
+                variant_id=alias,owned=0,changed_at=stamp+1)]))
+            self.assertEqual(v.export_history(self.db,1),[dict(category=self.category,name=self.name,
+                variant_id=old,owned=0,changed_at=stamp+1)])
+            self.assertEqual(v.export_history(self.db,2),[])
+        retired = v.identity.reconcile(updated,{})
+        with patch.object(v.identity,'records',return_value=retired[self.category][self.name]):
+            v.identity_keys.cache_clear()
+            self.assertFalse(v.known(self.category,self.name,old))
+            self.assertTrue(v.parse_history(v.export_history(self.db,1)))
+        self.assertEqual(v.identity.reconcile(retired,incoming)[self.category][self.name][0][1],'Blue')
+
+    def test_reconciliation_rejects_ambiguous_or_moved_identity(self):
+        registry = {cat:{} for cat in v.CATEGORIES}
+        registry['furniture']['Example'] = [[['a'],'Blue','Blue',[]],[['b'],'Red','Red',[]]]
+        key = ('furniture','Example')
+        for mapping in ({key:{'a':'Red','b':'Blue'}}, {key:{'c':'Navy','b':'Red'}},
+                        {('furniture','Other'):{'a':'Blue','b':'Red'}}):
+            with self.assertRaises(ValueError):
+                v.identity.reconcile(registry,mapping)
+        result = v.identity.reconcile(registry,{key:{'c':'Navy','b':'Red'}},
+                                       {'a':{'new_id':'c','reason':'Verified source correction'}})
+        self.assertEqual(result['furniture']['Example'][0][:3],[['a','c'],'Blue','Navy'])
+        self.assertEqual(registry['furniture']['Example'][0],[['a'],'Blue','Blue',[]])
