@@ -9,8 +9,8 @@ app-data
 *.db
 .tmp
 
-# The checked-in artwork archive is required by first-run catalog initialization.
-!bundle/artwork-groups/*/*.zip
+# Artwork archives are downloaded to persistent storage, not baked into Docker.
+bundle/artwork-groups/**/*.zip
 # The runtime image copies only app/, bundle/, and the two entrypoints.
 validation/
 # Also exclude retired directories if an older checkout is merged.

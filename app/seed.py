@@ -8,9 +8,10 @@ from __future__ import annotations
 
 import json
 import os
-from .artwork_archives import MANIFEST, MAX_IMAGE, MAX_RELEASE, OriginalImages, safe_file
+from .artwork_archives import MANIFEST, MAX_IMAGE, MAX_RELEASE, OriginalImages, local_manifest, safe_file
 import sqlite3
 import tempfile
+from contextlib import nullcontext
 import zipfile
 from contextlib import closing
 from pathlib import Path, PurePosixPath
@@ -61,9 +62,23 @@ def inspect_bundled_data(bundle_dir: Path = BUNDLE_DIR):
     if len(records) != len(valid_items):
         raise ValueError('Duplicate items in packaged catalog')
 
-    with original_images(bundle_dir) as images:
-        entries = images.infolist()
-        grouped = isinstance(images, OriginalImages)
+    release = local_manifest(bundle_dir) if (bundle_dir / MANIFEST).is_file() else None
+    # Slim Docker images contain the manifest only. Inspect the original
+    # image inventory without opening remote archives in a web process.
+    manifest_only = release is not None and not any(
+        (bundle_dir/'artwork-groups'/name).is_file() for name in release['archives'])
+    with (nullcontext(None) if manifest_only else original_images(bundle_dir)) as images:
+        if manifest_only:
+            entries = []
+            for desc in release['archives'].values():
+                for row in desc['assets'].values():
+                    if 'legacy' in row:
+                        info = zipfile.ZipInfo(row['legacy'])
+                        info.file_size = row['size']
+                        entries.append(info)
+        else:
+            entries = images.infolist()
+        grouped = manifest_only or isinstance(images, OriginalImages)
         if not entries or len(entries) > (100000 if grouped else MAX_IMAGES):
             raise ValueError('Invalid number of images in artwork pack')
         paths = set()
@@ -141,7 +156,12 @@ def _install_originals(root, bundle, paths):
 def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_DIR) -> dict[str, int]:
     """Seed missing artwork and catalog records without overwriting user content."""
     records, mappings, paths = inspect_bundled_data(bundle_dir)
-    copied = _install_originals(Path(data_dir), bundle_dir, paths)
+    release = local_manifest(bundle_dir) if (bundle_dir / MANIFEST).is_file() else None
+    # The background synchronizer activates release artwork. Catalog and
+    # database startup must remain available without a network connection.
+    manifest_only = release is not None and not any(
+        (bundle_dir/'artwork-groups'/name).is_file() for name in release['archives'])
+    copied = 0 if manifest_only else _install_originals(Path(data_dir), bundle_dir, paths)
     with closing(sqlite3.connect(db_path, timeout=15)) as con, con:
         before = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]
         con.executemany('''INSERT OR IGNORE INTO catalog_items

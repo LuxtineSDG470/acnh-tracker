@@ -113,6 +113,14 @@ def get_remote(url, limit, output):
             output.write(chunk)
 
 
+def release_base(release):
+    return f'https://github.com/{REPO}/releases/download/artwork-{release["version"][:16]}/'
+
+
+def archive_url(base, filename):
+    return base + filename.replace('/', '--')
+
+
 def remote_release():
     from io import BytesIO
     ref = BytesIO()
@@ -123,7 +131,13 @@ def remote_release():
     base = f'https://raw.githubusercontent.com/{REPO}/{commit}/bundle/artwork-groups/'
     output = BytesIO()
     get_remote(base + 'manifest.json', MAX_MANIFEST, output)
-    return parse_manifest(output.getvalue()), base
+    release = parse_manifest(output.getvalue())
+    release_url = release_base(release)
+    published = BytesIO()
+    get_remote(release_url + 'manifest.json', MAX_MANIFEST, published)
+    if parse_manifest(published.getvalue()) != release:
+        raise ValueError('Published artwork manifest differs from the catalog manifest')
+    return release, release_url
 
 
 def valid_custom_image(path):
@@ -153,7 +167,9 @@ def apply_release(root, bundle, release, remote=None):
     with tempfile.TemporaryDirectory(dir=control(root,'sync.lock').parent) as tmp:
         for filename, desc in release['archives'].items():
             digest = desc['sha256']
-            packaged = bundled['archives'].get(filename, {}).get('sha256') == digest
+            packaged_path = bundle/'artwork-groups'/filename
+            packaged = (bundled['archives'].get(filename, {}).get('sha256') == digest
+                        and packaged_path.is_file())
             changed = old.get('archives', {}).get(filename) != digest
             pending = {}
             for asset,row in desc['assets'].items():
@@ -190,7 +206,9 @@ def apply_release(root, bundle, release, remote=None):
                     pending[asset] = row
                 new['files'][asset] = entry
             new['archives'][filename] = digest
-            if not pending and not changed:
+            if not pending:
+                # Every image has already been verified by size and checksum.
+                # No ZIP is required merely to activate an existing valid cache.
                 continue
             if packaged:
                 archive = bundle/'artwork-groups'/filename
@@ -202,7 +220,7 @@ def apply_release(root, bundle, release, remote=None):
                 elif remote:
                     download = Path(tmp)/'download.zip'
                     with download.open('wb') as out:
-                        get_remote(remote + filename, desc['size'], out)
+                        get_remote(archive_url(remote, filename), desc['size'], out)
                         out.flush()
                         os.fsync(out.fileno())
                     check_zip(download, desc)
@@ -238,7 +256,7 @@ def run(root, bundle, online):
         local = local_manifest(bundle)
         current = snapshot(root)
         if current.get('bundled_version') != local['version']:
-            print('Packaged artwork (extracted, fetched):', apply_release(root,bundle,local), flush=True)
+            print('Packaged artwork (extracted, fetched):', apply_release(root,bundle,local,release_base(local) if online else None), flush=True)
         elif not online:
             saved = control(root,'releases/'+current['version']+'.json')
             active = parse_manifest(saved.read_bytes()) if saved.is_file() else local

@@ -33,9 +33,9 @@ from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_
 from .visitors import visitor_calendar, visitor_rows
 from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress, visibility_modes, collection_visibility
 from .database import close_db, get_db, init_db, make_backup
-from .seed import install_bundled_data
+from .seed import install_bundled_data, BUNDLE_DIR
 from .artwork_sync import active_path
-from .artwork_archives import original_id
+from .artwork_archives import original_id, local_manifest
 from .timezone_utils import timezone_name, local_date, valid_timezone
 from .display import (display_metadata, calendar_badges, catch_schedule, window_active)
 from .downloads import timestamped_filename
@@ -1070,6 +1070,7 @@ def create_app(test_config=None):
         with zipfile.ZipFile(memory, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as archive:
             archive.write(database, 'tracker.sqlite3')
             root = Path(app.config['DATA_DIR'])/'artwork'
+            included = set()
             if root.exists():
                 for file in root.rglob('*'):
                     if (file.is_file() and file.suffix in ('.png','.webp')
@@ -1077,6 +1078,18 @@ def create_app(test_config=None):
                         relative = file.relative_to(root).as_posix()
                         effective = active_path(root.parent, original_id(relative), file) or file
                         archive.write(effective, 'artwork/'+relative)
+                        included.add(relative)
+            # Fresh slim installations may have original artwork only in the
+            # managed object store, not the legacy artwork directory.
+            for desc in local_manifest(BUNDLE_DIR)['archives'].values():
+                for asset, row in desc['assets'].items():
+                    relative = row.get('legacy')
+                    if not relative or relative in included:
+                        continue
+                    effective = active_path(root.parent, asset, root/relative)
+                    if effective is not None:
+                        archive.write(effective, 'artwork/'+relative)
+                        included.add(relative)
             archive.writestr('RESTORE.txt',
                 'Private backup: contains user account hashes, collection progress, and artwork.\n'
                 'To restore, stop the container, restore tracker.sqlite3 under /data and\n'

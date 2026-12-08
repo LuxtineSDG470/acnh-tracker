@@ -2,10 +2,6 @@ name: Publish verified artwork release
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/publish-artwork-assets.yml'
 
 permissions:
   contents: write

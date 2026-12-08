@@ -8,9 +8,9 @@ Back up your existing persistent `/data` directory first. Replace the repository
 
 ## Install and synchronize artwork
 
-The authoritative images and their SHA-256 release manifest are in [the collection archive directory](bundle/artwork-groups/README.md). All ZIPs ship in Docker. The first start installs original images using their established filenames and reuses verified spreadsheet caches. Automatic synchronization checks GitHub for new releases. It verifies the complete ZIP before reading selected members and verifies each new image before activating the release.
+The authoritative images and their SHA-256 release manifest are in [the collection archive directory](bundle/artwork-groups/README.md). The ZIPs are published as GitHub Release Assets; Docker ships the manifest, not the ZIPs. The application starts with its catalog even before artwork is ready. The background synchronizer obtains the pinned release assets and reuses verified local images. Automatic synchronization checks the manifest on GitHub main and verifies that it matches the versioned published release. It verifies the complete ZIP before reading selected members and verifies each new image before activating the release.
 
-To check GitHub immediately, run `docker exec --user 10001:10001 ACNH-Tracker python -m app.artwork_sync`. Add `--offline` to install the packaged release or repair the existing active release from verified local archives. The public repository and GitHub network access are needed for online updates. Offline installs use the persistent data volume and the ZIPs baked into the image.
+To check GitHub immediately, run `docker exec --user 10001:10001 ACNH-Tracker python -m app.artwork_sync`. Add `--offline` to install the packaged release or repair the existing active release from verified local archives. The public repository and GitHub network access are needed for online updates. Offline installs use the persistent data volume and previously cached images or manually preloaded ZIPs. For a disconnected first installation, on an internet-connected checkout run `python scripts/hydrate_artwork_release.py --cache /path/to/preload` and copy that directory's contents to `/data/.artwork-library/archives/` before starting the container with `ACNH_AUTO_ARTWORK=0`.
 
 ## Data scope
 
@@ -31,6 +31,6 @@ python scripts/verify_bundle.py
 python -m unittest validation
 ```
 
-For reviewed original artwork from a preparation workflow, apply the corresponding catalog and corrections and run `python scripts/package_artwork_groups.py --original-pack /path/to/artwork-pack.zip`. The legacy ZIP is a temporary authoring input. To reindex collection ZIPs edited directly, run `python scripts/package_artwork_groups.py`. Publish the manifest, updated ZIPs and catalog in the same reviewed Git commit. A change to an archive or member changes the release version.
+For reviewed original artwork from a preparation workflow, apply the corresponding catalog and corrections and run `python scripts/package_artwork_groups.py --original-pack /path/to/artwork-pack.zip`. The legacy ZIP is a temporary authoring input. To reindex collection ZIPs edited directly, run `python scripts/package_artwork_groups.py`. Hydrate the existing release with `python scripts/hydrate_artwork_release.py` before editing archives. Publish the new verified ZIPs as a versioned release first, then publish its manifest and catalog together in a reviewed Git commit. The release tag is `artwork-` followed by the first 16 characters of the manifest version; asset names replace `/` with `--`. A change to an archive or member changes the release version.
 
 Review the unmatched list and diff before publishing. The importer is additive; it does not remove catalog entries from persistent databases on source changes. The first release uses the workbook hash plus an importer version marker to apply the overlay once.

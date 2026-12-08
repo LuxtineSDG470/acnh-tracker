@@ -53,7 +53,7 @@ class ArchiveTests(unittest.TestCase):
             return sync.apply_release(self.cache, self.bundle, release, 'https://fixture/')
 
     def download(self, url, limit, out):
-        rel = url.removeprefix('https://fixture/')
+        rel = url.removeprefix('https://fixture/').replace('--', '/', 1)
         out.write((self.remote/'artwork-groups'/rel).read_bytes())
 
     def test_reuse_existing_cache_only_fetch_changed_archive_and_preserve_custom(self):
@@ -72,7 +72,7 @@ class ArchiveTests(unittest.TestCase):
             self.assertEqual(self.apply(self.updated),(2,1))
             self.assertEqual(self.apply(self.updated),(0,0))
             self.assertEqual(fetch.call_count,1)
-            self.assertTrue(fetch.call_args.args[0].endswith('/museum/fish.zip'))
+            self.assertTrue(fetch.call_args.args[0].endswith('/museum--fish.zip'))
         self.assertEqual(sync.active_path(self.cache,self.a).read_bytes(),b'second')
         self.assertEqual(hashed.read_bytes(),b'first')
         self.assertEqual(custom.read_bytes(),custom_bytes)
@@ -176,12 +176,32 @@ class ArchiveTests(unittest.TestCase):
             if 'api.github.com' in url:
                 out.write(canonical({'object':{'sha':commit}}))
             else:
-                self.assertIn('/'+commit+'/',url)
+                if 'raw.githubusercontent.com' in url:
+                    self.assertIn('/'+commit+'/',url)
+                else:
+                    self.assertEqual(url, sync.release_base(self.updated)+'manifest.json')
                 out.write(canonical(self.updated))
         with patch.object(sync,'get_remote',side_effect=retrieve):
             manifest, base = sync.remote_release()
         self.assertEqual(manifest,self.updated)
-        self.assertIn('/'+commit+'/',base)
+        self.assertEqual(base,sync.release_base(self.updated))
+        self.assertTrue(sync.archive_url(base,'museum/fish.zip').endswith('/museum--fish.zip'))
+
+    def test_manifest_only_bootstrap_downloads_verified_release_and_repairs_offline(self):
+        for path in (self.bundle/'artwork-groups').rglob('*.zip'):
+            path.unlink()
+        def retrieve(url,limit,out):
+            name = url.rsplit('/',1)[-1].replace('--','/',1)
+            out.write((self.remote/'artwork-groups'/name).read_bytes())
+        # Use the matching remote fixture for the installed manifest.
+        (self.bundle/MANIFEST).write_bytes(canonical(self.updated))
+        with patch.object(sync,'remote_release',return_value=(self.updated,sync.release_base(self.updated))), patch.object(sync,'get_remote',side_effect=retrieve) as fetch:
+            sync.run(self.cache,self.bundle,True)
+            self.assertEqual(fetch.call_count,2)
+        self.assertEqual(sync.active_path(self.cache,self.a).read_bytes(),b'second')
+        with patch.object(sync,'get_remote',side_effect=AssertionError('unexpected network access')):
+            sync.run(self.cache,self.bundle,False)
+        self.assertEqual(sync.snapshot(self.cache)['version'],self.updated['version'])
 
 
 class RepositoryArchiveTests(unittest.TestCase):

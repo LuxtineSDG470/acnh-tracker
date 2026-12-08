@@ -10,7 +10,7 @@ RUN pip install --no-cache-dir -r requirements.txt \
     && mkdir /data && chown 10001:10001 /data
 # The source and startup helper remain root-owned; the app executes as UID 10001.
 COPY app ./app
-# The included bundle has only normalized item records and approved imagery.
+# The included bundle has normalized records and the verified artwork manifest.
 COPY bundle ./bundle
 COPY wsgi.py ./wsgi.py
 COPY docker_entrypoint.py ./docker_entrypoint.py
