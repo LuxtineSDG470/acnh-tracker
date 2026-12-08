@@ -4,91 +4,91 @@
 
 | Item | Image style / variation |
 | --- | --- |
-| Act Natural | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Aggravation | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Agreement | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Airplane | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Amazed | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Apologetic | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Arm Circles | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Arm-Swing Dance | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Bashfulness | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Behold | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Bewilderment | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Body Twists | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Cold Chill | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Confetti | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Confident | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Curiosity | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Daydreaming | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Delight | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Disagreement | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Distress | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Double Wave | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Dozing | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Eager | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Encouraging | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Excited | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Fearful | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Feelin' It | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Flex | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Flourish | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Glee | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Greetings | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Groove Left | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Groove Right | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Grooving Hop | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Happiness | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Haunt | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Heartbreak | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Here You Go | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Hula | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Inspiration | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Intense | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Island Stomp | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Jammin' | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Joy | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Jump | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Laughter | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Let's Go | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Listening Ears | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Love | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Mischief | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Mistaken | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Pleased | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Posture Warm-Up | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Pride | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Resignation | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sadness | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Say Cheese | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Scare | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sheepishness | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Shimmy | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Shocked | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Showmanship | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Shyness | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Side Bends | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Side-to-Side | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sighing | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sit Down | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sleepy | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Smirking | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sneezing | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sniff Sniff | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Soak It In | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Sorrow | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Stretch | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Surprise | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Ta-da | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Take a Picture | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Thought | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Turnip Patch | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Twisty Dance | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Upper-Body Circles | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Viva | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Wave Goodbye | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Wide Arm Stretch | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Work It | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Work Out | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Worry | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
-| Yoga | [item](../../bundle/artwork-groups/achievements/reactions.zip) |
+| Act Natural | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Aggravation | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Agreement | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Airplane | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Amazed | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Apologetic | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Arm Circles | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Arm-Swing Dance | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Bashfulness | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Behold | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Bewilderment | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Body Twists | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Cold Chill | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Confetti | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Confident | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Curiosity | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Daydreaming | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Delight | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Disagreement | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Distress | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Double Wave | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Dozing | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Eager | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Encouraging | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Excited | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Fearful | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Feelin' It | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Flex | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Flourish | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Glee | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Greetings | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Groove Left | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Groove Right | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Grooving Hop | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Happiness | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Haunt | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Heartbreak | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Here You Go | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Hula | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Inspiration | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Intense | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Island Stomp | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Jammin' | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Joy | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Jump | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Laughter | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Let's Go | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Listening Ears | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Love | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Mischief | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Mistaken | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Pleased | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Posture Warm-Up | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Pride | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Resignation | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sadness | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Say Cheese | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Scare | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sheepishness | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Shimmy | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Shocked | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Showmanship | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Shyness | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Side Bends | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Side-to-Side | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sighing | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sit Down | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sleepy | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Smirking | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sneezing | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sniff Sniff | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Soak It In | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Sorrow | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Stretch | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Surprise | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Ta-da | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Take a Picture | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Thought | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Turnip Patch | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Twisty Dance | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Upper-Body Circles | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Viva | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Wave Goodbye | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Wide Arm Stretch | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Work It | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Work Out | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Worry | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
+| Yoga | [item](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |

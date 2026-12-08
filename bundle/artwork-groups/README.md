@@ -1,13 +1,13 @@
 # Artwork ZIPs
 
-These ZIPs are the authoritative artwork release for installation and synchronization, hosted as GitHub Release Assets. The [versioned manifest](manifest.json) identifies and verifies every archive and member. Open any ZIP on its own.
+These ZIPs are the authoritative artwork release assets for installation and synchronization. The [versioned manifest](manifest.json) identifies and verifies every archive and member. Open any ZIP on its own.
 
 | Group | Collection | Images | ZIP files |
 | --- | --- | ---: | --- |
 | Achievements | Nook Miles | 15 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--nook-miles.zip) |
 | Achievements | Reactions | 88 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/achievements--reactions.zip) |
 | Home | Flooring | 215 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/home--flooring.zip) |
-| Home | Furniture | 13,666 | [Part 1](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/home--furniture-01.zip) ? [Part 2](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/home--furniture-02.zip) |
+| Home | Furniture | 13,666 | [Part 1](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/home--furniture-01.zip) · [Part 2](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/home--furniture-02.zip) |
 | Home | Rugs | 210 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/home--rugs.zip) |
 | Home | Wallpaper | 312 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/home--wallpaper.zip) |
 | Island | DIY Recipes | 1,879 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/island--diy-recipes.zip) |
@@ -25,5 +25,5 @@ These ZIPs are the authoritative artwork release for installation and synchroniz
 | Museum | Fossils | 146 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/museum--fossils.zip) |
 | Museum | Sea Creatures | 160 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/museum--sea-creatures.zip) |
 | Other | Bundle extras | 13 | [Download](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/other--bundle-extras.zip) |
-| Other | Unassigned source images | 2,590 | [Part 1](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/other--unassigned-source-images-01.zip) ? [Part 2](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/other--unassigned-source-images-02.zip) |
-| Wardrobe | Clothing | 10,959 | [Part 1](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-01.zip) ? [Part 2](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-02.zip) ? [Part 3](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-03.zip) ? [Part 4](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-04.zip) |
+| Other | Unassigned source images | 2,590 | [Part 1](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/other--unassigned-source-images-01.zip) · [Part 2](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/other--unassigned-source-images-02.zip) |
+| Wardrobe | Clothing | 10,959 | [Part 1](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-01.zip) · [Part 2](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-02.zip) · [Part 3](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-03.zip) · [Part 4](https://github.com/LuxtineSDG470/acnh-tracker/releases/download/artwork-cb5c2d80a9b866b3/wardrobe--clothing-04.zip) |
