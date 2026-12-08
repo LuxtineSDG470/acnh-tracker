@@ -29,8 +29,8 @@
       "name": "Amazing painting",
       "style": "item",
       "signature": "21a2b0a9979d820fa8dbf9615ad674b7763c8c023f56206f6eab0be40cc833da",
-      "status": "inconclusive",
-      "evidence": "Difference is localized near the central figure, but hat shape is not resolved at this icon size.",
+      "status": "confirmed",
+      "evidence": "Both native inventory icons exactly match the corresponding separately labeled Nookipedia genuine and counterfeit decoded pixels. Local hashes and pair signature independently recalculated from the CI artifact; shared upstream provenance, not independent game extraction.",
       "preview": "authenticity-003.png",
       "previous_review": {
         "status": "inconclusive",
@@ -65,6 +65,42 @@
         ],
         "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
         "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
+      },
+      "previous_native_review": {
+        "status": "inconclusive",
+        "evidence": "Difference is localized near the central figure, but hat shape is not resolved at this icon size."
+      },
+      "pixel_reference_review": {
+        "status": "exact_expected",
+        "run": 48154067939,
+        "artifact": 16210509640,
+        "signature": "21a2b0a9979d820fa8dbf9615ad674b7763c8c023f56206f6eab0be40cc833da",
+        "method": "decoded RGBA SHA-256 with dimensions, invisible RGB normalized",
+        "dimensions": [
+          128,
+          128
+        ],
+        "local_pixel_sha256": [
+          "212344a6b157d28d6124f50c4bae74408db7fcf50c0af8ba54f2e0dd53b1f68b",
+          "3f70e0129d9b6aac60a4c1ea4c800e10bfc8c1de98ff097e2eaf3186362cd157"
+        ],
+        "reference_pixel_sha256": [
+          "212344a6b157d28d6124f50c4bae74408db7fcf50c0af8ba54f2e0dd53b1f68b",
+          "3f70e0129d9b6aac60a4c1ea4c800e10bfc8c1de98ff097e2eaf3186362cd157"
+        ],
+        "reference_file_sha256": [
+          "2e35f8fc1040a65b4087428c50e29cc2dce70227a88e13fb4bbbcfbdf1021dbf",
+          "b6c5552391ba4835deac8a69e9ca44c6937c0511714d25e27e861d82eb86aa4c"
+        ],
+        "reference_pages": [
+          "https://nookipedia.com/wiki/File:Amazing_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Amazing_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_urls": [
+          "https://dodo.ac/np/images/a/a5/Amazing_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/a/af/Amazing_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "provenance": "Nookipedia file labels, ACNH Data Spreadsheet project upstream; cross-publisher corroboration, not independent extraction"
       }
     },
     {
@@ -142,8 +178,8 @@
       "name": "Famous painting",
       "style": "item",
       "signature": "cd7d623d1c67eca68bc475dc2fca04c8a3e657bb5b608c32562dfc2f5e759f0a",
-      "status": "inconclusive",
-      "evidence": "Small differences near eyebrows are visible; exact brow angle remains too indistinct to certify.",
+      "status": "confirmed",
+      "evidence": "Both native inventory icons exactly match the corresponding separately labeled Nookipedia genuine and counterfeit decoded pixels. Local hashes and pair signature independently recalculated from the CI artifact; shared upstream provenance, not independent game extraction.",
       "preview": "authenticity-011.png",
       "previous_review": {
         "status": "inconclusive",
@@ -178,6 +214,42 @@
         ],
         "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
         "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
+      },
+      "previous_native_review": {
+        "status": "inconclusive",
+        "evidence": "Small differences near eyebrows are visible; exact brow angle remains too indistinct to certify."
+      },
+      "pixel_reference_review": {
+        "status": "exact_expected",
+        "run": 48154067939,
+        "artifact": 16210509640,
+        "signature": "cd7d623d1c67eca68bc475dc2fca04c8a3e657bb5b608c32562dfc2f5e759f0a",
+        "method": "decoded RGBA SHA-256 with dimensions, invisible RGB normalized",
+        "dimensions": [
+          128,
+          128
+        ],
+        "local_pixel_sha256": [
+          "ba2b98171a904844470574b49e8fd819e7b4c43cea3dfb994bd9feee5bb227c6",
+          "962503760e53ddf047f76bb543647791ec25b1a157623ac6ea81b2ceeff35e51"
+        ],
+        "reference_pixel_sha256": [
+          "ba2b98171a904844470574b49e8fd819e7b4c43cea3dfb994bd9feee5bb227c6",
+          "962503760e53ddf047f76bb543647791ec25b1a157623ac6ea81b2ceeff35e51"
+        ],
+        "reference_file_sha256": [
+          "af83780a8907932fdecac568bed96d40f79ee34c4ef601bdb866d73fe6599fce",
+          "681e294803b19075c93bf704fb9dba93663e1d997b33c83f7b2813cc1339fbe6"
+        ],
+        "reference_pages": [
+          "https://nookipedia.com/wiki/File:Famous_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Famous_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_urls": [
+          "https://dodo.ac/np/images/1/1c/Famous_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/1/16/Famous_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "provenance": "Nookipedia file labels, ACNH Data Spreadsheet project upstream; cross-publisher corroboration, not independent extraction"
       }
     },
     {
@@ -294,8 +366,8 @@
       "name": "Mystic statue",
       "style": "item",
       "signature": "cbb87c0583293e9ff6a9a9956def08a5afb659c27da67065ce7f3628b77e1115",
-      "status": "inconclusive",
-      "evidence": "Icon angle does not resolve the earring reliably.",
+      "status": "confirmed",
+      "evidence": "Both native inventory icons exactly match the corresponding separately labeled Nookipedia genuine and counterfeit decoded pixels. Local hashes and pair signature independently recalculated from the CI artifact; shared upstream provenance, not independent game extraction.",
       "preview": "authenticity-022.png",
       "previous_review": {
         "status": "inconclusive",
@@ -330,6 +402,42 @@
         ],
         "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
         "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
+      },
+      "previous_native_review": {
+        "status": "inconclusive",
+        "evidence": "Icon angle does not resolve the earring reliably."
+      },
+      "pixel_reference_review": {
+        "status": "exact_expected",
+        "run": 48154067939,
+        "artifact": 16210509640,
+        "signature": "cbb87c0583293e9ff6a9a9956def08a5afb659c27da67065ce7f3628b77e1115",
+        "method": "decoded RGBA SHA-256 with dimensions, invisible RGB normalized",
+        "dimensions": [
+          128,
+          128
+        ],
+        "local_pixel_sha256": [
+          "7b978f478b672e8427698ee489b49c87a3c65aa7b58e3501572299298d757545",
+          "a317fac44a00c1bde1d4f922d1ee53ff090345c4f8f7e4762325cb3a2ffb26f9"
+        ],
+        "reference_pixel_sha256": [
+          "7b978f478b672e8427698ee489b49c87a3c65aa7b58e3501572299298d757545",
+          "a317fac44a00c1bde1d4f922d1ee53ff090345c4f8f7e4762325cb3a2ffb26f9"
+        ],
+        "reference_file_sha256": [
+          "aaff92c7153094859745584ba411db8ba050a1c4442f663f4cc8dc14631971ea",
+          "0f83f7d42b5342ce7b75199bbfd13d52afb5ffb5bf084643ffd392f23c7bc934"
+        ],
+        "reference_pages": [
+          "https://nookipedia.com/wiki/File:Mystic_Statue_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Mystic_Statue_(Fake)_NH_Icon.png"
+        ],
+        "reference_urls": [
+          "https://dodo.ac/np/images/e/e8/Mystic_Statue_NH_Icon.png",
+          "https://dodo.ac/np/images/6/64/Mystic_Statue_%28Fake%29_NH_Icon.png"
+        ],
+        "provenance": "Nookipedia file labels, ACNH Data Spreadsheet project upstream; cross-publisher corroboration, not independent extraction"
       }
     },
     {
@@ -352,8 +460,8 @@
       "name": "Robust statue",
       "style": "item",
       "signature": "3186aa5f8fe7ffe3facbe90d04aa96fd0b9a74106c3bc00d771a085db319b0ad",
-      "status": "inconclusive",
-      "evidence": "A localized difference appears near the raised hand, but watch shape is not sufficiently clear.",
+      "status": "confirmed",
+      "evidence": "Both native inventory icons exactly match the corresponding separately labeled Nookipedia genuine and counterfeit decoded pixels. Local hashes and pair signature independently recalculated from the CI artifact; shared upstream provenance, not independent game extraction.",
       "preview": "authenticity-025.png",
       "previous_review": {
         "status": "inconclusive",
@@ -388,6 +496,42 @@
         ],
         "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
         "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
+      },
+      "previous_native_review": {
+        "status": "inconclusive",
+        "evidence": "A localized difference appears near the raised hand, but watch shape is not sufficiently clear."
+      },
+      "pixel_reference_review": {
+        "status": "exact_expected",
+        "run": 48154067939,
+        "artifact": 16210509640,
+        "signature": "3186aa5f8fe7ffe3facbe90d04aa96fd0b9a74106c3bc00d771a085db319b0ad",
+        "method": "decoded RGBA SHA-256 with dimensions, invisible RGB normalized",
+        "dimensions": [
+          128,
+          128
+        ],
+        "local_pixel_sha256": [
+          "fdb51d037c4643bcb7d0a577e398d92a32d9d7f1a12e82cf0264629c7f56c1a8",
+          "2ef7949b0ca3cd22863acaaa55c273ed9cc2f6f9e1f2eaebc0547f12aef7e743"
+        ],
+        "reference_pixel_sha256": [
+          "fdb51d037c4643bcb7d0a577e398d92a32d9d7f1a12e82cf0264629c7f56c1a8",
+          "2ef7949b0ca3cd22863acaaa55c273ed9cc2f6f9e1f2eaebc0547f12aef7e743"
+        ],
+        "reference_file_sha256": [
+          "59fc64cf7ed63523cb7bfde96b6d51a69da46b8747c9c02976a9b0bbfde41f09",
+          "3e83da2d10686f90821be869e2fa6355c11557e1768a8c0a6d09eeb19700b04c"
+        ],
+        "reference_pages": [
+          "https://nookipedia.com/wiki/File:Robust_Statue_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Robust_Statue_(Fake)_NH_Icon.png"
+        ],
+        "reference_urls": [
+          "https://dodo.ac/np/images/6/6e/Robust_Statue_NH_Icon.png",
+          "https://dodo.ac/np/images/e/ed/Robust_Statue_%28Fake%29_NH_Icon.png"
+        ],
+        "provenance": "Nookipedia file labels, ACNH Data Spreadsheet project upstream; cross-publisher corroboration, not independent extraction"
       }
     },
     {
@@ -450,8 +594,8 @@
       "name": "Solemn painting",
       "style": "item",
       "signature": "24e500911bd0d94cbd3910c0d9b0c2c34a63460f1fbc71b05612ebafe11fa969",
-      "status": "inconclusive",
-      "evidence": "Aligned difference isolates the distant doorway figure, but arm position is not readable in the icon.",
+      "status": "confirmed",
+      "evidence": "Both native inventory icons exactly match the corresponding separately labeled Nookipedia genuine and counterfeit decoded pixels. Local hashes and pair signature independently recalculated from the CI artifact; shared upstream provenance, not independent game extraction.",
       "preview": "authenticity-033.png",
       "previous_review": {
         "status": "inconclusive",
@@ -486,6 +630,42 @@
         ],
         "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
         "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
+      },
+      "previous_native_review": {
+        "status": "inconclusive",
+        "evidence": "Aligned difference isolates the distant doorway figure, but arm position is not readable in the icon."
+      },
+      "pixel_reference_review": {
+        "status": "exact_expected",
+        "run": 48154067939,
+        "artifact": 16210509640,
+        "signature": "24e500911bd0d94cbd3910c0d9b0c2c34a63460f1fbc71b05612ebafe11fa969",
+        "method": "decoded RGBA SHA-256 with dimensions, invisible RGB normalized",
+        "dimensions": [
+          128,
+          128
+        ],
+        "local_pixel_sha256": [
+          "88c35afca9a332f57592213e420efae92fcc24cde1d17ff2ec0c738486d07bac",
+          "d5662d5c0b9a06955e2b13153a25ff0d9c6a084e44011747a6b316b78b4a1683"
+        ],
+        "reference_pixel_sha256": [
+          "88c35afca9a332f57592213e420efae92fcc24cde1d17ff2ec0c738486d07bac",
+          "d5662d5c0b9a06955e2b13153a25ff0d9c6a084e44011747a6b316b78b4a1683"
+        ],
+        "reference_file_sha256": [
+          "91ddecf467f8d2f6634699c662d11fc44c7a41bebd4841078e3624192d7cc44c",
+          "d6e4c1aa95427c26a9dae7eb94100b29cbd0d831f5af0231182131bb3d9fa2d2"
+        ],
+        "reference_pages": [
+          "https://nookipedia.com/wiki/File:Solemn_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Solemn_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_urls": [
+          "https://dodo.ac/np/images/0/0d/Solemn_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/8/8c/Solemn_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "provenance": "Nookipedia file labels, ACNH Data Spreadsheet project upstream; cross-publisher corroboration, not independent extraction"
       }
     },
     {
@@ -606,8 +786,8 @@
       "name": "Wistful painting",
       "style": "item",
       "signature": "e23ed6bef1c9be3b7e1aa1458bcc220dc4fcb26c2509ca9316192c3625ef8eec",
-      "status": "inconclusive",
-      "evidence": "Difference near ear is visible; pearl versus star shape remains unresolved.",
+      "status": "confirmed",
+      "evidence": "Both native inventory icons exactly match the corresponding separately labeled Nookipedia genuine and counterfeit decoded pixels. Local hashes and pair signature independently recalculated from the CI artifact; shared upstream provenance, not independent game extraction.",
       "preview": "authenticity-042.png",
       "previous_review": {
         "status": "inconclusive",
@@ -642,6 +822,42 @@
         ],
         "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
         "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
+      },
+      "previous_native_review": {
+        "status": "inconclusive",
+        "evidence": "Difference near ear is visible; pearl versus star shape remains unresolved."
+      },
+      "pixel_reference_review": {
+        "status": "exact_expected",
+        "run": 48154067939,
+        "artifact": 16210509640,
+        "signature": "e23ed6bef1c9be3b7e1aa1458bcc220dc4fcb26c2509ca9316192c3625ef8eec",
+        "method": "decoded RGBA SHA-256 with dimensions, invisible RGB normalized",
+        "dimensions": [
+          128,
+          128
+        ],
+        "local_pixel_sha256": [
+          "9a79e73401a6645b655d7ea69faf56ad44bd18b91e8caf96961da0400a8e008e",
+          "c00c4937095cdba359898eba7d2589916d7cc0c0e0cc5c2ef9cf76f9e9bf99d0"
+        ],
+        "reference_pixel_sha256": [
+          "9a79e73401a6645b655d7ea69faf56ad44bd18b91e8caf96961da0400a8e008e",
+          "c00c4937095cdba359898eba7d2589916d7cc0c0e0cc5c2ef9cf76f9e9bf99d0"
+        ],
+        "reference_file_sha256": [
+          "ac76e1e8be5d5bcb3779bf905393c9ce4c7f2a258d92d2ff492cb3f7febc4577",
+          "05923a9d071a47475adc56f3a827798fb06e20f9c1afedba802de9701edb1e01"
+        ],
+        "reference_pages": [
+          "https://nookipedia.com/wiki/File:Wistful_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Wistful_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_urls": [
+          "https://dodo.ac/np/images/a/ab/Wistful_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/3/36/Wistful_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "provenance": "Nookipedia file labels, ACNH Data Spreadsheet project upstream; cross-publisher corroboration, not independent extraction"
       }
     },
     {

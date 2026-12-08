@@ -627,9 +627,11 @@ class ArtworkAuthenticityPhaseThreeTests(unittest.TestCase):
         from scripts.audit_artwork_identity import audit_bundle
         report=audit_bundle(sheet.BUNDLE)
         if report['release_version']=='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
-            self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':37,'inconclusive':6})
+            self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':43})
+            self.assertEqual(report['authenticity_confirmation_methods'],{'visual_observation':37,'exact_labeled_reference':6})
             self.assertFalse(report['stale_authenticity_reviews'])
-            self.assertFalse(report['authenticity_visual_review_complete'])
+            self.assertTrue(report['authenticity_visual_review_complete'])
+            self.assertFalse(report['visual_verification_complete'])
         self.assertEqual(sum(report['authenticity_visual_review_summary'].values()),
                          len(report['authenticity_pairs']))
 
@@ -693,3 +695,46 @@ class ArtworkIconReferenceTests(unittest.TestCase):
             self.fail('Changed pair must not request a reference')
         result=compare_references(dict(authenticity_pairs=[pair]),Path('.'),[ref],no_fetch)
         self.assertEqual(result[0]['status'],'changed_pair')
+
+
+class ArtworkExactReferenceLedgerTests(unittest.TestCase):
+    def test_exact_reference_evidence_is_validated_and_bound_to_pair(self):
+        from copy import deepcopy
+        from scripts.artwork_authenticity_review import pair_signature, review_authenticity_pairs
+        pair = dict(name='Painting', style='item',
+                    genuine=[dict(asset='a',sha256='one')],
+                    counterfeit=[dict(asset='b',sha256='two')])
+        sig = pair_signature(pair)
+        evidence = dict(status='exact_expected',signature=sig,dimensions=[128,128],
+                        local_pixel_sha256=['a'*64,'b'*64],
+                        reference_pixel_sha256=['a'*64,'b'*64],
+                        reference_file_sha256=['c'*64,'d'*64],
+                        reference_pages=['https://example.org/g','https://example.org/f'],
+                        reference_urls=['https://example.org/g.png','https://example.org/f.png'],
+                        provenance='Shared upstream',method='RGBA',run=1,artifact=2)
+        record = dict(name='Painting',style='item',signature=sig,status='confirmed',
+                      evidence='Exact labeled reference match',preview='preview.png',
+                      pixel_reference_review=evidence)
+        ledger = dict(schema=1,references=['https://example.org/reference'],records=[record])
+        report = dict(authenticity_pairs=[deepcopy(pair)],visual_verification_complete=False)
+        review_authenticity_pairs(report,ledger)
+        self.assertTrue(report['authenticity_visual_review_complete'])
+        self.assertEqual(report['authenticity_confirmation_methods'],{'exact_labeled_reference':1})
+        self.assertFalse(report['visual_verification_complete'])
+        self.assertEqual(report['authenticity_pairs'][0]['visual_review']['pixel_reference_review'],evidence)
+        for field, value in (
+                ('reference_pixel_sha256',['b'*64,'a'*64]),
+                ('local_pixel_sha256',['a'*64,'a'*64]),
+                ('reference_file_sha256',['bad','d'*64]),
+                ('signature','e'*64),('status','exact_reversed'),('dimensions',[64,64])):
+            altered = deepcopy(ledger)
+            altered['records'][0]['pixel_reference_review'][field] = value
+            with self.subTest(field=field), self.assertRaises(ValueError):
+                review_authenticity_pairs(deepcopy(report),altered)
+        changed = deepcopy(pair)
+        changed['genuine'][0]['sha256'] = 'different'
+        reopened = dict(authenticity_pairs=[changed])
+        review_authenticity_pairs(reopened,ledger)
+        self.assertFalse(reopened['authenticity_visual_review_complete'])
+        self.assertEqual(reopened['authenticity_visual_review_summary'],{'pending':1})
+        self.assertFalse(reopened['authenticity_confirmation_methods'])
