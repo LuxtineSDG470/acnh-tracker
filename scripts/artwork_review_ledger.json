@@ -40,7 +40,19 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements.",
+      "cross_disposition": {
+        "kind": "hidden_fallback",
+        "run": 48156562338,
+        "artifact": 16214935261,
+        "preview": "group-001.png",
+        "preview_sha256": "6e150f3d58d239d160ec3166a8ded189a15867aec345102831df51bfb6decffc",
+        "observation": "Shared underwater/octopus category icon; not a complete postcard.",
+        "references": [
+          "https://nookipedia.com/wiki/Nook_Miles"
+        ],
+        "scope": "Collision disposition only; not independent pixel verification or postcard completion."
+      }
     },
     {
       "signature": {
@@ -92,7 +104,19 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements.",
+      "cross_disposition": {
+        "kind": "hidden_fallback",
+        "run": 48156562338,
+        "artifact": 16214935261,
+        "preview": "group-002.png",
+        "preview_sha256": "45756af7563636303783c2d69c081085ed6d709eefd769a2bb303f750daed807",
+        "observation": "Shared blue hotel-category emblem; not a complete postcard.",
+        "references": [
+          "https://nookipedia.com/wiki/Nook_Miles"
+        ],
+        "scope": "Collision disposition only; not independent pixel verification or postcard completion."
+      }
     },
     {
       "signature": {
@@ -132,7 +156,19 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements.",
+      "cross_disposition": {
+        "kind": "hidden_fallback",
+        "run": 48156562338,
+        "artifact": 16214935261,
+        "preview": "group-003.png",
+        "preview_sha256": "43b25bcc7736d6d4f377c08bf394141f64c46fbae2b20470366ff1f198e69f1a",
+        "observation": "Shared digging/shovel category icon; not a complete postcard.",
+        "references": [
+          "https://nookipedia.com/wiki/Nook_Miles"
+        ],
+        "scope": "Collision disposition only; not independent pixel verification or postcard completion."
+      }
     },
     {
       "signature": {
@@ -172,7 +208,19 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements.",
+      "cross_disposition": {
+        "kind": "hidden_fallback",
+        "run": 48156562338,
+        "artifact": 16214935261,
+        "preview": "group-004.png",
+        "preview_sha256": "c737c125ef0bb7b361cdc01504c0b4b5b3a4418268ad3ea70fdf9d59b4c892ea",
+        "observation": "Shared orange cooking/whisk category icon; not a complete postcard.",
+        "references": [
+          "https://nookipedia.com/wiki/Nook_Miles"
+        ],
+        "scope": "Collision disposition only; not independent pixel verification or postcard completion."
+      }
     },
     {
       "signature": {
@@ -212,7 +260,19 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements.",
+      "cross_disposition": {
+        "kind": "hidden_fallback",
+        "run": 48156562338,
+        "artifact": 16214935261,
+        "preview": "group-005.png",
+        "preview_sha256": "025fa49b7f9963c4ce961ea90f3b6c9b994a511167984107178a2b3e11c520d9",
+        "observation": "Shared green produce/tomato category icon; not a complete postcard.",
+        "references": [
+          "https://nookipedia.com/wiki/Nook_Miles"
+        ],
+        "scope": "Collision disposition only; not independent pixel verification or postcard completion."
+      }
     },
     {
       "signature": {
@@ -252,7 +312,20 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct tool identities and source filenames ToolAxe and ToolAxeFragile. Retain both; visual reference still required."
+      "evidence": "Distinct tool identities and source filenames ToolAxe and ToolAxeFragile. Retain both; visual reference still required.",
+      "cross_disposition": {
+        "kind": "shared_tool_icon",
+        "run": 48156562338,
+        "artifact": 16214935261,
+        "preview": "group-006.png",
+        "preview_sha256": "ca5a01f466192101aaaa173a2cdd2c3e3eda234db53d96c9d0e16d7ad249dd6b",
+        "observation": "Shared small axe inventory image. Published records identify separate tools with different durability and acquisition; the image alone cannot distinguish the two.",
+        "references": [
+          "https://nookipedia.com/wiki/Item:Axe_(New_Horizons)",
+          "https://nookipedia.com/wiki/Item:Worn_axe_(New_Horizons)"
+        ],
+        "scope": "Collision disposition only; not independent pixel verification or postcard completion."
+      }
     },
     {
       "signature": {
@@ -316,7 +389,19 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements.",
+      "cross_disposition": {
+        "kind": "hidden_fallback",
+        "run": 48156562338,
+        "artifact": 16214935261,
+        "preview": "group-007.png",
+        "preview_sha256": "5e4462ff311ba655203f41223c426e3f134db9bf95ff2381bba9bf3446bccc54",
+        "observation": "Shared orange social/activity category icon; not a complete postcard.",
+        "references": [
+          "https://nookipedia.com/wiki/Nook_Miles"
+        ],
+        "scope": "Collision disposition only; not independent pixel verification or postcard completion."
+      }
     },
     {
       "signature": {

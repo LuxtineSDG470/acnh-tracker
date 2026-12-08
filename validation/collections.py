@@ -249,8 +249,9 @@ class AuthenticatedPagesTests(unittest.TestCase):
             legacy = db.execute("SELECT name FROM catalog_images WHERE category='miles' AND path LIKE '%-game_icon_fallback.png'").fetchall()
         for row in legacy:
             card = re.search(r'<article[^>]*data-item-name="'+re.escape(row[0])+r'"[^>]*>(.*?)</article>', html, re.S)
-            if card:
-                self.assertNotIn('class="item-artwork"', card.group(1))
+            self.assertIsNotNone(card,row[0])
+            self.assertNotIn('class="item-artwork"', card.group(1))
+            self.assertIn('Full postcard unavailable',card.group(1))
         detail = self.client.get('/collectible/miles/Angling%20for%20Perfection%21').get_data(as_text=True)
         self.assertNotIn('Achievement tiers', detail)
         self.assertIn('○ Incomplete', detail)
@@ -274,6 +275,40 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertFalse(modes['music'])
         self.assertEqual(self.client.get('/collections/music').status_code,200)
         self.assertIn(b'Angling for Perfection!',self.client.get('/search?q=Angling+for+Perfection').data)
+
+    def test_shared_images_do_not_merge_collection_progress(self):
+        for category, first, second in (('goods','Axe','Worn axe'),
+                                        ('miles','Deep Dive','Underwater Understudy')):
+            with self.subTest(category=category):
+                response=self.client.post('/collection/set',data={'_csrf':'test-csrf-token',
+                    'category':category,'name':first,'have':'1'},headers={'Accept':'application/json'})
+                self.assertEqual(response.status_code,200)
+                self.assertTrue(response.json['owned'])
+                with test_db(self.app.config['DATABASE']) as db:
+                    owned={r[0] for r in db.execute(
+                        'SELECT name FROM owned_items WHERE user_id=? AND category=?',(self.uid,category))}
+                self.assertIn(first,owned)
+                self.assertNotIn(second,owned)
+
+    def test_legacy_miles_icons_stay_hidden_in_detail_and_search(self):
+        from urllib.parse import quote
+        from html import escape
+        with test_db(self.app.config['DATABASE']) as db:
+            names=[r[0] for r in db.execute(
+                "SELECT name FROM catalog_images WHERE category='miles' AND path LIKE '%-game_icon_fallback.png'")]
+        for name in names:
+            with self.subTest(name=name):
+                response=self.client.get('/collectible/miles/'+quote(name,safe=''))
+                self.assertEqual(response.status_code,200)
+                page=response.get_data(as_text=True)
+                self.assertIn('Full postcard unavailable',page)
+                self.assertNotIn('class="item-artwork"',page)
+                search=self.client.get('/search',query_string={'q':name}).get_data(as_text=True)
+                rows=re.findall(r'<li class="today-entry">(.*?)</li>',search,re.S)
+                matching=[row for row in rows if '>'+escape(name)+'</a>' in row or '>'+name+'</a>' in row]
+                self.assertTrue(matching,name)
+                for row in matching:
+                    self.assertNotIn('class="journal-thumbnail"',row)
 
     def test_journal_routes(self):
         response=self.client.get('/search?q=golden+fishing+rod')

@@ -1,6 +1,7 @@
 """Maintainer-only artwork review evidence. Never writes catalog or user data."""
 from collections import Counter, defaultdict
 import json
+import re
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -52,6 +53,32 @@ def review_key(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':'))
 
 
+def validate_cross_disposition(record):
+    """A reviewed collision disposition is narrower than visual certification."""
+    detail = record.get('cross_disposition')
+    if detail is None:
+        return
+    sig = record['signature']
+    if (sig['kind'] != 'cross_collectible' or record['decision'] != 'retain_distinct'
+            or not detail.get('run') or not detail.get('artifact')
+            or not re.fullmatch(r'group-[0-9]+\.png', detail.get('preview', ''))
+            or not re.fullmatch(r'[a-f0-9]{64}', detail.get('preview_sha256', ''))
+            or not detail.get('observation') or not detail.get('scope')
+            or not detail.get('references') or not all(
+                isinstance(url, str) and url.startswith('https://') for url in detail['references'])):
+        raise ValueError('Invalid cross-collectible disposition evidence')
+    if detail['kind'] == 'hidden_fallback':
+        if not (sig['references'] and all(r[1]=='miles' and r[3]=='original' for r in sig['references'])
+                and all(a[2].endswith('-game_icon_fallback.png') for a in sig['assets'])):
+            raise ValueError('Hidden fallback evidence requires legacy Nook Miles icon mappings')
+    elif detail['kind'] == 'shared_tool_icon':
+        if not (sig['references'] and all(r[1]=='goods' and r[3]=='item' for r in sig['references'])
+                and len({r[2] for r in sig['references']}) > 1):
+            raise ValueError('Shared tool evidence requires distinct tool identities')
+    else:
+        raise ValueError('Unknown cross-collectible disposition')
+
+
 def review_groups(report, ledger=None):
     if ledger is None:
         ledger = json.loads(LEDGER.read_text(encoding='utf-8'))
@@ -66,9 +93,11 @@ def review_groups(report, ledger=None):
             raise ValueError('Invalid or duplicate artwork review record')
         if record['status'] == 'visually_reviewed' and not record.get('visual_reference'):
             raise ValueError('Visual review requires an independent reference')
+        validate_cross_disposition(record)
         index[key] = record
     used = set()
     counts = Counter()
+    cross_counts = Counter()
     for kind, field in (('cross_collectible', 'cross_collectible_duplicates'),
                         ('variation', 'variation_collisions'),
                         ('authenticity', 'authenticity_collisions')):
@@ -82,12 +111,22 @@ def review_groups(report, ledger=None):
                                if record else dict(status='pending', decision='retain_distinct'))
             if record:
                 used.add(key)
+            if kind == 'cross_collectible':
+                disposition = record.get('cross_disposition') if record else None
+                expected = 'hidden_miles_fallback' if disposition and disposition['kind']=='hidden_fallback' else 'review_required'
+                if disposition and group.get('reason') == expected:
+                    group['review']['cross_disposition'] = disposition
+                    cross_counts[disposition['kind']] += 1
+                else:
+                    cross_counts['pending'] += 1
             counts[group['review']['status']] += 1
     for row in report['unassigned_assets']:
         row['source_role'] = classify_unassigned(row)
     report['unassigned_source_roles'] = dict(sorted(Counter(
         row['source_role'] for row in report['unassigned_assets']).items()))
     report['collision_review_summary'] = dict(counts)
+    report['cross_collectible_disposition_summary'] = dict(sorted(cross_counts.items()))
+    report['cross_collectible_disposition_complete'] = cross_counts['pending'] == 0
     report['stale_review_records'] = [index[k]['signature'] for k in sorted(index.keys()-used)]
     return report
 

@@ -578,6 +578,8 @@ class ArtworkReviewPhaseTwoTests(unittest.TestCase):
                          len(report['unassigned_assets']))
         if report['release_version']=='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
             self.assertEqual(report['collision_review_summary'],{'source_reviewed':40})
+            self.assertEqual(report['cross_collectible_disposition_summary'],{'hidden_fallback':6,'shared_tool_icon':1})
+            self.assertTrue(report['cross_collectible_disposition_complete'])
             self.assertFalse(report['stale_review_records'])
             self.assertEqual(len(report['unassigned_assets']),2626)
             self.assertEqual(len(report['authenticity_pairs']),43)
@@ -738,3 +740,53 @@ class ArtworkExactReferenceLedgerTests(unittest.TestCase):
         self.assertFalse(reopened['authenticity_visual_review_complete'])
         self.assertEqual(reopened['authenticity_visual_review_summary'],{'pending':1})
         self.assertFalse(reopened['authenticity_confirmation_methods'])
+
+
+class ArtworkCrossCollectibleDispositionTests(unittest.TestCase):
+    def test_hidden_fallback_review_is_scoped_to_exact_evidence(self):
+        from copy import deepcopy
+        from scripts.artwork_review import review_groups, signature
+        group = dict(sha256='same',reason='hidden_miles_fallback',assets=[
+            dict(asset='a',legacy='miles/001-game_icon_fallback.png',references=[
+                dict(category='miles',name='One',style='original')]),
+            dict(asset='b',legacy='miles/002-game_icon_fallback.png',references=[
+                dict(category='miles',name='Two',style='original')])])
+        detail = dict(kind='hidden_fallback',run=1,artifact=2,preview='group-001.png',
+                      preview_sha256='a'*64,observation='Shared category icon',
+                      references=['https://example.org/reference'],scope='Disposition only')
+        ledger = dict(schema=1,records=[dict(signature=signature('cross_collectible',group),
+                    status='source_reviewed',decision='retain_distinct',evidence='Distinct keys',
+                    cross_disposition=detail)])
+        def report(g):
+            return dict(cross_collectible_duplicates=[deepcopy(g)],variation_collisions=[],
+                        authenticity_collisions=[],unassigned_assets=[])
+        result = review_groups(report(group),ledger)
+        self.assertTrue(result['cross_collectible_disposition_complete'])
+        self.assertEqual(result['cross_collectible_disposition_summary'],{'hidden_fallback':1})
+        self.assertEqual(result['cross_collectible_duplicates'][0]['review']['status'],'source_reviewed')
+        changed=deepcopy(group)
+        changed['assets'][0]['references'][0]['name']='Different'
+        result=review_groups(report(changed),ledger)
+        self.assertFalse(result['cross_collectible_disposition_complete'])
+        self.assertEqual(result['cross_collectible_disposition_summary'],{'pending':1})
+        changed=deepcopy(group)
+        changed['reason']='review_required'
+        self.assertFalse(review_groups(report(changed),ledger)['cross_collectible_disposition_complete'])
+        invalid=deepcopy(ledger)
+        invalid['records'][0]['cross_disposition']['kind']='shared_tool_icon'
+        with self.assertRaises(ValueError):
+            review_groups(report(group),invalid)
+
+    def test_current_hidden_groups_cover_only_missing_postcards(self):
+        from scripts.audit_artwork_identity import audit_bundle
+        report=audit_bundle(sheet.BUNDLE)
+        if report['release_version']!='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
+            self.skipTest('Reference release changed')
+        groups=report['cross_collectible_duplicates']
+        hidden=[g for g in groups if g['reason']=='hidden_miles_fallback']
+        names={r['name'] for g in hidden for a in g['assets'] for r in a['references']}
+        manifest=json.loads((sheet.BUNDLE/'miles-postcard-source.json').read_text())
+        self.assertEqual(len(names),15)
+        self.assertEqual(names,set(manifest['remaining']))
+        self.assertFalse(names & {r['name'] for r in manifest['reference_cards']})
+        self.assertFalse(report['visual_verification_complete'])
