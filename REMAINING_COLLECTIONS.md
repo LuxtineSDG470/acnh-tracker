@@ -34,3 +34,24 @@ The reattached workbook was read directly and its SHA-256 matches the original s
 ## Character, construction and calendar source inventory
 
 The attached workbook was reopened and its SHA-256 verified. Construction contains 418 source rows (353 distinct names): 214 siding, 123 doors, 33 mailboxes, 32 roofs, 8 bridges and 8 inclines. Repeated names are not safe identities. Villagers contains 417 distinct names; Special NPCs contains 74 rows for 65 names, with repeated appearances for nine names. All 417 villager names have a correspondingly named photo and poster in the source sheets. The NPC exact-name comparison has four photo gaps (Cornimer, Gullivarrr, Timmy, Tommy) and two poster gaps (Cornimer, Gullivarrr); aliases and joint items require separate verification rather than invented additions. Paradise Planning contains 413 distinct requests, all with a matching villager name; Cece, Mineru, Tulin and Viché have no request in this workbook. The 128 calendar rows break down into 59 Nook Shopping events, 22 special events, 12 zodiac seasons, 12 basegame events, 8 calendar seasons, 8 crafting seasons and 7 blooming seasons. This is an inventory audit, not proof that all event dates or character images match. Source ID digests and scope counts are checked by a full workbook audit. No new collection types are enabled in this update.
+
+## Miscellaneous source-row decisions
+
+Reopened the matching workbook (SHA-256 `d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0`). All 122 Etc rows are classified by exact case-insensitive name, including 16 distinct present source IDs; no unclassified Etc names remain. Per-group source-ID digests were computed directly from the workbook. The same workbook contains 116 plant-related harvest/start/seed rows linked to existing gardening types (including vines and glowing moss), five mushroom types, one unidentified-color pumpkin start, two unidentified fossil/gyroid precursors and 83 Unnecessary rows.
+
+| Proposed disposition | Source rows |
+|---|---:|
+| Existing gardening identity | 116 |
+| Workbook Unnecessary | 83 |
+| Gathering/crafting materials | 59 |
+| Wrapping supplies | 20 |
+| Operational/precursor items | 21 |
+| Food supplies | 8 |
+| Utility supplies | 8 |
+| Exchange items | 6 |
+| Mushrooms | 5 |
+| Phone cases | 2 |
+| Generic pumpkin start | 1 |
+| Total | 329 |
+
+These are review decisions, not assertions that every candidate is an appropriate new collection. Materials include reusable recipe ingredients and seasonal gatherables; consumables and currencies are separate candidates. No new checkmarks, names or database migrations are introduced. A full matching-workbook audit now checks per-disposition counts and Etc source-ID digests; CI checks classification uniqueness and candidate/operational separation. Calendar schedule verification and choices about optional collections remain open.

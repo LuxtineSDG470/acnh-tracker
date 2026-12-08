@@ -399,7 +399,7 @@ class RemainingCollectionAuditTests(unittest.TestCase):
             ('Other','vine','FieldVine','garden_related','Vines'),
             ('Other','rare mushroom','Plants','gatherable_candidate',None),
             ('Other','present','Etc','operational_item',None),
-            ('Other','iron nugget','Etc','material_or_goods_candidate',None),
+            ('Other','iron nugget','Etc','gatherable_material_candidate',None),
             ('Other','delivery','Unnecessary','source_excluded',None),
         ]
         for tab,name,tag,status,target in cases:
@@ -427,3 +427,19 @@ class RemainingCollectionAuditTests(unittest.TestCase):
         self.assertEqual(result['villagers_without_request'],['Cece'])
         self.assertEqual(result['requests_without_villager'],[])
         self.assertEqual(result['calendar_types'],{'Calendar season':1})
+
+    def test_miscellaneous_review_covers_all_named_etc_entries(self):
+        from scripts.misc_collection_review import INDEX, REFERENCE_COUNTS, REFERENCE_DIGESTS, classify_etc, verify_etc
+        self.assertEqual(len(INDEX),107)
+        self.assertEqual(sum(REFERENCE_COUNTS.values()),122)
+        self.assertEqual(set(REFERENCE_COUNTS),set(REFERENCE_DIGESTS))
+        counts={}
+        for name,group in INDEX.items():
+            counts[group]=counts.get(group,0)+(16 if name=='present' else 1)
+        self.assertEqual(counts,REFERENCE_COUNTS)
+        self.assertEqual(classify_etc('Bell voucher'),'exchange_item_candidate')
+        self.assertEqual(classify_etc('iron nugget'),'gatherable_material_candidate')
+        self.assertEqual(classify_etc('present'),'operational_item')
+        self.assertEqual(classify_etc('new unreviewed item'),'item_review')
+        with self.assertRaises(ValueError):
+            verify_etc([])

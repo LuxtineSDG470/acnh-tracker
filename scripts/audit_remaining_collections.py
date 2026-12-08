@@ -2,6 +2,7 @@
 from collections import Counter, defaultdict
 import re
 from scripts.audit_version3 import WORKBOOK_SHA256, id_digest
+from scripts.misc_collection_review import classify_etc, verify_etc
 
 REFERENCE_GAPS = {
     'Music': 3, 'Plants': 226, 'Other': 329, 'Construction': 418,
@@ -101,10 +102,11 @@ def reviewed_disposition(sheet, row, index):
             target = garden_target(name,index)
             if target:
                 return 'garden_related', 'Harvest, seed, start or existing gardening identity', target
-        if name in ('present','gift','bell bag','bell coin','fossil','gyroid fragment'):
-            return 'operational_item', 'Packaging, currency or unidentified precursor', None
         if row.get('tag') == 'Etc':
-            return 'material_or_goods_candidate', 'Miscellaneous item or consumable; separate scope proposed', None
+            status=classify_etc(name)
+            return status, 'Reviewed miscellaneous source item; no inventory checkmark added', None
+        if name in ('fossil','gyroid fragment'):
+            return 'operational_item', 'Unidentified precursor, not a finished collectible', None
     status,reason=disposition(sheet,row)
     return status,reason,None
 
@@ -181,4 +183,13 @@ def audit_remaining(overlay, comparison=None):
                 or set(scope['villagers_without_request'])!=HHP_EXCLUSIONS or scope['requests_without_villager']):
             raise ValueError('Remaining scope differs from audited workbook')
         result['plant_stage_review_complete']=True
+        result['miscellaneous_etc_counts']=verify_etc(audit['rows'])
+        expected_other={'source_excluded':83,'garden_related':116,'generic_pumpkin_stage':1,
+                        'gatherable_candidate':5,'gatherable_material_candidate':59,
+                        'wrapping_supply_candidate':20,'operational_item':21,
+                        'food_supply_candidate':8,'utility_supply_candidate':8,
+                        'exchange_item_candidate':6,'phone_case_candidate':2}
+        if audit['by_sheet']['Other']!=expected_other:
+            raise ValueError('Unresolved miscellaneous rows: '+str(audit['by_sheet']['Other']))
+        result['miscellaneous_row_review_complete']=True
     return dict(result,status='triaged',scope=scope,**audit)
