@@ -20,12 +20,28 @@ CAPTURE_COMMIT = 'e31414ee0645cf490a3539b4054c31ed2d75ceed'
 CAPTURE_RUN = 48089442598
 
 
+def read_capture_diagnostics(path):
+    """Accept exactly the known literal newline suffix from the pinned capture.
+    
+    All other malformed JSON remains an error. Source and stamp identity
+    checks in integrate() still apply to the decoded document.
+    """
+    raw = path.read_text(encoding='utf-8')
+    try:
+        return json.loads(raw)
+    except json.JSONDecodeError:
+        trimmed = raw.rstrip()
+        if not trimmed.endswith(r'\n'):
+            raise
+        return json.loads(trimmed[:-2])
+
+
 def integrate(bundle, prepared):
     current = json.loads((bundle/'catalog.json').read_text())
     candidate = json.loads((prepared/'catalog.json').read_text())
     report = json.loads((prepared/'miles-artwork-audit.json').read_text())
     ref = json.loads((bundle/'miles-postcard-source.json').read_text())
-    diagnostics = json.loads((prepared/'miles-source-diagnostics.json').read_text())
+    diagnostics = read_capture_diagnostics(prepared/'miles-source-diagnostics.json')
     expected = {row['name'] for row in ref['reference_cards']}
     names = {row['name']: row for row in current['items'] if row['category']=='miles'}
     old = {(c,n):p for c,n,p in current['image_mappings']}

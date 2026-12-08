@@ -89,7 +89,7 @@ def browser_cards(page, diagnostics_path=None, reference_path=ROOT/'bundle'/'mil
     cards = match_source_cards(found, reference)
     if diagnostics_path:
         diagnostics_path.parent.mkdir(parents=True, exist_ok=True)
-        diagnostics_path.write_text(json.dumps({**found, 'card_keys': sorted(cards), 'reference': reference}, ensure_ascii=False, indent=2) + '\\n')
+        diagnostics_path.write_text(json.dumps({**found, 'card_keys': sorted(cards), 'reference': reference}, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
     return cards
 
 

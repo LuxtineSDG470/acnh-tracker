@@ -26,6 +26,10 @@ jobs:
           python-version: '3.12'
       - name: Install validation dependencies
         run: python -m pip install -r requirements.txt Pillow
+      - name: Check diagnostics format regression
+        run: |
+          python scripts/hydrate_artwork_release.py
+          python -m unittest validation.catalog.CatalogTests.test_capture_diagnostics_accept_only_known_legacy_suffix validation.catalog.CatalogTests.test_capture_producer_writes_valid_json
       - name: Download pinned successful capture artifact
         run: |
           set -euo pipefail
@@ -42,7 +46,6 @@ jobs:
           gh run download 48089442598 --repo "$GITHUB_REPOSITORY" --name acnh-nook-miles-artwork-bundle --dir "$RUNNER_TEMP/prepared-miles"
       - name: Hydrate existing release and integrate full cards
         run: |
-          python scripts/hydrate_artwork_release.py
           python scripts/import_miles_postcards.py "$RUNNER_TEMP/prepared-miles"
           python scripts/refresh_artwork_release_links.py
           python scripts/verify_bundle.py
@@ -95,8 +98,9 @@ jobs:
           audit=json.loads(Path('bundle/miles-artwork-audit.json').read_text())
           p=Path('NOOK_MILES_POSTCARDS.md')
           text=p.read_text()
-          text=text.replace('**0 verified full postcards**','**84 automatically verified full-card captures**')
+          text=text.replace('84 without bundled original artwork, **0 verified full postcards**','84 with bundled full-card artwork, **84 automatically verified full-card captures**')
           text=text.replace('No new image files are included.','84 new image files are included in the versioned release.')
+          text=text.replace('No screenshots or external images were copied in this update.','84 full AC Miles captures were integrated with source attribution; no Carrd screenshots were copied.')
           lines=[]
           for line in text.splitlines():
               if line.startswith('| ') and line.endswith(' | Missing |'):

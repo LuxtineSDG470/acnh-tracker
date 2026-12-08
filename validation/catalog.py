@@ -83,6 +83,33 @@ class CatalogTests(unittest.TestCase):
                 for path in original.namelist():
                     self.assertEqual(original.read(path),merged.read(path))
 
+    def test_capture_diagnostics_accept_only_known_legacy_suffix(self):
+        from scripts.import_miles_postcards import read_capture_diagnostics
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'diagnostics.json'
+            payload={'candidates':[{'name':'Card','count':1}],'reference':{}}
+            for suffix in ('\n', r'\n', ''):
+                path.write_text(json.dumps(payload)+suffix,encoding='utf-8')
+                self.assertEqual(read_capture_diagnostics(path),payload)
+            for suffix in (' garbage', r'\n'+' garbage', r'\n\n', '{}'):
+                path.write_text(json.dumps(payload)+suffix,encoding='utf-8')
+                with self.assertRaises(json.JSONDecodeError):
+                    read_capture_diagnostics(path)
+
+    def test_capture_producer_writes_valid_json(self):
+        from scripts.prepare_miles_artwork import browser_cards, CARD_TARGETS
+        from unittest.mock import Mock
+        ref=json.loads((BUNDLE_DIR/'miles-postcard-source.json').read_text())
+        row=ref['reference_cards'][0]
+        found={'candidates':[{'name':row['source_name'],'count':row['stamps'],'id':'test'}],'diagnostics':[]}
+        page=Mock()
+        page.evaluate.side_effect=lambda expr: found if expr==CARD_TARGETS else None
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'diagnostics.json'
+            browser_cards(page,path)
+            self.assertEqual(json.loads(path.read_text())['reference'],ref)
+            self.assertTrue(path.read_bytes().endswith(b'\n'))
+
     def test_postcard_source_identity_and_stamp_count(self):
         from scripts.prepare_miles_artwork import match_source_cards, art_key
         ref=json.loads((BUNDLE_DIR/'miles-postcard-source.json').read_text())
