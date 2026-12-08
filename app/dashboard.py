@@ -59,7 +59,7 @@ def save_layout(db, uid, layout, revision):
 def event_windows(day, hemisphere):
     # Include the previous year's carryovers and next year's early events.
     return sorted((r for year in range(day.year-1, day.year+2)
-                   for r in occurrences(year, hemisphere)),
+                   for r in occurrences(year, hemisphere) if r['group'] in ('island','shopping','season')),
                   key=lambda r: (r['start'], r['end'], r['title'], r['key']))
 
 

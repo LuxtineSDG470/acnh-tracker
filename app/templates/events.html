@@ -11,7 +11,7 @@
     <label>Show<select name="status"><option value="upcoming" {% if event_status == 'upcoming' %}selected{% endif %}>Current & upcoming</option><option value="active" {% if event_status == 'active' %}selected{% endif %}>Current only</option><option value="all" {% if event_status == 'all' %}selected{% endif %}>All dates</option></select></label>
     <button class="button primary" type="submit">Apply</button><a class="button subtle" href="{{ url_for('events') }}">Reset</a>
   </form>
-  <p class="muted small-copy event-note">Dates are inclusive and follow your tracker clock. “Current” means the calendar date is in the event window; check listed hours and in-game unlocks before participating.</p>
+  <p class="muted small-copy event-note">Dates are inclusive and follow your tracker clock. The workbook supplies modern recurring schedules and year-specific offers; dates before the game or its updates do not imply historical availability. “Current” means the calendar date is in the event window; check listed hours and in-game unlocks before participating.</p>
   {% if not lunar_supported %}<p class="tip">Lunar shopping dates are not verified for {{ event_year }}. Seven shopping offers and the island Lunar New Year event are omitted rather than showing estimated dates. Other recurring events remain available.</p>{% endif %}
 </section>
 <div class="results-heading"><h2>Calendar · {{ event_year }}{% if event_month %} / {{ event_months[event_month-1][1] }}{% endif %}</h2><span class="muted small-copy" id="event-count"></span></div>

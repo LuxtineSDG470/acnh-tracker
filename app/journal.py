@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 import json
 from .catalog import CATEGORIES
-from .events import INFO, recipe_matches, catalog_event_matches
+from .events import INFO, recipe_matches, catalog_event_matches, ZODIAC_ANIMALS
 from .collection_history import state, history_label, write_history, now_ms
 
 SCHEMA = '''
@@ -77,6 +77,17 @@ REWARD_GROUPS.update({
     'valentine': REWARD_GROUPS['valentine-shop'],
     'festivale-prep': tuple(name for name in REWARD_GROUPS['festivale'] if name != 'Festivale float'),
 })
+
+# Historical and zodiac offers have their own date-specific event cards.
+# Keep old reward names recognized for migration/import through REWARD_EVENTS.
+REWARD_GROUPS['new-year-shop'] = ('Yut Nori',)
+for year in (2021,2022):
+    REWARD_GROUPS['new-year-'+str(year)] = (f'{year} celebratory arch',)
+for animal in ZODIAC_ANIMALS:
+    key = 'zodiac-shop-'+animal.lower()
+    REWARD_GROUPS[key] = (f'Zodiac {animal.lower()} figurine',)
+    if animal=='Pig':
+        REWARD_GROUPS[key] += ('Zodiac boar figurine',)
 
 REWARD_EVENTS = {}
 for key,names in REWARD_GROUPS.items():

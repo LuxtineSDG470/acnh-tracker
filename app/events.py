@@ -7,47 +7,50 @@ from calendar import monthrange
 from datetime import date, timedelta
 
 DAY = timedelta(days=1)
-GROUPS = {'island': 'Island events', 'season': 'Seasonal crafting', 'shopping': 'Nook Shopping'}
-# Lunar holiday dates: ACNH Data Spreadsheet, Seasons and Events worksheet.
-# Verified modern-year values 2026–2060; not historical availability.
-# Each tuple: Lunar New Year, Dragon Boat, Qixi, Mid-Autumn (month, day).
-LUNAR = {
-    2026: ((2,17),(6,19),(8,19),(9,25)),
-    2027: ((2,6),(6,9),(8,8),(9,15)),
-    2028: ((1,26),(5,28),(8,26),(10,3)),
-    2029: ((2,13),(6,16),(8,16),(9,22)),
-    2030: ((2,3),(6,5),(8,5),(9,12)),
-    2031: ((1,23),(6,24),(8,24),(10,1)),
-    2032: ((2,11),(6,12),(8,12),(9,19)),
-    2033: ((1,31),(6,1),(8,1),(9,8)),
-    2034: ((2,19),(6,20),(8,20),(9,27)),
-    2035: ((2,8),(6,10),(8,10),(9,16)),
-    2036: ((1,28),(5,30),(8,28),(10,4)),
-    2037: ((2,15),(6,18),(8,17),(9,24)),
-    2038: ((2,4),(6,7),(8,7),(9,13)),
-    2039: ((1,24),(5,27),(8,26),(10,2)),
-    2040: ((2,12),(6,14),(8,14),(9,21)),
-    2041: ((2,1),(6,3),(8,3),(9,10)),
-    2042: ((1,22),(6,22),(8,22),(9,28)),
-    2043: ((2,10),(6,11),(8,11),(9,17)),
-    2044: ((1,30),(5,31),(7,31),(10,5)),
-    2045: ((2,17),(6,19),(8,19),(9,25)),
-    2046: ((2,6),(6,9),(8,8),(9,15)),
-    2047: ((1,26),(5,29),(8,27),(10,4)),
-    2048: ((2,14),(6,15),(8,16),(9,22)),
-    2049: ((2,2),(6,4),(8,5),(9,11)),
-    2050: ((1,23),(6,23),(8,23),(9,30)),
-    2051: ((2,11),(6,13),(8,13),(9,19)),
-    2052: ((2,1),(6,1),(8,1),(9,7)),
-    2053: ((2,19),(6,20),(8,20),(9,26)),
-    2054: ((2,8),(6,10),(8,10),(9,16)),
-    2055: ((1,28),(5,30),(8,29),(10,5)),
-    2056: ((2,15),(6,17),(8,17),(9,24)),
-    2057: ((2,4),(6,6),(8,6),(9,13)),
-    2058: ((1,24),(6,25),(8,25),(10,2)),
-    2059: ((2,12),(6,14),(8,14),(9,21)),
-    2060: ((2,2),(6,3),(8,2),(9,9)),
-}
+GROUPS = {'island': 'Island events', 'season': 'Seasonal crafting', 'shopping': 'Nook Shopping',
+          'calendar':'Calendar seasons', 'bloom':'Shrub blooming', 'zodiac':'Star-sign seasons'}
+# Exact end dates from Seasons and Events (2000–2060), four rows in
+# workbook order. Each token is MMDD. No extrapolation outside the source.
+_LUNAR_DATES = (
+    '0205 0124 0212 0201 0122 0209 0129 0218 0207 0126 0214 0203 0123 0210 0131 0219 0208 0128 0216 0205 0125 0212 0201 0122 0210 0129 0217 0206 0126 0213 0203 0123 0211 0131 0219 0208 0128 0215 0204 0124 0212 0201 0122 0210 0130 0217 0206 0126 0214 0202 0123 0211 0201 0219 0208 0128 0215 0204 0124 0212 0202',
+    '0606 0625 0615 0604 0622 0611 0531 0619 0608 0528 0616 0606 0624 0613 0602 0620 0609 0530 0618 0607 0625 0614 0603 0622 0610 0531 0619 0609 0528 0616 0605 0624 0612 0601 0620 0610 0530 0618 0607 0527 0614 0603 0622 0611 0531 0619 0609 0529 0615 0604 0623 0613 0601 0620 0610 0530 0617 0606 0625 0614 0603',
+    '0806 0825 0815 0804 0822 0811 0731 0819 0807 0826 0816 0806 0824 0813 0802 0820 0809 0828 0817 0807 0825 0814 0804 0822 0810 0829 0819 0808 0826 0816 0805 0824 0812 0801 0820 0810 0828 0817 0807 0826 0814 0803 0822 0811 0731 0819 0808 0827 0816 0805 0823 0813 0801 0820 0810 0829 0817 0806 0825 0814 0802',
+    '0912 1001 0921 0911 0928 0918 1006 0925 0914 1003 0922 0912 0930 0919 0908 0927 0915 1004 0924 0913 1001 0921 0910 0929 0917 1006 0925 0915 1003 0922 0912 1001 0919 0908 0927 0916 1004 0924 0913 1002 0921 0910 0928 0917 1005 0925 0915 1004 0922 0911 0930 0919 0907 0926 0916 1005 0924 0913 1002 0921 0909',
+)
+LUNAR = {year: tuple((int(md[:2]),int(md[2:])) for md in tokens)
+         for year,tokens in enumerate(zip(*(row.split() for row in _LUNAR_DATES),strict=True),2000)}
+
+# Source row labels and exact hemisphere windows. Feb 29 means the last
+# day of February, including in non-leap years.
+EXTRA_SEASONS = (
+    ('calendar-spring','Spring','calendar',(2,25),(5,31),(8,25),(11,30)),
+    ('calendar-spring-shopping','Spring (shopping)','calendar',(3,1),(5,31),(9,1),(11,30)),
+    ('calendar-summer','Summer','calendar',(6,1),(8,31),(12,1),(2,29)),
+    ('calendar-summer-shopping','Summer (shopping)','calendar',(6,1),(8,31),(12,1),(2,29)),
+    ('calendar-fall','Fall','calendar',(9,1),(11,25),(3,1),(5,25)),
+    ('calendar-fall-shopping','Fall (shopping)','calendar',(9,1),(11,30),(3,1),(5,31)),
+    ('calendar-winter','Winter','calendar',(11,26),(2,24),(5,26),(8,24)),
+    ('calendar-winter-shopping','Winter (shopping)','calendar',(12,1),(2,29),(6,1),(8,31)),
+    ('bloom-camellia','camellia','bloom',(1,1),(3,31),(6,16),(9,30)),
+    ('bloom-azalea','azalea','bloom',(4,11),(5,31),(10,11),(11,30)),
+    ('bloom-hydrangea','hydrangea','bloom',(6,1),(7,20),(12,1),(1,20)),
+    ('bloom-plumeria','plumeria','bloom',(6,1),(9,20),(12,1),(3,20)),
+    ('bloom-hibiscus','hibiscus','bloom',(7,21),(9,20),(1,21),(3,20)),
+    ('bloom-tea-olive','tea olive','bloom',(9,21),(10,31),(3,21),(4,30)),
+    ('bloom-holly','holly','bloom',(11,1),(12,31),(5,1),(6,15)),
+)
+STAR_SIGNS = (
+    ('Pisces',(2,19),(3,20)),('Aries',(3,21),(4,19)),('Taurus',(4,20),(5,20)),
+    ('Gemini',(5,21),(6,21)),('Cancer',(6,22),(7,22)),('Leo',(7,23),(8,22)),
+    ('Virgo',(8,23),(9,22)),('Libra',(9,23),(10,23)),('Scorpio',(10,24),(11,22)),
+    ('Sagittarius',(11,23),(12,21)),('Capricorn',(12,22),(1,19)),('Aquarius',(1,20),(2,18)),
+)
+# Dec 22 window is anchored in the preceding calendar year, not the
+# Lunar New Year. Workbook labels the pig and boar items in the same window.
+ZODIAC_ANIMALS = ('Ox','Tiger','Rabbit','Dragon','Snake','Horse',
+                  'Sheep','Monkey','Rooster','Dog','Pig','Rat')
+YEAR_SPECIFIC = frozenset(('new-year-2021','new-year-2022',
+                           *('zodiac-shop-'+animal.lower() for animal in ZODIAC_ANIMALS)))
 
 
 def easter(y):
@@ -163,13 +166,35 @@ for key,title,desc in [
 ]: define(key,title,'shopping','🛍️',desc)
 
 
+for key,label,group,*_ in EXTRA_SEASONS:
+    define(key,label.capitalize(),group,'🌺' if group=='bloom' else '🍃',
+           'Shrub blooming period.' if group=='bloom' else 'Island calendar or seasonal shop period.')
+for sign,*_ in STAR_SIGNS:
+    define('star-'+sign.lower(),sign+' season','zodiac','✨',
+           'Star-sign crafting materials and related collectibles.',sign)
+for animal in ZODIAC_ANIMALS:
+    define('zodiac-shop-'+animal.lower(),'New Year — Year of the '+animal,'shopping','🛍️',
+           'Year-specific zodiac figurine offer.')
+for year in (2021,2022):
+    define('new-year-'+str(year),'New Year '+str(year),'shopping','🛍️',
+           'Historical year-specific celebratory arch.')
+# The source expresses most periods as 5 AM to 5 AM the following day.
+# Existing contest/reward-specific hours take precedence where documented.
+for info in INFO.values():
+    if not info['hours']:
+        info['hours'] = '5 AM – 5 AM after the final day'
+INFO['halloween-prep']['hours'] = 'Source: 5 AM – 5 PM (next-day overlap)'
+INFO['turkey-after']['hours'] = 'Source: midnight – 5 AM (next-day overlap)'
+
+
 def occurrences(y,hemi):
     rows=[]
     def add(key,start,end=None):
         rows.append(dict(INFO[key],start=start,end=end or start))
     def fixed(key,start,end=None):
         a=date(y,*start); end=end or start
-        b=date(y+int(end<start),*end)
+        ey=y+int(end<start)
+        b=date(ey,end[0],min(end[1],monthrange(ey,end[0])[1]))
         add(key,a,b)
     e=easter(y); fest=e-48*DAY; turkey=nth(y,11,3,4)
     for key,start,end in [
@@ -191,17 +216,27 @@ def occurrences(y,hemi):
     else:
         for key,start,end in [('bamboo',(8,25),(11,30)),('cherry',(10,1),(10,10)),('acorns',(3,1),(6,10)),('mushrooms',(5,1),(5,31)),('maple',(5,16),(5,25)),('snow',(6,11),(8,24))]: fixed(key,start,end)
         add('shells',date(y,12,1),date(y+1,2,monthrange(y+1,2)[1]))
+    for key,_,group,ns,ne,ss,se in EXTRA_SEASONS:
+        fixed(key,ns,ne) if hemi=='north' else fixed(key,ss,se)
+    for sign,start,end in STAR_SIGNS:
+        fixed('star-'+sign.lower(),start,end)
+    if y in LUNAR:
+        fixed('zodiac-shop-'+ZODIAC_ANIMALS[(y-2020)%12].lower(),(12,22),(1,5))
+        if y in (2020,2021):
+            fixed('new-year-'+str(y+1),(12,22),(1,5))
     for key,_,start,end,_ in SHOP: fixed(key,start,end)
     fixed('summer-solstice' if hemi=='north' else 'winter-solstice',(6,15),(6,21))
     fixed('winter-solstice' if hemi=='north' else 'summer-solstice',(12,15),(12,22))
     cheese=last(y,5,0); marine=nth(y,7,0,3)
-    add('cheese',cheese-9*DAY,cheese); add('marine',marine-9*DAY,marine)
-    add('venice',fest-21*DAY,fest+DAY)
+    add('cheese',cheese-9*DAY,cheese)
+    if y==2021: fixed('marine',(7,8),(7,22))
+    else: add('marine',marine-9*DAY,marine)
+    add('venice',fest-21*DAY,fest+DAY*(2 if y in (2000,2028,2044,2052,2060) else 1))
     if y in LUNAR:
         lunar,dragon,cowherd,moon=(date(y,*md) for md in LUNAR[y])
         add('lunar-day',lunar)
         for key in ('lunar-shop','seollal'): add(key,lunar-2*DAY,lunar+5*DAY)
-        for key,day in [('dano',dragon),('dragon-boat',dragon),('cowherd',cowherd),('moon',moon),('chuseok',moon)]: add(key,day-9*DAY,day)
+        for key,day in [('dano',dragon),('dragon-boat',dragon),('cowherd',cowherd),('moon',moon),('chuseok',moon)]: add(key,day-9*DAY-(DAY if y==2014 and key=='chuseok' else timedelta()),day-(DAY if y==2014 and key=='chuseok' else timedelta()))
     return rows
 
 
@@ -238,6 +273,14 @@ CATALOG_EVENT_TAGS = {
     'new-year-shop': ("New Year's Day (Nook Shopping)",),
     'nye-shop': ("New Year's Eve",),
 }
+for key,label,*_ in EXTRA_SEASONS:
+    CATALOG_EVENT_TAGS[key] = (label,)
+for sign,*_ in STAR_SIGNS:
+    CATALOG_EVENT_TAGS['star-'+sign.lower()] = (sign,)
+for animal in ZODIAC_ANIMALS:
+    CATALOG_EVENT_TAGS['zodiac-shop-'+animal.lower()] = (f"New Year's Day (Year of the {animal})",)
+for year in (2021,2022):
+    CATALOG_EVENT_TAGS['new-year-'+str(year)] = (f"New Year's Day ({year})",)
 for key, info in INFO.items():
     if key not in CATALOG_EVENT_TAGS:
         CATALOG_EVENT_TAGS[key] = (info['recipe'] if info['group']=='season' else
@@ -252,4 +295,7 @@ def catalog_event_matches(metadata, key):
     return bool(tokens.intersection(tag.casefold() for tag in CATALOG_EVENT_TAGS.get(key, ())))
 
 def recipe_matches(metadata,token):
-    return token.casefold() in {part.strip().casefold() for part in str(metadata.get('season_event') or '').split(';')}
+    values = [str(metadata.get('season_event') or '')]
+    source = metadata.get('workbook_fields', {}).get('Season/Event', [])
+    if isinstance(source,list): values.extend(v for v in source if isinstance(v,str))
+    return token.casefold() in {part.strip().casefold() for value in values for part in value.split(';')}

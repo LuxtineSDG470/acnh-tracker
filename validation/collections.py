@@ -274,7 +274,9 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(response.status_code,200); self.assertIn(b'Toy Day stockings',response.data)
         response=self.client.post('/collection/set',data=base|{'category':'reward','name':'Toy Day stockings','have':'1'},headers={'Accept':'application/json'})
         self.assertEqual(response.status_code,200); self.assertTrue(response.json['owned'])
-        self.assertIn('Toy Day stockings',self.client.get('/data/export').json['collections']['reward'])
+        collections=self.client.get('/data/export').json['collections']
+        self.assertIn('Toy Day stockings',collections['furniture'])
+        self.assertNotIn('Toy Day stockings',collections['reward'])
         self.assertEqual(self.client.post('/collection/set',data=base|{'category':'reward','name':'made up','have':'1'}).status_code,404)
         response=self.client.post('/turnips',data=base|{'week':'2026-12-06','buy':'100','quantity':'100','price0':'88','price1':'84','price2':'110','price3':'170','price4':'500'})
         self.assertEqual(response.status_code,302)

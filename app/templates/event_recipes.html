@@ -3,7 +3,7 @@
 {% block title %}{{ event.title }}{% if not items and not rewards|default([]) %}<section class="panel"><p class="muted">No tracked rewards or related collectibles are currently linked to this event.</p></section>{% endif %}
 {% endblock %}
 {% block content %}
-<div class="page-title"><div><span class="eyebrow">EVENTS</span><h1>{{ event.icon }} {{ event.title }}</h1><p class="muted">{{ event.description }} Recipe checkmarks are shared with your DIY collection.</p></div><a class="button subtle" href="{{ url_for('events') }}">← Events</a></div>
+<div class="page-title"><div><span class="eyebrow">EVENTS</span><h1>{{ event.icon }} {{ event.title }}</h1><p class="muted">{{ event.description }} {% if event.recipe %}Recipe checkmarks are shared with your DIY collection.{% endif %}</p></div><a class="button subtle" href="{{ url_for('events') }}">← Events</a></div>
 {% if items %}<section class="panel"><h2>Recipe material totals</h2>{% if materials %}<div class="materials-grid">{% for mat,qty in materials %}<span class="pill material">{{ mat }} <strong>× {{ qty }}</strong></span>{% endfor %}</div>{% else %}<p class="muted">No seasonal recipes matched the included catalog.</p>{% endif %}</section>
 <div class="results-heading"><h2>Recipes ({{ items|length }})</h2></div>
 {{ card_grid(items,'diy',csrf,hemisphere) }}{% endif %}

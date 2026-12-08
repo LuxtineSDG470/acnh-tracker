@@ -314,11 +314,13 @@ class EventCalendarTests(unittest.TestCase):
         return [r['start'] for r in occurrences(year,hemi) if r['key']==key]
 
     def test_coverage_and_valid_ranges(self):
-        self.assertEqual(sum(i['group']=='shopping' for i in INFO.values()),44)
+        from app.events import YEAR_SPECIFIC
+        self.assertEqual(sum(i['group']=='shopping' and key not in YEAR_SPECIFIC for key,i in INFO.items()),44)
         for year in range(2026,2032):
             for hemi in ('north','south'):
                 rows=occurrences(year,hemi)
-                self.assertEqual(set(INFO),{r['key'] for r in rows})
+                self.assertEqual(set(INFO)-YEAR_SPECIFIC,{r['key'] for r in rows}-YEAR_SPECIFIC)
+                self.assertEqual(sum(r['key'] in YEAR_SPECIFIC for r in rows),1)
                 self.assertTrue(all(r['start']<=r['end'] for r in rows))
                 self.assertEqual(len(rows),len({(r['key'],r['start']) for r in rows}))
 
@@ -681,7 +683,7 @@ class SpreadsheetEventReconciliationTests(unittest.TestCase):
         children=next(r for r in rows if r['key']=='children')
         self.assertEqual((children['start'],children['end']), (date(2026,4,26),date(2026,5,5)))
         self.assertIn('2 AM next day',INFO['countdown']['hours'])
-        self.assertEqual(len(LUNAR),35)
+        self.assertEqual(len(LUNAR),61)
         self.assertEqual(LUNAR[2044],((1,30),(5,31),(7,31),(10,5)))
 
     def test_exact_event_associations(self):
@@ -758,3 +760,44 @@ class RewardMigrationTests(unittest.TestCase):
             self.assertTrue(state(db,1,'reward','Fish print')['owned'])
             self.assertIsNone(state(db,1,'diy','Spooky wall')['changed_at'])
             self.assertEqual(db.execute('SELECT COUNT(*) FROM reward_history_archive').fetchone()[0],5)
+
+
+class ExpandedCalendarTests(unittest.TestCase):
+    def test_all_source_years_and_new_calendar_groups(self):
+        from app.events import YEAR_SPECIFIC
+        for year in range(2000,2061):
+            for hemi in ('north','south'):
+                rows=occurrences(year,hemi)
+                self.assertEqual(sum(r['group']=='calendar' for r in rows),8)
+                self.assertEqual(sum(r['group']=='bloom' for r in rows),7)
+                self.assertEqual(sum(r['group']=='zodiac' for r in rows),12)
+                self.assertEqual(len(rows),len({(r['key'],r['start']) for r in rows}))
+                self.assertTrue(all(r['start']<=r['end'] for r in rows))
+                self.assertEqual(sum(r['key'] in YEAR_SPECIFIC for r in rows),
+                                 2 if year in (2020,2021) else 1)
+        self.assertEqual(LUNAR[2000],((2,5),(6,6),(8,6),(9,12)))
+
+    def test_shrub_and_star_sign_cross_year_windows(self):
+        rows=calendar_events(2027,'south',date(2027,1,3),1,'bloom')
+        self.assertIn(('bloom-hydrangea',date(2026,12,1),date(2027,1,20)),
+                      [(r['key'],r['start'],r['end']) for r in rows])
+        self.assertTrue(any(r['key']=='bloom-plumeria' and r['status']=='active' for r in rows))
+        rows=calendar_events(2027,'north',date(2027,1,3),1,'zodiac')
+        self.assertTrue(any(r['key']=='star-capricorn' and r['status']=='active' for r in rows))
+        self.assertTrue(all(r['group'] in ('island','shopping','season')
+                            for r in event_windows(date(2027,1,3),'north')))
+
+    def test_year_specific_merchandise_and_source_exceptions(self):
+        from app.journal import REWARD_GROUPS, REWARD_EVENTS
+        from app.events import catalog_event_matches
+        self.assertEqual(REWARD_GROUPS['zodiac-shop-sheep'],('Zodiac sheep figurine',))
+        self.assertIn('Zodiac boar figurine',REWARD_GROUPS['zodiac-shop-pig'])
+        self.assertNotIn('Zodiac sheep figurine',REWARD_GROUPS['new-year-shop'])
+        self.assertIn('Zodiac sheep figurine',REWARD_EVENTS)
+        self.assertTrue(catalog_event_matches({'workbook_fields':{'Season/Event':[
+            "New Year's Day (Year of the Sheep)"]}},'zodiac-shop-sheep'))
+        rows=calendar_events(2027,'north',date(2027,1,3),1,'shopping')
+        self.assertTrue(any(r['key']=='zodiac-shop-sheep' and r['status']=='active' for r in rows))
+        self.assertFalse(any(r['key']=='zodiac-shop-monkey' for r in rows))
+        self.assertEqual(next(r for r in occurrences(2028,'north') if r['key']=='venice')['end'],date(2028,3,1))
+        self.assertEqual(next(r for r in occurrences(2021,'north') if r['key']=='marine')['start'],date(2021,7,8))
