@@ -77,3 +77,18 @@ All six results are now permanently recorded with run/artifact provenance, both 
 Phase 3D CI and Docker publication passed. Inspected the seven collision preview PNGs from [CI run 48156562338](https://github.com/LuxtineSDG470/acnh-tracker/actions/runs/48156562338), artifact 16214935261. The current release has six shared legacy Nook Miles category-icon groups covering exactly the 15 missing full postcards, and one Axe/Worn axe group covering two distinct tools. The published Nookipedia Nook Miles list distinguishes the achievements, and its tool records distinguish the Axe (100 uses) from the Worn axe (3 uses). These source references corroborate separate identities, not independent extraction or a pixel-level proof of both tool icons.
 
 All seven collision dispositions now have evidence tied to the existing group signature, preview file SHA-256 and CI provenance. Six are intentionally hidden fallback groups; one is a shared tool icon. The audit reports these dispositions separately from visual verification, and changed group evidence reopens the review. Tests protect the missing-postcard inventory, collection/detail/search suppression of legacy icons, and independent checkmarks for shared-image items. No mappings, artwork bytes, keys, or account history changed. The 15 missing postcards remain missing; the axe image cannot distinguish the two tool identities. Phase 4B will review 33 variation collisions.
+
+
+## Phase 4B: variation collision triage
+
+Phase 4A validation and Docker publication passed. Inspected all 33 shared artwork group previews (group-008 through group-040) from [CI run 48158273931](https://github.com/LuxtineSDG470/acnh-tracker/actions/runs/48158273931), artifact 16213857076. Compared the exact stored labels with the separate color and pattern grids on Nookipedia's five item pages. Those pages credit the ACNH Spreadsheet project, so they corroborate the labels, not independent game-image extraction.
+
+| Furniture | Groups | Affected choices | Disposition |
+|---|---:|---:|---|
+| Game-show stand | 8 | 64 | Same primary color, distinct answer patterns |
+| Reception counter | 8 | 24 | Same finish, distinct document patterns |
+| Retro transportation stop | 6 | 18 | Same primary color, distinct advertisement patterns |
+| Storefront | 7 | 14 | Same primary color, distinct signs |
+| Merchandise table | 4 | 10 | Different base colors share curtain render; unresolved |
+
+All 130 choices must retain separate permanent identities. The 29 same-primary groups have reviewed shared-preview dispositions, not pixel-level certification of the hidden pattern. The four Merchandise table groups share the same curtain pattern across different base colors, and the preview does not establish which underlying base color is correct. No speculative correction or artwork replacement was made. The ledger records every preview's SHA-256, source labels and provenance, and automatically reopens reviews on changed signatures. New regression tests cover all affected variation IDs and independent check/uncheck history. Triage is complete, but resolution and overall visual verification remain false. Next, investigate separately labeled Merchandise table reference renders, then move to Phase 4C non-identical image similarity.

@@ -580,6 +580,10 @@ class ArtworkReviewPhaseTwoTests(unittest.TestCase):
             self.assertEqual(report['collision_review_summary'],{'source_reviewed':40})
             self.assertEqual(report['cross_collectible_disposition_summary'],{'hidden_fallback':6,'shared_tool_icon':1})
             self.assertTrue(report['cross_collectible_disposition_complete'])
+            self.assertEqual(report['variation_disposition_summary'],{'cross_color_unresolved':4,'shared_primary_preview':29})
+            self.assertEqual(report['variation_disposition_labels'],130)
+            self.assertTrue(report['variation_disposition_triage_complete'])
+            self.assertFalse(report['variation_disposition_resolved'])
             self.assertFalse(report['stale_review_records'])
             self.assertEqual(len(report['unassigned_assets']),2626)
             self.assertEqual(len(report['authenticity_pairs']),43)
@@ -790,3 +794,34 @@ class ArtworkCrossCollectibleDispositionTests(unittest.TestCase):
         self.assertEqual(names,set(manifest['remaining']))
         self.assertFalse(names & {r['name'] for r in manifest['reference_cards']})
         self.assertFalse(report['visual_verification_complete'])
+
+
+class ArtworkVariationDispositionTests(unittest.TestCase):
+    def test_review_does_not_certify_cross_color_images(self):
+        from copy import deepcopy
+        from scripts.artwork_review import review_groups, signature
+        group=dict(category='furniture',name='Table',style='item',sha256='same',
+                   labels=['Red / Blue','Wooden / Blue'],assets=[
+                    dict(asset='a',source_url='a',references=[dict(category='furniture',name='Table',style='item',variant='Red / Blue')]),
+                    dict(asset='b',source_url='b',references=[dict(category='furniture',name='Table',style='item',variant='Wooden / Blue')])])
+        detail=dict(kind='cross_color_unresolved',run=1,artifact=2,preview='group-008.png',
+                    preview_sha256='a'*64,observation='Shared curtain render',scope='Triage only',
+                    labels=group['labels'],base_colors=['Red','Wooden'],patterns=['Blue'],
+                    references=['https://example.org/table'])
+        ledger=dict(schema=1,records=[dict(signature=signature('variation',group),status='source_reviewed',
+                    decision='retain_distinct',evidence='Distinct labels',variation_disposition=detail)])
+        def report(g):
+            return dict(cross_collectible_duplicates=[],variation_collisions=[deepcopy(g)],
+                        authenticity_collisions=[],unassigned_assets=[])
+        result=review_groups(report(group),ledger)
+        self.assertTrue(result['variation_disposition_triage_complete'])
+        self.assertFalse(result['variation_disposition_resolved'])
+        self.assertEqual(result['variation_disposition_labels'],2)
+        self.assertEqual(result['variation_disposition_summary'],{'cross_color_unresolved':1})
+        changed=deepcopy(group)
+        changed['assets'][0]['source_url']='changed'
+        self.assertEqual(review_groups(report(changed),ledger)['variation_disposition_summary'],{'pending':1})
+        invalid=deepcopy(ledger)
+        invalid['records'][0]['variation_disposition']['kind']='shared_primary_preview'
+        with self.assertRaises(ValueError):
+            review_groups(report(group),invalid)

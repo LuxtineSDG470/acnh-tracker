@@ -453,7 +453,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-008.png",
+        "preview_sha256": "dbb247d122d44f6a1c7fd7022d163b65eaddc01c9284e0d198b31005736d15a8",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Natural wood / Medical questionnaire",
+          "Natural wood / Name list",
+          "Natural wood / To-do list"
+        ],
+        "base_colors": [
+          "Natural wood"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -505,7 +530,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-009.png",
+        "preview_sha256": "7c191af9a4d75d50faf07246bd6d39e9469cfd02c542fce875b2421ac3f31955",
+        "observation": "Shared primary shelter color; advertisement pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Red / Blue",
+          "Red / Red & white",
+          "Red / Yellow"
+        ],
+        "base_colors": [
+          "Red"
+        ],
+        "patterns": [
+          "Blue",
+          "Red & white",
+          "Yellow"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Retro_transportation_stop_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -557,7 +607,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-010.png",
+        "preview_sha256": "9dff7360a39cb3f5de7e90c01189ccf88896940506505ab99a9a29a1296619ff",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Black / Medical questionnaire",
+          "Black / Name list",
+          "Black / To-do list"
+        ],
+        "base_colors": [
+          "Black"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -609,7 +684,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-011.png",
+        "preview_sha256": "d388a0cfdb4ed94fd8216fe3c3c054bffe631c72092232255ab9a14359837ac1",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "White brick / Medical questionnaire",
+          "White brick / Name list",
+          "White brick / To-do list"
+        ],
+        "base_colors": [
+          "White brick"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -649,7 +749,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-012.png",
+        "preview_sha256": "893779052fd96b215cbcaf67d117ab53043979a618b75cc645fe5280664c0af7",
+        "observation": "Shared building color; sign pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Light brown / Ad",
+          "Light brown / WANTED"
+        ],
+        "base_colors": [
+          "Light brown"
+        ],
+        "patterns": [
+          "Ad",
+          "WANTED"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Storefront_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -701,7 +824,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-013.png",
+        "preview_sha256": "fd57cb0d0e492a875fd4c88b989848cb0fe170e315d44ae4291e4f698a8d27fe",
+        "observation": "Shared primary shelter color; advertisement pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Gray / Blue",
+          "Gray / Red & white",
+          "Gray / Yellow"
+        ],
+        "base_colors": [
+          "Gray"
+        ],
+        "patterns": [
+          "Blue",
+          "Red & white",
+          "Yellow"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Retro_transportation_stop_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -741,7 +889,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-014.png",
+        "preview_sha256": "a97665340021826cfa91bed3b469e1ed2de8d1eb5bef5cb1ed16326620c7b5d2",
+        "observation": "Shared building color; sign pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "White / Ad",
+          "White / WANTED"
+        ],
+        "base_colors": [
+          "White"
+        ],
+        "patterns": [
+          "Ad",
+          "WANTED"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Storefront_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -853,7 +1024,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-015.png",
+        "preview_sha256": "1c9ad87ff16ed9231c6a7e514864556ed83de83d5dac651e8c0de6e787b3dff4",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Yellow / Correct answer A",
+          "Yellow / Correct answer B",
+          "Yellow / Correct answer C",
+          "Yellow / Correct answer D",
+          "Yellow / Incorrect answer A",
+          "Yellow / Incorrect answer B",
+          "Yellow / Incorrect answer C",
+          "Yellow / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Yellow"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -905,7 +1111,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-016.png",
+        "preview_sha256": "d23bf7965584d8fc0d3c8d99a4a968695e9f833094e129bef99bf33437214e60",
+        "observation": "Shared primary shelter color; advertisement pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Blue / Blue",
+          "Blue / Red & white",
+          "Blue / Yellow"
+        ],
+        "base_colors": [
+          "Blue"
+        ],
+        "patterns": [
+          "Blue",
+          "Red & white",
+          "Yellow"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Retro_transportation_stop_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -945,7 +1176,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-017.png",
+        "preview_sha256": "2687de17e864bfc50e2f677bd603d70910cee9335467125c06bddf1a357aaf52",
+        "observation": "Shared building color; sign pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Red / Ad",
+          "Red / WANTED"
+        ],
+        "base_colors": [
+          "Red"
+        ],
+        "patterns": [
+          "Ad",
+          "WANTED"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Storefront_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1057,7 +1311,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-018.png",
+        "preview_sha256": "11d8f58ed5c4c2c91ce3608e83e93e5f91d207c57cbdd0b4fcab7a615244cb92",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Blue / Correct answer A",
+          "Blue / Correct answer B",
+          "Blue / Correct answer C",
+          "Blue / Correct answer D",
+          "Blue / Incorrect answer A",
+          "Blue / Incorrect answer B",
+          "Blue / Incorrect answer C",
+          "Blue / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Blue"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1097,7 +1386,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game.",
+      "variation_disposition": {
+        "kind": "cross_color_unresolved",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-019.png",
+        "preview_sha256": "50a9bf6d3af6959ce128c87e9c25b83e54167b21e1c1081a6543eaf279d187e5",
+        "observation": "Shared curtain-pattern render spans different named base colors. The supplied icon does not establish the frame color; separately labeled reference artwork or in-game evidence is needed.",
+        "labels": [
+          "Red / Green",
+          "Wooden / Green"
+        ],
+        "base_colors": [
+          "Red",
+          "Wooden"
+        ],
+        "patterns": [
+          "Green"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Merchandise_table_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1149,7 +1461,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-020.png",
+        "preview_sha256": "c96e4b87efcc3bc89a3e58493eeb6edb23dc3e9427816d89b020708a6d5756b0",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Dark wood / Medical questionnaire",
+          "Dark wood / Name list",
+          "Dark wood / To-do list"
+        ],
+        "base_colors": [
+          "Dark wood"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1189,7 +1526,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-021.png",
+        "preview_sha256": "b90dee942f27206001c1cd1b77a9e1907d04c20afc8576fed28861791d07b791",
+        "observation": "Shared building color; sign pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Brown / Ad",
+          "Brown / WANTED"
+        ],
+        "base_colors": [
+          "Brown"
+        ],
+        "patterns": [
+          "Ad",
+          "WANTED"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Storefront_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1301,7 +1661,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-022.png",
+        "preview_sha256": "88eda51f5d78616bcb0ad60a82b0c3d387d9755166e6523a0a6c8d35a332b61e",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Pink / Correct answer A",
+          "Pink / Correct answer B",
+          "Pink / Correct answer C",
+          "Pink / Correct answer D",
+          "Pink / Incorrect answer A",
+          "Pink / Incorrect answer B",
+          "Pink / Incorrect answer C",
+          "Pink / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Pink"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1353,7 +1748,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-023.png",
+        "preview_sha256": "b1e8b6cf8b9e7567d325a204131e33ce35da78df88ef52a96043457d5174261b",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Pink / Medical questionnaire",
+          "Pink / Name list",
+          "Pink / To-do list"
+        ],
+        "base_colors": [
+          "Pink"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1405,7 +1825,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-024.png",
+        "preview_sha256": "6492319bd21610a5c50a57418312bc472a6517dae1984b6e5f41b8ce6492c986",
+        "observation": "Shared primary shelter color; advertisement pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Green / Blue",
+          "Green / Red & white",
+          "Green / Yellow"
+        ],
+        "base_colors": [
+          "Green"
+        ],
+        "patterns": [
+          "Blue",
+          "Red & white",
+          "Yellow"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Retro_transportation_stop_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1457,7 +1902,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-025.png",
+        "preview_sha256": "a87ca84091eb536ee65bbed104c6cdc553eeb8370b0d7ecbc31895866e4ca506",
+        "observation": "Shared primary shelter color; advertisement pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Damaged / Blue",
+          "Damaged / Red & white",
+          "Damaged / Yellow"
+        ],
+        "base_colors": [
+          "Damaged"
+        ],
+        "patterns": [
+          "Blue",
+          "Red & white",
+          "Yellow"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Retro_transportation_stop_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1569,7 +2039,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-026.png",
+        "preview_sha256": "7a5c2dd2d4e391e78fa67ac56062958885566cfc679a513a5d6ffec6349372d7",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Purple / Correct answer A",
+          "Purple / Correct answer B",
+          "Purple / Correct answer C",
+          "Purple / Correct answer D",
+          "Purple / Incorrect answer A",
+          "Purple / Incorrect answer B",
+          "Purple / Incorrect answer C",
+          "Purple / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Purple"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1609,7 +2114,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-027.png",
+        "preview_sha256": "9ee4d787b93cb043538296bf8e0c1d0ac63bcaaf19a955b34eed284c0d9bb85c",
+        "observation": "Shared building color; sign pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Blue / Ad",
+          "Blue / WANTED"
+        ],
+        "base_colors": [
+          "Blue"
+        ],
+        "patterns": [
+          "Ad",
+          "WANTED"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Storefront_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1649,7 +2177,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-028.png",
+        "preview_sha256": "bce2a261552f2201ed12bc2b654447e8d443269ffd43a16b0811e648d71d4636",
+        "observation": "Shared building color; sign pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Yellow / Ad",
+          "Yellow / WANTED"
+        ],
+        "base_colors": [
+          "Yellow"
+        ],
+        "patterns": [
+          "Ad",
+          "WANTED"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Storefront_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1701,7 +2252,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-029.png",
+        "preview_sha256": "8cbc663db9ddb61a3c2257b89080fa7895a44033f135487d901075bf0dd1efcd",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Black marble / Medical questionnaire",
+          "Black marble / Name list",
+          "Black marble / To-do list"
+        ],
+        "base_colors": [
+          "Black marble"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1753,7 +2329,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-030.png",
+        "preview_sha256": "67afa6b0b2d47444704d615216e0056c5c57b3b9d5e751e7101659beb3843a34",
+        "observation": "Shared primary shelter color; advertisement pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Yellow / Blue",
+          "Yellow / Red & white",
+          "Yellow / Yellow"
+        ],
+        "base_colors": [
+          "Yellow"
+        ],
+        "patterns": [
+          "Blue",
+          "Red & white",
+          "Yellow"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Retro_transportation_stop_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1805,7 +2406,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game.",
+      "variation_disposition": {
+        "kind": "cross_color_unresolved",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-031.png",
+        "preview_sha256": "2f8b80465d473606097eb5a20350bd688631ba6abcbf6af5168669909119a811",
+        "observation": "Shared curtain-pattern render spans different named base colors. The supplied icon does not establish the frame color; separately labeled reference artwork or in-game evidence is needed.",
+        "labels": [
+          "Black / Yellow",
+          "Red / Yellow",
+          "Wooden / Yellow"
+        ],
+        "base_colors": [
+          "Black",
+          "Red",
+          "Wooden"
+        ],
+        "patterns": [
+          "Yellow"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Merchandise_table_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -1917,7 +2543,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-032.png",
+        "preview_sha256": "47c1b1d3f76b7a7787cfae36fa3f00b43849dd44e06c4e35cddafd8535718c6c",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Green / Correct answer A",
+          "Green / Correct answer B",
+          "Green / Correct answer C",
+          "Green / Correct answer D",
+          "Green / Incorrect answer A",
+          "Green / Incorrect answer B",
+          "Green / Incorrect answer C",
+          "Green / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Green"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2029,7 +2690,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-033.png",
+        "preview_sha256": "a0436f2def8f5bc1ce05910798dcda14486d8b13a54de871dce4f506cdacdd32",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Brown / Correct answer A",
+          "Brown / Correct answer B",
+          "Brown / Correct answer C",
+          "Brown / Correct answer D",
+          "Brown / Incorrect answer A",
+          "Brown / Incorrect answer B",
+          "Brown / Incorrect answer C",
+          "Brown / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Brown"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2069,7 +2765,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game.",
+      "variation_disposition": {
+        "kind": "cross_color_unresolved",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-034.png",
+        "preview_sha256": "20822e142609614eda60c0fe7badf681f71b387e5b7f6e156ea82c4fc350da48",
+        "observation": "Shared curtain-pattern render spans different named base colors. The supplied icon does not establish the frame color; separately labeled reference artwork or in-game evidence is needed.",
+        "labels": [
+          "Red / Blue",
+          "Wooden / Blue"
+        ],
+        "base_colors": [
+          "Red",
+          "Wooden"
+        ],
+        "patterns": [
+          "Blue"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Merchandise_table_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2109,7 +2828,30 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-035.png",
+        "preview_sha256": "aa6f7e77a0c56f9326a764e850a57ed7f9fe4a32b21f0265ebbbcdaf8c4621c5",
+        "observation": "Shared building color; sign pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Green / Ad",
+          "Green / WANTED"
+        ],
+        "base_colors": [
+          "Green"
+        ],
+        "patterns": [
+          "Ad",
+          "WANTED"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Storefront_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2161,7 +2903,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game.",
+      "variation_disposition": {
+        "kind": "cross_color_unresolved",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-036.png",
+        "preview_sha256": "f3b1eae08ab4f2850750fb0da151a390fac46520df225ea620532c8028dd16e0",
+        "observation": "Shared curtain-pattern render spans different named base colors. The supplied icon does not establish the frame color; separately labeled reference artwork or in-game evidence is needed.",
+        "labels": [
+          "Black / Red & white stripes",
+          "Red / Red & white stripes",
+          "Wooden / Red & white stripes"
+        ],
+        "base_colors": [
+          "Black",
+          "Red",
+          "Wooden"
+        ],
+        "patterns": [
+          "Red & white stripes"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Merchandise_table_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2273,7 +3040,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-037.png",
+        "preview_sha256": "7f1bcd48eb2cb0e3d392e084dd50186c649b3817cdf386e815a0b5f38b0d0fe9",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Red / Correct answer A",
+          "Red / Correct answer B",
+          "Red / Correct answer C",
+          "Red / Correct answer D",
+          "Red / Incorrect answer A",
+          "Red / Incorrect answer B",
+          "Red / Incorrect answer C",
+          "Red / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Red"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2325,7 +3127,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-038.png",
+        "preview_sha256": "f9b8e8c05f1e059dc200df761f8067102116cf58d15481a39ed75f902f924551",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "White / Medical questionnaire",
+          "White / Name list",
+          "White / To-do list"
+        ],
+        "base_colors": [
+          "White"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2377,7 +3204,32 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-039.png",
+        "preview_sha256": "111b1d00d2c41b61875fb39656168686f847e1b1f5500403cc56081c64e3c738",
+        "observation": "Shared counter finish; paper/document pattern not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Blue / Medical questionnaire",
+          "Blue / Name list",
+          "Blue / To-do list"
+        ],
+        "base_colors": [
+          "Blue"
+        ],
+        "patterns": [
+          "Medical questionnaire",
+          "Name list",
+          "To-do list"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Reception_counter_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     },
     {
       "signature": {
@@ -2489,7 +3341,42 @@
       },
       "status": "source_reviewed",
       "decision": "retain_distinct",
-      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state.",
+      "variation_disposition": {
+        "kind": "shared_primary_preview",
+        "run": 48158273931,
+        "artifact": 16213857076,
+        "preview": "group-040.png",
+        "preview_sha256": "e37796eb772e2bb81dad89ddfe8f2ad67657e0d1956b541712821e9c148b0d6b",
+        "observation": "Shared stand color; answer-state detail is not distinguishable in the supplied inventory render.",
+        "labels": [
+          "Orange / Correct answer A",
+          "Orange / Correct answer B",
+          "Orange / Correct answer C",
+          "Orange / Correct answer D",
+          "Orange / Incorrect answer A",
+          "Orange / Incorrect answer B",
+          "Orange / Incorrect answer C",
+          "Orange / Incorrect answer D"
+        ],
+        "base_colors": [
+          "Orange"
+        ],
+        "patterns": [
+          "Correct answer A",
+          "Correct answer B",
+          "Correct answer C",
+          "Correct answer D",
+          "Incorrect answer A",
+          "Incorrect answer B",
+          "Incorrect answer C",
+          "Incorrect answer D"
+        ],
+        "references": [
+          "https://nookipedia.com/wiki/Item:Game-show_stand_(New_Horizons)"
+        ],
+        "scope": "Preview and label disposition only; shared upstream references; not independent visual certification."
+      }
     }
   ]
 }

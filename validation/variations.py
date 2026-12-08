@@ -44,6 +44,29 @@ class VariationTests(unittest.TestCase):
         self.assertEqual(choices[0][0],v.variant_id('furniture','Example','Blue'))
         self.assertEqual(len(choices[0][2]),2)
 
+    def test_identical_artwork_variations_keep_independent_history(self):
+        from scripts.audit_artwork_identity import audit_bundle
+        report=audit_bundle(v.sheet.BUNDLE)
+        if report['release_version']!='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
+            self.skipTest('Reference release changed')
+        ids=set()
+        for group in report['variation_collisions']:
+            category,name=group['category'],group['name']
+            choices={label:key for key,label,_ in v.options(category,name)}
+            keys=[choices[label] for label in group['labels']]
+            self.assertEqual(len(keys),len(set(keys)))
+            self.assertFalse(ids.intersection(keys))
+            ids.update(keys)
+            for i,key in enumerate(keys):
+                v.set_owned(self.db,1,category,name,key,i==0,1000+i,ordered=True)
+            saved={key:(owned,stamp) for key,owned,stamp in self.db.execute(
+                'SELECT variant_id,owned,changed_at FROM variation_history WHERE user_id=1 AND category=? AND name=?',
+                (category,name))}
+            self.assertEqual([saved[k] for k in keys],[(int(i==0),1000+i) for i in range(len(keys))])
+        self.assertEqual(len(ids),130)
+        self.assertEqual(v.export_history(self.db,2),[])
+        self.assertEqual(self.db.execute('SELECT * FROM owned_items').fetchall(),[(1,'gyroid','Aluminoid')])
+
     def test_history_isolated_and_base_ownership_unchanged(self):
         stamp=now_ms()-1000
         v.set_owned(self.db,1,self.category,self.name,self.key,True,stamp)

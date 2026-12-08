@@ -79,6 +79,32 @@ def validate_cross_disposition(record):
         raise ValueError('Unknown cross-collectible disposition')
 
 
+def validate_variation_disposition(record):
+    detail = record.get('variation_disposition')
+    if detail is None:
+        return
+    sig = record['signature']
+    labels = sorted({r[4] for r in sig['references']
+                     if r[1:4] == [sig['category'], sig['name'], sig['style']] and r[4]})
+    parts = [label.split(' / ') for label in labels]
+    if (sig['kind'] != 'variation' or record['decision'] != 'retain_distinct'
+            or len(labels) < 2 or any(len(p) != 2 for p in parts)
+            or labels != detail.get('labels')
+            or not detail.get('run') or not detail.get('artifact')
+            or not re.fullmatch(r'group-[0-9]+\.png', detail.get('preview', ''))
+            or not re.fullmatch(r'[a-f0-9]{64}', detail.get('preview_sha256', ''))
+            or not detail.get('scope') or not detail.get('observation')
+            or not detail.get('references') or not all(
+                isinstance(url, str) and url.startswith('https://') for url in detail['references'])):
+        raise ValueError('Invalid variation disposition evidence')
+    bases = sorted({p[0] for p in parts})
+    patterns = sorted({p[1] for p in parts})
+    expected = 'shared_primary_preview' if len(bases) == 1 else 'cross_color_unresolved'
+    if (detail.get('kind') != expected or detail.get('base_colors') != bases
+            or detail.get('patterns') != patterns):
+        raise ValueError('Variation disposition does not match source labels')
+
+
 def review_groups(report, ledger=None):
     if ledger is None:
         ledger = json.loads(LEDGER.read_text(encoding='utf-8'))
@@ -94,10 +120,13 @@ def review_groups(report, ledger=None):
         if record['status'] == 'visually_reviewed' and not record.get('visual_reference'):
             raise ValueError('Visual review requires an independent reference')
         validate_cross_disposition(record)
+        validate_variation_disposition(record)
         index[key] = record
     used = set()
     counts = Counter()
     cross_counts = Counter()
+    variation_counts = Counter()
+    variation_labels = set()
     for kind, field in (('cross_collectible', 'cross_collectible_duplicates'),
                         ('variation', 'variation_collisions'),
                         ('authenticity', 'authenticity_collisions')):
@@ -119,6 +148,15 @@ def review_groups(report, ledger=None):
                     cross_counts[disposition['kind']] += 1
                 else:
                     cross_counts['pending'] += 1
+            if kind == 'variation':
+                disposition = record.get('variation_disposition') if record else None
+                if disposition and sorted(group['labels']) == disposition['labels']:
+                    group['review']['variation_disposition'] = disposition
+                    variation_counts[disposition['kind']] += 1
+                    variation_labels.update((group['category'], group['name'], label)
+                                            for label in disposition['labels'])
+                else:
+                    variation_counts['pending'] += 1
             counts[group['review']['status']] += 1
     for row in report['unassigned_assets']:
         row['source_role'] = classify_unassigned(row)
@@ -127,6 +165,11 @@ def review_groups(report, ledger=None):
     report['collision_review_summary'] = dict(counts)
     report['cross_collectible_disposition_summary'] = dict(sorted(cross_counts.items()))
     report['cross_collectible_disposition_complete'] = cross_counts['pending'] == 0
+    report['variation_disposition_summary'] = dict(sorted(variation_counts.items()))
+    report['variation_disposition_labels'] = len(variation_labels)
+    report['variation_disposition_triage_complete'] = variation_counts['pending'] == 0
+    report['variation_disposition_resolved'] = (variation_counts['pending'] == 0
+                                                and variation_counts['cross_color_unresolved'] == 0)
     report['stale_review_records'] = [index[k]['signature'] for k in sorted(index.keys()-used)]
     return report
 
