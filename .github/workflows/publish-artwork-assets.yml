@@ -1,0 +1,76 @@
+name: Publish verified artwork release
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/publish-artwork-assets.yml'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: artwork-release
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Prepare and verify release assets
+        id: prepare
+        shell: bash
+        run: |
+          python - <<'PY'
+          import hashlib, json, os, shutil
+          from pathlib import Path
+          from zipfile import ZipFile
+          root = Path('bundle/artwork-groups')
+          manifest = json.loads((root/'manifest.json').read_bytes())
+          version = manifest['version']
+          assert len(version) == 64 and all(c in '0123456789abcdef' for c in version)
+          stage = Path(os.environ['RUNNER_TEMP'])/'artwork-release'
+          stage.mkdir()
+          files = {}
+          for relative, desc in manifest['archives'].items():
+              src = root / relative
+              assert src.resolve().is_relative_to(root.resolve())
+              name = relative.replace('/', '--')
+              assert name not in files and name.endswith('.zip')
+              with src.open('rb') as f:
+                  digest = hashlib.file_digest(f, 'sha256').hexdigest()
+              assert src.stat().st_size == desc['size'] and digest == desc['sha256'], relative
+              with ZipFile(src) as archive:
+                  assert archive.testzip() is None, relative
+              shutil.copyfile(src, stage/name)
+              files[name] = digest
+          assert files
+          shutil.copyfile(root/'manifest.json', stage/'manifest.json')
+          files['manifest.json'] = hashlib.sha256((stage/'manifest.json').read_bytes()).hexdigest()
+          (stage/'SHA256SUMS').write_text(''.join(f'{digest}  {name}\n' for name, digest in sorted(files.items())), encoding='utf-8')
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
+              print(f'tag=artwork-{version[:16]}', file=output)
+              print(f'version={version}', file=output)
+          PY
+      - name: Upload, download-check and publish
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.prepare.outputs.tag }}
+          VERSION: ${{ steps.prepare.outputs.version }}
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/artwork-release"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" "$stage"/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Artwork $VERSION" --notes "Versioned collection artwork. Archive asset names replace directory slashes with double hyphens. See manifest.json and SHA256SUMS." --latest=false
+          fi
+          check="$RUNNER_TEMP/artwork-download"
+          mkdir "$check"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$check"
+          cmp "$stage/SHA256SUMS" "$check/SHA256SUMS"
+          (cd "$check" && sha256sum --check SHA256SUMS)
+          test "$(find "$stage" -maxdepth 1 -type f | wc -l)" = "$(find "$check" -maxdepth 1 -type f | wc -l)"
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
+          gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json url,isDraft,assets
