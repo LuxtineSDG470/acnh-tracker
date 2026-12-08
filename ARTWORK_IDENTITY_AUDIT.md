@@ -24,3 +24,13 @@ python scripts/audit_artwork_identity.py --output artwork-identity.json --previe
 ```
 
 The JSON retains the source URLs, archive paths, original mappings, hashes, collectible identities and variation labels. It separately flags genuine/counterfeit artwork collisions. The full catalog audit includes this report. CI checks structural consistency and regression fixtures. Preview generation requires Pillow and local verified archives. It shows the shared image once with all affected labels; it does not automatically judge the depicted object. Manual review, pixel-level similarity analysis of non-identical images and verification against independent visual references remain outstanding. Source data and images: [ACNH Data Spreadsheet contributors](https://tinyurl.com/acnh-sheet), Nintendo; rendered Nook Miles postcards: [AC Miles](https://acmiles.com/).
+
+## Phase 2: source evidence and review queue
+
+The original published release was reviewed at the source-mapping level. All 33 same-byte variation groups concern five furniture identities: Game-show stand (8), Merchandise table (4), Retro transportation stop (6), Reception counter (8), and Storefront (7). Seven cross-collectible groups were recorded separately. No identical-byte genuine/counterfeit groups were found; this does not establish visual correctness.
+
+The versioned maintainer ledger records 40 source-reviewed groups with exact byte hash, asset identities, source references and variation mappings. It deliberately retains distinct identities; changed evidence reopens a review rather than silently applying an old decision. A visual decision requires an independent reference. No application state, checkmarks, timestamps, or artwork files are changed.
+
+The 2,626 unassigned assets are triaged by source or legacy path: 1,382 character-related assets (houses, portraits, icons), 418 construction assets, 245 plant-stage/shop assets, 545 inventory or miscellaneous review candidates, and 36 legacy assets (23 recipe references and 13 support references). These are source-path classifications, not evidence that every individual asset should be excluded or mapped. Unknown source paths remain open for review.
+
+The CI validation job now publishes a separate visual-review artifact with collision previews and side-by-side genuine/counterfeit comparisons for every available style pair (43 in the initial release). A normalized pixel difference and exact decoded-pixel equality are reported for triage, not used to merge identities or certify authenticity. The JSON catalog audit retains source-review status and stale ledger records. Review actual images against independent references before marking a group visually reviewed. All unflagged images still require semantic verification.

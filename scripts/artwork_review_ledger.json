@@ -1,0 +1,2410 @@
+{
+  "schema": 1,
+  "source_release": "c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7",
+  "records": [
+    {
+      "signature": {
+        "kind": "cross_collectible",
+        "sha256": "05494e9c03f79244f063e6ffa8b33f6e4a8a352760c270db4eb43b0fa80d3eff",
+        "category": "",
+        "name": "",
+        "style": "",
+        "assets": [
+          [
+            "201b44651ffea5ebeafb27a7e5f6169ac47b443412846b9f0fca13c985283c31",
+            "",
+            "miles/085-game_icon_fallback.png"
+          ],
+          [
+            "a5df25e1b15e763592f2873b8c81fb85858f91a01f7152030eb87474878c9fb6",
+            "",
+            "miles/084-game_icon_fallback.png"
+          ]
+        ],
+        "references": [
+          [
+            "201b44651ffea5ebeafb27a7e5f6169ac47b443412846b9f0fca13c985283c31",
+            "miles",
+            "Underwater Understudy",
+            "original",
+            ""
+          ],
+          [
+            "a5df25e1b15e763592f2873b8c81fb85858f91a01f7152030eb87474878c9fb6",
+            "miles",
+            "Deep Dive",
+            "original",
+            ""
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+    },
+    {
+      "signature": {
+        "kind": "cross_collectible",
+        "sha256": "0b5e5ab06a28af2e46e1f8ed3bc0f2924dc36f54382a13dc5aa62e3fadcff445",
+        "category": "",
+        "name": "",
+        "style": "",
+        "assets": [
+          [
+            "31b3e97a39c41ae245561a3898297dac5c50848de5dcbd613aaceb8b5e74c79e",
+            "",
+            "miles/096-game_icon_fallback.png"
+          ],
+          [
+            "352488fff5a1b2b2fc0bac788481fd566586a84205aa77d41085ca8f0a3e7219",
+            "",
+            "miles/097-game_icon_fallback.png"
+          ],
+          [
+            "4a0ef0f635086c074cfde4459c078dbe402b8d49a53ed96c0a8f435edc9aa4ca",
+            "",
+            "miles/098-game_icon_fallback.png"
+          ]
+        ],
+        "references": [
+          [
+            "31b3e97a39c41ae245561a3898297dac5c50848de5dcbd613aaceb8b5e74c79e",
+            "miles",
+            "Decorate a Hotel Room",
+            "original",
+            ""
+          ],
+          [
+            "352488fff5a1b2b2fc0bac788481fd566586a84205aa77d41085ca8f0a3e7219",
+            "miles",
+            "Take Tourists to the Hotel",
+            "original",
+            ""
+          ],
+          [
+            "4a0ef0f635086c074cfde4459c078dbe402b8d49a53ed96c0a8f435edc9aa4ca",
+            "miles",
+            "DIY Goods Wanted!",
+            "original",
+            ""
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+    },
+    {
+      "signature": {
+        "kind": "cross_collectible",
+        "sha256": "21a3c5038c6c0809426b3a85d0a1a93999a128fb3ef10ee63a1ffa1a2894a3f5",
+        "category": "",
+        "name": "",
+        "style": "",
+        "assets": [
+          [
+            "172bb8b139d8d3fe606d6062db56ef804fc824ee5d3bbbe32c1fb9fb8425ffb6",
+            "",
+            "miles/092-game_icon_fallback.png"
+          ],
+          [
+            "f39554871c99217858b99e3474be88be251906ee5ca92ef3eab2c1f7a916c120",
+            "",
+            "miles/091-game_icon_fallback.png"
+          ]
+        ],
+        "references": [
+          [
+            "172bb8b139d8d3fe606d6062db56ef804fc824ee5d3bbbe32c1fb9fb8425ffb6",
+            "miles",
+            "Gyroid Getter",
+            "original",
+            ""
+          ],
+          [
+            "f39554871c99217858b99e3474be88be251906ee5ca92ef3eab2c1f7a916c120",
+            "miles",
+            "Nice to Meet You, Gyroid!",
+            "original",
+            ""
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+    },
+    {
+      "signature": {
+        "kind": "cross_collectible",
+        "sha256": "3caf4d69021fc1faaa17c0ab690354ac5ce6bef43af9d4c1ff5a4b1901da9c1f",
+        "category": "",
+        "name": "",
+        "style": "",
+        "assets": [
+          [
+            "2896db5d8afc5e6668f7ecc47650efcca3f69931a308a272eeb8d460c309c04a",
+            "",
+            "miles/088-game_icon_fallback.png"
+          ],
+          [
+            "e66ea45e15562220927dbc002429272f09898ef7330a9aebdc1eb7818aab3ebb",
+            "",
+            "miles/087-game_icon_fallback.png"
+          ]
+        ],
+        "references": [
+          [
+            "2896db5d8afc5e6668f7ecc47650efcca3f69931a308a272eeb8d460c309c04a",
+            "miles",
+            "Mmm-Mmm-Miles!",
+            "original",
+            ""
+          ],
+          [
+            "e66ea45e15562220927dbc002429272f09898ef7330a9aebdc1eb7818aab3ebb",
+            "miles",
+            "Writing a Cookbook?",
+            "original",
+            ""
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+    },
+    {
+      "signature": {
+        "kind": "cross_collectible",
+        "sha256": "485d22f5bba61c17db3b660e4745b498ea015a66ff42074f6bef612efa6d5959",
+        "category": "",
+        "name": "",
+        "style": "",
+        "assets": [
+          [
+            "856fb125afcb8cb0bd6a191e4d090c050d566f6837620ee5f75e9c398c686fb2",
+            "",
+            "miles/090-game_icon_fallback.png"
+          ],
+          [
+            "91046d0b0c7022c64a79ec12b1661e6a9a0d03451c9ffd21ff1af36cef8bf003",
+            "",
+            "miles/089-game_icon_fallback.png"
+          ]
+        ],
+        "references": [
+          [
+            "856fb125afcb8cb0bd6a191e4d090c050d566f6837620ee5f75e9c398c686fb2",
+            "miles",
+            "Executive Producer",
+            "original",
+            ""
+          ],
+          [
+            "91046d0b0c7022c64a79ec12b1661e6a9a0d03451c9ffd21ff1af36cef8bf003",
+            "miles",
+            "Sprout Out Loud",
+            "original",
+            ""
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+    },
+    {
+      "signature": {
+        "kind": "cross_collectible",
+        "sha256": "4f86f57c63e9eb6fbdf82b6b06d9aac16b822114efe675d6532b13101ea88eaa",
+        "category": "",
+        "name": "",
+        "style": "",
+        "assets": [
+          [
+            "44c0eda61f3569a5f310e64172da3e023ee8a311a4e3c8644fda3ddb9825c180",
+            "https://nh-cdn.catalogue.ac/FtrIcon/ToolAxeFragile.png",
+            ""
+          ],
+          [
+            "5ce62f0ed329bf92be9194b4e88bb78efe404ea2a8d406d4bb3857e142a810ce",
+            "https://nh-cdn.catalogue.ac/FtrIcon/ToolAxe.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "44c0eda61f3569a5f310e64172da3e023ee8a311a4e3c8644fda3ddb9825c180",
+            "goods",
+            "Worn axe",
+            "item",
+            ""
+          ],
+          [
+            "5ce62f0ed329bf92be9194b4e88bb78efe404ea2a8d406d4bb3857e142a810ce",
+            "goods",
+            "Axe",
+            "item",
+            ""
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct tool identities and source filenames ToolAxe and ToolAxeFragile. Retain both; visual reference still required."
+    },
+    {
+      "signature": {
+        "kind": "cross_collectible",
+        "sha256": "77e43a5e60b10a5c8b37840bc2c08d96122f830bd251efb75c6e4278ebf5d25e",
+        "category": "",
+        "name": "",
+        "style": "",
+        "assets": [
+          [
+            "503293398883d42bce200b62810659a636f4d33c46fb5e9d4fd2fecda263e186",
+            "",
+            "miles/094-game_icon_fallback.png"
+          ],
+          [
+            "567cfd0ae179b39402b6c666782c79841e38dcfd674bb16c382e0fdc4492f53b",
+            "",
+            "miles/095-game_icon_fallback.png"
+          ],
+          [
+            "842c533ad5432e3e8bc95d0d6ff7b701dc82d91ce96d418ac36c03d73deff8cd",
+            "",
+            "miles/086-game_icon_fallback.png"
+          ],
+          [
+            "c0341b4b16bb231ea7730a2039ffb9c438cbb0391f6d0bac9ded8b73e30a2878",
+            "",
+            "miles/093-game_icon_fallback.png"
+          ]
+        ],
+        "references": [
+          [
+            "503293398883d42bce200b62810659a636f4d33c46fb5e9d4fd2fecda263e186",
+            "miles",
+            "Come Home to the Roost",
+            "original",
+            ""
+          ],
+          [
+            "567cfd0ae179b39402b6c666782c79841e38dcfd674bb16c382e0fdc4492f53b",
+            "miles",
+            "Stretch to Refresh!",
+            "original",
+            ""
+          ],
+          [
+            "842c533ad5432e3e8bc95d0d6ff7b701dc82d91ce96d418ac36c03d73deff8cd",
+            "miles",
+            "You Otter Know",
+            "original",
+            ""
+          ],
+          [
+            "c0341b4b16bb231ea7730a2039ffb9c438cbb0391f6d0bac9ded8b73e30a2878",
+            "miles",
+            "Set Sail for Adventure",
+            "original",
+            ""
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Hidden legacy Nook Miles fallback icons; not postcards. Retain independent achievements."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "123f8e497ad76c58980c29b3973abc5d27882b8fe1c2ae12ca872c1a90fcaa60",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "564b7122fdfe2b80a48c327a8c73d16153b071d92a3a5abce0661c7331d1e12f",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_2_1.png",
+            ""
+          ],
+          [
+            "775b3aaa5468016756b0237332eaa3532e0dda1ec4ad3af38afb6d6b96033940",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_2_0.png",
+            ""
+          ],
+          [
+            "7e4c76225bbc6c73544744dc1857b4b25877bfdabe7ae57cae7496ae339d4070",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_2_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "564b7122fdfe2b80a48c327a8c73d16153b071d92a3a5abce0661c7331d1e12f",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Natural wood / To-do list"
+          ],
+          [
+            "775b3aaa5468016756b0237332eaa3532e0dda1ec4ad3af38afb6d6b96033940",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Natural wood / Name list"
+          ],
+          [
+            "7e4c76225bbc6c73544744dc1857b4b25877bfdabe7ae57cae7496ae339d4070",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Natural wood / Medical questionnaire"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "1311d070e3515a5ccda499af9fa44d861028dc3aca859ab5b9136a8b0e5cea25",
+        "category": "furniture",
+        "name": "Retro transportation stop",
+        "style": "item",
+        "assets": [
+          [
+            "5157bf1aacf173c430c680170119249865d03f7ba68044ae66f540db8daebc6f",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_4_0.png",
+            ""
+          ],
+          [
+            "69625b848a667f291880eb310c23e3ab91076efea4a1b6a0f624591ba177dec1",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_4_1.png",
+            ""
+          ],
+          [
+            "96f2997cfebf2bb230d0c00e7e148df0efd9f13edb003558540850c374643dc5",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_4_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "5157bf1aacf173c430c680170119249865d03f7ba68044ae66f540db8daebc6f",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Red / Blue"
+          ],
+          [
+            "69625b848a667f291880eb310c23e3ab91076efea4a1b6a0f624591ba177dec1",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Red / Yellow"
+          ],
+          [
+            "96f2997cfebf2bb230d0c00e7e148df0efd9f13edb003558540850c374643dc5",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Red / Red & white"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "17cd3f98f1bd3ac5ce45e2d71d87a3eb1ec548d031cf46a5c101053b3bd9cb37",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "a27022219a4adf6a959b5f0a2f95f71ee52690fb88eb81814a52f4518a8916c8",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_1_2.png",
+            ""
+          ],
+          [
+            "d9395d6ba469b13bc479c11b4ba7f006f3a7e60aae6458f9934298f7fabda3a0",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_1_0.png",
+            ""
+          ],
+          [
+            "f7ba7d7ea75f4e10ad05985d04c5b5d41e41507cefa27cbff97a574bef848596",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_1_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "a27022219a4adf6a959b5f0a2f95f71ee52690fb88eb81814a52f4518a8916c8",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Black / Medical questionnaire"
+          ],
+          [
+            "d9395d6ba469b13bc479c11b4ba7f006f3a7e60aae6458f9934298f7fabda3a0",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Black / Name list"
+          ],
+          [
+            "f7ba7d7ea75f4e10ad05985d04c5b5d41e41507cefa27cbff97a574bef848596",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Black / To-do list"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "204e36b629aa9b5b2857eafacc0671a2f5a89d70fea6e34d6efbb3f5ba563e51",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "395a56bdacdf26032c6294743d30f72b153e548cdd57354241b3bd7538dad027",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_7_0.png",
+            ""
+          ],
+          [
+            "4072c622d323f8a0e1856ffa71f97646407f8ff358bacb5a757b706e96ca8945",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_7_2.png",
+            ""
+          ],
+          [
+            "c9970286dee6e1d313eba01b83d49b97c53c1248bb922d2d4a0dad83a1ba3b5f",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_7_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "395a56bdacdf26032c6294743d30f72b153e548cdd57354241b3bd7538dad027",
+            "furniture",
+            "Reception counter",
+            "item",
+            "White brick / Name list"
+          ],
+          [
+            "4072c622d323f8a0e1856ffa71f97646407f8ff358bacb5a757b706e96ca8945",
+            "furniture",
+            "Reception counter",
+            "item",
+            "White brick / Medical questionnaire"
+          ],
+          [
+            "c9970286dee6e1d313eba01b83d49b97c53c1248bb922d2d4a0dad83a1ba3b5f",
+            "furniture",
+            "Reception counter",
+            "item",
+            "White brick / To-do list"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "25c1f2a2408049c9a5cbcd3587fcb2bfd99c256cf3061eb774cad301287c00b3",
+        "category": "furniture",
+        "name": "Storefront",
+        "style": "item",
+        "assets": [
+          [
+            "942e7319bf847295c2191f1ed121870dee0aedcdc2404dbb32ad5040acfaba43",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_1_1.png",
+            ""
+          ],
+          [
+            "a0bfbed8647f8e861de7805c7c3461e7a57b5f7cec1a4db53467ff70d152e8e8",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_1_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "942e7319bf847295c2191f1ed121870dee0aedcdc2404dbb32ad5040acfaba43",
+            "furniture",
+            "Storefront",
+            "item",
+            "Light brown / Ad"
+          ],
+          [
+            "a0bfbed8647f8e861de7805c7c3461e7a57b5f7cec1a4db53467ff70d152e8e8",
+            "furniture",
+            "Storefront",
+            "item",
+            "Light brown / WANTED"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "2a8e536e8183a628c599873b1c54a489f62bcd1c032427fb96bf451b4ec9cf50",
+        "category": "furniture",
+        "name": "Retro transportation stop",
+        "style": "item",
+        "assets": [
+          [
+            "8f32091ac7f72de426001e2ba2f065bd03a51ed762ff29b9b9e43141cb09c349",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_0_1.png",
+            ""
+          ],
+          [
+            "97eedc9e2b9e9b3c920f71fe88d8a24dd565734da7162bd71b6f3a14bc0b23a1",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_0_0.png",
+            ""
+          ],
+          [
+            "a6c0f4e1145ff68752c7c2250dcb26d3587525c7fda0214872adf0af68ab6bc1",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_0_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "8f32091ac7f72de426001e2ba2f065bd03a51ed762ff29b9b9e43141cb09c349",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Gray / Yellow"
+          ],
+          [
+            "97eedc9e2b9e9b3c920f71fe88d8a24dd565734da7162bd71b6f3a14bc0b23a1",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Gray / Blue"
+          ],
+          [
+            "a6c0f4e1145ff68752c7c2250dcb26d3587525c7fda0214872adf0af68ab6bc1",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Gray / Red & white"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "32b13ffa7b37d39ab2f4080ae72a47507c54245ceafd933131d9b7dd986555ad",
+        "category": "furniture",
+        "name": "Storefront",
+        "style": "item",
+        "assets": [
+          [
+            "7ec180442dc0f885fb7598c03579aa0fcfd9f7cb49196c64091d837c2fdafa97",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_2_1.png",
+            ""
+          ],
+          [
+            "b668f5dd15c4da889ae8e2fe20d3c4cd211d338be630b7ef685f2e1609363c5e",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_2_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "7ec180442dc0f885fb7598c03579aa0fcfd9f7cb49196c64091d837c2fdafa97",
+            "furniture",
+            "Storefront",
+            "item",
+            "White / Ad"
+          ],
+          [
+            "b668f5dd15c4da889ae8e2fe20d3c4cd211d338be630b7ef685f2e1609363c5e",
+            "furniture",
+            "Storefront",
+            "item",
+            "White / WANTED"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "341dea926d79032f346b97d3d6d352255fc8fd7ff1b64fbbc033b4ab712db17d",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "19af181c11d8522b1190682753e1e3f435283098041bec5fc1f891b2d38e1ac7",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_4.png",
+            ""
+          ],
+          [
+            "27f21681a96e51344ed1d8555afdbe1b2cc7b0e50f50df7f2fce1f4ebca7afe0",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_3.png",
+            ""
+          ],
+          [
+            "2ab76d51718333e1d9722869aa7b95eef0386803fdb4f41b906b3c0f377625e2",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_6.png",
+            ""
+          ],
+          [
+            "2ba15e9dc1b1e9520bd09d88fee1cd29c635788dfbbbd0b861228b5c40ed5b71",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_7.png",
+            ""
+          ],
+          [
+            "37488cd2baf81b4ec493cee3c86a3aad40ea33852535fed3ffbbd1a768111c67",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_5.png",
+            ""
+          ],
+          [
+            "3811ee88847b47981aa055fc135011ee64bf8204c4f5a139fba1dbd5ac30ebbc",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_1.png",
+            ""
+          ],
+          [
+            "9512a8bf827cb0c2a5cc0d584c8e6564e7ba11e90cdcf50742170d03d2817fe0",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_0.png",
+            ""
+          ],
+          [
+            "9df911c59a222b227f25613711ac213fa5275ad2bf763e59d0896aa27566a62f",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_1_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "19af181c11d8522b1190682753e1e3f435283098041bec5fc1f891b2d38e1ac7",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Incorrect answer A"
+          ],
+          [
+            "27f21681a96e51344ed1d8555afdbe1b2cc7b0e50f50df7f2fce1f4ebca7afe0",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Correct answer D"
+          ],
+          [
+            "2ab76d51718333e1d9722869aa7b95eef0386803fdb4f41b906b3c0f377625e2",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Incorrect answer C"
+          ],
+          [
+            "2ba15e9dc1b1e9520bd09d88fee1cd29c635788dfbbbd0b861228b5c40ed5b71",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Incorrect answer D"
+          ],
+          [
+            "37488cd2baf81b4ec493cee3c86a3aad40ea33852535fed3ffbbd1a768111c67",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Incorrect answer B"
+          ],
+          [
+            "3811ee88847b47981aa055fc135011ee64bf8204c4f5a139fba1dbd5ac30ebbc",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Correct answer B"
+          ],
+          [
+            "9512a8bf827cb0c2a5cc0d584c8e6564e7ba11e90cdcf50742170d03d2817fe0",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Correct answer A"
+          ],
+          [
+            "9df911c59a222b227f25613711ac213fa5275ad2bf763e59d0896aa27566a62f",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Yellow / Correct answer C"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "3b8065a4dd4227fbce5d9e352f476812954be907c5df55060e8f604737232acd",
+        "category": "furniture",
+        "name": "Retro transportation stop",
+        "style": "item",
+        "assets": [
+          [
+            "0e732fc7d937ce4f94628ea02dc052586055a7279268b2271ea97d79b4045fd7",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_3_1.png",
+            ""
+          ],
+          [
+            "934ea7717db358b4621d09befbb9cba83fa265c0e12d7c71235a208cb66a66d9",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_3_2.png",
+            ""
+          ],
+          [
+            "f6a30e2b888b008e4d38baa0095d6f9192bee583bb7e8fb52836174357249c35",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_3_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "0e732fc7d937ce4f94628ea02dc052586055a7279268b2271ea97d79b4045fd7",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Blue / Yellow"
+          ],
+          [
+            "934ea7717db358b4621d09befbb9cba83fa265c0e12d7c71235a208cb66a66d9",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Blue / Red & white"
+          ],
+          [
+            "f6a30e2b888b008e4d38baa0095d6f9192bee583bb7e8fb52836174357249c35",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Blue / Blue"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "3c0b9f657eabd5b72b2cf861d5ab374fdaf65320759e4dbb015999fb30db6d83",
+        "category": "furniture",
+        "name": "Storefront",
+        "style": "item",
+        "assets": [
+          [
+            "3e35c81b59e3ceaefea81892ef1964a84c78a459522145657a0ede3c97e0849a",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_4_0.png",
+            ""
+          ],
+          [
+            "70354e62909d53cceda852bafb67d9b2a9dc13926ff09668075f3ee1a5b0f4b0",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_4_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "3e35c81b59e3ceaefea81892ef1964a84c78a459522145657a0ede3c97e0849a",
+            "furniture",
+            "Storefront",
+            "item",
+            "Red / WANTED"
+          ],
+          [
+            "70354e62909d53cceda852bafb67d9b2a9dc13926ff09668075f3ee1a5b0f4b0",
+            "furniture",
+            "Storefront",
+            "item",
+            "Red / Ad"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "3f4c02e0f2012b51abc2129f64cff0b213a1c0c9e5f41e36b150996dd02316d3",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "3fd9dfd744878fe8fffd8ec25efc250ab08d732d1bc7f2512a5b2226169ce9ea",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_0.png",
+            ""
+          ],
+          [
+            "70ba6cf4e4e63d4e2d2a6641c2127bb9429fd44bcc03d5ad582e10607e888997",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_2.png",
+            ""
+          ],
+          [
+            "af91ea6697903749752f4194004a5d1a8a587da6988f2664155a05a0862d9d35",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_4.png",
+            ""
+          ],
+          [
+            "b1468d8d774701df805dd9ea83ab7cd17b619c66b9edf9aa32333cf18fde804c",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_5.png",
+            ""
+          ],
+          [
+            "c95f239ea4f374abdd13018df2e53e4b1fe14321e3fd254d2643278c12589cc7",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_6.png",
+            ""
+          ],
+          [
+            "ccc5802aeb05caf05c5bf9d6c9d2c31e5d3fa3cb9f33ccff27b9687661661fba",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_1.png",
+            ""
+          ],
+          [
+            "d0b69c22c953ca356108bd40cfd6fa5ae2c75b8c71f99611dba844d2eef91b49",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_7.png",
+            ""
+          ],
+          [
+            "f9b3fc8b9425d7a75b77dd16b530140635d8bf795c9130638d2a88459d0f32fe",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_3_3.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "3fd9dfd744878fe8fffd8ec25efc250ab08d732d1bc7f2512a5b2226169ce9ea",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Correct answer A"
+          ],
+          [
+            "70ba6cf4e4e63d4e2d2a6641c2127bb9429fd44bcc03d5ad582e10607e888997",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Correct answer C"
+          ],
+          [
+            "af91ea6697903749752f4194004a5d1a8a587da6988f2664155a05a0862d9d35",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Incorrect answer A"
+          ],
+          [
+            "b1468d8d774701df805dd9ea83ab7cd17b619c66b9edf9aa32333cf18fde804c",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Incorrect answer B"
+          ],
+          [
+            "c95f239ea4f374abdd13018df2e53e4b1fe14321e3fd254d2643278c12589cc7",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Incorrect answer C"
+          ],
+          [
+            "ccc5802aeb05caf05c5bf9d6c9d2c31e5d3fa3cb9f33ccff27b9687661661fba",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Correct answer B"
+          ],
+          [
+            "d0b69c22c953ca356108bd40cfd6fa5ae2c75b8c71f99611dba844d2eef91b49",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Incorrect answer D"
+          ],
+          [
+            "f9b3fc8b9425d7a75b77dd16b530140635d8bf795c9130638d2a88459d0f32fe",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Blue / Correct answer D"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "5f0835886630316226c1d163faeeb3c52a8cf1466b53dc362f11db811fb35ae5",
+        "category": "furniture",
+        "name": "Merchandise table",
+        "style": "item",
+        "assets": [
+          [
+            "883bc33b75e59e0373022acecfe578cb4549abb051c7ad53b499577c4f8e3a51",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_2_4.png",
+            ""
+          ],
+          [
+            "efe193de89d1dbc4dde245046dc1ab0cbbc0cb72cd490815d63cd8144d84d3c8",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_3_4.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "883bc33b75e59e0373022acecfe578cb4549abb051c7ad53b499577c4f8e3a51",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Red / Green"
+          ],
+          [
+            "efe193de89d1dbc4dde245046dc1ab0cbbc0cb72cd490815d63cd8144d84d3c8",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Wooden / Green"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "5f80527187fc1ca11196abebac4bef14dcc328b8d693c83b1772b35c0c665334",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "330a01f1b65f04067a8f808cfeaca0b7e0ef7adbf05b1d2ec287f6193a540624",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_3_0.png",
+            ""
+          ],
+          [
+            "45f829904137757190a75706cd6fa96f043058834a5847bc31287c0115c5e0bf",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_3_1.png",
+            ""
+          ],
+          [
+            "6dbfc17e80309b792f8b6b37f51cc87277280cb63a20a34c374d8c7ee9b9026c",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_3_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "330a01f1b65f04067a8f808cfeaca0b7e0ef7adbf05b1d2ec287f6193a540624",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Dark wood / Name list"
+          ],
+          [
+            "45f829904137757190a75706cd6fa96f043058834a5847bc31287c0115c5e0bf",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Dark wood / To-do list"
+          ],
+          [
+            "6dbfc17e80309b792f8b6b37f51cc87277280cb63a20a34c374d8c7ee9b9026c",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Dark wood / Medical questionnaire"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "6c09eec63cd14754870c143e0b7262df83aae59c9eb92ae1bdac7df25e91d942",
+        "category": "furniture",
+        "name": "Storefront",
+        "style": "item",
+        "assets": [
+          [
+            "5cb3099e2a60a810eac6156f26973e792238f6d0731da62635c3ca5749379930",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_0_1.png",
+            ""
+          ],
+          [
+            "8839c2fbc2c443822dbdca5f37f620c986ba0e9efaaf5eb2f8c7bf06dc7cdc67",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_0_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "5cb3099e2a60a810eac6156f26973e792238f6d0731da62635c3ca5749379930",
+            "furniture",
+            "Storefront",
+            "item",
+            "Brown / Ad"
+          ],
+          [
+            "8839c2fbc2c443822dbdca5f37f620c986ba0e9efaaf5eb2f8c7bf06dc7cdc67",
+            "furniture",
+            "Storefront",
+            "item",
+            "Brown / WANTED"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "76f77c21d40edec7e7a76c154adb14cd59ff31a7d2d04c15836c6936e6c0b292",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "1a36cfe374773f26ea18556c8e632c63243767e719d43f459971dcd7a8661536",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_6.png",
+            ""
+          ],
+          [
+            "28d9ad0721be174114a6bbcb7f13a4cac30156e89f2987d6a94d490725c54978",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_4.png",
+            ""
+          ],
+          [
+            "824f9e219203f705ffd83e42ea2d05fb48239a436996859f28d6cd52dc70fd40",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_1.png",
+            ""
+          ],
+          [
+            "8ab0f6c91403152a5be51b2389afee51d4af2124f651bdbe681babae71f1a643",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_5.png",
+            ""
+          ],
+          [
+            "a61f069b60372d96e1895c36b60737e0742c12c8dffe0f3e0103f8e8c4ba229d",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_2.png",
+            ""
+          ],
+          [
+            "b1e96ae4f01cdc385df76a0c97bd1efbed6581f10245fc016968cfed6ef542d2",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_3.png",
+            ""
+          ],
+          [
+            "cb2bd741736ba1c828eb9ed0bce93c26144e67e24523a1ea0052b574d9fe9f29",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_7.png",
+            ""
+          ],
+          [
+            "fd8265266cc5239e20ebbc50944407e5c04f9d83b7e1100b360080c1af21f3aa",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_4_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "1a36cfe374773f26ea18556c8e632c63243767e719d43f459971dcd7a8661536",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Incorrect answer C"
+          ],
+          [
+            "28d9ad0721be174114a6bbcb7f13a4cac30156e89f2987d6a94d490725c54978",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Incorrect answer A"
+          ],
+          [
+            "824f9e219203f705ffd83e42ea2d05fb48239a436996859f28d6cd52dc70fd40",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Correct answer B"
+          ],
+          [
+            "8ab0f6c91403152a5be51b2389afee51d4af2124f651bdbe681babae71f1a643",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Incorrect answer B"
+          ],
+          [
+            "a61f069b60372d96e1895c36b60737e0742c12c8dffe0f3e0103f8e8c4ba229d",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Correct answer C"
+          ],
+          [
+            "b1e96ae4f01cdc385df76a0c97bd1efbed6581f10245fc016968cfed6ef542d2",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Correct answer D"
+          ],
+          [
+            "cb2bd741736ba1c828eb9ed0bce93c26144e67e24523a1ea0052b574d9fe9f29",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Incorrect answer D"
+          ],
+          [
+            "fd8265266cc5239e20ebbc50944407e5c04f9d83b7e1100b360080c1af21f3aa",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Pink / Correct answer A"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "7ebc7a6a56090059ffec086914a68040f7790eb506ea1625112c021a1ebbe910",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "70f147637b473c04184216c4d838f6a1ef873b9c507465db078a803fa44b0e2d",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_5_2.png",
+            ""
+          ],
+          [
+            "74dc7e1ee4a2c22463cb4078b8996c7a2fe19a15aa50f76c6983facaeb823624",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_5_1.png",
+            ""
+          ],
+          [
+            "e917efb697ad84b9df3c9011c16c892c273e933932949500c34ecdc86ce875e0",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_5_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "70f147637b473c04184216c4d838f6a1ef873b9c507465db078a803fa44b0e2d",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Pink / Medical questionnaire"
+          ],
+          [
+            "74dc7e1ee4a2c22463cb4078b8996c7a2fe19a15aa50f76c6983facaeb823624",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Pink / To-do list"
+          ],
+          [
+            "e917efb697ad84b9df3c9011c16c892c273e933932949500c34ecdc86ce875e0",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Pink / Name list"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "837ff6cfd273f21082edcc1a3d2c64be0cf64693f33bb94b805ee8e13bb138fd",
+        "category": "furniture",
+        "name": "Retro transportation stop",
+        "style": "item",
+        "assets": [
+          [
+            "3d9d467a3cde98dd3744f1b356cd4e13fc3c796aa672d5cf7bd4acf6118552f1",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_2_1.png",
+            ""
+          ],
+          [
+            "9c4a2ee9ad43079d0e0a33bd4b907b4b9def9760db5ad99dc931dfc1bfb38468",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_2_2.png",
+            ""
+          ],
+          [
+            "f395d1bf6b2eda321f9f06e1f7ffbe776cff3d9ed67eedf427cafec293bd3397",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_2_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "3d9d467a3cde98dd3744f1b356cd4e13fc3c796aa672d5cf7bd4acf6118552f1",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Green / Yellow"
+          ],
+          [
+            "9c4a2ee9ad43079d0e0a33bd4b907b4b9def9760db5ad99dc931dfc1bfb38468",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Green / Red & white"
+          ],
+          [
+            "f395d1bf6b2eda321f9f06e1f7ffbe776cff3d9ed67eedf427cafec293bd3397",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Green / Blue"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "9b3455401dc1e89c853b50d11ce7bdb86ba89a98df96c7860eeca8b64a8879e3",
+        "category": "furniture",
+        "name": "Retro transportation stop",
+        "style": "item",
+        "assets": [
+          [
+            "3dae26fa0357b3af2733f410ab4c45ef550a9fc64e629d210f14f0768c5ef42f",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_5_2.png",
+            ""
+          ],
+          [
+            "5dae371c826f35b67351d247562ca588928848febccb7814d2edb00f3b7f2fab",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_5_1.png",
+            ""
+          ],
+          [
+            "dd021ad542c3e30ab477c5b51924b92c9ffd69095b5916c1c1df4e4fd78a38fb",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_5_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "3dae26fa0357b3af2733f410ab4c45ef550a9fc64e629d210f14f0768c5ef42f",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Damaged / Red & white"
+          ],
+          [
+            "5dae371c826f35b67351d247562ca588928848febccb7814d2edb00f3b7f2fab",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Damaged / Yellow"
+          ],
+          [
+            "dd021ad542c3e30ab477c5b51924b92c9ffd69095b5916c1c1df4e4fd78a38fb",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Damaged / Blue"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "a7ffc4c65a60b5be37dd21f22386646942316cddbf6fbc8bee1c27d2e142a77d",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "29d587c9ac59df11a7c474f512025486ca14ea83c799e78b19d1d82636bd6663",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_6.png",
+            ""
+          ],
+          [
+            "2a0c565103aeca1b5ba4cf95898e054ce9d19b39427576735075cac3ea2d8682",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_0.png",
+            ""
+          ],
+          [
+            "39f38da849547d44620bc232e31eb88d1c24c8804f607eebed6dece416acf6bc",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_4.png",
+            ""
+          ],
+          [
+            "457728c9bd7492969fbd4834ac2526cb93e37b9dd7131131de2775fc8c1c6475",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_2.png",
+            ""
+          ],
+          [
+            "5ff45191847f81f982377ab9c4ab8acf8b174dc430cc8713c4a5066eca132e6c",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_5.png",
+            ""
+          ],
+          [
+            "9eb52ba6074bdbb03aa7fbd8cd7c5b96c62ea26607a523d7bd641b3fa7502656",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_3.png",
+            ""
+          ],
+          [
+            "ebd4f995ab85e587c3342fb4331d502a656b4b907c979465a5aebab0905ce8da",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_1.png",
+            ""
+          ],
+          [
+            "fa5a832413033b7f4ea48240d9a691b155f7600d13014ebfbcd6f970353455ef",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_6_7.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "29d587c9ac59df11a7c474f512025486ca14ea83c799e78b19d1d82636bd6663",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Incorrect answer C"
+          ],
+          [
+            "2a0c565103aeca1b5ba4cf95898e054ce9d19b39427576735075cac3ea2d8682",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Correct answer A"
+          ],
+          [
+            "39f38da849547d44620bc232e31eb88d1c24c8804f607eebed6dece416acf6bc",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Incorrect answer A"
+          ],
+          [
+            "457728c9bd7492969fbd4834ac2526cb93e37b9dd7131131de2775fc8c1c6475",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Correct answer C"
+          ],
+          [
+            "5ff45191847f81f982377ab9c4ab8acf8b174dc430cc8713c4a5066eca132e6c",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Incorrect answer B"
+          ],
+          [
+            "9eb52ba6074bdbb03aa7fbd8cd7c5b96c62ea26607a523d7bd641b3fa7502656",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Correct answer D"
+          ],
+          [
+            "ebd4f995ab85e587c3342fb4331d502a656b4b907c979465a5aebab0905ce8da",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Correct answer B"
+          ],
+          [
+            "fa5a832413033b7f4ea48240d9a691b155f7600d13014ebfbcd6f970353455ef",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Purple / Incorrect answer D"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "a9f6f26e1d9cb9141c7bc62ef2328068183e2d368f24b371408e279a04ac4a93",
+        "category": "furniture",
+        "name": "Storefront",
+        "style": "item",
+        "assets": [
+          [
+            "c2ef19cb8077df3729ba5ff2e6950e97e065aa1990882c62e654fa904a7f4c86",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_3_1.png",
+            ""
+          ],
+          [
+            "f2f96858d438f42116912c3cfbe3b3389761c5296ea12947dafe4e82ba81d0ef",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_3_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "c2ef19cb8077df3729ba5ff2e6950e97e065aa1990882c62e654fa904a7f4c86",
+            "furniture",
+            "Storefront",
+            "item",
+            "Blue / Ad"
+          ],
+          [
+            "f2f96858d438f42116912c3cfbe3b3389761c5296ea12947dafe4e82ba81d0ef",
+            "furniture",
+            "Storefront",
+            "item",
+            "Blue / WANTED"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "aa056fa0670001c7fe2f41035c64192fe03ecfca728af11c758f625cf685b6f3",
+        "category": "furniture",
+        "name": "Storefront",
+        "style": "item",
+        "assets": [
+          [
+            "5feb3fe4304161d2753c754c6abedc2f34207de7b407a3dacf43a847c74ebffd",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_6_0.png",
+            ""
+          ],
+          [
+            "a1c1c29ecd866d9342daf91576c99ad76430fa3624f3444133f2465526254756",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_6_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "5feb3fe4304161d2753c754c6abedc2f34207de7b407a3dacf43a847c74ebffd",
+            "furniture",
+            "Storefront",
+            "item",
+            "Yellow / WANTED"
+          ],
+          [
+            "a1c1c29ecd866d9342daf91576c99ad76430fa3624f3444133f2465526254756",
+            "furniture",
+            "Storefront",
+            "item",
+            "Yellow / Ad"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "aeadd95f11e352cd9d8366ffa47c48f43c0389998e1040652461978feccbceaa",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "4ef828fb1e0e6f197f147e570ea2baa05ffc5308f6fcecf0bee8d1bbfc6c1c14",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_6_1.png",
+            ""
+          ],
+          [
+            "54c2deff47ecb74ec8a573fae9b627f7f851fa24c07e3cd9eaa2f7815fec11a3",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_6_0.png",
+            ""
+          ],
+          [
+            "cc7824d6d74dcf73735edadb71b5ef363eb3003659416c5edcba68898d4a458c",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_6_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "4ef828fb1e0e6f197f147e570ea2baa05ffc5308f6fcecf0bee8d1bbfc6c1c14",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Black marble / To-do list"
+          ],
+          [
+            "54c2deff47ecb74ec8a573fae9b627f7f851fa24c07e3cd9eaa2f7815fec11a3",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Black marble / Name list"
+          ],
+          [
+            "cc7824d6d74dcf73735edadb71b5ef363eb3003659416c5edcba68898d4a458c",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Black marble / Medical questionnaire"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "b5d49ba2f5dcd1e2b25a48aee6e0ac60fd42f3cac0112299b125b235c3d0b3e9",
+        "category": "furniture",
+        "name": "Retro transportation stop",
+        "style": "item",
+        "assets": [
+          [
+            "1ed954ac4073a92bd3c81a0ff2e2f3d32b2d6ddfffff1fd27a2d0d35af6c85a5",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_1_0.png",
+            ""
+          ],
+          [
+            "58eee7e84ccc3b624d0d1e94b2e3789c2baf0d091b2c17b23f0746c3ba1a1d69",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_1_2.png",
+            ""
+          ],
+          [
+            "7871fcb6072ebc6e742530868951ddb379c4467c92cd6194a114ce5f5eb17fcc",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStopbench_Remake_1_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "1ed954ac4073a92bd3c81a0ff2e2f3d32b2d6ddfffff1fd27a2d0d35af6c85a5",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Yellow / Blue"
+          ],
+          [
+            "58eee7e84ccc3b624d0d1e94b2e3789c2baf0d091b2c17b23f0746c3ba1a1d69",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Yellow / Red & white"
+          ],
+          [
+            "7871fcb6072ebc6e742530868951ddb379c4467c92cd6194a114ce5f5eb17fcc",
+            "furniture",
+            "Retro transportation stop",
+            "item",
+            "Yellow / Yellow"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different secondary-color labels share a render within each primary color. Keep all source variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "bff1f9b1e7a542cb266d14276b9529c2b601d27c1ac45daa1d776df2adef6f1d",
+        "category": "furniture",
+        "name": "Merchandise table",
+        "style": "item",
+        "assets": [
+          [
+            "2d32fad397c49f4ef9f5fab032d5b24fe11b824c7b95598aa5ba1259542cb382",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_3_2.png",
+            ""
+          ],
+          [
+            "a9b739fb2e2820cbc0c6ad72d2e895c5b47d92623e23822d55adb8084cae27b6",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_1_2.png",
+            ""
+          ],
+          [
+            "ecf3ddd814363ff8fa3d18b3d8bf80974cc8fbb9f1f60f5a3e2da977125d6da3",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_2_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "2d32fad397c49f4ef9f5fab032d5b24fe11b824c7b95598aa5ba1259542cb382",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Wooden / Yellow"
+          ],
+          [
+            "a9b739fb2e2820cbc0c6ad72d2e895c5b47d92623e23822d55adb8084cae27b6",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Black / Yellow"
+          ],
+          [
+            "ecf3ddd814363ff8fa3d18b3d8bf80974cc8fbb9f1f60f5a3e2da977125d6da3",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Red / Yellow"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "c31cff13ca6a993eef61a2bde6886a85dce954204d6d5d65de1df635d2da8743",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "0590af1d045cde2bc5c8a51a7a16b6791909970cf8ba294494a50aae59efacd5",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_1.png",
+            ""
+          ],
+          [
+            "10f4337f96700b5b054e53a797106300769cf7fe7422024b5fb940d49b45866b",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_6.png",
+            ""
+          ],
+          [
+            "248a2249608da8087e0c5e366ec3b78df9bd13d019127978f5499554abf269ef",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_2.png",
+            ""
+          ],
+          [
+            "5e70d34df1deec36719f6ec5a7c41a58e2226e4ba7df3963e94b97791dcf447c",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_3.png",
+            ""
+          ],
+          [
+            "970ff680efa7636adf40adfb16395911990f6c6aadf102f58d313e01ae3ec2af",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_5.png",
+            ""
+          ],
+          [
+            "9ee0b4a89b7610ff71a2c577b7771a650763a162c6091287063d2e1a14e012a3",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_4.png",
+            ""
+          ],
+          [
+            "b0338ea5d6f1a262ffd3a237297b3f800b4b55ffba01d271f29b92b0776451f8",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_7.png",
+            ""
+          ],
+          [
+            "fec8692fe79a4bcf124965ff27224d9d9018901e96cdd752266a91bba6843147",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_2_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "0590af1d045cde2bc5c8a51a7a16b6791909970cf8ba294494a50aae59efacd5",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Correct answer B"
+          ],
+          [
+            "10f4337f96700b5b054e53a797106300769cf7fe7422024b5fb940d49b45866b",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Incorrect answer C"
+          ],
+          [
+            "248a2249608da8087e0c5e366ec3b78df9bd13d019127978f5499554abf269ef",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Correct answer C"
+          ],
+          [
+            "5e70d34df1deec36719f6ec5a7c41a58e2226e4ba7df3963e94b97791dcf447c",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Correct answer D"
+          ],
+          [
+            "970ff680efa7636adf40adfb16395911990f6c6aadf102f58d313e01ae3ec2af",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Incorrect answer B"
+          ],
+          [
+            "9ee0b4a89b7610ff71a2c577b7771a650763a162c6091287063d2e1a14e012a3",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Incorrect answer A"
+          ],
+          [
+            "b0338ea5d6f1a262ffd3a237297b3f800b4b55ffba01d271f29b92b0776451f8",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Incorrect answer D"
+          ],
+          [
+            "fec8692fe79a4bcf124965ff27224d9d9018901e96cdd752266a91bba6843147",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Green / Correct answer A"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "d343090c746b7aab754826cd24d32b67a2d6ba81aa52323661a87c14bb050476",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "180197d4f0dd01273c52a170457da052ed2d3796cd0d7fff8f24d7c22f456e5a",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_3.png",
+            ""
+          ],
+          [
+            "5422303292a87849ce03a4164021bcc493f82ee17eb6e71df4abcbf19b3855f1",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_6.png",
+            ""
+          ],
+          [
+            "692a224c49817409cc10cfef1804c4cd3676f0549a02c6b9c8fb7ae5039a0922",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_0.png",
+            ""
+          ],
+          [
+            "a8c896e198e913a57e4970592ca1df5b5815f12db4c5b6bc71c5aaa4941c03db",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_2.png",
+            ""
+          ],
+          [
+            "c563cd17e17900084d7774cec0a68535d4ab7b9194438378b0a416dd7b385a8e",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_4.png",
+            ""
+          ],
+          [
+            "d7740eab73d2a48bf09a04c524f51731d4f02b833f4b6f360877e0d358a2d9a2",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_7.png",
+            ""
+          ],
+          [
+            "dc8291bd039dd8663fbc1461695d757fcbe6a807a778789a80924a6a35df1129",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_1.png",
+            ""
+          ],
+          [
+            "e77990e3659fe70c1e821ee980a13f5b2f7dcce885375594b1e662e532649e2a",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_7_5.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "180197d4f0dd01273c52a170457da052ed2d3796cd0d7fff8f24d7c22f456e5a",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Correct answer D"
+          ],
+          [
+            "5422303292a87849ce03a4164021bcc493f82ee17eb6e71df4abcbf19b3855f1",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Incorrect answer C"
+          ],
+          [
+            "692a224c49817409cc10cfef1804c4cd3676f0549a02c6b9c8fb7ae5039a0922",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Correct answer A"
+          ],
+          [
+            "a8c896e198e913a57e4970592ca1df5b5815f12db4c5b6bc71c5aaa4941c03db",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Correct answer C"
+          ],
+          [
+            "c563cd17e17900084d7774cec0a68535d4ab7b9194438378b0a416dd7b385a8e",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Incorrect answer A"
+          ],
+          [
+            "d7740eab73d2a48bf09a04c524f51731d4f02b833f4b6f360877e0d358a2d9a2",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Incorrect answer D"
+          ],
+          [
+            "dc8291bd039dd8663fbc1461695d757fcbe6a807a778789a80924a6a35df1129",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Correct answer B"
+          ],
+          [
+            "e77990e3659fe70c1e821ee980a13f5b2f7dcce885375594b1e662e532649e2a",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Brown / Incorrect answer B"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "e0310c21179c91410fdcb0c7cd1b7c136d4f6a5f8f4ead4877eeaa23a9def1e3",
+        "category": "furniture",
+        "name": "Merchandise table",
+        "style": "item",
+        "assets": [
+          [
+            "1bade025977c1bf2065de8afcf49431a80d01fb6773793eafcdb69de8f18a0f8",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_3_3.png",
+            ""
+          ],
+          [
+            "768c95ba44f517762323e873c2a7613fccbe1b32f0001af749d165809e706983",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_2_3.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "1bade025977c1bf2065de8afcf49431a80d01fb6773793eafcdb69de8f18a0f8",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Wooden / Blue"
+          ],
+          [
+            "768c95ba44f517762323e873c2a7613fccbe1b32f0001af749d165809e706983",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Red / Blue"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "e2c401325c69f8e99c1e1ff78941aa8d82fc5037a002cc6af49851d8a8aebfbf",
+        "category": "furniture",
+        "name": "Storefront",
+        "style": "item",
+        "assets": [
+          [
+            "8a0abc4be8d0d9f83fa1372d2da8ae2b8221f2d382379603d97ef8d1fc305b59",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_5_0.png",
+            ""
+          ],
+          [
+            "ccaa562051098fce53fbd31f2ebb5f962a279cf8457036eedb41d80aa09890d5",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrStreetWestern_Remake_5_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "8a0abc4be8d0d9f83fa1372d2da8ae2b8221f2d382379603d97ef8d1fc305b59",
+            "furniture",
+            "Storefront",
+            "item",
+            "Green / WANTED"
+          ],
+          [
+            "ccaa562051098fce53fbd31f2ebb5f962a279cf8457036eedb41d80aa09890d5",
+            "furniture",
+            "Storefront",
+            "item",
+            "Green / Ad"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Ad and WANTED source variants share a render within a color. Keep both sign variants."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "e97b9dc2c7e44b78ecda3f0c4944fd57c5f675b1c583ec4bb625768ad0a28cd7",
+        "category": "furniture",
+        "name": "Merchandise table",
+        "style": "item",
+        "assets": [
+          [
+            "35669978a9cad06e000abf7e5396fe4a4df64b83ddde5767a22c1781d75b9efb",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_1_1.png",
+            ""
+          ],
+          [
+            "ca33f3b71c6951ad26b62b31cdcfc44107f41a9a9267a42a325ad387e98a2bd2",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_2_1.png",
+            ""
+          ],
+          [
+            "e0113a6992abaf2ad681f7108d6eee1020824bc241305894cc7902d61438644f",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrSalewagon_Remake_3_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "35669978a9cad06e000abf7e5396fe4a4df64b83ddde5767a22c1781d75b9efb",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Black / Red & white stripes"
+          ],
+          [
+            "ca33f3b71c6951ad26b62b31cdcfc44107f41a9a9267a42a325ad387e98a2bd2",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Red / Red & white stripes"
+          ],
+          [
+            "e0113a6992abaf2ad681f7108d6eee1020824bc241305894cc7902d61438644f",
+            "furniture",
+            "Merchandise table",
+            "item",
+            "Wooden / Red & white stripes"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different base-color source variants share a pattern render. Keep the source variants separate; check the base color in game."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "f24b9fcc22f47f5faab583a55144546dc813450a85b30a5aa87e5f631a92e5bc",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "1ebf5c8155571c7f09d0b31b5fa288d4e6d7bbf06814eb5201f2c426a15d3870",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_7.png",
+            ""
+          ],
+          [
+            "20814d6fd4d470469237a136d3c5f0f07466c870e60982b674f94602b246d129",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_5.png",
+            ""
+          ],
+          [
+            "339eb72fb2163a820e23f81c034be65c4a58c963a80427b032fa1d867d59cf32",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_2.png",
+            ""
+          ],
+          [
+            "376e7690dde966b58891717ec61e4de9d09b3b1d02beb84d62614f9aea2a19ce",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_6.png",
+            ""
+          ],
+          [
+            "3dccdea647e789c5fc42170ac92b0809533a0f7840364f8a88d22589b9c84678",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_4.png",
+            ""
+          ],
+          [
+            "8cf79034797c592c3654a5fafe8720465d96f661965d8e11a976888b39a5eaec",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_3.png",
+            ""
+          ],
+          [
+            "a18dacd88114ef8a5570baeb9cba62812bf2a1caa515080899ab9a3c6dfc07f9",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_0.png",
+            ""
+          ],
+          [
+            "c3e0c98280b64110c00231cd69240ba5479f73641d308783847f91f22907cf02",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_0_1.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "1ebf5c8155571c7f09d0b31b5fa288d4e6d7bbf06814eb5201f2c426a15d3870",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Incorrect answer D"
+          ],
+          [
+            "20814d6fd4d470469237a136d3c5f0f07466c870e60982b674f94602b246d129",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Incorrect answer B"
+          ],
+          [
+            "339eb72fb2163a820e23f81c034be65c4a58c963a80427b032fa1d867d59cf32",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Correct answer C"
+          ],
+          [
+            "376e7690dde966b58891717ec61e4de9d09b3b1d02beb84d62614f9aea2a19ce",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Incorrect answer C"
+          ],
+          [
+            "3dccdea647e789c5fc42170ac92b0809533a0f7840364f8a88d22589b9c84678",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Incorrect answer A"
+          ],
+          [
+            "8cf79034797c592c3654a5fafe8720465d96f661965d8e11a976888b39a5eaec",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Correct answer D"
+          ],
+          [
+            "a18dacd88114ef8a5570baeb9cba62812bf2a1caa515080899ab9a3c6dfc07f9",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Correct answer A"
+          ],
+          [
+            "c3e0c98280b64110c00231cd69240ba5479f73641d308783847f91f22907cf02",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Red / Correct answer B"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "f8b85f2b77027ca52950099f07574923d9a2c87a5be839cc704b9fb07bf9c2b3",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "2f788b9ab407b5e350afb88e31c3514749e897989a9191db86080428272b1121",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_0_1.png",
+            ""
+          ],
+          [
+            "33de3f68126ef242d3e627e0da1e10294d55cc422322c461f9fdb62835e098ba",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_0_2.png",
+            ""
+          ],
+          [
+            "89ea77106d245fd23086bb0819861b1cb3059fc87fe01093599c26166c2dde9c",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_0_0.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "2f788b9ab407b5e350afb88e31c3514749e897989a9191db86080428272b1121",
+            "furniture",
+            "Reception counter",
+            "item",
+            "White / To-do list"
+          ],
+          [
+            "33de3f68126ef242d3e627e0da1e10294d55cc422322c461f9fdb62835e098ba",
+            "furniture",
+            "Reception counter",
+            "item",
+            "White / Medical questionnaire"
+          ],
+          [
+            "89ea77106d245fd23086bb0819861b1cb3059fc87fe01093599c26166c2dde9c",
+            "furniture",
+            "Reception counter",
+            "item",
+            "White / Name list"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "fc466478cdf16b45dd1902c155f35329d54579299925a7ecb869a13352174e64",
+        "category": "furniture",
+        "name": "Reception counter",
+        "style": "item",
+        "assets": [
+          [
+            "24694f56a02ccd2d6b7ef6ea4662bdad9b1978ae038a26be2bb21d0b3d540bcb",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_4_0.png",
+            ""
+          ],
+          [
+            "75f36cc29802d2e53300a559bb84655a3c24aa12008d3e36fbba96a46d5bf18d",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_4_1.png",
+            ""
+          ],
+          [
+            "eb60ccab6726b8a4ab7496dd48a3d0ccf4407053c40e3474ff4c424973a09755",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrReceptioncounter_Remake_4_2.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "24694f56a02ccd2d6b7ef6ea4662bdad9b1978ae038a26be2bb21d0b3d540bcb",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Blue / Name list"
+          ],
+          [
+            "75f36cc29802d2e53300a559bb84655a3c24aa12008d3e36fbba96a46d5bf18d",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Blue / To-do list"
+          ],
+          [
+            "eb60ccab6726b8a4ab7496dd48a3d0ccf4407053c40e3474ff4c424973a09755",
+            "furniture",
+            "Reception counter",
+            "item",
+            "Blue / Medical questionnaire"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Different document labels share a render within each counter color. Keep every document variant."
+    },
+    {
+      "signature": {
+        "kind": "variation",
+        "sha256": "fde0c112030a6a2167a5f626ce450f55f69027f108ee488efb7e23b43a42d7ef",
+        "category": "furniture",
+        "name": "Game-show stand",
+        "style": "item",
+        "assets": [
+          [
+            "1275c57e4cfbf3ccdf519b9099f520e2c0a3e02aedb89066aa928899a4f3ad50",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_4.png",
+            ""
+          ],
+          [
+            "4c079f284590ce17f713a0414242a505f1a025d18f8ee49b07c324a505e6d56f",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_6.png",
+            ""
+          ],
+          [
+            "54347e0a92443c38921c6b05070843a527a2c0b90c3aa9cba59910b9e51c76ab",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_0.png",
+            ""
+          ],
+          [
+            "6fc5d0b8a4c647a1bc53316adb7f2aeb7d7d2d28657b14a2fe1a1007646e301c",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_3.png",
+            ""
+          ],
+          [
+            "b2a9b1caa53080345de6df75e1649b0d9f0fce96d56edb0427fac93a47202f14",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_1.png",
+            ""
+          ],
+          [
+            "be783385f2af3658ab85e00437e6276c8383b3d9e41bbff2e40c33e6653e91a1",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_7.png",
+            ""
+          ],
+          [
+            "bef97675e998bbada72536968b1ae3a55caad6cfb6a240c3c0d5aa86646cd958",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_2.png",
+            ""
+          ],
+          [
+            "cb0e40b11cf49a72a4826e6f3bf524f38882657306dca5b02c035e1447fb4296",
+            "https://nh-cdn.catalogue.ac/FtrIcon/FtrQuizTable_Remake_5_5.png",
+            ""
+          ]
+        ],
+        "references": [
+          [
+            "1275c57e4cfbf3ccdf519b9099f520e2c0a3e02aedb89066aa928899a4f3ad50",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Incorrect answer A"
+          ],
+          [
+            "4c079f284590ce17f713a0414242a505f1a025d18f8ee49b07c324a505e6d56f",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Incorrect answer C"
+          ],
+          [
+            "54347e0a92443c38921c6b05070843a527a2c0b90c3aa9cba59910b9e51c76ab",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Correct answer A"
+          ],
+          [
+            "6fc5d0b8a4c647a1bc53316adb7f2aeb7d7d2d28657b14a2fe1a1007646e301c",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Correct answer D"
+          ],
+          [
+            "b2a9b1caa53080345de6df75e1649b0d9f0fce96d56edb0427fac93a47202f14",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Correct answer B"
+          ],
+          [
+            "be783385f2af3658ab85e00437e6276c8383b3d9e41bbff2e40c33e6653e91a1",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Incorrect answer D"
+          ],
+          [
+            "bef97675e998bbada72536968b1ae3a55caad6cfb6a240c3c0d5aa86646cd958",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Correct answer C"
+          ],
+          [
+            "cb0e40b11cf49a72a4826e6f3bf524f38882657306dca5b02c035e1447fb4296",
+            "furniture",
+            "Game-show stand",
+            "item",
+            "Orange / Incorrect answer B"
+          ]
+        ]
+      },
+      "status": "source_reviewed",
+      "decision": "retain_distinct",
+      "evidence": "Distinct answer-state source filenames and labels share an inventory render within each color. Keep every answer state."
+    }
+  ]
+}

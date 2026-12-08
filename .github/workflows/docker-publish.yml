@@ -45,6 +45,16 @@ jobs:
         with:
           name: catalog-identity-audit
           path: ${{ runner.temp }}/catalog-audit.json
+      - name: Generate artwork visual review pages
+        run: python scripts/audit_artwork_identity.py --output "$RUNNER_TEMP/artwork-review.json" --previews "$RUNNER_TEMP/artwork-review"
+      - name: Upload artwork visual review pages
+        uses: actions/upload-artifact@v7
+        with:
+          name: artwork-visual-review
+          path: |
+            ${{ runner.temp }}/artwork-review.json
+            ${{ runner.temp }}/artwork-review/
+          if-no-files-found: error
       - name: Run release validation
         run: python -m unittest -v validation
       - name: Check Flask health and login routes

@@ -10,6 +10,7 @@ from zipfile import ZipFile
 ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.artwork_archives import local_manifest, original_id, check_zip, image_bytes
+from scripts.artwork_review import review_groups, authenticity_pairs
 
 
 def audit_identity(base, art, release):
@@ -75,7 +76,7 @@ def audit_identity(base, art, release):
                 genuine_collisions.append(dict(name=name,style=style,sha256=h,
                                                assets=[describe(a) for a in sorted(ids)]))
     unassigned=sorted(set(assets)-set(references))
-    return dict(release_version=release['version'],total_assets=len(assets),
+    report = dict(release_version=release['version'],total_assets=len(assets),
                 spreadsheet_assets=sum('legacy' not in r for r in assets.values()),
                 original_assets=sum('legacy' in r for r in assets.values()),
                 assigned_assets=len(references),unassigned_spreadsheet=sum('legacy' not in assets[a] for a in unassigned),
@@ -84,7 +85,9 @@ def audit_identity(base, art, release):
                 duplicate_hash_groups=len(duplicates),duplicate_hash_assets=sum(len(ids) for _,ids in duplicates),
                 shared_asset_ids=shared,cross_collectible_duplicates=cross,
                 variation_collisions=variant_collisions,authenticity_collisions=genuine_collisions,
+                authenticity_pairs=authenticity_pairs(art, assets),
                 visual_verification_complete=False)
+    return review_groups(report)
 
 
 def audit_bundle(bundle):
@@ -109,16 +112,21 @@ def previews(bundle, report, output):
     from textwrap import wrap
     with ExitStack() as stack:
         zips={}
-        for i,group in enumerate(groups,1):
-            rows=group['assets']
-            asset=rows[0]['asset']
+        def read_image(asset):
             filename,row=lookup[asset]
             if filename not in zips:
                 path=bundle/'artwork-groups'/filename
                 check_zip(path,release['archives'][filename])
                 zips[filename]=stack.enter_context(ZipFile(path))
             with Image.open(io.BytesIO(image_bytes(zips[filename],row))) as source:
-                thumbnail=source.convert('RGBA')
+                if source.width*source.height > 16_000_000:
+                    raise ValueError('Artwork image dimensions too large')
+                return source.convert('RGBA')
+
+        for i,group in enumerate(groups,1):
+            rows=group['assets']
+            asset=rows[0]['asset']
+            thumbnail=read_image(asset)
             thumbnail.thumbnail((400,400))
             labels=sorted({r['category']+'/'+r['name']+' / '+r['style']+
                            (' / '+r['variant'] if r['variant'] else '')
@@ -131,6 +139,45 @@ def previews(bundle, report, output):
             for j,line in enumerate(lines):
                 draw.text((12,445+18*j),line,fill='black')
             page.save(output/f'group-{i:03}.png')
+
+        # Include all genuine/counterfeit pairs, even when the byte hashes differ.
+        from PIL import ImageChops
+        comparisons = []
+        for i,pair in enumerate(report['authenticity_pairs'],1):
+            sides = [('Genuine', pair['genuine']), ('Counterfeit', pair['counterfeit'])]
+            for g in pair['genuine']:
+                for f in pair['counterfeit']:
+                    left, right = read_image(g['asset']), read_image(f['asset'])
+                    same_pixels = left.size == right.size and left.tobytes() == right.tobytes()
+                    # Difference on a common white background is only a triage metric.
+                    def normalized(im):
+                        bg = Image.new('RGBA', im.size, 'white')
+                        bg.alpha_composite(im)
+                        return bg.convert('RGB').resize((128,128))
+                    diff = ImageChops.difference(normalized(left), normalized(right))
+                    histogram = diff.histogram()
+                    mean_difference = round(sum((j%256)*n for j,n in enumerate(histogram))/(128*128*3*255),6)
+                    comparisons.append(dict(name=pair['name'],style=pair['style'],
+                                            genuine=g['asset'],counterfeit=f['asset'],
+                                            identical_decoded_pixels=same_pixels,
+                                            normalized_mean_difference=mean_difference))
+            page = Image.new('RGB',(860,80+420*max(1,len(pair['genuine']),len(pair['counterfeit']))),'#eeeeee')
+            draw = ImageDraw.Draw(page)
+            draw.text((12,8),pair['name']+' / '+pair['style'],fill='black')
+            for column,(label,entries) in enumerate(sides):
+                x = 20+column*420
+                draw.text((x,32),label,fill='black')
+                if not entries:
+                    draw.text((x,70),'No source reference',fill='black')
+                for j,entry in enumerate(entries):
+                    image=read_image(entry['asset'])
+                    image.thumbnail((400,380))
+                    y=60+j*420
+                    page.paste(image,(x+(400-image.width)//2,y),image)
+                    draw.text((x,y+386),entry['asset'][:20],fill='black')
+            page.save(output/f'authenticity-{i:03}.png')
+        (output/'authenticity-pixel-comparison.json').write_text(
+            json.dumps(comparisons,indent=2)+'\n',encoding='utf-8')
 
 
 def main():

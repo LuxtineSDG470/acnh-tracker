@@ -504,3 +504,55 @@ class ArtworkIdentityAuditTests(unittest.TestCase):
         self.assertEqual(report['total_assets'],report['spreadsheet_assets']+report['original_assets'])
         self.assertFalse(report['shared_asset_ids'])
         self.assertFalse(report['visual_verification_complete'])
+
+
+class ArtworkReviewPhaseTwoTests(unittest.TestCase):
+    def test_source_roles_are_conservative(self):
+        from scripts.artwork_review import classify_unassigned
+        self.assertEqual(classify_unassigned({'source_url':'https://nh-cdn.catalogue.ac/NpcIcon/one.png'}),
+                         'character_icon_reference')
+        self.assertEqual(classify_unassigned({'source_url':'http://acnhcdn.com/drivesync/bridgearamp/one.png'}),
+                         'construction_bridge_or_incline')
+        self.assertEqual(classify_unassigned({'legacy':'recipe/Old.png'}),'legacy_recipe_review')
+        self.assertEqual(classify_unassigned({'legacy':'flags/jp.png'}),'legacy_support_reference')
+        self.assertEqual(classify_unassigned({'source_url':'https://example.org/new/image.png'}),
+                         'unclassified_source_review')
+
+    def test_changed_source_evidence_reopens_review_without_merging(self):
+        from copy import deepcopy
+        from scripts.artwork_review import review_groups, signature
+        group = dict(category='furniture',name='Chair',style='item',sha256='same',
+                     assets=[dict(asset='a',source_url='old',references=[
+                         dict(category='furniture',name='Chair',style='item',variant='Blue'),
+                         dict(category='furniture',name='Chair',style='item',variant='Red')])])
+        ledger = {'schema':1,'records':[dict(signature=signature('variation',group),
+                    status='source_reviewed',decision='retain_distinct',evidence='Separate source labels')]}
+        report = dict(cross_collectible_duplicates=[],variation_collisions=[deepcopy(group)],
+                      authenticity_collisions=[],unassigned_assets=[])
+        review_groups(report,ledger)
+        self.assertEqual(report['collision_review_summary'],{'source_reviewed':1})
+        self.assertFalse(report['stale_review_records'])
+        report['variation_collisions'][0]['assets'][0]['source_url']='changed'
+        review_groups(report,ledger)
+        self.assertEqual(report['collision_review_summary'],{'pending':1})
+        self.assertEqual(len(report['stale_review_records']),1)
+        self.assertEqual(len(report['variation_collisions'][0]['assets'][0]['references']),2)
+
+    def test_current_ledger_and_source_inventory(self):
+        from scripts.audit_artwork_identity import audit_bundle
+        report=audit_bundle(sheet.BUNDLE)
+        self.assertEqual(sum(report['unassigned_source_roles'].values()),
+                         len(report['unassigned_assets']))
+        if report['release_version']=='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
+            self.assertEqual(report['collision_review_summary'],{'source_reviewed':40})
+            self.assertFalse(report['stale_review_records'])
+            self.assertEqual(len(report['unassigned_assets']),2626)
+            self.assertEqual(len(report['authenticity_pairs']),43)
+            self.assertFalse(report['authenticity_collisions'])
+            self.assertTrue(all(p['genuine'] for p in report['authenticity_pairs']))
+        # Later artwork changes may reopen records; do not freeze the catalog.
+        total=sum(len(report[k]) for k in ('cross_collectible_duplicates',
+                   'variation_collisions','authenticity_collisions'))
+        self.assertEqual(sum(report['collision_review_summary'].values()),total)
+        self.assertTrue(all(p['counterfeit'] for p in report['authenticity_pairs']))
+        self.assertFalse(report['visual_verification_complete'])
