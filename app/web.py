@@ -59,6 +59,11 @@ _lock = threading.Lock()
 _restore_lock = threading.Lock()
 
 
+def legacy_miles_icon(category, path):
+    """Keep legacy icons on disk without presenting them as full postcards."""
+    return category == 'miles' and bool(path) and path.endswith('-game_icon_fallback.png')
+
+
 def create_app(test_config=None):
     app = Flask(__name__)
     data_dir = Path(os.environ.get('DATA_DIR', '/data'))
@@ -488,7 +493,7 @@ def create_app(test_config=None):
         # Resolve local files and format history only for the cards being rendered.
         zone = user_timezone()
         for item in items:
-            item['image'] = bool(item['image'] or image_asset(category,item['name']))
+            item['image'] = bool(item['image'] or image_asset(category,item['name'])) and not legacy_miles_icon(category, item['image_path'])
             item['history_label'] = history_label(item, zone)
             item['variation_progress'] = variant_progress.get(item['name'])
             if category == 'art':
@@ -758,7 +763,7 @@ def create_app(test_config=None):
                 for row in collection_rows(db,g.user['id'],category):
                     name = row['name']; meta=json.loads(row['metadata'])
                     if q.casefold() in ' '.join(search_names(name,meta)+['golden fishing rod' if name=='Golden rod' and category=='diy' else '']).casefold():
-                        found.append(dict(name=display_name(name,meta), full_name=meta.get('full_name'), category=CATEGORIES[category], owned=row['owned'], image=bool(row['image'] or image_asset(category,name)),
+                        found.append(dict(name=display_name(name,meta), full_name=meta.get('full_name'), category=CATEGORIES[category], owned=row['owned'], image=bool(row['image'] or image_asset(category,name)) and not legacy_miles_icon(category,row['image_path']), is_achievement=category=='miles',
                             url=url_for('collectible_detail',category=category,name=name),
                             artwork=url_for('item_artwork',category=category,name=name)))
             for name,keys in REWARD_EVENTS.items():
@@ -777,7 +782,7 @@ def create_app(test_config=None):
         row=next((r for r in collection_rows(get_db(),g.user['id'],category) if r['name']==name),None)
         if row is None: abort(404)
         item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
-        item['image']=bool(item['image'] or image_asset(category,name))
+        item['image']=bool(item['image'] or image_asset(category,name)) and not legacy_miles_icon(category,item['image_path'])
         item['artwork_variants']=sheet.local_variants(app.config['DATA_DIR'],category,name)
         item['history_label']=history_label(item,user_timezone())
         item['variation_options'] = variations.rows(get_db(),g.user['id'],category,name,app.config['DATA_DIR']) if g.user['track_variations'] else []

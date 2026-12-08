@@ -86,7 +86,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (button) {
       button.classList.toggle('collected', owned);
       button.setAttribute('aria-pressed', owned ? 'true' : 'false');
-      button.textContent = owned ? '✓ Collected' : '+ Mark collected';
+      button.textContent = card.dataset.itemCategory === 'miles'
+        ? (owned ? '✓ Complete' : '○ Incomplete')
+        : (owned ? '✓ Collected' : '+ Mark collected');
     }
   }
   function localChangeLabel(owned, stamp) {
@@ -430,7 +432,14 @@ document.addEventListener('DOMContentLoaded', () => {
     icon.textContent = '🖼️';
     const caption = document.createElement('small');
     caption.textContent = 'Artwork unavailable';
-    fallback.append(icon, caption);
+    if (img.closest('.item-card-miles')) {
+      fallback.removeAttribute('role');
+      fallback.removeAttribute('aria-label');
+      caption.textContent = 'Full postcard unavailable';
+      fallback.append(caption);
+    } else {
+      fallback.append(icon, caption);
+    }
     img.replaceWith(fallback);
   }, true);
 

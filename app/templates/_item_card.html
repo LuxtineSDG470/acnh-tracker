@@ -7,7 +7,7 @@
     <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ item.name }}" loading="lazy" decoding="async">
     {% if category == 'art' %}</a>{% endif %}
   {% else %}
-    <div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>
+    {% if category == 'miles' %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>{% endif %}
   {% endif %}
   </div>
   {% if category == 'diy' %}
@@ -106,7 +106,6 @@
     {% if item.meta.get('game_version') %}<p class="small-copy muted">Introduced in game version {{ item.meta.game_version }}</p>{% endif %}
     {% if item.meta.get('artist_credit') %}<p class="item-sources">{{ item.meta.artist_credit }}</p>{% endif %}
     {% for field,label in [('spawn_rates','Spawn rates'),('catch_difficulty','Catch difficulty'),('vision','Vision')] %}{% if item.meta.get(field) is not none %}<p class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</p>{% endif %}{% endfor %}
-    {% if item.meta.get('achievement_tiers') %}<div class="item-sources"><strong>Achievement tiers</strong>{% for tier in item.meta.achievement_tiers %}<p>{{ tier.target }} · {{ tier.reward }} miles</p>{% endfor %}</div>{% endif %}
     {% if item.artwork_variants %}<div class="item-sources"><strong>Game appearances</strong><div class="sheet-gallery">{% for variant in item.artwork_variants %}<a href="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" alt="{{ variant.style }} {{ variant.get('variant','') }}" loading="lazy"><small>{{ variant.style|replace('_',' ')|capitalize }} {{ variant.get('variant','') }}</small></a>{% endfor %}</div></div>{% endif %}
   {% endif %}
   {% if category in ('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods') and item.meta.get('sources') %}<p class="item-sources">{{ item.meta.sources|join(' · ') }}</p>{% endif %}
@@ -123,7 +122,7 @@
     <input type="hidden" name="have" value="{{ '0' if item.owned else '1' }}">
     {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
-    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{{ '✓ Collected' if item.owned else '+ Mark collected' }}</button>
+    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{% if category == 'miles' %}{{ '✓ Complete' if item.owned else '○ Incomplete' }}{% else %}{{ '✓ Collected' if item.owned else '+ Mark collected' }}{% endif %}</button>
   </form>
 </article>
 {% endmacro %}

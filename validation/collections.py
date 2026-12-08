@@ -241,12 +241,22 @@ class AuthenticatedPagesTests(unittest.TestCase):
         html = self.client.get('/collections/miles?status=all').get_data(as_text=True)
         self.assertEqual(html.count('data-item-category="miles"'), 99)
         self.assertIn('Catch 5,000 fish in total.', html)
+        self.assertEqual(html.count('○ Incomplete'), 99)
+        self.assertNotIn('Achievement tiers', html)
+        self.assertIn('Full postcard unavailable', html)
+        self.assertNotIn('src="/artwork/miles/', html)
+        detail = self.client.get('/collectible/miles/Angling%20for%20Perfection%21').get_data(as_text=True)
+        self.assertNotIn('Achievement tiers', detail)
+        self.assertIn('○ Incomplete', detail)
         name = 'Angling for Perfection!'
         payload = {'_csrf':'test-csrf-token','category':'miles','name':name,'have':'1'}
         response = self.client.post('/collection/set',data=payload,headers={'Accept':'application/json'})
         self.assertEqual(response.status_code,200)
         self.assertTrue(response.json['owned'])
         self.assertEqual(self.client.get('/data/export').json['collections']['miles'],[name])
+        detail = self.client.get('/collectible/miles/Angling%20for%20Perfection%21').get_data(as_text=True)
+        self.assertIn('✓ Complete', detail)
+        self.assertNotIn('Achievement tiers', detail)
         with test_db(self.app.config['DATABASE']) as db:
             db.execute("INSERT OR IGNORE INTO owned_items(user_id,category,name) SELECT ?,'miles',name FROM catalog_items WHERE category='miles'",(self.uid,))
         self.assertFalse(self.client.get('/api/today').json['visibility']['miles'])
