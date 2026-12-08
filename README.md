@@ -16,7 +16,7 @@ An independent, English-language Animal Crossing: New Horizons collection tracke
 Source: `https://github.com/LuxtineSDG470/acnh-tracker`  
 Image: `ghcr.io/luxtinesdg470/acnh-tracker:latest`
 
-1. Commit the project to the repository's `main` branch, **including** `.github/workflows/docker-publish.yml`, `bundle/catalog.json` and the manifest and ZIPs in `bundle/artwork-groups/`.
+1. Commit the project to the repository's `main` branch, **including** `.github/workflows/docker-publish.yml`, `bundle/catalog.json` and the manifest in `bundle/artwork-groups/`. Publish its matching ZIPs as GitHub Release Assets before updating the manifest.
 2. Wait for the GitHub Actions build, validation and multi-architecture (ARM64/AMD64) image publication to succeed. Set the GHCR package to public, or configure Portainer with registry credentials.
 3. In Portainer, deploy from the repository using `compose.portainer.yaml`. Its external `shared-net` network must already exist; use `compose.yaml` for a host without that network.
 4. By default open `http://YOUR-PI-IP:5050` (adjust `ACNH_PORT` to change it). Register the first administrator account and sign in. All built-in collections load automatically.
@@ -36,7 +36,7 @@ Collections are grouped into Museum, Island, Achievements, Memorabilia, Home and
 
 ### Automatic artwork recovery
 
-Docker includes the collection archives for offline installation. The unprivileged worker checks GitHub main at startup and every six hours. It pins the manifest and archive downloads to the same commit, verifies their sizes and SHA-256 checksums, and reuses valid named or hash-based cached images. A failed pass retries after 30 seconds with backoff up to one hour. Set `ACNH_AUTO_ARTWORK=0` for a single offline pass. Deploy the matching application image to install new catalog records.
+Docker contains the artwork manifest rather than the archive bytes. The unprivileged worker checks GitHub main at startup and every six hours, derives the versioned GitHub release from its pinned manifest, verifies the published manifest and archive/image SHA-256 checksums, and reuses valid named or hash-based cached images. The first installation can start without artwork while downloading, or use manually preloaded archives. After synchronization the persistent artwork remains available offline. A failed pass retries after 30 seconds with backoff up to one hour. Set `ACNH_AUTO_ARTWORK=0` for a single offline pass. Deploy the matching application image to install new catalog records.
 
 The worker stages missing and changed images in `/data/.artwork-library/objects` and publishes their lookup table by atomic replacement. While a release is being prepared, the tracker continues serving the previous release. Existing custom artwork, collection keys, and account history are preserved. Keep the persistent volume when redeploying. Data & backups reports the last completed integrity scan.
 

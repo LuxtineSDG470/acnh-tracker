@@ -272,3 +272,33 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  promote-artwork-migration:
+    name: Promote verified artwork migration
+    needs: [validation, container-validation]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/artwork-release-migration'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      actions: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - name: Refresh release links and fast-forward unchanged main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch origin main artwork-release-migration
+          test "$(git rev-parse origin/main)" = "f09a41d74ebed9bc31a22635b739d61b18dbb26d"
+          test "$(git rev-parse origin/artwork-release-migration)" = "$GITHUB_SHA"
+          python scripts/refresh_artwork_release_links.py
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add spreadsheet-artwork/index bundle/artwork-groups/README.md
+          if ! git diff --cached --quiet; then
+            git commit -m 'Refresh artwork browse links to verified release assets'
+          fi
+          git push origin HEAD:main
+          gh workflow run docker-publish.yml --ref main

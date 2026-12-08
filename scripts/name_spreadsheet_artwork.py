@@ -138,13 +138,16 @@ def markdown(text):
     return re.sub(r'([\\|\[\]])', r'\\\1', text).replace('\n', ' ')
 
 
-def browse_pages(art, names, present, archives=None):
+def browse_pages(art, names, present, archives=None, archive_base=None):
     paths = art['paths']
 
     def link(asset, label):
         label = markdown(label)
         if archives and asset in archives:
-            return f"[{label}](../../bundle/artwork-groups/{archives[asset]})"
+            from app.artwork_sync import archive_url
+            target = (archive_url(archive_base, archives[asset]) if archive_base
+                      else '../../bundle/artwork-groups/' + archives[asset])
+            return f'[{label}]({target})'
         return f'[{label}](../{paths[asset]})' if asset in present else f'{label} (PNG pending)'
 
     pages = {}
@@ -212,14 +215,18 @@ def prepare_library(bundle, catalog, art):
         return
     manifest = bundle / 'artwork-groups/manifest.json'
     archives = {}
+    archive_base = None
     if manifest.is_file():
         from app.artwork_archives import local_manifest
-        archives = {a:filename for filename,d in local_manifest(bundle)['archives'].items()
+        from app.artwork_sync import release_base
+        release = local_manifest(bundle)
+        archive_base = release_base(release)
+        archives = {a:filename for filename,d in release['archives'].items()
                     for a in d['assets'] if a in art['urls']}
         present, moved = set(archives), 0
     else:
         present, moved = move_images(library, art['paths'])
-    pages = browse_pages(art, names, present, archives)
+    pages = browse_pages(art, names, present, archives, archive_base)
     index = library / 'index'
     for filename, body in pages.items():
         write_changed(index / filename, body)

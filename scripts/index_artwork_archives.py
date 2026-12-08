@@ -16,6 +16,8 @@ from app.catalog import CATEGORIES, COLLECTION_GROUPS
 
 
 def write_index(directory, archives):
+    from app.artwork_sync import release_base, archive_url
+    base = release_base({'version':sha(canonical(archives))})
     groups = {slug(group): group for group, _ in COLLECTION_GROUPS}
     titles = {slug(title): title for title in CATEGORIES.values()}
     titles.update({'bundle-extras':'Bundle extras','unassigned-source-images':'Unassigned source images'})
@@ -25,7 +27,7 @@ def write_index(directory, archives):
         key = re.sub(r'(?:-(?:[0-9]+|updates|part))+$', '', Path(name).stem)
         collections.setdefault((group,key), []).append((filename,len(desc['assets'])))
     lines = ['# Artwork ZIPs', '',
-             'These ZIPs are the authoritative artwork release for installation and synchronization. '
+             'These ZIPs are the authoritative artwork release assets for installation and synchronization. '
              'The [versioned manifest](manifest.json) identifies and verifies every archive and member. '
              'Open any ZIP on its own.', '',
              '| Group | Collection | Images | ZIP files |','| --- | --- | ---: | --- |']
@@ -33,9 +35,9 @@ def write_index(directory, archives):
         links = []
         for i,(name,_) in enumerate(parts,1):
             label = 'Download' if len(parts) == 1 else f'Part {i}'
-            links.append(f'[{label}]({name})')
+            links.append(f'[{label}]({archive_url(base,name)})')
         count = sum(n for _,n in parts)
-        lines.append(f'| {groups.get(group,group.title())} | {titles.get(key,key)} | {count:,} | {" ? ".join(links)} |')
+        lines.append(f'| {groups.get(group,group.title())} | {titles.get(key,key)} | {count:,} | {" · ".join(links)} |')
     write_changed(directory/'README.md', '\n'.join(lines)+'\n')
 
 

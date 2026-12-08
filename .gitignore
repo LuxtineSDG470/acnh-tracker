@@ -9,8 +9,7 @@ __pycache__/
 .venv/
 .DS_Store
 
-# The checked-in artwork archive is required by first-run catalog initialization.
-!bundle/artwork-groups/*/*.zip
+# Collection ZIPs are published as release assets; local hydrated copies stay untracked.
 **/__pycache__/
 **/.pytest_cache/
 *.pyc
