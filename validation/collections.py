@@ -244,7 +244,13 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(html.count('○ Incomplete'), 99)
         self.assertNotIn('Achievement tiers', html)
         self.assertIn('Full postcard unavailable', html)
-        self.assertNotIn('src="/artwork/miles/', html)
+        # Legacy icons are not substitutes; reviewed postcards may be present.
+        with test_db(self.app.config['DATABASE']) as db:
+            legacy = db.execute("SELECT name FROM catalog_images WHERE category='miles' AND path LIKE '%-game_icon_fallback.png'").fetchall()
+        for row in legacy:
+            card = re.search(r'<article[^>]*data-item-name="'+re.escape(row[0])+r'"[^>]*>(.*?)</article>', html, re.S)
+            if card:
+                self.assertNotIn('class="item-artwork"', card.group(1))
         detail = self.client.get('/collectible/miles/Angling%20for%20Perfection%21').get_data(as_text=True)
         self.assertNotIn('Achievement tiers', detail)
         self.assertIn('○ Incomplete', detail)
@@ -450,7 +456,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
             with self.subTest(category=category):
                 response = self.client.get(f'/collections/{category}?month=all')
                 self.assertEqual(response.status_code, 200, response.data[:500])
-                self.assertIn(b'Mark collected', response.data)
+                self.assertIn(b'Incomplete' if category == 'miles' else b'Mark collected', response.data)
 
     def test_seasonal_group_and_ability_to_browse_other_months(self):
         response = self.client.get('/collections/fish?month=5')

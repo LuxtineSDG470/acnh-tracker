@@ -81,6 +81,22 @@ class CatalogTests(unittest.TestCase):
                 for path in original.namelist():
                     self.assertEqual(original.read(path),merged.read(path))
 
+    def test_postcard_source_identity_and_stamp_count(self):
+        from scripts.prepare_miles_artwork import match_source_cards, art_key
+        ref=json.loads((BUNDLE_DIR/'miles-postcard-source.json').read_text())
+        self.assertEqual(len(ref['reference_cards']),84)
+        self.assertEqual(len(ref['remaining']),15)
+        sheet=json.loads((BUNDLE_DIR/'spreadsheet-catalog.json').read_text())
+        rows={r['name']:r['metadata'] for r in sheet['records'] if r['category']=='miles'}
+        for row in ref['reference_cards']:
+            self.assertEqual(rows[row['name']]['spreadsheet_id'],row['source_id'])
+            self.assertEqual(len(rows[row['name']]['achievement_tiers']),row['stamps'])
+        self.assertEqual(set(rows),{r['name'] for r in ref['reference_cards']}|set(ref['remaining']))
+        row=next(r for r in ref['reference_cards'] if r['name']=='Pit-y Party')
+        card={'name':row['source_name'],'count':row['stamps'],'id':'test'}
+        self.assertEqual(match_source_cards({'candidates':[card]},ref),{art_key(row['name']):card})
+        self.assertFalse(match_source_cards({'candidates':[dict(card,count=0)]},ref))
+
     def test_blank_miles_track_is_rejected(self):
         from PIL import Image
         from scripts.prepare_miles_artwork import blank_track, checked_card

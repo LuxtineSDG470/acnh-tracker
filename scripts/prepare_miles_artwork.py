@@ -39,71 +39,57 @@ def blank_track(src):
 
 
 CARD_TARGETS = r"""() => {
-  const images = [...document.images];
-  const track = i => /awards-(\d+)-blank/i.exec(i.currentSrc || i.src);
-  const normalize = s => s.trim().replace(/(?: stamp| achievements path)$/i, '');
-  const dateText = value => /\b\d{1,4}[./-]\d{1,2}[./-]\d{1,4}\b/.test(value || '');
-  const dateNodes = root => [...root.querySelectorAll('svg text, svg textPath, [class*=date i], time, span, div, p')]
-    .filter(n => dateText(n.textContent || ''));
-  const likelyArt = root => [...root.querySelectorAll('img,svg')].some(n => {
-    if (n.tagName === 'IMG') {
-      const src = n.currentSrc || n.src || '';
-      const alt = n.alt || '';
-      return /award|miles|achievement|stamp/i.test(src + ' ' + alt);
-    }
-    return !!n.querySelector('path,circle,ellipse,rect,polygon,polyline,line,image,use');
-  });
-  const candidateFor = (img, expectedCount) => {
-    const name = normalize(img.alt);
-    for (let group = img.parentElement; group && group !== document.body; group = group.parentElement) {
-      const tracks = [...group.querySelectorAll('img')].filter(track);
-      if (!tracks.length) continue;
-      if (tracks.some(i => normalize(i.alt) !== name)) break;
-      if (tracks.length !== expectedCount) continue;
-      const rect = group.getBoundingClientRect();
-      if (rect.width < 140 || rect.height < 120 || rect.width > 900 || rect.height > 900) continue;
-      if (rect.width / rect.height > 2.6 || rect.height / rect.width > 2.6) continue;
-      if (!likelyArt(group)) continue;
-      const dates = dateNodes(group);
-      if (!dates.length || dates.length > expectedCount + 3) continue;
-      // Avoid huge containers that include many achievements.
-      if (group.querySelectorAll('button,input,form').length > 2) continue;
-      return group;
-    }
-    return null;
-  };
-  const candidates = [], diagnostics = [];
-  const seen = new Set();
-  for (const img of images) {
-    const m = track(img);
-    if (!m || !/(?: stamp| achievements path)$/i.test(img.alt)) continue;
-    const count = Number(m[1]);
-    const name = normalize(img.alt);
-    const sig = `${name}|${count}`;
-    if (seen.has(sig)) continue;
-    seen.add(sig);
-    const group = candidateFor(img, count);
-    if (!group) {
-      diagnostics.push({name,count,src:img.currentSrc||img.src,parent:img.parentElement?.outerHTML?.slice(0,12000),nearby:img.parentElement?.parentElement?.outerHTML?.slice(0,24000)});
-      continue;
-    }
-    const id = 'miles-card-' + candidates.length;
-    group.setAttribute('data-acnh-card', id);
-    candidates.push({name,id,count});
+  const cards = [], diagnostics = [];
+  for (const el of document.querySelectorAll('.achievements .achievement')) {
+    const tracks = [...el.querySelectorAll('img.achievement__spaces-svg')];
+    const stamps = [...el.querySelectorAll('.achievement__spaces img.stamp__image')];
+    const track = tracks[0];
+    const name = (track?.alt || '').replace(/ stamp$/i, '').trim();
+    const count = Number(/awards-(\d+)-blank/i.exec(track?.currentSrc || track?.src || '')?.[1]);
+    const rect = el.getBoundingClientRect();
+    const valid = name && tracks.length === 1 && count >= 1 && count <= 6
+      && stamps.length === count && stamps.every(i => i.complete && i.naturalWidth > 0
+        && !/awards-\d+-blank/i.test(i.currentSrc || i.src)
+        && i.alt.trim().replace(/ stamp$/i, '') === name)
+      && track.complete && track.naturalWidth > 0
+      && el.querySelector('.achievement__title') && rect.width >= 140 && rect.height >= 100
+      && rect.width / rect.height > 1.2 && rect.width / rect.height < 2.5;
+    if (!valid) { diagnostics.push({name, count, stamps: stamps.length}); continue; }
+    const id = 'miles-card-' + cards.length;
+    el.setAttribute('data-acnh-card', id);
+    cards.push({name,id,count});
   }
-  return {candidates, diagnostics};
+  return {candidates:cards,diagnostics};
 }"""
 
 
-def browser_cards(page, diagnostics_path=None):
+def match_source_cards(found, reference):
+    """Match live rendered cards through pinned workbook identities and stamp counts."""
+    indexed = {}
+    for card in found.get('candidates', []):
+        normalized = art_key(card['name'])
+        if normalized in indexed:
+            raise ValueError('Duplicate rendered card: ' + card['name'])
+        indexed[normalized] = card
+    result = {}
+    for row in reference['reference_cards']:
+        card = indexed.get(art_key(row['source_name']))
+        if card and card['count'] == row['stamps']:
+            result[art_key(row['name'])] = card
+    return result
+
+
+def browser_cards(page, diagnostics_path=None, reference_path=ROOT/'bundle'/'miles-postcard-source.json'):
     page.goto(AC_MILES, wait_until='domcontentloaded', timeout=90_000)
-    page.wait_for_function("Array.from(document.images).some(i => /Angling for Perfection! (stamp|achievements path)/i.test(i.alt))", timeout=60_000)
+    page.wait_for_function("""() => document.querySelectorAll('.achievements .achievement').length >= 84
+      && [...document.querySelectorAll('.achievements .achievement img')].every(i => i.complete)""", timeout=90_000)
     page.evaluate('document.fonts.ready')
     found = page.evaluate(CARD_TARGETS)
-    cards = {art_key(card['name']): card for card in found.get('candidates', [])}
+    reference = json.loads(reference_path.read_text())
+    cards = match_source_cards(found, reference)
     if diagnostics_path:
         diagnostics_path.parent.mkdir(parents=True, exist_ok=True)
-        diagnostics_path.write_text(json.dumps({**found, 'card_keys': sorted(cards)}, ensure_ascii=False, indent=2) + '\n')
+        diagnostics_path.write_text(json.dumps({**found, 'card_keys': sorted(cards), 'reference': reference}, ensure_ascii=False, indent=2) + '\\n')
     return cards
 
 
@@ -136,29 +122,24 @@ def checked_card(data):
 
 
 def capture_card(page, candidate):
+    # Capture the actual listing card (title, border, paper, background and all
+    # stamps), not the blank award track or a stamp. Hide only simulated dates.
     ident = candidate['id']
-    css = f'''html,body {{background:transparent!important;}}
-      body * {{visibility:hidden!important;}}
-      [data-acnh-card="{ident}"], [data-acnh-card="{ident}"] * {{visibility:visible!important;}}
-      [data-acnh-card="{ident}"] button, [data-acnh-card="{ident}"] input,
-      [data-acnh-card="{ident}"] form, [data-acnh-card="{ident}"] nav,
-      [data-acnh-card="{ident}"] [class*="share" i] {{visibility:hidden!important;}}
-      [data-acnh-card="{ident}"] text, [data-acnh-card="{ident}"] text *,
-      [data-acnh-card="{ident}"] textPath, [data-acnh-card="{ident}"] [class*='date' i],
-      [data-acnh-card="{ident}"] [class*='date' i] *, [data-acnh-card="{ident}"] time {{visibility:hidden!important;}}'''
-    style = page.add_style_tag(content=css)
+    style = page.add_style_tag(content="""
+      html,body {background:transparent!important;}
+      .achievement {transform:none!important;transition:none!important;}
+      .achievement .date-svg, .achievement .stamp__date,
+      .achievement .achievement__new {visibility:hidden!important;}
+    """)
     try:
         locator = page.locator(f'[data-acnh-card="{ident}"]')
-        locator.evaluate("""(el) => {
-          const isDate = value => /\b\d{1,4}[./-]\d{1,2}[./-]\d{1,4}\b/.test(value || '');
-          for (const node of [...el.querySelectorAll('*')]) {
-            const text = (node.textContent || '').trim();
-            if (!text) continue;
-            if (isDate(text) || /complete(d)? on/i.test(text)) node.style.display = 'none';
-          }
-        }""")
-        data = locator.screenshot(omit_background=True, animations='disabled', timeout=5000)
-        return checked_card(data)
+        locator.scroll_into_view_if_needed(timeout=10000)
+        box = locator.bounding_box()
+        if not box or not 1.2 < box['width']/box['height'] < 2.5:
+            raise ValueError('Unexpected full card dimensions')
+        if locator.locator('.achievement__spaces img.stamp__image').count() != candidate['count']:
+            raise ValueError('Incomplete rendered stamps')
+        return checked_card(locator.screenshot(omit_background=True, animations='disabled', timeout=15000))
     finally:
         style.evaluate('(element) => element.remove()')
 
@@ -228,6 +209,7 @@ def prepare(bundle, output, cards, fetch_card, fetch_icon=None):
         'mapped': len(matched),
         'matches': matched,
         'missing': missing,
+        'missing_full_postcards': [item['name'] for item in items if matched.get(item['name'],{}).get('kind') != 'completed_card'],
         'attribution': {'AC Miles': AC_MILES, 'Nookipedia': 'https://nookipedia.com/wiki/Nook_Miles'},
     }
     (output/'miles-artwork-audit.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
@@ -255,7 +237,8 @@ def prepare(bundle, output, cards, fetch_card, fetch_icon=None):
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--output', type=Path, required=True)
-    parser.add_argument('--stamps-only', action='store_true', help='Legacy option name: postcard-only mode (skip game icon fallbacks)')
+    parser.add_argument('--stamps-only', action='store_true', help='Compatibility option; postcard-only is now the default')
+    parser.add_argument('--allow-legacy-icons', action='store_true', help='Explicit opt-in to legacy icon retrieval for maintenance only')
     args = parser.parse_args()
     from playwright.sync_api import sync_playwright
     with sync_playwright() as p:
@@ -264,9 +247,9 @@ if __name__ == '__main__':
             page = browser.new_page(viewport={'width': 1600, 'height': 1400}, device_scale_factor=1)
             cards = browser_cards(page, args.output/'miles-source-diagnostics.json')
             report = prepare(ROOT/'bundle', args.output, cards, lambda candidate: capture_card(page, candidate),
-                             None if args.stamps_only else lambda url: get_artwork(url, hosts={'dodo.ac'}))
+                             (lambda url: get_artwork(url, hosts={'dodo.ac'})) if args.allow_legacy_icons and not args.stamps_only else None)
             print(json.dumps(report, indent=2, ensure_ascii=False))
-            if report['missing'] and not report['new_images']:
-                raise SystemExit('No additional artwork retrieved; inspect diagnostic and preview artifacts')
+            if report['completed_cards'] < 84:
+                raise SystemExit('Fewer than 84 AC Miles cards captured; inspect diagnostic and preview artifacts')
         finally:
             browser.close()

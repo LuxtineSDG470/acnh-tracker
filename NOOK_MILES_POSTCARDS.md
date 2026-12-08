@@ -6,6 +6,10 @@ Sources reviewed: [AC Miles](https://acmiles.com/) (individual stamp graphics; n
 
 Future artwork must be reviewed against the exact achievement, represent the full card rather than a stamp/icon, and be sourced with appropriate attribution. Publish the reviewed archive using the existing release workflow; do not change collectible keys. An image path or valid checksum alone does not prove a full card.
 
+## AC Miles source reconciliation
+
+The upstream AC Miles source contains 84 achievements. All 84 match the current workbook by Unique Entry ID and number of stamps, including the punctuation alias Pit-y Party! → Pit-y Party. See [pinned source inventory](bundle/miles-postcard-source.json). The remaining 15 are newer achievements listed in that inventory. The updated workflow captures the complete listing-card element with every stamp and its title, paper background and border, excluding only simulated dates and the New tab. The generated PNGs and preview are review artifacts, not published assets. The Carrd guide includes the newer achievement sections; its screenshots are not automatically copied or represented as completed cards. No new artwork is counted until the workflow runs and its output is reviewed and released.
+
 ## Per-achievement audit
 
 | Permanent key | Bundled original mapping | Verified full postcard |

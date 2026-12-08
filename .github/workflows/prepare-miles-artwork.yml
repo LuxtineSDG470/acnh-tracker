@@ -1,17 +1,18 @@
 name: Prepare Nook Miles card artwork
 on:
   workflow_dispatch:
-    inputs:
-      stamps_only:
-        description: 'Only postcard-style achievement cards (skip verified game icon fallbacks)'
-        type: boolean
-        default: false
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/prepare_miles_artwork.py'
+      - 'bundle/miles-postcard-source.json'
+      - '.github/workflows/prepare-miles-artwork.yml'
 permissions:
   contents: read
 jobs:
   prepare:
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-python@v6
@@ -21,14 +22,11 @@ jobs:
         run: |
           python -m pip install Pillow playwright
           python -m playwright install --with-deps chromium
-      - name: Retrieve achievement cards and verify artwork
-        env:
-          STAMPS_ONLY: ${{ inputs.stamps_only }}
-        run: |
-          args=()
-          if [[ "$STAMPS_ONLY" == true ]]; then args+=(--stamps-only); fi
-          python scripts/prepare_miles_artwork.py --output generated-miles "${args[@]}"
-      - name: Upload Nook Miles card artwork bundle
+      - name: Hydrate verified existing artwork archives
+        run: python scripts/hydrate_artwork_release.py
+      - name: Capture complete achievement postcards
+        run: python scripts/prepare_miles_artwork.py --output generated-miles
+      - name: Upload review bundle
         if: always()
         uses: actions/upload-artifact@v7
         with:

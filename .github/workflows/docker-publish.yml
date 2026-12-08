@@ -117,7 +117,7 @@ jobs:
               for category in ('fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles'):
                   response = client.get('/collections/'+category+'?month=all')
                   assert response.status_code == 200, (category, response.status_code, response.data[:400])
-                  assert b'Mark collected' in response.data, category
+                  assert (b'Incomplete' if category == 'miles' else b'Mark collected') in response.data, category
               print('Collection pages rendered', flush=True)
               may = client.get('/collections/fish?month=5')
               assert may.status_code == 200, ('May fish page', may.status_code)

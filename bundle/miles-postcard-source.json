@@ -1,0 +1,527 @@
+{
+  "source": "https://acmiles.com/",
+  "source_code": "https://github.com/MariuszDabrowski/ac-miles/tree/b7e83c6e0c52fa8a03600bbd29e19dd5fe5345cd",
+  "reference_cards": [
+    {
+      "name": "(Island Name) Miles!",
+      "source_name": "(island name) Miles!",
+      "source_id": "QvQq6d4qJgCiBkMLX",
+      "stamps": 1
+    },
+    {
+      "name": "Angling for Perfection!",
+      "source_name": "Angling for Perfection!",
+      "source_id": "wkj9WzycBpxtq6CDG",
+      "stamps": 5
+    },
+    {
+      "name": "Island Ichthyologist",
+      "source_name": "Island Ichthyologist",
+      "source_id": "Ajpkv8wXcZLqM8bMT",
+      "stamps": 5
+    },
+    {
+      "name": "Island Togetherness",
+      "source_name": "Island Togetherness",
+      "source_id": "syoxyxWL7ymwpKpGN",
+      "stamps": 5
+    },
+    {
+      "name": "You've Got the Bug",
+      "source_name": "You've Got the Bug",
+      "source_id": "weJ4f9MDdBuzLBrBM",
+      "stamps": 5
+    },
+    {
+      "name": "Bugs Don't Bug Me",
+      "source_name": "Bugs Don't Bug Me",
+      "source_id": "ttRSm74XC4MzSHgnX",
+      "stamps": 5
+    },
+    {
+      "name": "Have a Nice DIY!",
+      "source_name": "Have a Nice DIY!",
+      "source_id": "fsanquagmfwNCY8wW",
+      "stamps": 5
+    },
+    {
+      "name": "DIY Tools",
+      "source_name": "DIY Tools",
+      "source_id": "6k5CnRgbm55m93jMT",
+      "stamps": 5
+    },
+    {
+      "name": "DIY Furniture",
+      "source_name": "DIY Furniture",
+      "source_id": "TprrYjwsCvZbDdcvK",
+      "stamps": 5
+    },
+    {
+      "name": "Furniture Freshener",
+      "source_name": "Furniture Freshener",
+      "source_id": "viHJXo8XB8C3h259Q",
+      "stamps": 5
+    },
+    {
+      "name": "Rough-hewn",
+      "source_name": "Rough-hewn",
+      "source_id": "btjGeCA3qDRLwhuZE",
+      "stamps": 5
+    },
+    {
+      "name": "Trashed Tools",
+      "source_name": "Trashed Tools",
+      "source_id": "YhhXqkerTwLu4ewXi",
+      "stamps": 5
+    },
+    {
+      "name": "Rock-Splitting Champ",
+      "source_name": "Rock-Splitting Champ",
+      "source_id": "hgxFRczyFtmSmiTEG",
+      "stamps": 1
+    },
+    {
+      "name": "Bona Fide Bone Finder!",
+      "source_name": "Bona Fide Bone Finder!",
+      "source_id": "za7CbkxtzEysWCFJg",
+      "stamps": 1
+    },
+    {
+      "name": "Fossil Assessment",
+      "source_name": "Fossil Assessment",
+      "source_id": "SYs89hReg8PJPhi7b",
+      "stamps": 5
+    },
+    {
+      "name": "Greedy Weeder",
+      "source_name": "Greedy Weeder",
+      "source_id": "MRjh6LGccgw56xxca",
+      "stamps": 5
+    },
+    {
+      "name": "Flower Power",
+      "source_name": "Flower Power",
+      "source_id": "aub4aeJa7i4ps92vt",
+      "stamps": 5
+    },
+    {
+      "name": "Flower Tender",
+      "source_name": "Flower Tender",
+      "source_id": "8JeajqbS7bHbJ4KPH",
+      "stamps": 5
+    },
+    {
+      "name": "Tomorrow's Trees Today",
+      "source_name": "Tomorrow's Trees Today",
+      "source_id": "eeDWd35DjuJy7CsM5",
+      "stamps": 3
+    },
+    {
+      "name": "Pick of the Bunch",
+      "source_name": "Pick of the Bunch",
+      "source_id": "tGg8gEWooCRFAn2Km",
+      "stamps": 5
+    },
+    {
+      "name": "Fruit Roots",
+      "source_name": "Fruit Roots",
+      "source_id": "tNSnLaumH2MbDMSqK",
+      "stamps": 6
+    },
+    {
+      "name": "Shrubbery Hubbubbery",
+      "source_name": "Shrubbery Hubbubbery",
+      "source_id": "kosAYGQuM92yWsRZx",
+      "stamps": 3
+    },
+    {
+      "name": "Go Ahead. Be Shellfish!",
+      "source_name": "Go Ahead. Be Shellfish!",
+      "source_id": "eycL6Ntub97uvKwgB",
+      "stamps": 5
+    },
+    {
+      "name": "Clam and Collected",
+      "source_name": "Clam and Collected",
+      "source_id": "MsKyNAx2BBitXF4SQ",
+      "stamps": 5
+    },
+    {
+      "name": "Trash Fishin'",
+      "source_name": "Trash Fishin'",
+      "source_id": "gYpEcg4qf7X46Svfz",
+      "stamps": 3
+    },
+    {
+      "name": "Cast Master",
+      "source_name": "Cast Master",
+      "source_id": "PcXyzjRR7mMRJMpWA",
+      "stamps": 3
+    },
+    {
+      "name": "Dream House",
+      "source_name": "Dream House",
+      "source_id": "FLDPYLE7KWu8S9uPg",
+      "stamps": 5
+    },
+    {
+      "name": "Decorated Decorator",
+      "source_name": "Decorated Decorator",
+      "source_id": "kzJaqFiCaRivejX2x",
+      "stamps": 1
+    },
+    {
+      "name": "Hoard Reward",
+      "source_name": "Hoard Reward",
+      "source_id": "k6RF4XJhEdk3DWupM",
+      "stamps": 5
+    },
+    {
+      "name": "Good Things in Store!",
+      "source_name": "Good Things in Store!",
+      "source_id": "vmFkmQFGyKNS6gPdo",
+      "stamps": 5
+    },
+    {
+      "name": "Remarkable Remodeler",
+      "source_name": "Remarkable Remodeler",
+      "source_id": "ZqLiA9gGSKTBGZQgZ",
+      "stamps": 3
+    },
+    {
+      "name": "Smile Isle",
+      "source_name": "Smile Isle",
+      "source_id": "2Cf5yBG3NFSeozMg2",
+      "stamps": 5
+    },
+    {
+      "name": "Reaction Ruler",
+      "source_name": "Reaction Ruler",
+      "source_id": "GRKenaH9cZf7SF3io",
+      "stamps": 5
+    },
+    {
+      "name": "Island Shutterbug",
+      "source_name": "Island Shutterbug",
+      "source_id": "amPim5PB25MTaEnZH",
+      "stamps": 1
+    },
+    {
+      "name": "Edit Credit",
+      "source_name": "Edit Credit",
+      "source_id": "97AnkL7nAoQsXaCR8",
+      "stamps": 1
+    },
+    {
+      "name": "NookPhone Life",
+      "source_name": "NookPhone Life",
+      "source_id": "38g3QBF9r9HdzdhA5",
+      "stamps": 1
+    },
+    {
+      "name": "That's One Smart Phone",
+      "source_name": "That's One Smart Phone",
+      "source_id": "usRtbx9sTQwpwKzT3",
+      "stamps": 1
+    },
+    {
+      "name": "Shop to It",
+      "source_name": "Shop to It",
+      "source_id": "7rQbwihnNhEFFZmQo",
+      "stamps": 5
+    },
+    {
+      "name": "Growing Collection",
+      "source_name": "Growing Collection",
+      "source_id": "nbEPYsfFJzwG8bozx",
+      "stamps": 5
+    },
+    {
+      "name": "Nook Miles for Miles!",
+      "source_name": "Nook Miles for Miles!",
+      "source_id": "6Qsg6ca6qcXfQJvd9",
+      "stamps": 5
+    },
+    {
+      "name": "First-Time Buyer",
+      "source_name": "First-Time Buyer",
+      "source_id": "dRgaFTqnG9WJ3nDPj",
+      "stamps": 1
+    },
+    {
+      "name": "Seller of Unwanted Stuff",
+      "source_name": "Seller of Unwanted Stuff",
+      "source_id": "SaJbYEBdon4j2HiML",
+      "stamps": 1
+    },
+    {
+      "name": "Moving Fees Paid!",
+      "source_name": "Moving Fees Paid!",
+      "source_id": "rQJoK5E25RSskQeW5",
+      "stamps": 1
+    },
+    {
+      "name": "Bell Ringer",
+      "source_name": "Bell Ringer",
+      "source_id": "r5mJC5k8vYuZRkXJT",
+      "stamps": 5
+    },
+    {
+      "name": "Miles for Stalkholders",
+      "source_name": "Miles for Stalkholders",
+      "source_id": "AzYYmDqvumcZwmqFf",
+      "stamps": 1
+    },
+    {
+      "name": "Cornering the Stalk Market",
+      "source_name": "Cornering the Stalk Market",
+      "source_id": "gvMPEpKkGPLmEeDPe",
+      "stamps": 5
+    },
+    {
+      "name": "No More Loan Payments!",
+      "source_name": "No More Loan Payments!",
+      "source_id": "uhbojHTBeM2Cnfkuh",
+      "stamps": 1
+    },
+    {
+      "name": "Bulletin-Board Benefit",
+      "source_name": "Bulletin-Board Benefit",
+      "source_id": "rZLyEe6QGk9G7sLTP",
+      "stamps": 1
+    },
+    {
+      "name": "Popular Pen Pal",
+      "source_name": "Popular Pen Pal",
+      "source_id": "EJMKZDs8N5xGkfduP",
+      "stamps": 5
+    },
+    {
+      "name": "Flea Flicker",
+      "source_name": "Flea Flicker",
+      "source_id": "WRvG4EsvYQbqJupxi",
+      "stamps": 3
+    },
+    {
+      "name": "Cicada Memories",
+      "source_name": "Cicada Memories",
+      "source_id": "t9vayZu88rPHrY79j",
+      "stamps": 1
+    },
+    {
+      "name": "Netting Better!",
+      "source_name": "Netting Better!",
+      "source_id": "ojjJY4tQvSCs3BYda",
+      "stamps": 1
+    },
+    {
+      "name": "Pit-y Party",
+      "source_name": "Pit-y Party!",
+      "source_id": "MwQQ43gFXFky4Z2hG",
+      "stamps": 1
+    },
+    {
+      "name": "Taking the Sting Out",
+      "source_name": "Taking the Sting Out",
+      "source_id": "P82MkAcpWY9ZAQTnD",
+      "stamps": 1
+    },
+    {
+      "name": "Faint of Heart",
+      "source_name": "Faint of Heart",
+      "source_id": "NwntrWkuaxtB8NoL9",
+      "stamps": 1
+    },
+    {
+      "name": "Overcoming Pitfalls",
+      "source_name": "Overcoming Pitfalls",
+      "source_id": "DhKzQBem5HZytprbC",
+      "stamps": 1
+    },
+    {
+      "name": "Faked Out!",
+      "source_name": "Faked Out!",
+      "source_id": "vakbzK5ihWAQR2aux",
+      "stamps": 1
+    },
+    {
+      "name": "Lost Treasure",
+      "source_name": "Lost Treasure",
+      "source_id": "Y2kKBHN6kT7zxkTbm",
+      "stamps": 1
+    },
+    {
+      "name": "It's Raining Treasure!",
+      "source_name": "It's Raining Treasure!",
+      "source_id": "EEocBnCSkNM9ukMic",
+      "stamps": 5
+    },
+    {
+      "name": "Fun with Fences",
+      "source_name": "Fun with Fences",
+      "source_id": "fNCiNgcTMxFwqAzxN",
+      "stamps": 1
+    },
+    {
+      "name": "Snowmaestro",
+      "source_name": "Snowmaestro",
+      "source_id": "XcwvgbKXNWiLjmJDX",
+      "stamps": 3
+    },
+    {
+      "name": "Wishes Come True",
+      "source_name": "Wishes Come True",
+      "source_id": "WcKhJsbYhwKKkCLqd",
+      "stamps": 3
+    },
+    {
+      "name": "Exterior Decorator",
+      "source_name": "Exterior Decorator",
+      "source_id": "TW2jrhLDvtDhjZAKx",
+      "stamps": 1
+    },
+    {
+      "name": "(Island Name) Icons",
+      "source_name": "(island name) Icons",
+      "source_id": "umpcvH5jtsWEir4rR",
+      "stamps": 2
+    },
+    {
+      "name": "Island Designer",
+      "source_name": "Island Designer",
+      "source_id": "NyFc3PaM4omZLfuic",
+      "stamps": 3
+    },
+    {
+      "name": "Wispy Island Secrets",
+      "source_name": "Wispy Island Secrets",
+      "source_id": "nSkcG8gSanouEFg9x",
+      "stamps": 3
+    },
+    {
+      "name": "Gulliver's Travails",
+      "source_name": "Gulliver's Travails",
+      "source_id": "GfHAM2edJCAAN9xsF",
+      "stamps": 3
+    },
+    {
+      "name": "K.K. Mania",
+      "source_name": "K.K. Mania",
+      "source_id": "aNZ2t8CH7dgpRefc3",
+      "stamps": 5
+    },
+    {
+      "name": "True Patron of the Arts",
+      "source_name": "True Patron of the Arts",
+      "source_id": "YTpzbNPue2fAe3FdS",
+      "stamps": 3
+    },
+    {
+      "name": "True Friends",
+      "source_name": "True Friends",
+      "source_id": "ZD7xtJZTo9mGk9tTk",
+      "stamps": 3
+    },
+    {
+      "name": "Birthday Celebration",
+      "source_name": "Birthday Celebration",
+      "source_id": "5TKJXZPvrkPLiQ6XC",
+      "stamps": 3
+    },
+    {
+      "name": "Happy Birthday!",
+      "source_name": "Happy Birthday!",
+      "source_id": "6vc2Rm2s3rE9EFZoM",
+      "stamps": 1
+    },
+    {
+      "name": "Fishing Tourney!",
+      "source_name": "Fishing Tourney!",
+      "source_id": "Z2C4JGKnsPJqhyDFM",
+      "stamps": 4
+    },
+    {
+      "name": "Bug-Off!",
+      "source_name": "Bug-Off!",
+      "source_id": "HQJJaicSZQ79LstpA",
+      "stamps": 4
+    },
+    {
+      "name": "Countdown Celebration",
+      "source_name": "Countdown Celebration",
+      "source_id": "PTMwJTvnX3A4gxjN9",
+      "stamps": 1
+    },
+    {
+      "name": "Making a Change",
+      "source_name": "Making a Change",
+      "source_id": "NBmsw6tCLZzWXcGcK",
+      "stamps": 1
+    },
+    {
+      "name": "First Custom Design!",
+      "source_name": "First Custom Design!",
+      "source_id": "44KNAwCSGuatXHYeh",
+      "stamps": 1
+    },
+    {
+      "name": "Custom Design Pro!",
+      "source_name": "Custom Design Pro!",
+      "source_id": "ch29owdtPq5Jd73xx",
+      "stamps": 1
+    },
+    {
+      "name": "Paydirt!",
+      "source_name": "Paydirt!",
+      "source_id": "ps4e4DFg2pnHvdvRm",
+      "stamps": 1
+    },
+    {
+      "name": "Shady Shakedown",
+      "source_name": "Shady Shakedown",
+      "source_id": "o37WLZhgDMnMbDbPx",
+      "stamps": 5
+    },
+    {
+      "name": "Golden Milestone",
+      "source_name": "Golden Milestone",
+      "source_id": "B9uYNJkiP5jqkn3SX",
+      "stamps": 6
+    },
+    {
+      "name": "Island and Yourland",
+      "source_name": "Island and Yourland",
+      "source_id": "JofcHyqspqdvy92rH",
+      "stamps": 3
+    },
+    {
+      "name": "Host the Most",
+      "source_name": "Host the Most",
+      "source_id": "YdeZW248LnovzB7EB",
+      "stamps": 3
+    },
+    {
+      "name": "Active Island Resident",
+      "source_name": "Active Island Resident",
+      "source_id": "QgGe5XTYJhjfgbMHW",
+      "stamps": 5
+    }
+  ],
+  "remaining": [
+    "Deep Dive",
+    "Underwater Understudy",
+    "Writing a Cookbook?",
+    "Mmm-Mmm-Miles!",
+    "Nice to Meet You, Gyroid!",
+    "Gyroid Getter",
+    "Sprout Out Loud",
+    "Executive Producer",
+    "You Otter Know",
+    "Set Sail for Adventure",
+    "Come Home to the Roost",
+    "Stretch to Refresh!",
+    "Decorate a Hotel Room",
+    "Take Tourists to the Hotel",
+    "DIY Goods Wanted!"
+  ]
+}
