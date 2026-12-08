@@ -39,6 +39,8 @@ def review_authenticity_pairs(report, ledger=None):
         if record and pair['genuine'] and pair['counterfeit'] and record['signature'] == pair_signature(pair):
             pair['visual_review'] = {k: record[k] for k in ('status', 'evidence', 'preview')}
             pair['visual_review']['references'] = ledger['references']
+            if 'followup' in record:
+                pair['visual_review']['followup'] = record['followup']
             used.add(key)
         else:
             pair['visual_review'] = {'status': 'pending', 'evidence': 'Missing or changed pair evidence'}

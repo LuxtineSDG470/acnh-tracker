@@ -627,8 +627,35 @@ class ArtworkAuthenticityPhaseThreeTests(unittest.TestCase):
         from scripts.audit_artwork_identity import audit_bundle
         report=audit_bundle(sheet.BUNDLE)
         if report['release_version']=='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
-            self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':32,'inconclusive':11})
+            self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':36,'inconclusive':7})
             self.assertFalse(report['stale_authenticity_reviews'])
             self.assertFalse(report['authenticity_visual_review_complete'])
         self.assertEqual(sum(report['authenticity_visual_review_summary'].values()),
                          len(report['authenticity_pairs']))
+
+
+class ArtworkFocusedReviewTests(unittest.TestCase):
+    def test_native_images_preserved_and_diagnostic_bounded(self):
+        import tempfile
+        from pathlib import Path
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest('Pillow required for preview generation')
+        from scripts.artwork_focus import focused_comparison, write_focused_pair
+        left = Image.new('RGBA',(13,17),'red')
+        right = left.copy()
+        right.putpixel((5,6),(0,0,255,255))
+        panel = focused_comparison(left,right)
+        self.assertEqual(panel.mode,'RGB')
+        self.assertLessEqual(panel.width,3*(720+16))
+        unequal = focused_comparison(left,Image.new('RGBA',(14,17)))
+        self.assertLess(unequal.width,panel.width)
+        with tempfile.TemporaryDirectory() as folder:
+            write_focused_pair(folder,'test',left,right)
+            with Image.open(Path(folder)/'test-genuine.png') as saved:
+                self.assertEqual(saved.size,left.size)
+                self.assertEqual(saved.tobytes(),left.tobytes())
+            with Image.open(Path(folder)/'test-counterfeit.png') as saved:
+                self.assertEqual(saved.tobytes(),right.tobytes())
+            self.assertTrue((Path(folder)/'test-comparison.png').is_file())

@@ -45,3 +45,12 @@ Reviewed all 43 side-by-side comparison PNGs from [CI run 48125364189](https://g
 - No confirmed reversed assignments; no artwork, collectible keys or account data changed.
 
 The audit attaches review evidence and reopens changed or swapped assignments automatically. The report distinguishes confirmed, inconclusive, pending and correction-required results; overall visual verification remains false. This verifies visible static differences only, not hidden surfaces or animated haunted states. A second focused pass should use full-resolution images or another viewing angle for the 11 inconclusive pairs. All genuine-only artwork and the remaining wider artwork inventory still need semantic review.
+
+
+## Phase 3B: focused follow-up
+
+The preceding CI and Docker publication succeeded. Reopened its [visual review artifact](https://github.com/LuxtineSDG470/acnh-tracker/actions/runs/48131888372), artifact 16200790382. All 11 unresolved pairs were inspected again, using nearest-neighbor enlargement and aligned difference triage. The Jolly texture and icon show the missing torso artichoke; the Solemn texture shows the raised arm in the rear doorway; the Beautiful statue shows the necklace difference. These four pairs are now confirmed. The prior observations remain in the ledger. The two reference guides were checked again; difference images are diagnostics, not independent authenticity proof.
+
+Current totals: **36 confirmed, 7 inconclusive, 0 confirmed reversals**. The remaining seven are inventory images for Amazing, Famous, Mystic, Robust, Solemn, Valiant and Wistful. Their specific visual features remain too small or are at an unsuitable angle. The original release ZIP was not directly accessible in this review environment; the comparison was made from the published CI preview images. Do not claim higher native resolution or an independent view was inspected.
+
+Future CI review artifacts now include a focused subfolder containing unscaled decoded PNGs and bounded enlarged panels for unresolved pairs, with a contrast-enhanced difference only when dimensions match. The comparison JSON also records native dimensions. The images are not replacements for release assets and do not alter the catalog or progress. No confirmed mismatch requires a mapping change. Further review of the seven requires independently labeled reference icons or another view, and a native image may itself be low resolution.

@@ -30,8 +30,23 @@
       "style": "item",
       "signature": "21a2b0a9979d820fa8dbf9615ad674b7763c8c023f56206f6eab0be40cc833da",
       "status": "inconclusive",
-      "evidence": "Central hat detail blurred in inventory view.",
-      "preview": "authenticity-003.png"
+      "evidence": "Difference is localized near the central figure, but hat shape is not resolved at this icon size.",
+      "preview": "authenticity-003.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Central hat detail blurred in inventory view.",
+        "preview": "authenticity-003.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Amazing painting",
@@ -69,9 +84,24 @@
       "name": "Beautiful statue",
       "style": "item",
       "signature": "6be4e892d11db30bf261858ebba397ee2befe85f33254b069e445b6a699b89d9",
-      "status": "inconclusive",
-      "evidence": "Neck jewelry cannot be confidently resolved.",
-      "preview": "authenticity-008.png"
+      "status": "confirmed",
+      "evidence": "Enlarged source preview shows a curved darker neck/chest band on counterfeit only; amplified aligned difference isolates the necklace-shaped region. The real statue lacks the necklace.",
+      "preview": "authenticity-008.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Neck jewelry cannot be confidently resolved.",
+        "preview": "authenticity-008.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Detailed painting",
@@ -94,8 +124,23 @@
       "style": "item",
       "signature": "cd7d623d1c67eca68bc475dc2fca04c8a3e657bb5b608c32562dfc2f5e759f0a",
       "status": "inconclusive",
-      "evidence": "Brow detail is too blurred.",
-      "preview": "authenticity-011.png"
+      "evidence": "Small differences near eyebrows are visible; exact brow angle remains too indistinct to certify.",
+      "preview": "authenticity-011.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Brow detail is too blurred.",
+        "preview": "authenticity-011.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Famous painting",
@@ -141,17 +186,47 @@
       "name": "Jolly painting",
       "style": "item",
       "signature": "5557fa107cffa4d520aceda6ad10ce9ff9a8235898762d3ddaf2aa21d54ca326",
-      "status": "inconclusive",
-      "evidence": "Chest foliage detail is too small.",
-      "preview": "authenticity-017.png"
+      "status": "confirmed",
+      "evidence": "Enlarged aligned icons show the small plant projecting from the lower-right torso on genuine and absent on counterfeit; difference isolates that region. Independently confirmed in the texture.",
+      "preview": "authenticity-017.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Chest foliage detail is too small.",
+        "preview": "authenticity-017.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Jolly painting",
       "style": "texture",
       "signature": "e98add5430d6b4b0bac778af16904305144df348c552aaa8a3713ea679dced75",
-      "status": "inconclusive",
-      "evidence": "Chest artichoke distinction not confidently located in comparison.",
-      "preview": "authenticity-018.png"
+      "status": "confirmed",
+      "evidence": "Enlarged texture shows the distinct artichoke on a stalk at lower right on genuine; counterfeit omits it.",
+      "preview": "authenticity-018.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Chest artichoke distinction not confidently located in comparison.",
+        "preview": "authenticity-018.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Motherly statue",
@@ -182,8 +257,23 @@
       "style": "item",
       "signature": "cbb87c0583293e9ff6a9a9956def08a5afb659c27da67065ce7f3628b77e1115",
       "status": "inconclusive",
-      "evidence": "View does not clearly resolve the earring on the far side.",
-      "preview": "authenticity-022.png"
+      "evidence": "Icon angle does not resolve the earring reliably.",
+      "preview": "authenticity-022.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "View does not clearly resolve the earring on the far side.",
+        "preview": "authenticity-022.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Quaint painting",
@@ -206,8 +296,23 @@
       "style": "item",
       "signature": "3186aa5f8fe7ffe3facbe90d04aa96fd0b9a74106c3bc00d771a085db319b0ad",
       "status": "inconclusive",
-      "evidence": "Wrist accessory too indistinct to certify.",
-      "preview": "authenticity-025.png"
+      "evidence": "A localized difference appears near the raised hand, but watch shape is not sufficiently clear.",
+      "preview": "authenticity-025.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Wrist accessory too indistinct to certify.",
+        "preview": "authenticity-025.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Rock-head statue",
@@ -270,16 +375,46 @@
       "style": "item",
       "signature": "24e500911bd0d94cbd3910c0d9b0c2c34a63460f1fbc71b05612ebafe11fa969",
       "status": "inconclusive",
-      "evidence": "Distant doorway figure is too small.",
-      "preview": "authenticity-033.png"
+      "evidence": "Aligned difference isolates the distant doorway figure, but arm position is not readable in the icon.",
+      "preview": "authenticity-033.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Distant doorway figure is too small.",
+        "preview": "authenticity-033.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Solemn painting",
       "style": "texture",
       "signature": "b017d2d6a3c894b601c433800b1d7c11ad943f7cdd805909c482aa6fd017a228",
-      "status": "inconclusive",
-      "evidence": "Doorway figure arm position not confidently resolved at preview scale.",
-      "preview": "authenticity-034.png"
+      "status": "confirmed",
+      "evidence": "Enlarged texture clearly shows the distant doorway man's arm extended toward the wall on genuine and raised beside his head on counterfeit.",
+      "preview": "authenticity-034.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Doorway figure arm position not confidently resolved at preview scale.",
+        "preview": "authenticity-034.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Tremendous statue",
@@ -294,8 +429,23 @@
       "style": "item",
       "signature": "cfcedb0877816a3b4c99316fd49b4bf715edcdc2a42eef5730d8c5dd822c362b",
       "status": "inconclusive",
-      "evidence": "Mirroring visible but anatomical leg assignment uncertain at this angle.",
-      "preview": "authenticity-036.png"
+      "evidence": "Different pose and silhouette are visible, but the anatomical forward leg cannot be resolved confidently from the small oblique views.",
+      "preview": "authenticity-036.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Mirroring visible but anatomical leg assignment uncertain at this angle.",
+        "preview": "authenticity-036.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Warrior statue",
@@ -342,8 +492,23 @@
       "style": "item",
       "signature": "e23ed6bef1c9be3b7e1aa1458bcc220dc4fcb26c2509ca9316192c3625ef8eec",
       "status": "inconclusive",
-      "evidence": "Earring shape not reliably distinguishable in icon.",
-      "preview": "authenticity-042.png"
+      "evidence": "Difference near ear is visible; pearl versus star shape remains unresolved.",
+      "preview": "authenticity-042.png",
+      "previous_review": {
+        "status": "inconclusive",
+        "evidence": "Earring shape not reliably distinguishable in icon.",
+        "preview": "authenticity-042.png"
+      },
+      "followup": {
+        "run": 48131888372,
+        "artifact": 16200790382,
+        "date": "2026-12-08",
+        "method": "Enlarged original CI preview and aligned pixel-difference triage; compared against independently published forgery descriptions.",
+        "references": [
+          "https://nookipedia.com/wiki/Forgery/New_Horizons",
+          "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
+        ]
+      }
     },
     {
       "name": "Wistful painting",

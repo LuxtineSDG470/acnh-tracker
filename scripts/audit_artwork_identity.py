@@ -143,13 +143,16 @@ def previews(bundle, report, output):
 
         # Include all genuine/counterfeit pairs, even when the byte hashes differ.
         from PIL import ImageChops
+        from scripts.artwork_focus import write_focused_pair
         comparisons = []
         for i,pair in enumerate(report['authenticity_pairs'],1):
             sides = [('Genuine', pair['genuine']), ('Counterfeit', pair['counterfeit'])]
-            for g in pair['genuine']:
-                for f in pair['counterfeit']:
+            for gi,g in enumerate(pair['genuine'],1):
+                for fi,f in enumerate(pair['counterfeit'],1):
                     left, right = read_image(g['asset']), read_image(f['asset'])
                     same_pixels = left.size == right.size and left.tobytes() == right.tobytes()
+                    if pair['visual_review']['status'] != 'confirmed':
+                        write_focused_pair(output/'focused',f'authenticity-{i:03}-{gi}-{fi}',left,right)
                     # Difference on a common white background is only a triage metric.
                     def normalized(im):
                         bg = Image.new('RGBA', im.size, 'white')
@@ -161,6 +164,7 @@ def previews(bundle, report, output):
                     comparisons.append(dict(name=pair['name'],style=pair['style'],
                                             genuine=g['asset'],counterfeit=f['asset'],
                                             identical_decoded_pixels=same_pixels,
+                                            genuine_dimensions=list(left.size),counterfeit_dimensions=list(right.size),
                                             normalized_mean_difference=mean_difference))
             page = Image.new('RGB',(860,80+420*max(1,len(pair['genuine']),len(pair['counterfeit']))),'#eeeeee')
             draw = ImageDraw.Draw(page)
