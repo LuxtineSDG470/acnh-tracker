@@ -6,6 +6,43 @@ from app.seed import install_bundled_data
 from .support import fresh_database, ITEM_COUNT
 
 class SpreadsheetTests(unittest.TestCase):
+    def test_library_rename_and_catalog_refresh_preserve_asset_identity(self):
+        from scripts.name_spreadsheet_artwork import prepare_library
+        from app.artwork_paths import existing_png
+        urls = ['https://acnhcdn.com/' + name for name in ('sign-left', 'sign-right', 'extra')]
+        assets = [hashlib.sha256(url.encode()).hexdigest() for url in urls]
+        left, right, extra = assets
+        art = {'urls': dict(zip(assets, urls)), 'items': {'furniture': {'Sign': [
+            {'asset': left, 'style': 'item', 'variant': '←'},
+            {'asset': right, 'style': 'item', 'variant': '→'}]}}}
+        catalog = {'records': [{'category':'furniture', 'name':'Sign',
+                                'metadata':{'display_name':'Exit sign'}}]}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            library = root/'spreadsheet-artwork'
+            for asset in (left, right):
+                cached = library/asset[:2]/(asset + '.png')
+                cached.parent.mkdir(parents=True, exist_ok=True)
+                cached.write_bytes(asset.encode())
+                self.assertEqual(existing_png(library, asset, art), cached)
+            prepare_library(root/'bundle', catalog, art)
+            self.assertIn('exit-sign-left', art['paths'][left])
+            self.assertIn('exit-sign-right', art['paths'][right])
+            self.assertIn('PNG pending', (library/'index/unassigned.md').read_text())
+            old_path = existing_png(library, left, art)
+            self.assertEqual(old_path.read_bytes(), left.encode())
+            catalog['records'][0]['metadata']['display_name'] = 'Exit marker'
+            prepare_library(root/'bundle', catalog, art)
+            self.assertFalse(old_path.exists())
+            self.assertIn('exit-marker-left', art['paths'][left])
+            self.assertEqual(existing_png(library, left, art).read_bytes(), left.encode())
+            new_asset = library/extra[:2]/(extra + '.png')
+            new_asset.parent.mkdir(parents=True, exist_ok=True)
+            new_asset.write_bytes(b'new')
+            prepare_library(root/'bundle', catalog, art)
+            self.assertEqual(existing_png(library, extra, art).read_bytes(), b'new')
+            self.assertIn(art['paths'][extra], (library/'index/unassigned.md').read_text())
+
     def test_manifest_and_reconciliation(self):
         data=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
         artwork=sheet.index()

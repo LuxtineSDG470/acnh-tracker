@@ -7,6 +7,7 @@ from contextlib import closing
 from .identity import permanent_id
 from .display import catch_schedule
 from .sqlite_backup import make_backup
+from .artwork_paths import existing_png
 
 BUNDLE = Path(__file__).resolve().parent.parent / 'bundle'
 STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'),
@@ -67,12 +68,10 @@ def install(db_path, bundle=BUNDLE):
 @lru_cache(maxsize=1)
 def index():
     path=BUNDLE/'spreadsheet-artwork.json'
-    return json.loads(path.read_text()) if path.is_file() else {'urls':{},'items':{}}
+    return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {'urls':{},'items':{}}
 
 def asset_path(root,asset):
-    if asset not in index()['urls']: return None
-    path=Path(root)/'spreadsheet-artwork'/asset[:2]/(asset+'.png')
-    return path if path.is_file() and path.resolve().is_relative_to((Path(root)/'spreadsheet-artwork').resolve()) else None
+    return existing_png(Path(root)/'spreadsheet-artwork', asset, index())
 
 def variants(category,name):
     return index()['items'].get(category,{}).get(name,[])

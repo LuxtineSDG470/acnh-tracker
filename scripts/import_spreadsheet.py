@@ -7,6 +7,11 @@ from pathlib import Path
 from xml.etree import ElementTree as ET
 from urllib.parse import urlsplit
 
+if __package__:
+    from .name_spreadsheet_artwork import prepare_library, save_json
+else:
+    from name_spreadsheet_artwork import prepare_library, save_json
+
 NS = {'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
 BASE = {'fish':'Fish','bugs':'Insects','deepsea':'Sea Creatures','fossil':'Fossils','art':'Artwork','diy':'Recipes','garden':'Plants','gyroid':'Gyroids','music':'Music','miles':'Achievements'}
 NEW = {'reactions':['Reactions'],'photos':['Photos'],'posters':['Posters'],'wallpaper':['Wallpaper'],'flooring':['Floors'],'rugs':['Rugs'],'fencing':['Fencing'],'cards':['Message Cards'],'furniture':['Housewares','Miscellaneous','Wall-mounted','Ceiling Decor','Interior Structures'],'clothing':['Tops','Bottoms','Dress-Up','Headwear','Accessories','Socks','Shoes','Bags','Umbrellas','Clothing Other'],'goods':['ToolsGoods']}
@@ -127,7 +132,9 @@ def build(workbook,baseline):
 
 def main():
     p=argparse.ArgumentParser(); p.add_argument('workbook'); p.add_argument('--bundle',type=Path,default=Path('bundle')); a=p.parse_args()
-    data,art=build(a.workbook,json.loads((a.bundle/'catalog.json').read_text()));
-    for filename,value in [('spreadsheet-catalog.json',data),('spreadsheet-artwork.json',art)]: (a.bundle/filename).write_text(json.dumps(value,ensure_ascii=False,separators=(',',':'))+'\n')
+    data,art=build(a.workbook,json.loads((a.bundle/'catalog.json').read_text(encoding='utf-8')))
+    prepare_library(a.bundle.resolve(), data, art)
+    for filename,value in [('spreadsheet-catalog.json',data),('spreadsheet-artwork.json',art)]:
+        save_json(a.bundle/filename, value)
     print('Matched and new records:',collections.Counter(r['category'] for r in data['records'])); print('Unmatched:',data['unmatched']); print('Image URLs:',len(art['urls']))
 if __name__=='__main__': main()

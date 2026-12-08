@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Resumable offline artwork cache, with an optional independent Docker worker."""
-import argparse, concurrent.futures, fcntl, hashlib, io, json, os, tempfile, time, urllib.request
+import argparse, concurrent.futures, hashlib, io, json, os, sys, tempfile, time, urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from app.artwork_paths import existing_png
 
 HOSTS={'acnhcdn.com','www.acnhcdn.com','nh-cdn.catalogue.ac'}
 MAX=16*1024*1024
@@ -51,8 +54,8 @@ def verify_cache(data_dir, index):
     missing, invalid = [], []
     valid = 0
     for asset in index['urls']:
-        path = root/asset[:2]/(asset+'.png')
-        if not path.is_file():
+        path = existing_png(root, asset, index)
+        if path is None:
             missing.append(asset)
             continue
         try:
@@ -87,7 +90,7 @@ def run_pass(args, index):
            list(dict.fromkeys(e['asset'] for cat in cats
                              for entries in index['items'].get(cat,{}).values()
                              for e in entries)))
-    pending = [i for i in ids if not (root/i[:2]/(i+'.png')).is_file()]
+    pending = [i for i in ids if existing_png(root, i, index) is None]
     cached = len(ids)-len(pending)
     pending = pending[:args.limit] if args.limit else pending
     full = args.all and not args.limit
@@ -122,6 +125,7 @@ def run_pass(args, index):
 
 
 def main():
+    import fcntl
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('--data-dir',default=os.getenv('DATA_DIR','/data'))
     p.add_argument('--manifest',type=Path,default=Path(__file__).resolve().parents[1]/'bundle/spreadsheet-artwork.json')
@@ -137,7 +141,7 @@ def main():
     if args.watch:
         if args.category or args.limit: p.error('--watch requires a full cache')
         args.all=True
-    index=json.loads(args.manifest.read_text())
+    index=json.loads(args.manifest.read_text(encoding='utf-8'))
     data_dir=Path(args.data_dir)
     data_dir.mkdir(parents=True,exist_ok=True)
     delay=30

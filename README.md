@@ -28,7 +28,9 @@ The supplied `compose.portainer.yaml` requires the existing external `shared-net
 
 ## Repository artwork library
 
-The complete 35,102-image spreadsheet library is stored in [`spreadsheet-artwork/`](spreadsheet-artwork/README.md). Browse [images by collectible name, category, style and variation](spreadsheet-artwork/index/README.md). The original hash-based PNG paths remain unchanged below that directory. They match the persistent cache layout on the Docker host, but are excluded from Docker image builds. The repository library does not yet serve as an automatic download source for the tracker.
+Browse the [spreadsheet artwork library](spreadsheet-artwork/index/README.md) by collectible, category, style and variation. Repository PNG filenames include the catalog name and a short asset ID. The tracker recognizes both repository filenames and existing Docker cache paths. Docker builds exclude the repository PNGs.
+
+The [collection ZIPs](bundle/artwork-groups/README.md) combine the named spreadsheet images and original installation artwork, organized by the tracker’s collection groups.
 
 ## Collection and artwork navigation
 

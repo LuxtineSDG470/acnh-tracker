@@ -38,4 +38,15 @@ To regenerate from an updated workbook:
 python scripts/import_spreadsheet.py "Editors' Copy - Data Spreadsheet for ACNH.xlsx"
 ```
 
+The importer regenerates the named PNG paths and GitHub browse pages when the checkout contains `spreadsheet-artwork/`. It renames local PNGs in place. Catalog entries with new image URLs appear as **PNG pending** until the image is available. To fill those entries in a checkout on Linux, run the following commands from the repository root:
+
+```sh
+python scripts/fetch_spreadsheet_artwork.py --data-dir . --all
+python scripts/name_spreadsheet_artwork.py
+```
+
+The second command also rebuilds the names and browse pages offline from the current bundled catalog. The downloader recognizes existing named PNGs and writes missing assets in its usual hash-based layout. Its local status and lock files are runtime files. Installed Docker caches continue to use their existing asset IDs.
+
+To rebuild the [collection ZIPs](bundle/artwork-groups/README.md) after an artwork update, run `python scripts/package_artwork_groups.py`. Each ZIP contains the available original bundle and spreadsheet images for its collection. Larger collections span multiple independently extractable ZIPs of up to 90 MiB. These archives are for browsing and distribution. The tracker uses `bundle/artwork-pack.zip` for installation.
+
 Review the unmatched list and diff before publishing. The importer is additive; it does not remove catalog entries from persistent databases on source changes. The first release uses the workbook hash plus an importer version marker to apply the overlay once.

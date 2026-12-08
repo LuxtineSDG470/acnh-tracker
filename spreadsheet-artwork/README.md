@@ -1,7 +1,9 @@
 # ACNH spreadsheet artwork library
 
-**[Browse artwork by collectible name, variation and style](index/README.md)**
+[Browse the artwork by collection, item, style and variation](index/README.md).
 
-The 256 hexadecimal folders contain 35,102 original PNG files. Each filename is a SHA-256 identifier derived from the original image URL, not the image bytes or item name. The catalog manifest maps the identifiers to collectibles; a single asset may have multiple references. The human-readable index includes 32,512 assigned images and lists the 2,590 unassigned assets separately by source filename. No images were renamed, duplicated or re-encoded during consolidation.
+Each assigned PNG uses the collectible's display name, variation and artwork style. A short suffix from its permanent asset ID distinguishes images and lets the importer recognize them after a name change. Large collections have alphabetical subfolders. Unassigned images use their workbook source filenames and source folders until a collectible is identified.
 
-The library is excluded from Docker build context. Existing `/data/spreadsheet-artwork` caches still use identical paths. The original spreadsheet and image source credits are documented in [SPREADSHEET_UPDATE.md](../SPREADSHEET_UPDATE.md).
+The [artwork manifest](../bundle/spreadsheet-artwork.json) maps each full asset ID to its repository path and original URL. The tracker also supports the original hash-based Docker cache. The repository PNGs are excluded from Docker builds.
+
+See the [spreadsheet update instructions and source credits](../SPREADSHEET_UPDATE.md).
