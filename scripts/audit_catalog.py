@@ -14,6 +14,7 @@ from app.artwork_archives import local_manifest
 from scripts.audit_version3 import audit_version3, compare_workbook
 from scripts.audit_remaining_collections import audit_remaining
 from scripts.audit_calendar_source import audit_calendar
+from scripts.audit_artwork_identity import audit_identity
 
 
 def audit(bundle, workbook=None):
@@ -98,6 +99,7 @@ def audit(bundle, workbook=None):
         version3=v3, workbook_comparison=source_comparison,
         remaining_collections=audit_remaining(sheet, source_comparison),
         calendar_source=audit_calendar(workbook),
+        artwork_identity=audit_identity(base,art,release),
         workbook_details_schema=sheet.get('workbook_details_schema'),
         workbook_details_matched=sum(bool(fields) for fields in source_fields),
         workbook_field_entries=sum(len(fields) for fields in source_fields),
@@ -133,6 +135,8 @@ def main():
         print('Remaining source-row review requires the original workbook (--workbook); prior inventory:',remaining['reference_gap_counts'])
     calendar=result['calendar_source']
     print(f"Calendar: {calendar['source_rows']} source rows, {calendar['event_keys']} event keys, {calendar['event_key_days']} verified event-key days (2000–2060, both hemispheres).")
+    identity=result['artwork_identity']
+    print(f"Artwork identity: {identity['total_assets']} release assets; {len(identity['cross_collectible_duplicates'])} cross-collectible duplicate groups; {len(identity['variation_collisions'])} variation collision groups; {len(identity['authenticity_collisions'])} authenticity collision groups. Visual review pending.")
     for category,counts in result['category_summary'].items():
         print(category,counts)
 

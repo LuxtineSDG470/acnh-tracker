@@ -170,3 +170,7 @@ See [ACNH 3.x completeness audit](ACNH_3_AUDIT.md). The release audit verifies t
 ### Remaining workbook collections
 
 See [the remaining collection audit](REMAINING_COLLECTIONS.md) for the source-row review policy, prior gap counts, and reproducible workbook comparison. This audit does not change collectibles or account progress.
+
+### Artwork identity review
+
+See [Artwork identity audit](ARTWORK_IDENTITY_AUDIT.md) for the read-only duplicate and variation identity report and optional review pages. File integrity does not prove visual identity.

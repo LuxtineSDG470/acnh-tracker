@@ -40,6 +40,11 @@ jobs:
       - name: Audit complete catalog
         run: |
           python scripts/audit_catalog.py --output "$RUNNER_TEMP/catalog-audit.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Upload catalog and artwork identity audit
+        uses: actions/upload-artifact@v7
+        with:
+          name: catalog-identity-audit
+          path: ${{ runner.temp }}/catalog-audit.json
       - name: Run release validation
         run: python -m unittest -v validation
       - name: Check Flask health and login routes

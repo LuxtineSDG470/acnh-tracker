@@ -463,3 +463,44 @@ class CalendarSourceAuditTests(unittest.TestCase):
         self.assertEqual(parse_window('Dec 1 – Feb 29',2026),(date(2026,12,1),date(2027,2,28)))
         self.assertEqual(parse_window('Dec 1 – Feb 29',2027),(date(2027,12,1),date(2028,2,29)))
         self.assertIsNone(parse_window('NA',2026))
+
+
+class ArtworkIdentityAuditTests(unittest.TestCase):
+    def test_duplicate_and_authenticity_flags_do_not_merge_keys(self):
+        from scripts.audit_artwork_identity import audit_identity
+        from app.artwork_archives import original_id
+        fallback=original_id('miles/084-game_icon_fallback.png')
+        fallback2=original_id('miles/085-game_icon_fallback.png')
+        def row(h,path,**kw):
+            return dict(sha256=h,path=path,**kw)
+        assets={
+            'a':row('same','spreadsheet/a.png'),
+            'b':row('same','spreadsheet/b.png'),
+            'c':row('unused','spreadsheet/c.png'),
+            fallback:row('fallback','original/miles/084-game_icon_fallback.png',legacy='miles/084-game_icon_fallback.png'),
+            fallback2:row('fallback','original/miles/085-game_icon_fallback.png',legacy='miles/085-game_icon_fallback.png'),
+        }
+        art={'urls':{'a':'a','b':'b','c':'c'},'items':{
+            'art':{'Painting':[{'asset':'a','style':'item'},{'asset':'b','style':'counterfeit_item'}]},
+            'furniture':{'Chair':[{'asset':'a','style':'item','variant':'Red'},
+                                   {'asset':'b','style':'item','variant':'Blue'}]}}}
+        base={'image_mappings':[['miles','One','miles/084-game_icon_fallback.png'],
+                                ['miles','Two','miles/085-game_icon_fallback.png']]}
+        release={'version':'test','archives':{'test.zip':{'assets':assets}}}
+        report=audit_identity(base,art,release)
+        self.assertEqual(report['total_assets'],5)
+        self.assertEqual(report['unassigned_spreadsheet'],1)
+        self.assertEqual(len(report['shared_asset_ids']),2)
+        self.assertEqual({r['reason'] for r in report['cross_collectible_duplicates']},{'hidden_miles_fallback','review_required'})
+        self.assertEqual(len(report['variation_collisions']),1)
+        self.assertEqual(len(report['authenticity_collisions']),1)
+        self.assertFalse(report['visual_verification_complete'])
+        self.assertEqual(len(base['image_mappings']),2)
+
+    def test_current_release_artwork_identity_inventory(self):
+        from scripts.audit_artwork_identity import audit_bundle
+        report=audit_bundle(sheet.BUNDLE)
+        self.assertEqual(report['spreadsheet_assets'],35102)
+        self.assertEqual(report['total_assets'],report['spreadsheet_assets']+report['original_assets'])
+        self.assertFalse(report['shared_asset_ids'])
+        self.assertFalse(report['visual_verification_complete'])
