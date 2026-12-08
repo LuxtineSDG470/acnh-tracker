@@ -75,8 +75,10 @@ class CatalogTests(unittest.TestCase):
             with original_images(BUNDLE_DIR) as pack:
                 png=pack.read('fish/Anchovy.png')
             report=prepare(BUNDLE_DIR,root,{art_key('Angling for Perfection!'):{'id':'test'}},lambda _:png)
-            self.assertEqual(report['completed_cards'],1)
-            self.assertEqual(report['mapped'],16)
+            prior=json.loads((BUNDLE_DIR/'miles-artwork-audit.json').read_text())
+            existing='Angling for Perfection!' in prior['matches']
+            self.assertEqual(report['completed_cards'],prior['completed_cards']+int(not existing))
+            self.assertEqual(report['mapped'],len(prior['matches'])+int(not existing))
             with original_images(BUNDLE_DIR) as original, zipfile.ZipFile(root/IMAGE_PACK) as merged:
                 for path in original.namelist():
                     self.assertEqual(original.read(path),merged.read(path))

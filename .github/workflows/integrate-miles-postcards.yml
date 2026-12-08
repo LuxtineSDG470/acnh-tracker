@@ -1,0 +1,117 @@
+name: Integrate verified AC Miles postcards
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/import_miles_postcards.py'
+      - '.github/workflows/integrate-miles-postcards.yml'
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: artwork-release
+  cancel-in-progress: false
+jobs:
+  integrate:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+      - name: Install validation dependencies
+        run: python -m pip install -r requirements.txt Pillow
+      - name: Download pinned successful capture artifact
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16179688486" > "$RUNNER_TEMP/capture.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          a=json.loads((Path(os.environ['RUNNER_TEMP'])/'capture.json').read_text())
+          assert not a['expired'] and a['id']==16179688486
+          assert a['workflow_run']['id']==48089442598
+          assert a['workflow_run']['head_sha']=='e31414ee0645cf490a3539b4054c31ed2d75ceed'
+          assert a['digest']=='sha256:ca5861c2b4fd9f2b768373af30acf5c15ec09a9e4560c3ba563fd96febee9b4a'
+          PY
+          gh run download 48089442598 --repo "$GITHUB_REPOSITORY" --name acnh-nook-miles-artwork-bundle --dir "$RUNNER_TEMP/prepared-miles"
+      - name: Hydrate existing release and integrate full cards
+        run: |
+          python scripts/hydrate_artwork_release.py
+          python scripts/import_miles_postcards.py "$RUNNER_TEMP/prepared-miles"
+          python scripts/refresh_artwork_release_links.py
+          python scripts/verify_bundle.py
+          python scripts/audit_catalog.py
+          python -m unittest -v validation
+      - name: Prepare and publish checksum-verified release
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import hashlib,json,os,shutil
+          from pathlib import Path
+          from app.artwork_archives import local_manifest, check_zip
+          bundle=Path('bundle')
+          manifest=local_manifest(bundle)
+          stage=Path(os.environ['RUNNER_TEMP'])/'artwork-release'
+          stage.mkdir()
+          files={}
+          for relative,desc in manifest['archives'].items():
+              src=bundle/'artwork-groups'/relative
+              check_zip(src,desc)
+              name=relative.replace('/','--')
+              shutil.copyfile(src,stage/name)
+              files[name]=desc['sha256']
+          shutil.copyfile(bundle/'artwork-groups/manifest.json',stage/'manifest.json')
+          files['manifest.json']=hashlib.sha256((stage/'manifest.json').read_bytes()).hexdigest()
+          (stage/'SHA256SUMS').write_text(''.join(f'{digest}  {name}\n' for name,digest in sorted(files.items())))
+          with open(os.environ['GITHUB_ENV'],'a') as out:
+              print('TAG=artwork-'+manifest['version'][:16],file=out)
+          PY
+      - name: Publish release before catalog activation
+        run: |
+          set -euo pipefail
+          stage="$RUNNER_TEMP/artwork-release"
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" "$stage"/* --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --draft --title "Artwork $TAG" --notes "84 complete AC Miles rendered postcards; source attribution and automated checks recorded in the repository. 15 newer cards remain missing." --latest=false
+          fi
+          mkdir "$RUNNER_TEMP/download-check"
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir "$RUNNER_TEMP/download-check"
+          cmp "$stage/SHA256SUMS" "$RUNNER_TEMP/download-check/SHA256SUMS"
+          (cd "$RUNNER_TEMP/download-check" && sha256sum --check SHA256SUMS)
+          gh release edit "$TAG" --repo "$GITHUB_REPOSITORY" --draft=false --latest=false
+      - name: Activate verified artwork manifest on main
+        run: |
+          set -euo pipefail
+          git fetch origin main
+          test "$(git rev-parse origin/main)" = "$GITHUB_SHA"
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          audit=json.loads(Path('bundle/miles-artwork-audit.json').read_text())
+          p=Path('NOOK_MILES_POSTCARDS.md')
+          text=p.read_text()
+          text=text.replace('**0 verified full postcards**','**84 automatically verified full-card captures**')
+          text=text.replace('No new image files are included.','84 new image files are included in the versioned release.')
+          lines=[]
+          for line in text.splitlines():
+              if line.startswith('| ') and line.endswith(' | Missing |'):
+                  name=line.split(' | ')[0][2:].strip()
+                  if audit['matches'].get(name,{}).get('kind')=='completed_card':
+                      line=f'| {name} | AC Miles full card | Captured; automated checks passed |'
+              lines.append(line)
+          p.write_text('\n'.join(lines)+'\n')
+          p=Path('README.md')
+          text=p.read_text().replace('None of the 99 full postcards has been published yet.','84 of 99 full postcards have been published; 15 newer cards remain missing.')
+          p.write_text(text)
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add bundle/catalog.json bundle/miles-artwork-audit.json bundle/artwork-groups/manifest.json bundle/artwork-groups/README.md spreadsheet-artwork/index README.md NOOK_MILES_POSTCARDS.md
+          git commit -m "Publish 84 full AC Miles postcards via verified artwork release"
+          git push origin HEAD:main
+          gh workflow run docker-publish.yml --repo "$GITHUB_REPOSITORY" --ref main

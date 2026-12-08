@@ -10,6 +10,10 @@ Future artwork must be reviewed against the exact achievement, represent the ful
 
 The upstream AC Miles source contains 84 achievements. All 84 match the current workbook by Unique Entry ID and number of stamps, including the punctuation alias Pit-y Party! → Pit-y Party. See [pinned source inventory](bundle/miles-postcard-source.json). The remaining 15 are newer achievements listed in that inventory. The updated workflow captures the complete listing-card element with every stamp and its title, paper background and border, excluding only simulated dates and the New tab. The generated PNGs and preview are review artifacts, not published assets. The Carrd guide includes the newer achievement sections; its screenshots are not automatically copied or represented as completed cards. No new artwork is counted until the workflow runs and its output is reviewed and released.
 
+## Release integration
+
+The successful capture run produced 84 full-card PNGs. The integration workflow uses the exact pinned artifact, checks catalog and source identities, stamp counts, image dimensions, distinct hashes and archive integrity, then publishes the checksummed release before changing the main catalog. Automated checks are not a manual visual review. The 15 newer cards remain explicitly missing; the Carrd guide is a reference and reuse permission has not been established.
+
 ## Per-achievement audit
 
 | Permanent key | Bundled original mapping | Verified full postcard |
