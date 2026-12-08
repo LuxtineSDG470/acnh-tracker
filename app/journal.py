@@ -57,6 +57,27 @@ REWARD_GROUPS = {
  'bunny':'Bunny Day basket|Bunny Day candy|Bunny Day garden flag|Bunny Day planter box|Bunny Day topiary|Bunny Day tree',
 }
 REWARD_GROUPS = {key: tuple(names.split('|')) for key,names in REWARD_GROUPS.items()}
+# Existing reward keys stay valid for saved progress and older exports.
+LEGACY_REWARD_NAMES = frozenset(name for names in REWARD_GROUPS.values() for name in names)
+FIREWORKS_RAFFLE = (
+    'Red sparkler', 'Blue sparkler', 'Fountain firework', 'Bubble blower',
+    'Uchiwa fan', 'Pinwheel', 'Tweeter', 'Blue balloon', 'Red balloon',
+    'Yellow balloon', 'Green balloon', 'Pink balloon', 'Ramune-soda frozen treat',
+    'Orange frozen treat', 'Chocolate frozen treat', 'Plain cotton candy',
+    'Melon cotton candy', 'Ramune-soda cotton candy', 'Strawberry cotton candy',
+    'Boba milk tea', 'Boba coffee', 'Boba strawberry tea', 'Boba mango tea', 'Boba green tea',
+)
+REWARD_GROUPS['fireworks'] += FIREWORKS_RAFFLE
+REWARD_GROUPS.update({
+    'countdown': ('Light stick', 'Party popper', "New Year's hat", "New Year's silk hat"),
+    'toy-prep': ('Dinosaur toy', 'Dollhouse', "Kids' tent", 'Mini circuit',
+                 'Pop-up book', 'Puppy plushie', 'RC helicopter', 'Tin robot'),
+    'setsubun': ('Horned-ogre mask', 'Ogre costume', 'Okame mask'),
+    'shamrock': ('Shamrock hat', 'Shamrock shoes', 'Shamrock suit', 'Shamrock sunglasses'),
+    'valentine': REWARD_GROUPS['valentine-shop'],
+    'festivale-prep': tuple(name for name in REWARD_GROUPS['festivale'] if name != 'Festivale float'),
+})
+
 REWARD_EVENTS = {}
 for key,names in REWARD_GROUPS.items():
     for name in names:
@@ -64,9 +85,20 @@ for key,names in REWARD_GROUPS.items():
 
 
 def reward_identity(db, name):
-    """Reuse existing recipe identity where the catalog already tracks it."""
-    row = db.execute("SELECT name FROM catalog_items WHERE category='diy' AND name=? COLLATE NOCASE",(name,)).fetchone()
-    return ('diy',row[0]) if row else ('reward',name)
+    """Use a unique catalog match for new rewards and keep existing reward keys."""
+    if name in LEGACY_REWARD_NAMES:
+        row = db.execute(
+            "SELECT name FROM catalog_items WHERE category='diy' AND name=? COLLATE NOCASE",
+            (name,),
+        ).fetchone()
+        return ('diy', row[0]) if row else ('reward', name)
+    matches = db.execute(
+        """SELECT category, name FROM catalog_items
+           WHERE category IN ('furniture', 'clothing', 'goods', 'diy')
+             AND name=? COLLATE NOCASE LIMIT 2""",
+        (name,),
+    ).fetchall()
+    return tuple(matches[0]) if len(matches) == 1 else ('reward', name)
 
 
 def reward_source(key, name):
@@ -80,7 +112,24 @@ def reward_source(key, name):
     if key=='museum': return 'Complete the corresponding museum stamp rally.'
     if key in ('fishing','bug-off'): return 'Redeem event points; trophies are awarded at lifetime event-point milestones.'
     if key=='wedding': return 'Wedding photo sessions and heart-crystal exchanges on Harv’s Island.'
-    if key=='fireworks': return 'Speak to Isabelle during the fireworks show.'
+    if key == 'fireworks':
+        if name in FIREWORKS_RAFFLE:
+            return 'Enter Redd’s raffle during the fireworks show (500 Bells per ticket).'
+        return 'Speak to Isabelle during the fireworks show.'
+    if key == 'countdown':
+        if name == 'Light stick':
+            return 'Speak to Isabelle at the plaza on December 31.'
+        if name == 'Party popper':
+            return 'Speak to Tom Nook at the plaza for five party poppers.'
+        return 'Buy from Tom Nook at the plaza. The hat style varies by island and year.'
+    if key == 'toy-prep':
+        return 'Check the seasonal display at the upgraded Nook’s Cranny.'
+    if key in ('setsubun', 'shamrock'):
+        return 'Check Able Sisters during the event.'
+    if key == 'valentine':
+        return 'Check your mail for gifts from Isabelle and villagers with high friendship.'
+    if key == 'festivale-prep':
+        return 'Check the seasonal display at Nook’s Cranny before Festivale.'
     return INFO[key]['description']
 
 

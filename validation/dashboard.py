@@ -620,3 +620,51 @@ class TurnipAdvisorValidation(unittest.TestCase):
         self.assertNotIn('Turnips purchased',html)
         for changes,expected in [({'forecast':None,'recommendation':None},'No prediction available'),({'forecast':None,'recommendation':None,'has_data':False,'buy':None,'prices':[None]*12},'Missing prices are fine'),({'active':False,'recommendation':None},'Estimated weekly pattern')]:
             self.assertIn(expected,template.render(**(context|changes)))
+
+
+class SeasonalRewardTests(unittest.TestCase):
+    def test_catalog_matches_share_progress_and_legacy_keys_stay_valid(self):
+        from app.journal import reward_identity, reward_rows
+        from app.collection_history import SCHEMA, set_owned
+
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE users (id INTEGER PRIMARY KEY);
+                INSERT INTO users VALUES (1);
+                CREATE TABLE catalog_items (category TEXT, name TEXT);
+                CREATE TABLE catalog_images (category TEXT, name TEXT);
+                CREATE TABLE owned_items (
+                    user_id INTEGER, category TEXT, name TEXT,
+                    PRIMARY KEY (user_id, category, name)
+                );
+                INSERT INTO catalog_items VALUES ('furniture', 'Dinosaur toy');
+                INSERT INTO catalog_items VALUES ('furniture', 'Chocolate heart');
+            """)
+            db.executescript(SCHEMA)
+            set_owned(db, 1, 'furniture', 'Dinosaur toy', True)
+            set_owned(db, 1, 'reward', 'Chocolate heart', True)
+            toys = {row['name']: row for row in reward_rows(db, 1, 'toy-prep', 'UTC')}
+            self.assertEqual(toys['Dinosaur toy']['category'], 'furniture')
+            self.assertTrue(toys['Dinosaur toy']['owned'])
+            for event in ('valentine', 'valentine-shop'):
+                self.assertTrue(reward_rows(db, 1, event, 'UTC')[0]['owned'])
+
+            db.execute("INSERT INTO catalog_items VALUES ('goods', 'Dinosaur toy')")
+            self.assertEqual(reward_identity(db, 'Dinosaur toy'), ('reward', 'Dinosaur toy'))
+
+    def test_reward_groups_and_toy_sale_boundaries(self):
+        from app.journal import FIREWORKS_RAFFLE, REWARD_GROUPS, reward_source
+
+        for key, names in REWARD_GROUPS.items():
+            self.assertIn(key, INFO)
+            self.assertEqual(len(names), len(set(names)), key)
+            for name in names:
+                self.assertTrue(reward_source(key, name))
+        self.assertEqual(len(FIREWORKS_RAFFLE), 24)
+        self.assertEqual(len(REWARD_GROUPS['fireworks']), 28)
+        self.assertIn('500 Bells', reward_source('fireworks', 'Red sparkler'))
+        self.assertIn('Isabelle', reward_source('fireworks', 'Star bopper'))
+        self.assertEqual(INFO['fireworks']['hours'], '7 PM – midnight')
+        self.assertIn((date(2026, 12, 1), date(2026, 12, 25)),
+                      [(event['start'], event['end']) for event in calendar_events(2026, 'north', date(2026, 12, 25))
+                       if event['key'] == 'toy-prep'])

@@ -547,7 +547,12 @@ def create_app(test_config=None):
             return jsonify(ok=True, **result, history_label=history_label(result, user_timezone()), milestones=achievements)
         for message in achievements: flash(message, 'success')
         event_key = request.form.get('event_key')
-        if event_key in EVENT_INFO and (category == 'diy' or name in REWARD_GROUPS.get(event_key, ())):
+        if event_key in EVENT_INFO and (
+            category == 'diy' or any(
+                reward_identity(db, reward) == (category, name)
+                for reward in REWARD_GROUPS.get(event_key, ())
+            )
+        ):
             return redirect(url_for('event_recipes',event_key=event_key))
         if request.form.get('detail') == '1' and category in CATEGORIES: return redirect(url_for('collectible_detail',category=category,name=name))
         if category == 'reward': return redirect(url_for('event_recipes',event_key=REWARD_EVENTS[name][0]))
@@ -710,8 +715,18 @@ def create_app(test_config=None):
                 name, qty = str(entry.get('name','')), entry.get('quantity',0)
                 if name and isinstance(qty,(int,float)):
                     materials[name] = materials.get(name,0) + qty
-        return render_template('event_recipes.html',event=event,items=items,materials=sorted(materials.items()),
-                               hemisphere=g.user['hemisphere'], rewards=[r for r in reward_rows(get_db(),g.user['id'],event_key,user_timezone()) if not (r['category']=='diy' and r['name'] in {i['name'] for i in items})])
+        recipe_names = {item['name'] for item in items}
+        rewards = []
+        for reward in reward_rows(get_db(), g.user['id'], event_key, user_timezone()):
+            category, name = reward['category'], reward['name']
+            if category == 'diy' and name in recipe_names:
+                continue
+            if category in CATEGORIES and not reward['image']:
+                reward['image'] = bool(image_asset(category, name))
+            rewards.append(reward)
+        return render_template('event_recipes.html', event=event, items=items,
+                               materials=sorted(materials.items()), hemisphere=g.user['hemisphere'],
+                               rewards=rewards)
 
     @app.get('/events/bunny')
     @requires_login
