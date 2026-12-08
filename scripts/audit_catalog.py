@@ -15,6 +15,7 @@ from scripts.audit_version3 import audit_version3, compare_workbook
 from scripts.audit_remaining_collections import audit_remaining
 from scripts.audit_calendar_source import audit_calendar
 from scripts.audit_artwork_identity import audit_identity
+from scripts.audit_source_coverage import audit_source_coverage
 
 
 def audit(bundle, workbook=None):
@@ -97,6 +98,7 @@ def audit(bundle, workbook=None):
     source_comparison = compare_workbook(workbook, sheet) if workbook else None
     return dict(revision=revision,items=len(records),categories=len(by_category),
         version3=v3, workbook_comparison=source_comparison,
+        source_coverage=audit_source_coverage(sheet,art,source_comparison),
         remaining_collections=audit_remaining(sheet, source_comparison),
         calendar_source=audit_calendar(workbook),
         artwork_identity=audit_identity(base,art,release),
@@ -128,6 +130,8 @@ def main():
     print(f"{result['items']} collectibles across {result['categories']} categories; {result['matched']} spreadsheet records; {len(result['unmatched'])} baseline-only.")
     print(f"{result['artwork_assets']} spreadsheet assets; {len(result['unassigned_assets'])} unassigned; {len(result['missing_artwork_references'])} collectibles without an artwork reference.")
     print(f"{len(result['source_conflicts'])} source-field differences documented (including formatting and richer curated information).")
+    coverage=result['source_coverage']
+    print(f"Whole-workbook source coverage: {coverage['retained_source_rows']}/{coverage['source_rows']} retained; {coverage['separately_reviewed_source_rows']} separate review rows; reference verified={coverage['reference_verified']}; {coverage['artwork_url_count']} indexed source URLs.")
     remaining=result['remaining_collections']
     if remaining['source_reopened']:
         print(f"Remaining source rows: {remaining['source_rows']}; dispositions: {remaining['dispositions']}")

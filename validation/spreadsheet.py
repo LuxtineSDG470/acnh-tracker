@@ -445,6 +445,39 @@ class RemainingCollectionAuditTests(unittest.TestCase):
             verify_etc([])
 
 
+class WholeWorkbookSourceCoverageTests(unittest.TestCase):
+    def test_all_categories_and_artwork_urls_match_independent_source(self):
+        from scripts.audit_source_coverage import audit_source_coverage
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
+        artwork=json.loads((sheet.BUNDLE/'spreadsheet-artwork.json').read_text())
+        report=audit_source_coverage(overlay,artwork)
+        self.assertTrue(report['reference_verified'])
+        self.assertTrue(report['current_collection_source_coverage_complete'])
+        self.assertFalse(report['workbook_reopened'])
+        self.assertEqual((report['source_rows'],report['retained_source_rows'],
+                          report['separately_reviewed_source_rows']),(28606,26598,2008))
+        self.assertEqual(len(report['categories']),21)
+        self.assertEqual(report['artwork_url_count'],35102)
+        self.assertFalse(report['visual_identity_verified'])
+        self.assertFalse(report['optional_collection_scope_decided'])
+        # The same source ID count must not hide a mistaken official name.
+        overlay['records'][0]['metadata']['official_name']='Incorrect source name'
+        with self.assertRaises(ValueError):
+            audit_source_coverage(overlay,artwork)
+
+    def test_duplicate_ids_missing_identity_and_bad_artwork_are_rejected(self):
+        from scripts.audit_source_coverage import audit_source_coverage
+        row={'category':'fish','name':'Test','metadata':{
+            'official_name':'test','workbook_fields':{'Unique Entry ID':['id']}}}
+        with self.assertRaises(ValueError):
+            audit_source_coverage({'records':[row,row]},{'urls':{}})
+        with self.assertRaises(ValueError):
+            audit_source_coverage({'records':[row]},{'urls':{'incorrect':'https://example.org/a.png'}})
+        self.assertFalse(audit_source_coverage({'records':[row]},{'urls':{}})['reference_verified'])
+        with self.assertRaises(ValueError):
+            audit_source_coverage({'records':[dict(row,metadata={})]},{'urls':{}})
+
+
 class CalendarSourceAuditTests(unittest.TestCase):
     def test_entire_calendar_matches_source_projection(self):
         from scripts.audit_calendar_source import audit_calendar, SOURCE_KEYS

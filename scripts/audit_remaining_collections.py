@@ -10,6 +10,7 @@ REFERENCE_GAPS = {
     'Seasons and Events': 128,
 }
 SOURCE_DIGESTS = {
+    'Music': 'c6b599faae7c9eba4df44a9caf91224d4f4bd3a92d2949ae7c6094c4bf16da75',
     'Plants': '4b74f60f787c34bf617afe232173b7a53130cf658cbb1b648340aeaeae8f4500',
     'Other': '1392e1d2869057247d6810f153d5fb6ec139b4e0299c8415b7d60893460e5a48',
     'Construction': '2a3f6289b6e93191061edc92330101fc4393a9747d349b381486a2ab18a25022',

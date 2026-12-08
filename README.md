@@ -169,7 +169,7 @@ See [ACNH 3.x completeness audit](ACNH_3_AUDIT.md). The release audit verifies t
 
 ### Remaining workbook collections
 
-See [the remaining collection audit](REMAINING_COLLECTIONS.md) for the source-row review policy, prior gap counts, and reproducible workbook comparison. This audit does not change collectibles or account progress.
+See [the remaining collection audit](REMAINING_COLLECTIONS.md) for the final current-scope source inventory, separate-scope decisions, and reproducible workbook comparison. All 26,598 retained source ID/name pairs and 35,102 source image URLs are checked against independent workbook reference digests; 2,008 other source rows are accounted for separately. This audit does not change collectibles or account progress.
 
 ### Artwork identity review
 

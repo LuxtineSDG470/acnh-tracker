@@ -91,8 +91,9 @@ def compare_workbook(workbook, overlay):
         for identity in row['metadata'].get('workbook_fields',{}).get('Unique Entry ID',[]):
             if identity in indexed:
                 raise ValueError(f'Duplicate retained workbook identity: {identity}')
-            indexed[identity] = (row['category'],row['name'])
+            indexed[identity] = (row['category'],row['name'],row['metadata'].get('official_name'))
     report = {}
+    seen = set()
     for sheet, rows in read_workbook(workbook):
         total = matched = 0
         unmatched = []
@@ -100,13 +101,18 @@ def compare_workbook(workbook, overlay):
         v3_unmatched = []
         for row in rows:
             identity = row.get('Unique Entry ID')
-            if not identity or not row.get('Name'):
+            if not row.get('Name'):
                 continue
+            if not identity or identity in seen:
+                raise ValueError(f'Missing or duplicate workbook source ID: {sheet}/{identity}')
+            seen.add(identity)
             total += 1
             category = categories.get(sheet)
             found = indexed.get(identity)
             if found and found[0] != category:
                 raise ValueError(f'Workbook identity assigned to the wrong category: {identity}')
+            if found and found[2] != row['Name']:
+                raise ValueError(f'Workbook identity assigned to the wrong official name: {identity}')
             matched += bool(found)
             version = row.get('Version Added') or row.get('Version')
             if not found:
@@ -125,6 +131,8 @@ def compare_workbook(workbook, overlay):
                                  unmatched=unmatched, category=categories.get(sheet),
                                  version3_rows=v3_total, version3_matched=v3_matched,
                                  version3_unmatched=v3_unmatched)
+    if set(indexed)-seen:
+        raise ValueError('Retained workbook IDs do not exist in the source')
     if fingerprint == WORKBOOK_SHA256:
         if sum(r['version3_rows'] for r in report.values()) != 857 or sum(r['version3_matched'] for r in report.values()) != 840:
             raise ValueError('Workbook version 3 totals differ from audited source')

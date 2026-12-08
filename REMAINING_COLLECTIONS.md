@@ -59,3 +59,28 @@ These are review decisions, not assertions that every candidate is an appropriat
 ## Calendar review
 
 All 128 calendar source rows are included in the civil-date reference projection, with Birthday intentionally unscheduled because the workbook supplies no fixed dates. See [EVENT_CALENDAR.md](EVENT_CALENDAR.md). The 2000–2060 reference covers both hemispheres and is enforced by the complete catalog audit and a regression test. This closes the date-reference preparation portion of the remaining collection audit; new character/construction/material collection scope remains a deliberate product decision, and game-hour and historical-availability verification are not claimed.
+
+## Final current-scope source coverage audit
+
+Reopened the attached, fingerprint-matching original workbook. All 40 data
+sheets contain 28,606 named rows with globally unique source IDs; none are
+missing an ID. The existing 21 collections retain 26,598 source IDs across
+7,177 spreadsheet-matched keys, plus three baseline gardening keys. Each
+category's complete source-ID and exact official-name inventory matches the
+original workbook; all 35,102 permitted-host workbook image URLs also match
+the indexed URL inventory. The remaining 2,008 rows are accounted for by the
+eight gap sheets above. No current-scope source identity is missing.
+
+The complete catalog audit now verifies independent SHA-256 reference digests
+for every category's sorted source-ID/name pairs and all indexed source URLs
+even in CI without the original workbook. With the workbook supplied it also
+rejects duplicate source IDs, wrong official names and retained IDs absent from
+the source, and verifies the full row-accounting equation. A changed workbook
+requires a new independent reference review; the original file is not committed.
+
+This completes the **current collection source identity inventory**. It does not
+automatically approve new collections, independently verify each descriptive
+metadata value or artwork pixel, or determine whether optional gathering,
+construction, character and Happy Home Paradise tracking should be added.
+Those remain separate product decisions. No runtime catalog records, existing
+keys, artwork assignments or saved account state were changed.
