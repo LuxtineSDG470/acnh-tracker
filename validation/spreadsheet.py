@@ -406,3 +406,24 @@ class RemainingCollectionAuditTests(unittest.TestCase):
             with self.subTest(name=name):
                 actual,_,key=reviewed_disposition(tab,{'name':name,'tag':tag},index)
                 self.assertEqual((actual,key),(status,target))
+
+
+    def test_scope_summary_does_not_merge_same_named_npc_or_construction_rows(self):
+        from scripts.audit_remaining_collections import scope_summary
+        def tab(*rows):
+            return {'unmatched':list(rows)}
+        comparison={
+            'Construction':tab({'name':'Exterior','source_category':'Siding'},{'name':'Exterior','source_category':'Siding'}),
+            'Villagers':tab({'name':'Ace'},{'name':'Cece'}),
+            'Special NPCs':tab({'name':'Brewster'},{'name':'Brewster'}),
+            'Paradise Planning':tab({'name':'Ace'}),
+            'Seasons and Events':tab({'name':'Spring','source_type':'Calendar season'}),
+        }
+        result=scope_summary(comparison)
+        self.assertEqual(result['construction_types'],{'Siding':2})
+        self.assertEqual(result['construction_unique_names'],1)
+        self.assertEqual(result['special_npc_names'],1)
+        self.assertEqual(result['special_npc_repeated_names'],['Brewster'])
+        self.assertEqual(result['villagers_without_request'],['Cece'])
+        self.assertEqual(result['requests_without_villager'],[])
+        self.assertEqual(result['calendar_types'],{'Calendar season':1})

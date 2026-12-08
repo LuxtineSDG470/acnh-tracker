@@ -111,6 +111,9 @@ def compare_workbook(workbook, overlay):
             version = row.get('Version Added') or row.get('Version')
             if not found:
                 entry = {'name':row['Name'],'source_id':identity,'tag':row.get('Tag'),'version':version}
+                for col,key in [('Category','source_category'),('Type','source_type'),('Source','source'),('Source Notes','source_notes'),('Filename','filename'),('Species','species'),('NPC ID','npc_id')]:
+                    if row.get(col):
+                        entry[key]=row[col]
                 unmatched.append(entry)
             if is_v3(version):
                 v3_total += 1

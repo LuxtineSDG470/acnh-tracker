@@ -3,29 +3,37 @@ from collections import Counter, defaultdict
 import re
 from scripts.audit_version3 import WORKBOOK_SHA256, id_digest
 
-# Prior audited snapshot counts, not independently re-read by this revision.
 REFERENCE_GAPS = {
     'Music': 3, 'Plants': 226, 'Other': 329, 'Construction': 418,
     'Villagers': 417, 'Special NPCs': 74, 'Paradise Planning': 413,
     'Seasons and Events': 128,
 }
-SCOPE = {
-    'Construction': ('scope_review', 'Construction assets or island features; separate tracking scope required'),
-    'Villagers': ('scope_review', 'Character roster, not an inventory collectible'),
-    'Special NPCs': ('scope_review', 'Special character roster, not an inventory collectible'),
-    'Paradise Planning': ('scope_review', 'Happy Home Paradise record; review separately from inventory'),
-    'Seasons and Events': ('calendar_review', 'Calendar record; review existing seasonal calendar coverage'),
+SOURCE_DIGESTS = {
+    'Plants': '4b74f60f787c34bf617afe232173b7a53130cf658cbb1b648340aeaeae8f4500',
+    'Other': '1392e1d2869057247d6810f153d5fb6ec139b4e0299c8415b7d60893460e5a48',
+    'Construction': '2a3f6289b6e93191061edc92330101fc4393a9747d349b381486a2ab18a25022',
+    'Villagers': 'd0a960a0edcc90284826eac23d429a6f659c7c104e8b0cfd97d0e861f238fb41',
+    'Special NPCs': '5701503e1f5b187ff867a090aa39278a051e72b64c1c7463a53e4f2ca1105496',
+    'Paradise Planning': '385ca2827435714d28279c35671025d99e35044fc2797382acc7d403a201047d',
+    'Seasons and Events': 'ab4d4feb39e94921f439fa5d11d5faa1905e503d16a8ecdb52ff43fa6b5d0cb7',
 }
-INTERNAL_MUSIC = {'Hazure01', 'Hazure02', 'Hazure03'}
-
-
 MATURE_PLANT_IDS = '0ab49ac9350f9d578b9b984a4d53826acb9a70861f6ef0a2d82319e9f9b364ae'
-STAGE_IDS = '4b74f60f787c34bf617afe232173b7a53130cf658cbb1b648340aeaeae8f4500'
-OTHER_IDS = '1392e1d2869057247d6810f153d5fb6ec139b4e0299c8415b7d60893460e5a48'
+CONSTRUCTION_TYPES = {'Siding':214,'Door':123,'Mailbox':33,'Roof':32,'Bridge':8,'Incline':8}
+CALENDAR_TYPES = {'Nook Shopping event':59,'Special event':22,'Zodiac season':12,
+                  'Basegame event':12,'Calendar season':8,'Crafting season':8,'Blooming season':7}
+HHP_EXCLUSIONS = {'Cece','Mineru','Tulin','Viché'}
+SCOPE = {
+    'Construction': ('scope_review', 'Construction asset; distinct from inventory furniture'),
+    'Villagers': ('scope_review', 'Character roster; photos and posters tracked separately'),
+    'Special NPCs': ('scope_review', 'Special character roster; variants require separate identity decisions'),
+    'Paradise Planning': ('scope_review', 'Vacation-home request; separate from owning furniture or meeting a character'),
+    'Seasons and Events': ('calendar_review', 'Calendar record; compare schedules rather than add inventory items'),
+}
+INTERNAL_MUSIC = {'Hazure01','Hazure02','Hazure03'}
 GENERIC_PUMPKIN = {'large pumpkin sprout','medium pumpkin sprout','small pumpkin sprout','pumpkin start'}
 MUSHROOMS = {'elegant mushroom','flat mushroom','rare mushroom','round mushroom','skinny mushroom'}
 GARDEN_ALIASES = {'bamboo shoot':'bamboo','cedar sapling':'cedar','sapling':'hardwood','seed potato':'potato',
-                  'clump of weeds':'weeds','vine':'vines','glowing moss':'glowing moss'}
+                  'clump of weeds':'weeds','vine':'vines'}
 BASE_GARDEN = {'weeds':'Weeds','vines':'Vines','glowing moss':'Glowing moss'}
 
 
@@ -34,77 +42,7 @@ def garden_token(name):
     if name in GENERIC_PUMPKIN:
         return None
     name = re.sub(r'^(?:large|medium|small) young |^(?:nursery|young|ripe|large|medium|small|lg\.|m\.|s\.) ', '', name)
-    return re.sub(r' (?:buds|stems|sprouts?|nursery|plant|bush|tree|start|bag)
-    """Conservative triage: ambiguous cases are never silently excluded."""
-    if sheet == 'Music' and row['name'] in INTERNAL_MUSIC:
-        return 'internal_music', 'Internal Hazure entry; not an additional named song'
-    if sheet == 'Other' and (row.get('tag') or '').strip().casefold() == 'unnecessary':
-        return 'source_excluded', 'Workbook explicitly tags this row Unnecessary'
-    if sheet in SCOPE:
-        return SCOPE[sheet]
-    if sheet == 'Plants':
-        return 'plant_review', 'Compare growth stage, species and color with permanent gardening keys'
-    if sheet == 'Other':
-        return 'item_review', 'Distinguish obtainable items, materials, temporary objects and duplicates'
-    return 'unclassified', 'Unexpected source gap; requires individual review'
-
-
-def summarize_gaps(comparison, index=None):
-    rows = []
-    seen = set()
-    counts = defaultdict(Counter)
-    for sheet, summary in sorted(comparison.items()):
-        for row in summary['unmatched']:
-            identity = row['source_id']
-            if not identity or identity in seen:
-                raise ValueError('Missing or duplicate unmatched source identity: ' + str(identity))
-            seen.add(identity)
-            if index is None:
-                status, reason = disposition(sheet, row)
-                target = None
-            else:
-                status, reason, target = reviewed_disposition(sheet,row,index)
-            counts[sheet][status] += 1
-            entry = dict(row, sheet=sheet, disposition=status, reason=reason)
-            if target:
-                entry['existing_collectible'] = ['garden',target]
-            rows.append(entry)
-    return {
-        'source_rows': len(rows),
-        'by_sheet': {sheet: dict(counter) for sheet, counter in counts.items()},
-        'dispositions': dict(Counter(r['disposition'] for r in rows)),
-        'rows': rows,
-    }
-
-
-def audit_remaining(overlay, comparison=None):
-    """Expose prior inventory distinctly from a newly verified workbook run."""
-    known = overlay.get('workbook_sha256') == WORKBOOK_SHA256
-    result = {
-        'reference_workbook': WORKBOOK_SHA256,
-        'reference_gap_counts': REFERENCE_GAPS if known else {},
-        'source_reopened': comparison is not None,
-        'semantic_review_complete': False,
-        'catalog_changes': 0,
-    }
-    if comparison is None:
-        return dict(result, status='source_required')
-    audit = summarize_gaps(comparison, garden_index(overlay))
-    if known:
-        actual = {sheet: len(v['unmatched']) for sheet,v in comparison.items() if v['unmatched']}
-        if actual != REFERENCE_GAPS:
-            raise ValueError('Remaining workbook source counts differ from audited snapshot: ' + str(actual))
-        garden_ids = [identity for row in overlay['records'] if row['category']=='garden' for identity in row['metadata']['workbook_fields']['Unique Entry ID']]
-        if len(garden_ids)!=86 or id_digest(garden_ids)!=MATURE_PLANT_IDS:
-            raise ValueError('Mature plant IDs differ from original workbook')
-        for tab,digest in [('Plants',STAGE_IDS),('Other',OTHER_IDS)]:
-            if id_digest([r['source_id'] for r in comparison[tab]['unmatched']])!=digest:
-                raise ValueError('Unmatched source IDs differ: '+tab)
-        if audit['by_sheet']['Plants'] != {'grouped_growth_stage':223,'generic_pumpkin_stage':3}:
-            raise ValueError('Unresolved plant growth stages')
-        result['plant_stage_review_complete'] = True
-    return dict(result, status='triaged', **audit)
-, '', name)
+    return re.sub(r' (?:buds|stems|sprouts?|nursery|plant|bush|tree|start|bag)$', '', name)
 
 
 def garden_index(overlay):
@@ -125,149 +63,14 @@ def garden_target(name, index):
         return None
     token = GARDEN_ALIASES.get(token, token)
     if token not in index:
-        token = re.sub(r' lilies
-    """Conservative triage: ambiguous cases are never silently excluded."""
-    if sheet == 'Music' and row['name'] in INTERNAL_MUSIC:
-        return 'internal_music', 'Internal Hazure entry; not an additional named song'
-    if sheet == 'Other' and (row.get('tag') or '').strip().casefold() == 'unnecessary':
-        return 'source_excluded', 'Workbook explicitly tags this row Unnecessary'
-    if sheet in SCOPE:
-        return SCOPE[sheet]
-    if sheet == 'Plants':
-        return 'plant_review', 'Compare growth stage, species and color with permanent gardening keys'
-    if sheet == 'Other':
-        return 'item_review', 'Distinguish obtainable items, materials, temporary objects and duplicates'
-    return 'unclassified', 'Unexpected source gap; requires individual review'
-
-
-def summarize_gaps(comparison):
-    rows = []
-    seen = set()
-    counts = defaultdict(Counter)
-    for sheet, summary in sorted(comparison.items()):
-        for row in summary['unmatched']:
-            identity = row['source_id']
-            if not identity or identity in seen:
-                raise ValueError('Missing or duplicate unmatched source identity: ' + str(identity))
-            seen.add(identity)
-            status, reason = disposition(sheet, row)
-            counts[sheet][status] += 1
-            rows.append(dict(row, sheet=sheet, disposition=status, reason=reason))
-    return {
-        'source_rows': len(rows),
-        'by_sheet': {sheet: dict(counter) for sheet, counter in counts.items()},
-        'dispositions': dict(Counter(r['disposition'] for r in rows)),
-        'rows': rows,
-    }
-
-
-def audit_remaining(overlay, comparison=None):
-    """Expose prior inventory distinctly from a newly verified workbook run."""
-    known = overlay.get('workbook_sha256') == WORKBOOK_SHA256
-    result = {
-        'reference_workbook': WORKBOOK_SHA256,
-        'reference_gap_counts': REFERENCE_GAPS if known else {},
-        'source_reopened': comparison is not None,
-        'semantic_review_complete': False,
-        'catalog_changes': 0,
-    }
-    if comparison is None:
-        return dict(result, status='source_required')
-    audit = summarize_gaps(comparison)
-    if known:
-        actual = {sheet: len(v['unmatched']) for sheet,v in comparison.items() if v['unmatched']}
-        if actual != REFERENCE_GAPS:
-            raise ValueError('Remaining workbook source counts differ from audited snapshot: ' + str(actual))
-    return dict(result, status='triaged', **audit)
-, ' lily', token)
-        token = re.sub(r' pansies
-    """Conservative triage: ambiguous cases are never silently excluded."""
-    if sheet == 'Music' and row['name'] in INTERNAL_MUSIC:
-        return 'internal_music', 'Internal Hazure entry; not an additional named song'
-    if sheet == 'Other' and (row.get('tag') or '').strip().casefold() == 'unnecessary':
-        return 'source_excluded', 'Workbook explicitly tags this row Unnecessary'
-    if sheet in SCOPE:
-        return SCOPE[sheet]
-    if sheet == 'Plants':
-        return 'plant_review', 'Compare growth stage, species and color with permanent gardening keys'
-    if sheet == 'Other':
-        return 'item_review', 'Distinguish obtainable items, materials, temporary objects and duplicates'
-    return 'unclassified', 'Unexpected source gap; requires individual review'
-
-
-def summarize_gaps(comparison):
-    rows = []
-    seen = set()
-    counts = defaultdict(Counter)
-    for sheet, summary in sorted(comparison.items()):
-        for row in summary['unmatched']:
-            identity = row['source_id']
-            if not identity or identity in seen:
-                raise ValueError('Missing or duplicate unmatched source identity: ' + str(identity))
-            seen.add(identity)
-            status, reason = disposition(sheet, row)
-            counts[sheet][status] += 1
-            rows.append(dict(row, sheet=sheet, disposition=status, reason=reason))
-    return {
-        'source_rows': len(rows),
-        'by_sheet': {sheet: dict(counter) for sheet, counter in counts.items()},
-        'dispositions': dict(Counter(r['disposition'] for r in rows)),
-        'rows': rows,
-    }
-
-
-def audit_remaining(overlay, comparison=None):
-    """Expose prior inventory distinctly from a newly verified workbook run."""
-    known = overlay.get('workbook_sha256') == WORKBOOK_SHA256
-    result = {
-        'reference_workbook': WORKBOOK_SHA256,
-        'reference_gap_counts': REFERENCE_GAPS if known else {},
-        'source_reopened': comparison is not None,
-        'semantic_review_complete': False,
-        'catalog_changes': 0,
-    }
-    if comparison is None:
-        return dict(result, status='source_required')
-    audit = summarize_gaps(comparison)
-    if known:
-        actual = {sheet: len(v['unmatched']) for sheet,v in comparison.items() if v['unmatched']}
-        if actual != REFERENCE_GAPS:
-            raise ValueError('Remaining workbook source counts differ from audited snapshot: ' + str(actual))
-    return dict(result, status='triaged', **audit)
-, ' pansy', token)
+        token = re.sub(r' lilies$', ' lily', token)
+        token = re.sub(r' pansies$', ' pansy', token)
         if token not in index and token.endswith('s'):
             token = token[:-1]
     return index.get(token)
 
 
-def reviewed_disposition(sheet, row, index):
-    """Return a conservative semantic decision plus an exact existing key when justified."""
-    name = row['name'].casefold()
-    if sheet == 'Plants':
-        if name in GENERIC_PUMPKIN:
-            return 'generic_pumpkin_stage', 'Growth stage before pumpkin color is identified', None
-        target = garden_target(name, index)
-        if target:
-            return 'grouped_growth_stage', 'Same plant type and color; not a separate collectible', target
-    if sheet == 'Other' and (row.get('tag') or '').casefold() != 'unnecessary':
-        if name in MUSHROOMS:
-            return 'gatherable_candidate', 'Distinct harvestable mushroom; proposed gathering/material scope, not a growable plant', None
-        if name in GENERIC_PUMPKIN:
-            return 'generic_pumpkin_stage', 'Start has no identified pumpkin color', None
-        if row.get('tag') in ('Plants','FieldVine','FieldWeedLight'):
-            target = garden_target(name,index)
-            if target:
-                return 'garden_related', 'Harvest, seed, start or existing gardening identity; not another plant type', target
-        if name in ('present','gift','bell bag','bell coin','fossil','gyroid fragment'):
-            return 'operational_item', 'Packaging, currency or unidentified precursor rather than a distinct finished collectible', None
-        if row.get('tag') == 'Etc':
-            return 'material_or_goods_candidate', 'Distinct miscellaneous item or consumable; separate collection scope proposed', None
-    status, reason = disposition(sheet,row)
-    return status, reason, None
-
-
 def disposition(sheet, row):
-    """Conservative triage: ambiguous cases are never silently excluded."""
     if sheet == 'Music' and row['name'] in INTERNAL_MUSIC:
         return 'internal_music', 'Internal Hazure entry; not an additional named song'
     if sheet == 'Other' and (row.get('tag') or '').strip().casefold() == 'unnecessary':
@@ -281,42 +84,101 @@ def disposition(sheet, row):
     return 'unclassified', 'Unexpected source gap; requires individual review'
 
 
-def summarize_gaps(comparison):
-    rows = []
-    seen = set()
-    counts = defaultdict(Counter)
-    for sheet, summary in sorted(comparison.items()):
+def reviewed_disposition(sheet, row, index):
+    name = row['name'].casefold()
+    if sheet == 'Plants':
+        if name in GENERIC_PUMPKIN:
+            return 'generic_pumpkin_stage', 'Growth stage before pumpkin color is identified', None
+        target = garden_target(name,index)
+        if target:
+            return 'grouped_growth_stage', 'Same plant type and color; not a separate collectible', target
+    if sheet == 'Other' and (row.get('tag') or '').casefold() != 'unnecessary':
+        if name in MUSHROOMS:
+            return 'gatherable_candidate', 'Distinct harvestable mushroom; gathering scope proposed', None
+        if name in GENERIC_PUMPKIN:
+            return 'generic_pumpkin_stage', 'Start has no identified pumpkin color', None
+        if row.get('tag') in ('Plants','FieldVine','FieldWeedLight'):
+            target = garden_target(name,index)
+            if target:
+                return 'garden_related', 'Harvest, seed, start or existing gardening identity', target
+        if name in ('present','gift','bell bag','bell coin','fossil','gyroid fragment'):
+            return 'operational_item', 'Packaging, currency or unidentified precursor', None
+        if row.get('tag') == 'Etc':
+            return 'material_or_goods_candidate', 'Miscellaneous item or consumable; separate scope proposed', None
+    status,reason=disposition(sheet,row)
+    return status,reason,None
+
+
+def summarize_gaps(comparison, index=None):
+    rows,seen=[],set()
+    counts=defaultdict(Counter)
+    for sheet,summary in sorted(comparison.items()):
         for row in summary['unmatched']:
-            identity = row['source_id']
+            identity=row['source_id']
             if not identity or identity in seen:
-                raise ValueError('Missing or duplicate unmatched source identity: ' + str(identity))
+                raise ValueError('Missing or duplicate unmatched source identity: '+str(identity))
             seen.add(identity)
-            status, reason = disposition(sheet, row)
-            counts[sheet][status] += 1
-            rows.append(dict(row, sheet=sheet, disposition=status, reason=reason))
+            if index is None:
+                status,reason=disposition(sheet,row)
+                target=None
+            else:
+                status,reason,target=reviewed_disposition(sheet,row,index)
+            counts[sheet][status]+=1
+            entry=dict(row,sheet=sheet,disposition=status,reason=reason)
+            if target:
+                entry['existing_collectible']=['garden',target]
+            rows.append(entry)
+    return {'source_rows':len(rows),'by_sheet':{s:dict(c) for s,c in counts.items()},
+            'dispositions':dict(Counter(r['disposition'] for r in rows)),'rows':rows}
+
+
+def scope_summary(comparison):
+    """Retain source variants and distinguish character identities from requests."""
+    def rows(sheet):
+        return comparison.get(sheet,{}).get('unmatched',[])
+    def names(sheet):
+        return {r['name'] for r in rows(sheet)}
+    villagers,hhp=names('Villagers'),names('Paradise Planning')
+    npc_counts=Counter(r['name'] for r in rows('Special NPCs'))
     return {
-        'source_rows': len(rows),
-        'by_sheet': {sheet: dict(counter) for sheet, counter in counts.items()},
-        'dispositions': dict(Counter(r['disposition'] for r in rows)),
-        'rows': rows,
+        'construction_types':dict(Counter(r.get('source_category') for r in rows('Construction'))),
+        'construction_unique_names':len(names('Construction')),
+        'villager_names':len(villagers),
+        'special_npc_names':len(npc_counts),
+        'special_npc_repeated_names':sorted(n for n,c in npc_counts.items() if c>1),
+        'paradise_planning_names':len(hhp),
+        'villagers_without_request':sorted(villagers-hhp),
+        'requests_without_villager':sorted(hhp-villagers),
+        'calendar_types':dict(Counter(r.get('source_type') for r in rows('Seasons and Events'))),
     }
 
 
 def audit_remaining(overlay, comparison=None):
-    """Expose prior inventory distinctly from a newly verified workbook run."""
-    known = overlay.get('workbook_sha256') == WORKBOOK_SHA256
-    result = {
-        'reference_workbook': WORKBOOK_SHA256,
-        'reference_gap_counts': REFERENCE_GAPS if known else {},
-        'source_reopened': comparison is not None,
-        'semantic_review_complete': False,
-        'catalog_changes': 0,
-    }
+    known=overlay.get('workbook_sha256')==WORKBOOK_SHA256
+    result={'reference_workbook':WORKBOOK_SHA256,'reference_gap_counts':REFERENCE_GAPS if known else {},
+            'source_reopened':comparison is not None,'semantic_review_complete':False,'catalog_changes':0}
     if comparison is None:
-        return dict(result, status='source_required')
-    audit = summarize_gaps(comparison)
+        return dict(result,status='source_required')
     if known:
-        actual = {sheet: len(v['unmatched']) for sheet,v in comparison.items() if v['unmatched']}
-        if actual != REFERENCE_GAPS:
-            raise ValueError('Remaining workbook source counts differ from audited snapshot: ' + str(actual))
-    return dict(result, status='triaged', **audit)
+        actual={s:len(v['unmatched']) for s,v in comparison.items() if v['unmatched']}
+        if actual!=REFERENCE_GAPS:
+            raise ValueError('Remaining workbook source counts differ: '+str(actual))
+        for tab,digest in SOURCE_DIGESTS.items():
+            if id_digest([r['source_id'] for r in comparison[tab]['unmatched']])!=digest:
+                raise ValueError('Unmatched source IDs differ: '+tab)
+    audit=summarize_gaps(comparison,garden_index(overlay))
+    scope=scope_summary(comparison)
+    if known:
+        ids=[i for r in overlay['records'] if r['category']=='garden'
+             for i in r['metadata']['workbook_fields']['Unique Entry ID']]
+        if len(ids)!=86 or id_digest(ids)!=MATURE_PLANT_IDS:
+            raise ValueError('Mature plant IDs differ from original workbook')
+        if audit['by_sheet']['Plants']!={'grouped_growth_stage':223,'generic_pumpkin_stage':3}:
+            raise ValueError('Unresolved plant growth stages: '+str(audit['by_sheet']['Plants']))
+        if (scope['construction_types']!=CONSTRUCTION_TYPES or scope['construction_unique_names']!=353
+                or scope['calendar_types']!=CALENDAR_TYPES or scope['villager_names']!=417
+                or scope['special_npc_names']!=65 or scope['paradise_planning_names']!=413
+                or set(scope['villagers_without_request'])!=HHP_EXCLUSIONS or scope['requests_without_villager']):
+            raise ValueError('Remaining scope differs from audited workbook')
+        result['plant_stage_review_complete']=True
+    return dict(result,status='triaged',scope=scope,**audit)
