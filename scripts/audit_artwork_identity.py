@@ -11,6 +11,7 @@ ROOT=Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.artwork_archives import local_manifest, original_id, check_zip, image_bytes
 from scripts.artwork_review import review_groups, authenticity_pairs
+from scripts.artwork_authenticity_review import review_authenticity_pairs
 
 
 def audit_identity(base, art, release):
@@ -87,7 +88,7 @@ def audit_identity(base, art, release):
                 variation_collisions=variant_collisions,authenticity_collisions=genuine_collisions,
                 authenticity_pairs=authenticity_pairs(art, assets),
                 visual_verification_complete=False)
-    return review_groups(report)
+    return review_authenticity_pairs(review_groups(report))
 
 
 def audit_bundle(bundle):
@@ -164,6 +165,7 @@ def previews(bundle, report, output):
             page = Image.new('RGB',(860,80+420*max(1,len(pair['genuine']),len(pair['counterfeit']))),'#eeeeee')
             draw = ImageDraw.Draw(page)
             draw.text((12,8),pair['name']+' / '+pair['style'],fill='black')
+            draw.text((12,20), 'Review: '+pair['visual_review']['status'], fill='black')
             for column,(label,entries) in enumerate(sides):
                 x = 20+column*420
                 draw.text((x,32),label,fill='black')
@@ -192,7 +194,7 @@ def main():
         previews(args.bundle,report,args.previews)
     print(f"{report['total_assets']} release assets; {len(report['cross_collectible_duplicates'])} cross-key duplicate groups; "
           f"{len(report['variation_collisions'])} variation collision groups; "
-          f"{len(report['authenticity_collisions'])} authenticity collision groups. Visual review pending.")
+          f"{len(report['authenticity_collisions'])} authenticity collision groups. Visual review: {report['authenticity_visual_review_summary']}.")
 
 
 if __name__=='__main__':

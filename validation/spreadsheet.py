@@ -589,3 +589,46 @@ class ArtworkReviewPhaseTwoTests(unittest.TestCase):
         self.assertEqual(sum(report['collision_review_summary'].values()),total)
         self.assertTrue(all(p['counterfeit'] for p in report['authenticity_pairs']))
         self.assertFalse(report['visual_verification_complete'])
+
+
+class ArtworkAuthenticityPhaseThreeTests(unittest.TestCase):
+    def test_review_is_bound_to_ordered_asset_ids_and_hashes(self):
+        from copy import deepcopy
+        from scripts.artwork_authenticity_review import pair_signature, review_authenticity_pairs
+        pair = dict(name='Painting', style='item',
+                    genuine=[dict(asset='a',sha256='one')],
+                    counterfeit=[dict(asset='b',sha256='two')])
+        ledger = dict(schema=1,references=['https://example.org/reference'],
+                      records=[dict(name='Painting',style='item',signature=pair_signature(pair),
+                                    status='confirmed',evidence='Observed difference',preview='authenticity-001.png')])
+        report = dict(authenticity_pairs=[deepcopy(pair)],visual_verification_complete=False)
+        review_authenticity_pairs(report,ledger)
+        self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':1})
+        self.assertTrue(report['authenticity_visual_review_complete'])
+        self.assertFalse(report['visual_verification_complete'])
+        for change in ('swap','hash','missing'):
+            altered=deepcopy(pair)
+            if change=='swap':
+                altered['genuine'],altered['counterfeit']=altered['counterfeit'],altered['genuine']
+            elif change=='hash':
+                altered['genuine'][0]['sha256']='different'
+            else:
+                altered['genuine']=[]
+            changed=dict(authenticity_pairs=[altered])
+            review_authenticity_pairs(changed,ledger)
+            self.assertEqual(changed['authenticity_visual_review_summary'],{'pending':1})
+            self.assertEqual(len(changed['stale_authenticity_reviews']),1)
+            self.assertFalse(changed['authenticity_visual_review_complete'])
+        ledger['records'][0]['status']='inconclusive'
+        review_authenticity_pairs(report,ledger)
+        self.assertFalse(report['authenticity_visual_review_complete'])
+
+    def test_current_release_review_coverage(self):
+        from scripts.audit_artwork_identity import audit_bundle
+        report=audit_bundle(sheet.BUNDLE)
+        if report['release_version']=='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
+            self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':32,'inconclusive':11})
+            self.assertFalse(report['stale_authenticity_reviews'])
+            self.assertFalse(report['authenticity_visual_review_complete'])
+        self.assertEqual(sum(report['authenticity_visual_review_summary'].values()),
+                         len(report['authenticity_pairs']))

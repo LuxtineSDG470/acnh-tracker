@@ -1,0 +1,357 @@
+{
+  "schema": 1,
+  "reviewed_release": "c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7",
+  "reviewed_run": 48125364189,
+  "reviewed_artifact": 16196963489,
+  "review_date": "2026-12-08",
+  "references": [
+    "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/",
+    "https://nookipedia.com/wiki/Forgery/New_Horizons"
+  ],
+  "records": [
+    {
+      "name": "Academic painting",
+      "style": "item",
+      "signature": "4c67224f9114e37dea9bc3b2ab27a8b38ebdc4f498e3f71c85d53daae3e5af34",
+      "status": "confirmed",
+      "evidence": "Brown ring appears only on counterfeit.",
+      "preview": "authenticity-001.png"
+    },
+    {
+      "name": "Academic painting",
+      "style": "texture",
+      "signature": "c0e3f6f73da8d2a30e98b4344e8a5d25d0178c1feb26461e69ba1de4d7f85249",
+      "status": "confirmed",
+      "evidence": "Upper right has a large brown ring only on counterfeit.",
+      "preview": "authenticity-002.png"
+    },
+    {
+      "name": "Amazing painting",
+      "style": "item",
+      "signature": "21a2b0a9979d820fa8dbf9615ad674b7763c8c023f56206f6eab0be40cc833da",
+      "status": "inconclusive",
+      "evidence": "Central hat detail blurred in inventory view.",
+      "preview": "authenticity-003.png"
+    },
+    {
+      "name": "Amazing painting",
+      "style": "texture",
+      "signature": "12117b116b240d6052d3f22a1fc32f5b5b7d7bdd7979b6e36241d22c95851a3a",
+      "status": "confirmed",
+      "evidence": "Central dark-clothed figure has hat on genuine and bare head on counterfeit.",
+      "preview": "authenticity-004.png"
+    },
+    {
+      "name": "Ancient statue",
+      "style": "item",
+      "signature": "d23b6df0eddaa3f4daea342b4f8e39739b86310d718344fe5b9fe951f6259d32",
+      "status": "confirmed",
+      "evidence": "Two projecting antennae only on counterfeit.",
+      "preview": "authenticity-005.png"
+    },
+    {
+      "name": "Basic painting",
+      "style": "item",
+      "signature": "4dd789296b8a4a1cc5d059faf6a22e6c09e2e520866c776363f8e757c4fd2738",
+      "status": "confirmed",
+      "evidence": "Hair extends straight across forehead on counterfeit.",
+      "preview": "authenticity-006.png"
+    },
+    {
+      "name": "Basic painting",
+      "style": "texture",
+      "signature": "86251e2e204b442f0ee585f2dc7e160e45158cf370ea52abaea299af32361492",
+      "status": "confirmed",
+      "evidence": "Counterfeit has heavy bangs; genuine shows forehead.",
+      "preview": "authenticity-007.png"
+    },
+    {
+      "name": "Beautiful statue",
+      "style": "item",
+      "signature": "6be4e892d11db30bf261858ebba397ee2befe85f33254b069e445b6a699b89d9",
+      "status": "inconclusive",
+      "evidence": "Neck jewelry cannot be confidently resolved.",
+      "preview": "authenticity-008.png"
+    },
+    {
+      "name": "Detailed painting",
+      "style": "item",
+      "signature": "543851a5d2922d893fc5f5d8483f94cecff666e939cb1be4f53efe944e2d5f3e",
+      "status": "confirmed",
+      "evidence": "Blue flower clusters on genuine, violet on counterfeit.",
+      "preview": "authenticity-009.png"
+    },
+    {
+      "name": "Detailed painting",
+      "style": "texture",
+      "signature": "fa656557576bf30ca6743ef569cbb1947bc8d8d3a3ba42c3db254742b93067fa",
+      "status": "confirmed",
+      "evidence": "Blue flowers and red mark at left on genuine; violet flowers and no mark on counterfeit.",
+      "preview": "authenticity-010.png"
+    },
+    {
+      "name": "Famous painting",
+      "style": "item",
+      "signature": "cd7d623d1c67eca68bc475dc2fca04c8a3e657bb5b608c32562dfc2f5e759f0a",
+      "status": "inconclusive",
+      "evidence": "Brow detail is too blurred.",
+      "preview": "authenticity-011.png"
+    },
+    {
+      "name": "Famous painting",
+      "style": "texture",
+      "signature": "e32d5d3b17f97b3f1234527f323bdca07e4d0d52e1eaa096d354c8809b077b68",
+      "status": "confirmed",
+      "evidence": "Counterfeit eyebrows are sharply raised.",
+      "preview": "authenticity-012.png"
+    },
+    {
+      "name": "Gallant statue",
+      "style": "item",
+      "signature": "4f683450f2aa257c499b19cf4866a2f10a0248b1ab87dbb092aa3ddbb529adea",
+      "status": "confirmed",
+      "evidence": "Dark rectangular book is visible at hip on counterfeit only.",
+      "preview": "authenticity-013.png"
+    },
+    {
+      "name": "Graceful painting",
+      "style": "item",
+      "signature": "b7ecba30f7c3ebdc47a1965ad87d817279089a95ab93b5468597192117c85bf9",
+      "status": "confirmed",
+      "evidence": "Counterfeit figure fills more of the central panel.",
+      "preview": "authenticity-014.png"
+    },
+    {
+      "name": "Graceful painting",
+      "style": "texture",
+      "signature": "7da392ff841628c98b3b9bf7efc0d1a95f6ea376d4718d25c6ea700b609e688d",
+      "status": "confirmed",
+      "evidence": "Counterfeit figure is taller relative to painted field.",
+      "preview": "authenticity-015.png"
+    },
+    {
+      "name": "Informative statue",
+      "style": "item",
+      "signature": "38e101d7e43c34efeb26c1f0c9bac041a6f87b58f5d81fe9cc2b57d75694d371",
+      "status": "confirmed",
+      "evidence": "Gray stone versus saturated cyan counterfeit.",
+      "preview": "authenticity-016.png"
+    },
+    {
+      "name": "Jolly painting",
+      "style": "item",
+      "signature": "5557fa107cffa4d520aceda6ad10ce9ff9a8235898762d3ddaf2aa21d54ca326",
+      "status": "inconclusive",
+      "evidence": "Chest foliage detail is too small.",
+      "preview": "authenticity-017.png"
+    },
+    {
+      "name": "Jolly painting",
+      "style": "texture",
+      "signature": "e98add5430d6b4b0bac778af16904305144df348c552aaa8a3713ea679dced75",
+      "status": "inconclusive",
+      "evidence": "Chest artichoke distinction not confidently located in comparison.",
+      "preview": "authenticity-018.png"
+    },
+    {
+      "name": "Motherly statue",
+      "style": "item",
+      "signature": "08cd02566af7c317c970087e3d2f636a4d50087b91433fe888deddac2193e9be",
+      "status": "confirmed",
+      "evidence": "Small projection below mouth appears on counterfeit only.",
+      "preview": "authenticity-019.png"
+    },
+    {
+      "name": "Moving painting",
+      "style": "item",
+      "signature": "e6020f0897ac8bba43e3586ef4970456e6480194dc6ab19349e3ff5cebc853af",
+      "status": "confirmed",
+      "evidence": "Dark trees at far right on genuine replaced by open sky on counterfeit.",
+      "preview": "authenticity-020.png"
+    },
+    {
+      "name": "Moving painting",
+      "style": "texture",
+      "signature": "519f1cef55497711b38c4eeea9cbc6cf748edb048a2be4aa3716564c24f04b64",
+      "status": "confirmed",
+      "evidence": "Tree canopy at upper right only on genuine.",
+      "preview": "authenticity-021.png"
+    },
+    {
+      "name": "Mystic statue",
+      "style": "item",
+      "signature": "cbb87c0583293e9ff6a9a9956def08a5afb659c27da67065ce7f3628b77e1115",
+      "status": "inconclusive",
+      "evidence": "View does not clearly resolve the earring on the far side.",
+      "preview": "authenticity-022.png"
+    },
+    {
+      "name": "Quaint painting",
+      "style": "item",
+      "signature": "2d01d98ba425a4dda1ff714cc07935bd69f11c5a0e68a4fc741525bbd3bd161d",
+      "status": "confirmed",
+      "evidence": "Counterfeit shows a broader pale stream under pitcher.",
+      "preview": "authenticity-023.png"
+    },
+    {
+      "name": "Quaint painting",
+      "style": "texture",
+      "signature": "276aab26bcd1d05af3eca7ab7911ea9c89297f8807ad4ac9efc5e1a63db9d6b4",
+      "status": "confirmed",
+      "evidence": "Thin stream on genuine versus thick light-colored pour on counterfeit.",
+      "preview": "authenticity-024.png"
+    },
+    {
+      "name": "Robust statue",
+      "style": "item",
+      "signature": "3186aa5f8fe7ffe3facbe90d04aa96fd0b9a74106c3bc00d771a085db319b0ad",
+      "status": "inconclusive",
+      "evidence": "Wrist accessory too indistinct to certify.",
+      "preview": "authenticity-025.png"
+    },
+    {
+      "name": "Rock-head statue",
+      "style": "item",
+      "signature": "3154adb69e812f9098f64a4003134db62d64d60de938f4cac392acb12a4dbe3e",
+      "status": "confirmed",
+      "evidence": "Counterfeit mouth corners curl into a smile.",
+      "preview": "authenticity-026.png"
+    },
+    {
+      "name": "Scary painting",
+      "style": "item",
+      "signature": "d2fa308b99b7608a6d7d834f81528c191eed561ff811a02aedcd94aaeec3f131",
+      "status": "confirmed",
+      "evidence": "Genuine brow slopes inward downward; counterfeit has worried brow.",
+      "preview": "authenticity-027.png"
+    },
+    {
+      "name": "Scary painting",
+      "style": "texture",
+      "signature": "30170d296630a840814cde643742dd268db26bb83a63fb76a9bdc45a5f3f1f8f",
+      "status": "confirmed",
+      "evidence": "Clearly inverted eyebrow slopes on counterfeit.",
+      "preview": "authenticity-028.png"
+    },
+    {
+      "name": "Scenic painting",
+      "style": "item",
+      "signature": "f92ba63e68f431877c9453c7ab9a9b6dd6d9c9aeccb41538ae093c01fd12e220",
+      "status": "confirmed",
+      "evidence": "Second foreground hunter visible only on genuine.",
+      "preview": "authenticity-029.png"
+    },
+    {
+      "name": "Scenic painting",
+      "style": "texture",
+      "signature": "c81862a6d8f45b1ffdbcab3973204cd218df31ec3eb618533ede7273492fab59",
+      "status": "confirmed",
+      "evidence": "Counterfeit removes second hunter near foreground tree.",
+      "preview": "authenticity-030.png"
+    },
+    {
+      "name": "Serene painting",
+      "style": "item",
+      "signature": "5d35ef90c536153352be03be5a3b45dc23f04959bf6de6737be476cb7a355c88",
+      "status": "confirmed",
+      "evidence": "Animal head is lighter on genuine and dark-patterned on counterfeit.",
+      "preview": "authenticity-031.png"
+    },
+    {
+      "name": "Serene painting",
+      "style": "texture",
+      "signature": "a5a36fe473e026e38b00f5d497f5994c518a8d877cca3d9093dc3d24d9a83b34",
+      "status": "confirmed",
+      "evidence": "Pale animal versus gray face and yellow snout.",
+      "preview": "authenticity-032.png"
+    },
+    {
+      "name": "Solemn painting",
+      "style": "item",
+      "signature": "24e500911bd0d94cbd3910c0d9b0c2c34a63460f1fbc71b05612ebafe11fa969",
+      "status": "inconclusive",
+      "evidence": "Distant doorway figure is too small.",
+      "preview": "authenticity-033.png"
+    },
+    {
+      "name": "Solemn painting",
+      "style": "texture",
+      "signature": "b017d2d6a3c894b601c433800b1d7c11ad943f7cdd805909c482aa6fd017a228",
+      "status": "inconclusive",
+      "evidence": "Doorway figure arm position not confidently resolved at preview scale.",
+      "preview": "authenticity-034.png"
+    },
+    {
+      "name": "Tremendous statue",
+      "style": "item",
+      "signature": "78b2f35533a914ae461be9622b63bca02455870ab7561d15409b5b0749afdcbb",
+      "status": "confirmed",
+      "evidence": "Open vessel on genuine, covered vessel on counterfeit.",
+      "preview": "authenticity-035.png"
+    },
+    {
+      "name": "Valiant statue",
+      "style": "item",
+      "signature": "cfcedb0877816a3b4c99316fd49b4bf715edcdc2a42eef5730d8c5dd822c362b",
+      "status": "inconclusive",
+      "evidence": "Mirroring visible but anatomical leg assignment uncertain at this angle.",
+      "preview": "authenticity-036.png"
+    },
+    {
+      "name": "Warrior statue",
+      "style": "item",
+      "signature": "500999abec8e77b339712a39274b20514e51aba2f903da715fe65dbe13625010",
+      "status": "confirmed",
+      "evidence": "Spade blade at feet only on counterfeit.",
+      "preview": "authenticity-037.png"
+    },
+    {
+      "name": "Wild painting left half",
+      "style": "item",
+      "signature": "e47ae8441cc908a5f5af576fc134fd1edf1af90ef0fcf54bb240ee1b82c3cecf",
+      "status": "confirmed",
+      "evidence": "Pale figure versus dark green figure.",
+      "preview": "authenticity-038.png"
+    },
+    {
+      "name": "Wild painting left half",
+      "style": "texture",
+      "signature": "8e0d07a0528290b8a16f159fe52592b01f0edd06f992ae48747341a71fcda330",
+      "status": "confirmed",
+      "evidence": "Pale figure on genuine and green on counterfeit.",
+      "preview": "authenticity-039.png"
+    },
+    {
+      "name": "Wild painting right half",
+      "style": "item",
+      "signature": "75897294400a927c3ab807a0661dfeea4bb4d5db89b8150c49e12b7040893098",
+      "status": "confirmed",
+      "evidence": "Dark green figure versus pale figure.",
+      "preview": "authenticity-040.png"
+    },
+    {
+      "name": "Wild painting right half",
+      "style": "texture",
+      "signature": "32c027cb3f58b8560de94ea773ece86d7692def7a563dcaa1ad05fb36ff4cf55",
+      "status": "confirmed",
+      "evidence": "Green figure on genuine and pale figure on counterfeit.",
+      "preview": "authenticity-041.png"
+    },
+    {
+      "name": "Wistful painting",
+      "style": "item",
+      "signature": "e23ed6bef1c9be3b7e1aa1458bcc220dc4fcb26c2509ca9316192c3625ef8eec",
+      "status": "inconclusive",
+      "evidence": "Earring shape not reliably distinguishable in icon.",
+      "preview": "authenticity-042.png"
+    },
+    {
+      "name": "Wistful painting",
+      "style": "texture",
+      "signature": "0200841fc49d076c63d2195d712867fd241d7c4cca41e96b0845140862df8831",
+      "status": "confirmed",
+      "evidence": "Round pearl on genuine and star-shaped jewelry on counterfeit.",
+      "preview": "authenticity-043.png"
+    }
+  ]
+}

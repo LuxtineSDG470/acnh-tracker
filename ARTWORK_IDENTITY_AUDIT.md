@@ -34,3 +34,14 @@ The versioned maintainer ledger records 40 source-reviewed groups with exact byt
 The 2,626 unassigned assets are triaged by source or legacy path: 1,382 character-related assets (houses, portraits, icons), 418 construction assets, 245 plant-stage/shop assets, 545 inventory or miscellaneous review candidates, and 36 legacy assets (23 recipe references and 13 support references). These are source-path classifications, not evidence that every individual asset should be excluded or mapped. Unknown source paths remain open for review.
 
 The CI validation job now publishes a separate visual-review artifact with collision previews and side-by-side genuine/counterfeit comparisons for every available style pair (43 in the initial release). A normalized pixel difference and exact decoded-pixel equality are reported for triage, not used to merge identities or certify authenticity. The JSON catalog audit retains source-review status and stale ledger records. Review actual images against independent references before marking a group visually reviewed. All unflagged images still require semantic verification.
+
+
+## Phase 3: genuine/counterfeit preview review (first pass)
+
+Reviewed all 43 side-by-side comparison PNGs from [CI run 48125364189](https://github.com/LuxtineSDG470/acnh-tracker/actions/runs/48125364189), artifact 16196963489, using enlarged crops of the released preview images. Compared visible distinguishing features with the [GameSpot guide](https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/) and [Nookipedia forgery guide](https://nookipedia.com/wiki/Forgery/New_Horizons). The ledger contains individual observations, preview filenames and an exact signature over the name, style, ordered genuine and counterfeit asset IDs and byte hashes.
+
+- 32 pairs: visually consistent with the expected distinguishing feature.
+- 11 pairs: inspected but inconclusive (Amazing and Famous inventory icons; Beautiful, Mystic, Robust and Valiant statues; both Jolly and Solemn styles; Wistful inventory icon).
+- No confirmed reversed assignments; no artwork, collectible keys or account data changed.
+
+The audit attaches review evidence and reopens changed or swapped assignments automatically. The report distinguishes confirmed, inconclusive, pending and correction-required results; overall visual verification remains false. This verifies visible static differences only, not hidden surfaces or animated haunted states. A second focused pass should use full-resolution images or another viewing angle for the 11 inconclusive pairs. All genuine-only artwork and the remaining wider artwork inventory still need semantic review.
