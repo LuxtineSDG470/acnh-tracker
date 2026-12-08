@@ -15,7 +15,7 @@ from app.visitors import visitor_calendar, visitor_rows
 from datetime import date
 from pathlib import Path
 from unittest.mock import patch
-from .support import ROOT, create_app
+from .support import test_db, ROOT, create_app
 
 
 # Today
@@ -104,7 +104,7 @@ class TodayRouteTests(unittest.TestCase):
         with patch.dict(os.environ,{'DATA_DIR':temp.name,'TZ':'America/Chicago'}):
             self.app=create_app({'TESTING':True})
         self.client=self.app.test_client()
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.uid=db.execute("INSERT INTO users(username,password_hash,display_name,is_admin) VALUES('todaytest','hash','Test',1)").lastrowid
             self.owned=db.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
             db.execute('INSERT INTO owned_items VALUES(?,?,?)',(self.uid,'fish',self.owned))
@@ -135,7 +135,7 @@ class TodayRouteTests(unittest.TestCase):
             self.assertEqual(image.status_code,200)
             self.assertTrue(image.mimetype.startswith('image/'))
             image.close()
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             db.execute('DELETE FROM catalog_images WHERE category=? AND name=?',(item['category'],item['name']))
         revised = self.client.get('/api/today').get_json()
         self.assertIsNone(next(i for i in revised['critters'] if i['name']==item['name'] and i['category']==item['category'])['image_url'])
@@ -166,7 +166,7 @@ class TodayRouteTests(unittest.TestCase):
         self.assertNotIn(b'id="today-customize"',page)
         self.assertIn(b'id="today-customize"',other.get('/settings').data)
         self.assertEqual(self.client.put(route,json={'layout':default_layout(),'revision':0},headers=headers).status_code,409)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             other_uid=db.execute("INSERT INTO users(username,password_hash,display_name) VALUES('other','hash','Other')").lastrowid
         with other.session_transaction() as session: session['uid']=other_uid
         self.assertEqual(other.get(route).get_json(),initial)
@@ -188,18 +188,18 @@ class TodayRouteTests(unittest.TestCase):
         from app.database import init_db
         with tempfile.TemporaryDirectory() as tmp:
             path=str(Path(tmp)/'old.sqlite3')
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 db.execute('CREATE TABLE users (id INTEGER PRIMARY KEY, username TEXT, password_hash TEXT, display_name TEXT, is_admin INTEGER, hemisphere TEXT, theme TEXT, timezone TEXT, daily_reset_mode TEXT, created_at TEXT)')
                 db.execute("INSERT INTO users VALUES(1,'old','hash','Old',1,'south','dark','America/Chicago','manual','2026-01-01')")
             init_db(path);init_db(path)
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 self.assertEqual(db.execute('SELECT hemisphere,theme,timezone,daily_reset_mode,landing_page,dashboard_layout,dashboard_revision FROM users').fetchone(),('south','dark','America/Chicago','manual','overview',None,0))
 
 
 class LayoutPersistenceTests(unittest.TestCase):
     def test_account_isolation_and_stale_writes(self):
         from app.dashboard import default_layout, layout_state, save_layout
-        with sqlite3.connect(':memory:') as db:
+        with test_db(':memory:') as db:
             db.row_factory=sqlite3.Row
             db.execute('CREATE TABLE users(id INTEGER PRIMARY KEY,dashboard_layout TEXT,dashboard_revision INTEGER DEFAULT 0)')
             db.executemany('INSERT INTO users(id) VALUES(?)',[(1,),(2,)])
@@ -225,7 +225,7 @@ class LayoutPersistenceTests(unittest.TestCase):
         layout['order'].reverse()
         layout['hidden'] = ['season']
         legacy = dict(layout, open=['catch'])
-        with sqlite3.connect(':memory:') as db:
+        with test_db(':memory:') as db:
             db.row_factory = sqlite3.Row
             db.execute('CREATE TABLE users(id INTEGER PRIMARY KEY,dashboard_layout TEXT,dashboard_revision INTEGER DEFAULT 0)')
             db.execute('INSERT INTO users VALUES(1,?,7)', (json.dumps(legacy),))

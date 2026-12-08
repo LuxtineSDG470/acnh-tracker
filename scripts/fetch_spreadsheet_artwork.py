@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Resumable offline artwork cache, with an optional independent Docker worker."""
+"""Maintainer-only retrieval of source-workbook images for archive preparation."""
 import argparse, concurrent.futures, hashlib, io, json, os, sys, tempfile, time, urllib.request
 from pathlib import Path
 from urllib.parse import urlsplit

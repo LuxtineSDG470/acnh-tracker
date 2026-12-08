@@ -34,6 +34,8 @@ from .visitors import visitor_calendar, visitor_rows
 from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress, visibility_modes, collection_visibility
 from .database import close_db, get_db, init_db, make_backup
 from .seed import install_bundled_data
+from .artwork_sync import active_path
+from .artwork_archives import original_id
 from .timezone_utils import timezone_name, local_date, valid_timezone
 from .display import (display_metadata, calendar_badges, catch_schedule, window_active)
 from .downloads import timestamped_filename
@@ -1072,7 +1074,9 @@ def create_app(test_config=None):
                 for file in root.rglob('*'):
                     if (file.is_file() and file.suffix in ('.png','.webp')
                             and file.resolve().is_relative_to(root.resolve())):
-                        archive.write(file, 'artwork/'+file.relative_to(root).as_posix())
+                        relative = file.relative_to(root).as_posix()
+                        effective = active_path(root.parent, original_id(relative), file) or file
+                        archive.write(effective, 'artwork/'+relative)
             archive.writestr('RESTORE.txt',
                 'Private backup: contains user account hashes, collection progress, and artwork.\n'
                 'To restore, stop the container, restore tracker.sqlite3 under /data and\n'
@@ -1097,7 +1101,10 @@ def create_app(test_config=None):
             abort(404)
         root = Path(app.config['DATA_DIR']) / 'artwork'
         path = root / row['path']
-        if not path.is_file() or not path.resolve().is_relative_to(root.resolve()):
+        if not path.resolve().is_relative_to(root.resolve()):
+            abort(404)
+        path = active_path(root.parent, original_id(row['path']), path) or path
+        if not path.is_file():
             abort(404)
         return send_file(path, mimetype='image/webp' if path.suffix == '.webp' else 'image/png',
                          conditional=True, max_age=0)

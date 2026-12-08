@@ -3,7 +3,7 @@ from pathlib import Path
 from app import spreadsheet as sheet
 from app.catalog import CATEGORIES, EXPANDED
 from app.seed import install_bundled_data
-from .support import fresh_database, ITEM_COUNT
+from .support import test_db, fresh_database, ITEM_COUNT
 
 class SpreadsheetTests(unittest.TestCase):
     def test_library_rename_and_catalog_refresh_preserve_asset_identity(self):
@@ -59,11 +59,11 @@ class SpreadsheetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'db.sqlite3'; fresh_database(path)
             install_bundled_data(str(path),tmp)
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 db.execute("INSERT INTO owned_items VALUES(1,'fish','Anchovy')")
             self.assertEqual(sheet.install(path),7177)
             self.assertEqual(sheet.install(path),0)
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 self.assertEqual(db.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0],ITEM_COUNT+5609)
                 self.assertEqual(db.execute('SELECT * FROM owned_items').fetchall(),[(1,'fish','Anchovy')])
                 self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE category='garden'").fetchone()[0],89)
@@ -87,7 +87,7 @@ class SpreadsheetTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path=Path(tmp)/'tracker.sqlite3'; fresh_database(path)
             install_bundled_data(str(path),tmp)
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 db.execute('CREATE TABLE users(id INTEGER PRIMARY KEY)')
                 db.executemany('INSERT INTO users VALUES(?)',[(1,),(2,)])
                 initialize_history(db)
@@ -99,7 +99,7 @@ class SpreadsheetTests(unittest.TestCase):
             self.assertEqual(sheet.install(path),7177)
             self.assertEqual(sheet.install(path),0)
             self.assertTrue((Path(tmp)/'backups/pre-catalog-identity-v3.sqlite3').is_file())
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 for t,rows in before.items(): self.assertEqual(db.execute('SELECT * FROM '+t+' ORDER BY 1,2,3' if t!='users' else 'SELECT * FROM users ORDER BY id').fetchall(),rows)
                 meta=json.loads(db.execute("SELECT metadata FROM catalog_items WHERE category='fossil' AND name='Pachysaurus skull'").fetchone()[0])
                 self.assertEqual(meta['display_name'],'Pachy skull')

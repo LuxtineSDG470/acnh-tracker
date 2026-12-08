@@ -18,7 +18,8 @@ jobs:
         run: python scripts/expand_diy.py --output generated-diy
       - name: Verify expanded offline catalog and migrations
         run: |
-          cp generated-diy/catalog.json generated-diy/artwork-pack.zip generated-diy/diy-corrections.json bundle/
+          cp generated-diy/catalog.json generated-diy/diy-corrections.json bundle/
+          python scripts/package_artwork_groups.py --original-pack generated-diy/artwork-pack.zip
           python scripts/verify_bundle.py
           python -m unittest -v validation
       - name: Upload reviewed replacement bundle

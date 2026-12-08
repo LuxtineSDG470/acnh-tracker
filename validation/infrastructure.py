@@ -21,7 +21,7 @@ class CurrentRepositoryTests(unittest.TestCase):
                 self.assertFalse((ROOT / name).exists())
 
     def test_current_bundle_and_active_backup_engine_remain(self):
-        for name in ('bundle/catalog.json', 'bundle/artwork-pack.zip',
+        for name in ('bundle/catalog.json', 'bundle/artwork-groups/manifest.json',
                      'app/seed.py', 'app/restore.py', 'app/sqlite_backup.py',
                      'validation/data_management.py'):
             with self.subTest(name=name):
@@ -69,6 +69,7 @@ class DockerEntrypointTests(unittest.TestCase):
                     with self.assertRaisesRegex(RuntimeError, 'DATA_DIR must be /data'):
                         docker_entrypoint._storage_path()
 
+    @unittest.skipUnless(hasattr(os, "getuid"), "POSIX container storage permissions")
     def test_storage_repair_skips_symlinks_to_outside_files(self):
         with tempfile.TemporaryDirectory() as root:
             root = Path(root)
@@ -87,6 +88,7 @@ class DockerEntrypointTests(unittest.TestCase):
             self.assertTrue((storage / 'outside-link').is_symlink())
             self.assertTrue((storage / 'file-link').is_symlink())
 
+    @unittest.skipUnless(hasattr(os, "getuid"), "POSIX container storage permissions")
     def test_creates_storage_and_preserves_files(self):
         with tempfile.TemporaryDirectory() as temp:
             storage = Path(temp) / 'data'

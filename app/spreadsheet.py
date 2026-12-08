@@ -8,6 +8,7 @@ from .identity import permanent_id
 from .display import catch_schedule
 from .sqlite_backup import make_backup
 from .artwork_paths import existing_png
+from .artwork_sync import active_path
 
 BUNDLE = Path(__file__).resolve().parent.parent / 'bundle'
 STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'),
@@ -71,7 +72,7 @@ def index():
     return json.loads(path.read_text(encoding='utf-8')) if path.is_file() else {'urls':{},'items':{}}
 
 def asset_path(root,asset):
-    return existing_png(Path(root)/'spreadsheet-artwork', asset, index())
+    return active_path(root, asset) or existing_png(Path(root)/'spreadsheet-artwork', asset, index())
 
 def variants(category,name):
     return index()['items'].get(category,{}).get(name,[])

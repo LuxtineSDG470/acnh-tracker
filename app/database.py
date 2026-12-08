@@ -1,6 +1,7 @@
 """Minimal SQLite persistence shared by all collection categories."""
 from __future__ import annotations
 
+from contextlib import closing
 import sqlite3
 from pathlib import Path
 from .sqlite_backup import make_backup
@@ -74,7 +75,7 @@ def connect(path: str) -> sqlite3.Connection:
 
 def init_db(path: str) -> None:
     Path(path).parent.mkdir(parents=True, exist_ok=True)
-    with connect(path) as con:
+    with closing(connect(path)) as con, con:
         con.execute('PRAGMA journal_mode=WAL')
         con.executescript(SCHEMA + JOURNAL_SCHEMA + VARIATION_SCHEMA)
         # Add-only migration for databases created by ACNH Tracker v0.1.14.

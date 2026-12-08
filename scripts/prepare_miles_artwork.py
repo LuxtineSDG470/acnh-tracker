@@ -11,7 +11,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.seed import IMAGE_PACK, inspect_bundled_data
+from app.seed import original_images, IMAGE_PACK, inspect_bundled_data
 from scripts.expand_diy import key, get_artwork
 
 AC_MILES = 'https://acmiles.com/'
@@ -213,7 +213,7 @@ def prepare(bundle, output, cards, fetch_card, fetch_icon=None):
         manifest['image_mappings'].append(['miles', name, path])
         matched[name] = {'kind': kind, 'source': source, 'asset': source, 'path': path}
     output.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(bundle/IMAGE_PACK) as old, zipfile.ZipFile(output/IMAGE_PACK,'w',zipfile.ZIP_DEFLATED) as new:
+    with original_images(bundle) as old, zipfile.ZipFile(output/IMAGE_PACK,'w',zipfile.ZIP_DEFLATED) as new:
         for entry in old.infolist():
             new.writestr(entry, old.read(entry.filename))
         for path, data in added.items():

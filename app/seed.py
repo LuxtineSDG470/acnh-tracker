@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import os
-import shutil
+from .artwork_archives import MANIFEST, MAX_IMAGE, MAX_RELEASE, OriginalImages, safe_file
 import sqlite3
 import tempfile
 import zipfile
@@ -35,6 +35,13 @@ def _safe_relative_image(name: str) -> Path:
     return Path(*path.parts)
 
 
+def original_images(bundle=BUNDLE_DIR):
+    """Open the authoritative collections or a maintainer's legacy import fixture."""
+    if (bundle / MANIFEST).is_file():
+        return OriginalImages(bundle)
+    return zipfile.ZipFile(bundle / IMAGE_PACK)
+
+
 def inspect_bundled_data(bundle_dir: Path = BUNDLE_DIR):
     """Fail with a specific path on incomplete archives, before seeding.
 
@@ -42,8 +49,8 @@ def inspect_bundled_data(bundle_dir: Path = BUNDLE_DIR):
     """
     manifest = bundle_dir / 'catalog.json'
     pack = bundle_dir / IMAGE_PACK
-    if not manifest.is_file() or not pack.is_file():
-        raise RuntimeError('Packaged catalog.json or artwork-pack.zip is missing')
+    if not manifest.is_file() or not ((bundle_dir / MANIFEST).is_file() or pack.is_file()):
+        raise RuntimeError('Packaged catalog or artwork manifest is missing')
     raw = manifest.read_bytes()
     records = read_open_catalog(raw)
     payload = json.loads(raw)
@@ -54,9 +61,10 @@ def inspect_bundled_data(bundle_dir: Path = BUNDLE_DIR):
     if len(records) != len(valid_items):
         raise ValueError('Duplicate items in packaged catalog')
 
-    with zipfile.ZipFile(pack, 'r') as images:
+    with original_images(bundle_dir) as images:
         entries = images.infolist()
-        if not entries or len(entries) > MAX_IMAGES:
+        grouped = isinstance(images, OriginalImages)
+        if not entries or len(entries) > (100000 if grouped else MAX_IMAGES):
             raise ValueError('Invalid number of images in artwork pack')
         paths = set()
         total = 0
@@ -67,13 +75,13 @@ def inspect_bundled_data(bundle_dir: Path = BUNDLE_DIR):
             if entry.filename in paths:
                 raise ValueError('Duplicate artwork pack path: ' + entry.filename)
             paths.add(entry.filename)
-            if not 0 < entry.file_size <= MAX_IMAGE_SIZE:
+            if not 0 < entry.file_size <= (MAX_IMAGE if grouped else MAX_IMAGE_SIZE):
                 raise ValueError('Invalid image size in pack: ' + entry.filename)
             total += entry.file_size
-            if total > MAX_TOTAL_IMAGE_BYTES:
+            if total > (MAX_RELEASE if grouped else MAX_TOTAL_IMAGE_BYTES):
                 raise ValueError('Artwork pack uncompressed size exceeds limit')
         # Validate actual bytes/CRC, not only ZIP directory entries.
-        damaged = images.testzip()
+        damaged = images.testzip() if isinstance(images, zipfile.ZipFile) else None
         if damaged is not None:
             raise ValueError('Corrupt image in artwork pack: ' + damaged)
 
@@ -95,9 +103,45 @@ def inspect_bundled_data(bundle_dir: Path = BUNDLE_DIR):
     return records, prepared, paths
 
 
+def _install_originals(root, bundle, paths):
+    """Validate and stage all missing original images before making any visible."""
+    missing = []
+    for name in sorted(paths):
+        target = safe_file(root, 'artwork/' + name)
+        if not target.exists():
+            missing.append((name, target))
+        elif not target.is_file():
+            raise ValueError(f'Invalid artwork cache file: {name}')
+    if not missing:
+        return 0
+    installed = []
+    with tempfile.TemporaryDirectory(prefix='.seed-', dir=root) as directory:
+        stage = Path(directory)
+        with original_images(bundle) as source:
+            for n, (name, _) in enumerate(missing):
+                (stage/str(n)).write_bytes(source.read(name))
+        try:
+            for n, (_, target) in enumerate(missing):
+                target.parent.mkdir(parents=True, exist_ok=True)
+                try:
+                    if os.name == 'nt':
+                        os.rename(stage/str(n), target)
+                    else:
+                        os.link(stage/str(n), target)
+                except FileExistsError:
+                    continue
+                installed.append(target)
+        except OSError:
+            for target in installed:
+                target.unlink(missing_ok=True)
+            raise
+    return len(installed)
+
+
 def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_DIR) -> dict[str, int]:
     """Seed missing artwork and catalog records without overwriting user content."""
     records, mappings, paths = inspect_bundled_data(bundle_dir)
+    copied = _install_originals(Path(data_dir), bundle_dir, paths)
     with closing(sqlite3.connect(db_path, timeout=15)) as con, con:
         before = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]
         con.executemany('''INSERT OR IGNORE INTO catalog_items
@@ -131,32 +175,8 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
             'Spooky flooring', 'Spooky rug', 'Spooky wall'}
         con.executemany("DELETE FROM catalog_items WHERE category='diy' AND name=?",
                         ((name,) for name in retired))
+        con.executemany("INSERT OR IGNORE INTO catalog_images(category,name,path) VALUES(?,?,?)", mappings)
         after = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]
-
-    target_root = Path(data_dir) / 'artwork'
-    copied = 0
-    with zipfile.ZipFile(bundle_dir / IMAGE_PACK, 'r') as images:
-        for name in sorted(paths):
-            relative = _safe_relative_image(name)
-            target = target_root / relative
-            if target.exists():
-                continue
-            target.parent.mkdir(parents=True, exist_ok=True)
-            fd, temporary = tempfile.mkstemp(prefix='.seed-', dir=target.parent)
-            try:
-                with os.fdopen(fd, 'wb') as output, images.open(name, 'r') as source:
-                    shutil.copyfileobj(source, output)
-                try:
-                    os.link(temporary, target)  # atomically publish, no overwrite
-                    copied += 1
-                except FileExistsError:
-                    pass
-            finally:
-                os.unlink(temporary)
-
-    with closing(sqlite3.connect(db_path, timeout=15)) as con, con:
-        con.executemany('''INSERT OR IGNORE INTO catalog_images
-            (category,name,path) VALUES(?,?,?)''', mappings)
 
     return {'catalog_total': after, 'catalog_added': added,
             'images_copied': copied, 'images_mapped': len(mappings)}

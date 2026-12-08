@@ -6,27 +6,11 @@ This update adds the normalized Editors' Copy data and a local image index. The 
 
 Back up your existing persistent `/data` directory first. Replace the repository files with this release, commit/push, and let the existing GitHub Docker workflow build and validate it. Re-pull and redeploy the same Portainer stack; do not remove its persistent volume or bind mount. The app adds records and a preference column without changing original `(category,name)` identities. Existing checkmarks, timestamps, and artwork mappings remain in place. New collections are initially hidden; open Preferences to enable them. Search finds them even while hidden.
 
-## Download local artwork
+## Install and synchronize artwork
 
-The source workbook references external images rather than embedding them. This release includes the 35,102 URL index, not the new image bytes. Once the new container is deployed, run a small network test on the Docker host:
+The authoritative images and their SHA-256 release manifest are in [the collection archive directory](bundle/artwork-groups/README.md). All ZIPs ship in Docker. The first start installs original images using their established filenames and reuses verified spreadsheet caches. Automatic synchronization checks GitHub for new releases. It verifies the complete ZIP before reading selected members and verifies each new image before activating the release.
 
-```sh
-docker exec --user 10001:10001 ACNH-Tracker python /srv/tracker/scripts/fetch_spreadsheet_artwork.py --category art --limit 5
-```
-
-If successful, retrieve the art and critter images first:
-
-```sh
-docker exec --user 10001:10001 ACNH-Tracker python /srv/tracker/scripts/fetch_spreadsheet_artwork.py --category art --category fish --category bugs --category deepsea
-```
-
-Then retrieve images for all tracked categories (can take substantial disk space and time):
-
-```sh
-docker exec --user 10001:10001 ACNH-Tracker python /srv/tracker/scripts/fetch_spreadsheet_artwork.py
-```
-
-To include untracked workbook artwork as well, add `--all`. The script skips already cached images and can be rerun. It uses a small bounded pool and stops on repeated failures. Downloaded PNGs are stored in `/data/spreadsheet-artwork`, separate from the old art pack, and are reproducible rather than included in application backup exports. No CDN access is needed in normal web requests. Preferences offers original/automatic, inventory, Critterpedia, furniture and other available styles. Click an item name to browse its locally downloaded appearances. Art comparisons show actual genuine/counterfeit images when both are available; existing forgery clues remain.
+To check GitHub immediately, run `docker exec --user 10001:10001 ACNH-Tracker python -m app.artwork_sync`. Add `--offline` to install the packaged release or repair the existing active release from verified local archives. The public repository and GitHub network access are needed for online updates. Offline installs use the persistent data volume and the ZIPs baked into the image.
 
 ## Data scope
 
@@ -38,15 +22,15 @@ To regenerate from an updated workbook:
 python scripts/import_spreadsheet.py "Editors' Copy - Data Spreadsheet for ACNH.xlsx"
 ```
 
-The importer regenerates the named PNG paths and GitHub browse pages when the checkout contains `spreadsheet-artwork/`. It renames local PNGs in place. Catalog entries with new image URLs appear as **PNG pending** until the image is available. To fill those entries in a checkout on Linux, run the following commands from the repository root:
+The importer keeps permanent spreadsheet image IDs and generates browse pages linking to their collection ZIPs. Images without an archive member are marked pending. Supply reviewed new or changed PNGs with their full asset-ID filenames or named filenames with the existing ID suffix:
 
 ```sh
-python scripts/fetch_spreadsheet_artwork.py --data-dir . --all
+python scripts/package_artwork_groups.py --images /path/to/reviewed-images
 python scripts/name_spreadsheet_artwork.py
+python scripts/verify_bundle.py
+python -m unittest validation
 ```
 
-The second command also rebuilds the names and browse pages offline from the current bundled catalog. The downloader recognizes existing named PNGs and writes missing assets in its usual hash-based layout. Its local status and lock files are runtime files. Installed Docker caches continue to use their existing asset IDs.
-
-To rebuild the [collection ZIPs](bundle/artwork-groups/README.md) after an artwork update, run `python scripts/package_artwork_groups.py`. Each ZIP contains the available original bundle and spreadsheet images for its collection. Larger collections span multiple independently extractable ZIPs of up to 90 MiB. These archives are for browsing and distribution. The tracker uses `bundle/artwork-pack.zip` for installation.
+For reviewed original artwork from a preparation workflow, apply the corresponding catalog and corrections and run `python scripts/package_artwork_groups.py --original-pack /path/to/artwork-pack.zip`. The legacy ZIP is a temporary authoring input. To reindex collection ZIPs edited directly, run `python scripts/package_artwork_groups.py`. Publish the manifest, updated ZIPs and catalog in the same reviewed Git commit. A change to an archive or member changes the release version.
 
 Review the unmatched list and diff before publishing. The importer is additive; it does not remove catalog entries from persistent databases on source changes. The first release uses the workbook hash plus an importer version marker to apply the overlay once.

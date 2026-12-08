@@ -138,11 +138,13 @@ def markdown(text):
     return re.sub(r'([\\|\[\]])', r'\\\1', text).replace('\n', ' ')
 
 
-def browse_pages(art, names, present):
+def browse_pages(art, names, present, archives=None):
     paths = art['paths']
 
     def link(asset, label):
         label = markdown(label)
+        if archives and asset in archives:
+            return f"[{label}](../../bundle/artwork-groups/{archives[asset]})"
         return f'[{label}](../{paths[asset]})' if asset in present else f'{label} (PNG pending)'
 
     pages = {}
@@ -208,8 +210,16 @@ def prepare_library(bundle, catalog, art):
     library = bundle.parent / 'spreadsheet-artwork'
     if not library.is_dir():
         return
-    present, moved = move_images(library, art['paths'])
-    pages = browse_pages(art, names, present)
+    manifest = bundle / 'artwork-groups/manifest.json'
+    archives = {}
+    if manifest.is_file():
+        from app.artwork_archives import local_manifest
+        archives = {a:filename for filename,d in local_manifest(bundle)['archives'].items()
+                    for a in d['assets'] if a in art['urls']}
+        present, moved = set(archives), 0
+    else:
+        present, moved = move_images(library, art['paths'])
+    pages = browse_pages(art, names, present, archives)
     index = library / 'index'
     for filename, body in pages.items():
         write_changed(index / filename, body)

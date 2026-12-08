@@ -21,7 +21,7 @@ def timezone_name(raw: str | None) -> str:
             continue
         try:
             ZoneInfo(candidate)
-        except (ZoneInfoNotFoundError, ValueError):
+        except (ZoneInfoNotFoundError, ValueError, OSError):
             continue
         return candidate
     # Some stripped-down images might not include system tzdata at all.
@@ -33,7 +33,7 @@ def local_date(raw: str | None):
     key = timezone_name(raw)
     try:
         return datetime.now(ZoneInfo(key)).date()
-    except (ZoneInfoNotFoundError, ValueError):
+    except (ZoneInfoNotFoundError, ValueError, OSError):
         return datetime.now(timezone.utc).date()
 
 
@@ -44,5 +44,5 @@ def valid_timezone(raw: str | None) -> bool:
     try:
         ZoneInfo(raw)
         return True
-    except (ValueError, ZoneInfoNotFoundError):
+    except (ValueError, ZoneInfoNotFoundError, OSError):
         return False

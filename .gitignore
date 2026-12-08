@@ -10,7 +10,6 @@ __pycache__/
 .DS_Store
 
 # The checked-in artwork archive is required by first-run catalog initialization.
-!bundle/artwork-pack.zip
 !bundle/artwork-groups/*/*.zip
 **/__pycache__/
 **/.pytest_cache/

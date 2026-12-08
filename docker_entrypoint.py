@@ -101,12 +101,11 @@ def main() -> None:
 
     os.umask(0o077)
     # Start one unprivileged, independent cache worker; never block Flask startup.
-    if os.environ.get('ACNH_AUTO_ARTWORK', '1') == '1' and Path('/srv/tracker/scripts/fetch_spreadsheet_artwork.py').is_file():
-        try:
-            subprocess.Popen([sys.executable, '/srv/tracker/scripts/fetch_spreadsheet_artwork.py',
-                              '--watch', '--workers', '2'], close_fds=True)
-        except OSError as exc:
-            print(f'Artwork worker could not start: {exc}', file=sys.stderr)
+    mode = '--watch' if os.environ.get('ACNH_AUTO_ARTWORK', '1') == '1' else '--offline'
+    try:
+        subprocess.Popen([sys.executable, '-m', 'app.artwork_sync', mode], close_fds=True)
+    except OSError as exc:
+        print(f'Artwork worker could not start: {exc}', file=sys.stderr)
     os.execvp(sys.argv[1], sys.argv[1:])
 
 

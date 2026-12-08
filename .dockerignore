@@ -10,13 +10,12 @@ app-data
 .tmp
 
 # The checked-in artwork archive is required by first-run catalog initialization.
-!bundle/artwork-pack.zip
+!bundle/artwork-groups/*/*.zip
 # The runtime image copies only app/, bundle/, and the two entrypoints.
 validation/
 # Also exclude retired directories if an older checkout is merged.
 tests/
 scripts/*
-!scripts/fetch_spreadsheet_artwork.py
 .github/
 *.md
 compose*.yaml
@@ -24,6 +23,5 @@ compose*.yaml
 **/.pytest_cache/
 **/__pycache__/
 
-# The full image library lives in this repository, not in the Docker image.
+# The Markdown browse index is for repository readers.
 spreadsheet-artwork/
-bundle/artwork-groups/

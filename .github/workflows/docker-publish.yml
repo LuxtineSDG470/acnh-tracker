@@ -84,6 +84,9 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18080/login | grep -q ACNH
           docker exec acnh-ci python -c 'from pathlib import Path; assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/.flask-secret").is_file()'
           docker exec acnh-ci python -c 'import json,sqlite3; from pathlib import Path; m=json.loads(Path("/srv/tracker/bundle/catalog.json").read_text()); c=sqlite3.connect("/data/tracker.sqlite3"); assert c.execute("select count(*) from catalog_items").fetchone()[0] == len(m["items"])+sum("position" in r for r in json.loads(Path("/srv/tracker/bundle/spreadsheet-catalog.json").read_text())["records"]), "Catalog count mismatch"; assert c.execute("select count(*) from catalog_images").fetchone()[0] == len(m["image_mappings"]), "Artwork mapping count mismatch"; assert all((Path("/data/artwork") / row[2]).is_file() for row in m["image_mappings"]), "Mapped artwork missing"'
+          # Exercise the unprivileged offline worker and its second, cache-only pass.
+          docker exec --user 10001:10001 acnh-ci python -m app.artwork_sync --offline
+          docker exec acnh-ci python -c 'import json; from pathlib import Path; p=Path("/data/.artwork-library/active.json"); s=json.loads(p.read_bytes()); m=json.loads(Path("/srv/tracker/bundle/artwork-groups/manifest.json").read_bytes()); assert s["version"] == m["version"]; assert len(s["files"]) == sum(len(a["assets"]) for a in m["archives"].values())'
           # Render authenticated collection pages using the installed catalog.
           # /login and /health alone cannot catch imported Jinja macro context errors.
           docker exec -i acnh-ci python - <<'PYTEST'

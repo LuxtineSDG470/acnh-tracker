@@ -15,7 +15,7 @@ from html.parser import HTMLParser
 from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pathlib import Path
 from unittest.mock import patch
-from .support import DIY_COUNT, ITEM_COUNT, ROOT, TEMPLATES, create_app
+from .support import test_db, DIY_COUNT, ITEM_COUNT, ROOT, TEMPLATES, create_app
 
 
 # Aligned cards
@@ -196,7 +196,7 @@ class ArtGalleryTests(unittest.TestCase):
 
 class CollectionQueryTests(unittest.TestCase):
     def test_catalog_checkmarks_and_artwork_are_one_query(self):
-        with sqlite3.connect(':memory:') as db:
+        with test_db(':memory:') as db:
             db.row_factory = sqlite3.Row
             db.executescript('''
                 CREATE TABLE catalog_items(category TEXT, name TEXT, position INT, price INT, metadata TEXT, PRIMARY KEY(category,name));
@@ -226,7 +226,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.addCleanup(self.temp.cleanup)
         with patch.dict(os.environ, {'DATA_DIR':self.temp.name, 'TZ':'America/Chicago'}):
             self.app = create_app({'TESTING': True})
-        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+        with test_db(self.app.config['DATABASE']) as conn:
             cursor = conn.execute("INSERT INTO users(username,password_hash,display_name,is_admin,hemisphere) "
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
@@ -247,7 +247,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(response.status_code,200)
         self.assertTrue(response.json['owned'])
         self.assertEqual(self.client.get('/data/export').json['collections']['miles'],[name])
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             db.execute("INSERT OR IGNORE INTO owned_items(user_id,category,name) SELECT ?,'miles',name FROM catalog_items WHERE category='miles'",(self.uid,))
         self.assertFalse(self.client.get('/api/today').json['visibility']['miles'])
         prefs = {'_csrf':'test-csrf-token','hemisphere':'north','theme':'light',
@@ -283,7 +283,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertNotIn(b'Turnips purchased',response.data)
         response=self.client.post('/turnips',data=base|{'week':'2026-12-06','buy':'100','previous_pattern':'2','price0':'88'})
         self.assertEqual(response.status_code,302)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM turnip_weeks').fetchone()[0],1)
             self.assertEqual(db.execute('SELECT quantity,previous_pattern,first_buy FROM turnip_weeks').fetchone(),(100,2,0))
 
@@ -314,7 +314,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertIn(b'1 / 89 collected',self.client.get('/').data)
 
     def test_collection_history_routes_and_progress_export(self):
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             names = [r[0] for r in db.execute("SELECT name FROM catalog_items WHERE category='fish' ORDER BY position LIMIT 2")]
         def set_item(name, have, stamp, expected=None):
             data = {'_csrf':'test-csrf-token','category':'fish','name':name,'have':str(int(have)),'changed_at':str(stamp)}
@@ -339,7 +339,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(exported['collections']['fish'],[second])
 
     def test_overview_excludes_diy_and_gardening_but_shows_separate_progress(self):
-        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+        with test_db(self.app.config['DATABASE']) as conn:
             for category, limit in (('fish', 10), ('diy', 16), ('garden', 7), ('gyroid', 2), ('music', 3), ('miles', 4)):
                 names = [row[0] for row in conn.execute(
                     'SELECT name FROM catalog_items WHERE category=? LIMIT ?', (category, limit))]
@@ -388,7 +388,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
 
     def test_reset_filters_to_current_month_and_missing(self):
         from urllib.parse import parse_qs, urlsplit
-        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+        with test_db(self.app.config['DATABASE']) as conn:
             conn.execute("INSERT INTO owned_items(user_id,category,name) VALUES(?,?,?)", (self.uid,'fish',self.first_fish))
         for category in ('fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles'):
             with self.subTest(category=category):
@@ -407,7 +407,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         categories = ('fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles')
         # Choose a year-round creature so the default month cannot hide the
         # collected item independently of the status filter.
-        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+        with test_db(self.app.config['DATABASE']) as conn:
             for category in categories:
                 rows = conn.execute('SELECT name,metadata FROM catalog_items WHERE category=? ORDER BY position', (category,))
                 name = next(name for name, raw in rows if category not in ('fish','bugs','deepsea')
@@ -491,7 +491,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertIn(b'name="hemisphere"', south.data)
         self.assertIn(b'Southern Hemisphere', south.data)
         self.assertIn(b'Available in May', south.data)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT hemisphere FROM users WHERE id=?',
                                         (self.uid,)).fetchone()[0], 'north')
         # /collections/<category> is still a GET route. The retired POST
@@ -501,12 +501,12 @@ class AuthenticatedPagesTests(unittest.TestCase):
             data={'_csrf':'test-csrf-token','hemisphere':'south','category':'fish'})
         self.assertEqual(retired.status_code, 405)
         self.assertEqual(self.client.get('/collections/hemisphere').status_code, 404)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT hemisphere FROM users WHERE id=?',
                                         (self.uid,)).fetchone()[0], 'north')
 
     def test_southern_hemisphere_and_collecting_item(self):
-        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+        with test_db(self.app.config['DATABASE']) as conn:
             conn.execute("UPDATE users SET hemisphere='south' WHERE id=?", (self.uid,))
         response = self.client.get('/collections/fish?month=all')
         self.assertEqual(response.status_code, 200)
@@ -515,7 +515,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
             '_csrf':'test-csrf-token', 'category':'fish',
             'name':self.first_fish, 'have':'1'}, follow_redirects=True)
         self.assertEqual(result.status_code, 200, result.data[:500])
-        with sqlite3.connect(self.app.config['DATABASE']) as conn:
+        with test_db(self.app.config['DATABASE']) as conn:
             count = conn.execute("SELECT COUNT(*) FROM owned_items WHERE user_id=? AND category='fish' AND name=?",
                                  (self.uid, self.first_fish)).fetchone()[0]
         self.assertEqual(count, 1)
@@ -655,7 +655,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
         self.addCleanup(temp.cleanup)
         with patch.dict(os.environ, {'DATA_DIR': temp.name, 'TZ':'America/Chicago'}):
             self.app = create_app({'TESTING':True})
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.uid = db.execute("INSERT INTO users(username,password_hash,display_name,is_admin,hemisphere) "
                                   "VALUES ('user1','unused','User',1,'north')").lastrowid
             self.fish = db.execute("SELECT name FROM catalog_items WHERE category='fish' ORDER BY position LIMIT 1").fetchone()[0]
@@ -705,7 +705,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
         self.assertFalse(removed.json['owned'])
         reset = self.client.get('/collections/fish?month=all&status=missing')
         self.assertIn(b'80 results', reset.data)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items WHERE user_id=?',
                                         (self.uid,)).fetchone()[0],0)
 
@@ -717,7 +717,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
         recorded = self.client.post('/checklist/tree',data={
             '_csrf':'valid-csrf','day':'2026-11-22','outcome':'fertile', 'week':'0'})
         self.assertEqual(recorded.status_code,302)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT outcome FROM money_tree_journal WHERE user_id=? AND day=?',
                 (self.uid,'2026-11-22')).fetchone()[0], 'fertile')
         self.assertEqual(self.client.get('/checklist?week=1').status_code,200)
@@ -747,7 +747,7 @@ class InteractiveCollectionRouteTests(unittest.TestCase):
         backup={'collections':{'fossil':['Pachy skull']},'collectionHistory':[{'category':'fossil','name':'Pachy skull','changed_at':stamp,'legacy':0}]}
         response=self.client.post('/data/import-progress',data={'_csrf':'valid-csrf','mode':'replace','file':(io.BytesIO(json.dumps(backup).encode()),'progress.json')})
         self.assertEqual(response.status_code,302)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT category,name FROM owned_items WHERE user_id=?',(self.uid,)).fetchall(),[('fossil','Pachysaurus skull')])
             self.assertEqual(db.execute('SELECT changed_at FROM collection_history WHERE user_id=?',(self.uid,)).fetchone()[0],stamp)
 

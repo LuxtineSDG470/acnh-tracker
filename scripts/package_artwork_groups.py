@@ -1,138 +1,129 @@
-"""Build collection ZIPs from the named spreadsheet library and installation artwork."""
-import filecmp
+"""Update collection archives from maintainer inputs and rebuild their release manifest."""
+import argparse
 import json
+import os
 import re
+import shutil
 import sys
 import tempfile
-from collections import defaultdict
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 from zipfile import ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
+from app.artwork_archives import MANIFEST, MAX_IMAGE, check_zip, local_manifest, original_id, safe_name, sha
 from app.catalog import CATEGORIES, COLLECTION_GROUPS
-from app.seed import IMAGE_PACK, inspect_bundled_data
+from scripts.index_artwork_archives import build
 from scripts.name_spreadsheet_artwork import slug
 
-MAX_BYTES = 90 * 1024 * 1024
-MARKER = b'ACNH Tracker grouped artwork export v1'
 
+def update(bundle, original_pack, image_dir):
+    release = local_manifest(bundle)
+    groups = {cat:slug(group) for group,cats in COLLECTION_GROUPS for cat in cats}
+    locations = {asset:(file,row) for file,d in release['archives'].items()
+                 for asset,row in d['assets'].items()}
+    mappings = {p:(cat,name) for cat,name,p in json.loads((bundle/'catalog.json').read_bytes())['image_mappings']}
+    sheet = json.loads((bundle/'spreadsheet-artwork.json').read_bytes())
+    changes = {}
+    def add(asset, category, member, data):
+        if asset in locations:
+            filename, row = locations[asset]
+            member = row['path']
+            if sha(data) == row['sha256']:
+                return
+        else:
+            # Keep published parts intact; additions have their own collection part.
+            title = CATEGORIES.get(category, category)
+            filename = groups.get(category,'other')+'/'+slug(title)+'-updates.zip'
+        changes.setdefault(filename,{})[member] = data
 
-def collect(bundle, original):
-    _, mappings, _ = inspect_bundled_data(bundle)
-    names = defaultdict(dict)
-    for category, item, filename in mappings:
-        names[filename].setdefault(category, item)
-    groups = defaultdict(list)
-    for entry in original.infolist():
-        filename = entry.filename
-        # Some alternate recipe images live in the pack without a catalog row.
-        fallback = 'diy' if filename.startswith('recipe/') else 'bundle-extras'
-        for category, item in names.get(filename, {fallback: None}).items():
-            exported = Path(filename)
-            if item and re.match(r'^(?:source-)?\d+(?:$|[-_])', exported.stem):
-                exported = exported.with_name(f'{slug(item)}--{exported.name}')
-            groups[category].append(('original/' + exported.as_posix(), entry.file_size, filename))
-
-    manifest = json.loads((bundle / 'spreadsheet-artwork.json').read_bytes())
-    library = bundle.parent / 'spreadsheet-artwork'
-    files = {p.relative_to(library).as_posix(): p for p in library.rglob('*.png')}
-    paths = manifest['paths']
-    if paths.keys() != manifest['urls'].keys() or len(set(paths.values())) != len(paths):
-        raise ValueError('The named artwork paths do not match the URL catalog.')
-    missing = set(paths.values()) - files.keys()
-    if missing:
-        raise FileNotFoundError(f'{len(missing)} catalog PNGs missing, including {min(missing)}')
-    memberships = defaultdict(set)
-    for cat, items in manifest['items'].items():
-        for entries in items.values():
-            for entry in entries:
-                memberships[paths[entry['asset']]].add(cat)
-    for relative, source in files.items():
-        for category in memberships.get(relative, {'unassigned'}):
-            groups[category].append(('spreadsheet/' + relative, source.stat().st_size, source))
-    return groups
-
-
-def split_archives(entries):
-    # Stored PNGs/WebPs have a predictable ZIP size including both directory headers.
-    part = []
-    overhead = 22 + len(MARKER)
-    size = overhead
-    for entry in sorted(entries):
-        name, length, _ = entry
-        cost = length + 76 + 2 * len(name.encode('utf-8'))
-        if cost + overhead > MAX_BYTES:
-            raise ValueError(f'Single image exceeds archive size limit: {name}')
-        if part and size + cost > MAX_BYTES:
-            yield part
-            part, size = [], overhead
-        part.append(entry)
-        size += cost
-    if part:
-        yield part
-
-
-def build(bundle, stage):
-    hierarchy = {cat: group for group, cats in COLLECTION_GROUPS for cat in cats}
-    titles = {**CATEGORIES, 'unassigned': 'Unassigned source images', 'bundle-extras': 'Bundle extras'}
-    index = ['# Artwork ZIPs', '',
-             'Open any ZIP on its own. The original folder inside each ZIP holds installation '
-             'artwork. The spreadsheet folder holds the named catalog PNGs.', '',
-             '| Group | Collection | Images | ZIP files |', '| --- | --- | ---: | --- |']
-    with ZipFile(bundle / IMAGE_PACK) as original:
-        groups = collect(bundle, original)
-        for cat in sorted(groups, key=lambda k: (hierarchy.get(k, 'Other'), titles[k])):
-            title, group = titles[cat], hierarchy.get(cat, 'Other')
-            parts = list(split_archives(groups[cat]))
-            links = []
-            for number, part in enumerate(parts, 1):
-                suffix = f'-{number:02}' if len(parts) > 1 else ''
-                relative = f'{slug(group)}/{slug(title)}{suffix}.zip'
-                target = stage / relative
-                target.parent.mkdir(parents=True, exist_ok=True)
-                with ZipFile(target, 'x') as archive:
-                    archive.comment = MARKER
-                    for name, _, source in part:
-                        data = source.read_bytes() if isinstance(source, Path) else original.read(source)
-                        info = ZipInfo(name)  # Fixed ZIP metadata makes rebuilds reproducible.
+    if original_pack:
+        with ZipFile(original_pack) as source:
+            if sum(i.file_size for i in source.infolist()) > 256 * 1024**2:
+                raise ValueError('Oversized original artwork import')
+            if len(set(source.namelist())) != len(source.infolist()):
+                raise ValueError('Duplicate member in original artwork import')
+            for info in source.infolist():
+                member = safe_name(info.filename)
+                if not 0 < info.file_size <= MAX_IMAGE:
+                    raise ValueError(f'Invalid artwork size: {member}')
+                category, item = mappings.get(member, ('diy' if member.startswith('recipe/') else 'bundle-extras', None))
+                path = PurePosixPath(member)
+                if item and re.match(r'^(?:source-)?\d+(?:$|[-_])',path.stem):
+                    path = path.with_name(slug(item)+'--'+path.name)
+                add(original_id(member),category,'original/'+str(path),source.read(member))
+    if image_dir:
+        by_prefix = {a[:12]:a for a in sheet['urls']}
+        for path in sorted(image_dir.rglob('*.png')):
+            asset = path.stem if path.stem in sheet['urls'] else by_prefix[path.stem.rsplit('--',1)[-1]]
+            name = sheet['paths'][asset]
+            add(asset,name.split('/')[0],'spreadsheet/'+name,path.read_bytes())
+    with tempfile.TemporaryDirectory(dir=bundle) as tmp:
+        stage = Path(tmp)
+        for filename in ('catalog.json','spreadsheet-artwork.json','spreadsheet-catalog.json',MANIFEST):
+            target = stage/filename
+            target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(bundle/filename,target)
+        reserved = set(release['archives']) | set(changes)
+        for filename in sorted(reserved):
+            live = bundle/'artwork-groups'/filename
+            target = stage/'artwork-groups'/filename
+            target.parent.mkdir(parents=True,exist_ok=True)
+            if filename not in changes:
+                try:
+                    os.link(live,target)
+                except OSError:
+                    shutil.copyfile(live,target)
+                continue
+            members = changes[filename]
+            if live.exists():
+                check_zip(live,release['archives'][filename])
+                with ZipFile(live) as archive:
+                    for name in archive.namelist():
+                        if name not in members:
+                            members[name] = archive.read(name)
+            parts = [[]]
+            size = 22
+            for name,data in sorted(members.items()):
+                cost = len(data) + 76 + 2 * len(name.encode('utf-8'))
+                if parts[-1] and size + cost > 90 * 1024**2:
+                    parts.append([])
+                    size = 22
+                parts[-1].append((name,data))
+                size += cost
+            number = 1
+            for i, part in enumerate(parts):
+                output = target
+                if i:
+                    while True:
+                        rel = filename[:-4] + f'-part-{number:02}.zip'
+                        number += 1
+                        if rel not in reserved:
+                            reserved.add(rel)
+                            break
+                    output = stage/'artwork-groups'/rel
+                with ZipFile(output,'w') as archive:
+                    for name,data in part:
+                        info = ZipInfo(name)
                         info.create_system = 3
                         info.external_attr = 0o100644 << 16
-                        archive.writestr(info, data)
-                with ZipFile(target) as archive:
-                    if archive.testzip() is not None or target.stat().st_size > MAX_BYTES:
-                        raise ValueError(f'Archive verification failed: {relative}')
-                label = f'Part {number}' if len(parts) > 1 else 'Download'
-                links.append(f'[{label}]({relative})')
-            index.append(f'| {group} | {title} | {len(groups[cat]):,} | {" · ".join(links)} |')
-    (stage / 'README.md').write_text('\n'.join(index) + '\n', encoding='utf-8', newline='\n')
-
-
-def main():
-    bundle = ROOT / 'bundle'
-    destination = bundle / 'artwork-groups'
-    with tempfile.TemporaryDirectory(dir=bundle, prefix='.artwork-export-') as temp:
-        stage = Path(temp)
-        build(bundle, stage)
-        generated = {p.relative_to(stage) for p in stage.rglob('*') if p.is_file()}
-        obsolete = []
-        for existing in destination.glob('*/*.zip'):
-            relative = existing.relative_to(destination)
-            with ZipFile(existing) as archive:
-                owned = archive.comment == MARKER
-            if relative in generated and not owned:
-                raise FileExistsError(f'Unrelated ZIP at {existing}')
-            if relative not in generated and owned:
-                obsolete.append(existing)
-        for relative in sorted(generated):
-            target, source = destination / relative, stage / relative
-            target.parent.mkdir(parents=True, exist_ok=True)
-            if not target.exists() or not filecmp.cmp(source, target, shallow=False):
-                source.replace(target)
-        for path in obsolete:
-            path.unlink()
-    print(f'{len(generated) - 1} collection ZIPs verified in {destination}')
+                        archive.writestr(info,data)
+        new = build(stage)
+        for filename,desc in new['archives'].items():
+            if desc['sha256'] != release['archives'].get(filename,{}).get('sha256'):
+                target = bundle/'artwork-groups'/filename
+                target.parent.mkdir(parents=True,exist_ok=True)
+                (stage/'artwork-groups'/filename).replace(target)
+        (stage/'artwork-groups/README.md').replace(bundle/'artwork-groups/README.md')
+        (stage/MANIFEST).replace(bundle/MANIFEST)
 
 
 if __name__ == '__main__':
-    main()
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--original-pack',type=Path,help='Merge a reviewed installation artwork preparation ZIP')
+    p.add_argument('--images',type=Path,help='Merge new named or full-ID spreadsheet PNGs from this directory')
+    args = p.parse_args()
+    if args.original_pack or args.images:
+        update(ROOT/'bundle', args.original_pack, args.images)
+    else:
+        build(ROOT/'bundle')

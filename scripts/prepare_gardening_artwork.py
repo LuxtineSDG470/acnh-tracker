@@ -14,7 +14,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from scripts.expand_diy import download, get_artwork
-from app.seed import inspect_bundled_data, IMAGE_PACK
+from app.seed import original_images, inspect_bundled_data, IMAGE_PACK
 
 SOURCE = 'https://raw.githubusercontent.com/Norviah/animal-crossing/master/json/data/Other.json'
 
@@ -57,7 +57,7 @@ def prepare(bundle, output, source, fetch=get_artwork):
                 path = 'garden/' + name + '.png'
                 added[path] = image
                 manifest['image_mappings'].append(['garden',name,path])
-    with zipfile.ZipFile(bundle / IMAGE_PACK) as old, zipfile.ZipFile(output / IMAGE_PACK, 'w', zipfile.ZIP_DEFLATED) as new:
+    with original_images(bundle) as old, zipfile.ZipFile(output / IMAGE_PACK, 'w', zipfile.ZIP_DEFLATED) as new:
         for entry in old.infolist():
             new.writestr(entry, old.read(entry.filename))
         for path,image in added.items():

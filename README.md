@@ -16,7 +16,7 @@ An independent, English-language Animal Crossing: New Horizons collection tracke
 Source: `https://github.com/LuxtineSDG470/acnh-tracker`  
 Image: `ghcr.io/luxtinesdg470/acnh-tracker:latest`
 
-1. Commit the project to the repository's `main` branch, **including** `.github/workflows/docker-publish.yml`, `bundle/catalog.json` and `bundle/artwork-pack.zip`.
+1. Commit the project to the repository's `main` branch, **including** `.github/workflows/docker-publish.yml`, `bundle/catalog.json` and the manifest and ZIPs in `bundle/artwork-groups/`.
 2. Wait for the GitHub Actions build, validation and multi-architecture (ARM64/AMD64) image publication to succeed. Set the GHCR package to public, or configure Portainer with registry credentials.
 3. In Portainer, deploy from the repository using `compose.portainer.yaml`. Its external `shared-net` network must already exist; use `compose.yaml` for a host without that network.
 4. By default open `http://YOUR-PI-IP:5050` (adjust `ACNH_PORT` to change it). Register the first administrator account and sign in. All built-in collections load automatically.
@@ -28,9 +28,7 @@ The supplied `compose.portainer.yaml` requires the existing external `shared-net
 
 ## Repository artwork library
 
-Browse the [spreadsheet artwork library](spreadsheet-artwork/index/README.md) by collectible, category, style and variation. Repository PNG filenames include the catalog name and a short asset ID. The tracker recognizes both repository filenames and existing Docker cache paths. Docker builds exclude the repository PNGs.
-
-The [collection ZIPs](bundle/artwork-groups/README.md) combine the named spreadsheet images and original installation artwork, organized by the tracker’s collection groups.
+The [collection ZIPs](bundle/artwork-groups/README.md) are the installable artwork source. The [item index](spreadsheet-artwork/index/README.md) links each collectible to its archive. The versioned manifest records the complete SHA-256 of each ZIP and image, permanent asset IDs, human-readable member names and original installation aliases. Fossil filenames include the full catalog species name and the piece.
 
 ## Collection and artwork navigation
 
@@ -38,7 +36,9 @@ Collections are grouped into Museum, Island, Achievements, Memorabilia, Home and
 
 ### Automatic artwork recovery
 
-The Docker entrypoint starts one unprivileged artwork worker on startup. It checks the full manifest, reuses existing files, and retries incomplete passes with exponential backoff (30 seconds to one hour). It exits when all indexed files exist. A container update or restart starts a new check. Set `ACNH_AUTO_ARTWORK=0` in the container environment to disable this behavior. Administrators can see the last reported cache counts on Data & backups. The status is a cache-presence report, not a full image integrity audit. Existing manual downloader commands still work and share a cross-process lock. The spreadsheet artwork cache is not included in the portable account backup; preserve the separate artwork archive.
+Docker includes the collection archives for offline installation. The unprivileged worker checks GitHub main at startup and every six hours. It pins the manifest and archive downloads to the same commit, verifies their sizes and SHA-256 checksums, and reuses valid named or hash-based cached images. A failed pass retries after 30 seconds with backoff up to one hour. Set `ACNH_AUTO_ARTWORK=0` for a single offline pass. Deploy the matching application image to install new catalog records.
+
+The worker stages missing and changed images in `/data/.artwork-library/objects` and publishes their lookup table by atomic replacement. While a release is being prepared, the tracker continues serving the previous release. Existing custom artwork, collection keys, and account history are preserved. Keep the persistent volume when redeploying. Data & backups reports the last completed integrity scan.
 
 ## Development workflow
 
@@ -54,13 +54,13 @@ Personal progress JSON version 2.2 includes variation ownership and last-change 
 
 With variation tracking enabled, applicable collection pages show full-category totals and per-item counts. Missing/completed variation filters are separate from base ownership; the summary links use all base items so already-owned objects remain accessible. Preferences show each category's variant total. No old history is rekeyed or reset.
 
-For an on-demand full image decode and integrity check on the Docker host:
+For an on-demand checksum verification and repair on the Docker host:
 
 ```sh
-docker exec --user 10001:10001 ACNH-Tracker python /srv/tracker/scripts/fetch_spreadsheet_artwork.py --verify
+docker exec --user 10001:10001 ACNH-Tracker python -m app.artwork_sync --offline
 ```
 
-This scans all indexed local files, verifies and decodes each PNG, and records valid, missing, and invalid counts in `/data/artwork-integrity.json`. Data & backups displays this report with the account-local verification date. It uses the existing cross-process downloader lock and does not modify or delete any artwork. It is not automatically run, so routine restarts remain lightweight. Downloading missing files is separate; existing invalid files are reported, not automatically overwritten.
+This command verifies cached artwork and repairs missing or changed files from the active verified release. Changed GitHub ZIPs are cached on the volume for offline repair. The worker and manual command share one synchronization lock.
 
 ## Release validation
 
@@ -79,9 +79,8 @@ checks packaged artwork paths against catalog items. The optional
 
 ### Validation organization
 
-Six Python groups cover catalog, collections, dashboard, clock/daily tasks,
-data management and infrastructure. Shared fixtures live in `validation/support.py`.
-The package registers all six groups for standard-library unittest discovery.
+Python groups cover catalog, collections, dashboard, clock/daily tasks, data management, infrastructure, spreadsheets, variations and archive synchronization. Shared fixtures live in `validation/support.py`.
+The package registers these groups for standard-library unittest discovery.
 Run a single group with, for example:
 
 ```bash
@@ -148,7 +147,7 @@ Track 89 living plant varieties in Collections → Gardening. Plant acquisition,
 
 ### Nook Miles artwork
 
-The optional **Prepare Nook Miles artwork** workflow retrieves the final colored stamp for each exact achievement name, rejecting blank tracks and isolating the rendered graphic without date text from [AC Miles](https://acmiles.com/), whose creator permits website reuse with attribution ([source and terms](https://github.com/MariuszDabrowski/ac-miles)). Only the isolated stamp graphic is captured, not the achievement card or its simulated dates, personal statistics, or tracking code. For newer achievements, [Nookipedia](https://nookipedia.com/wiki/Nook_Miles) provides verified in-game icon fallbacks; select `stamps_only` to leave these as placeholders instead. Nintendo retains its underlying intellectual property. The workflow produces `acnh-nook-miles-artwork-bundle` with `catalog.json`, `artwork-pack.zip`, and `miles-artwork-audit.json` (distinguishes stamps, icons, and missing artwork). The workflow also produces `miles-artwork-preview.png` and `miles-source-diagnostics.json` for visual review and troubleshooting. Review the images and audit before replacing the corresponding bundle files. The current bundle includes 84 final colored AC Miles stamps and 15 verified original game icons for newer achievements; all 99 achievements have local artwork. The blank tracks from the first retrieval were rejected. No preparation workflow is required for installation. Existing bundled and custom artwork is not overwritten. No network dependencies are introduced into the running tracker.
+The optional **Prepare Nook Miles artwork** workflow retrieves the final colored stamp for each exact achievement name, rejecting blank tracks and isolating the rendered graphic without date text from [AC Miles](https://acmiles.com/), whose creator permits website reuse with attribution ([source and terms](https://github.com/MariuszDabrowski/ac-miles)). Only the isolated stamp graphic is captured, not the achievement card or its simulated dates, personal statistics, or tracking code. For newer achievements, [Nookipedia](https://nookipedia.com/wiki/Nook_Miles) provides verified in-game icon fallbacks; select `stamps_only` to leave these as placeholders instead. Nintendo retains its underlying intellectual property. The workflow produces `acnh-nook-miles-artwork-bundle` with `catalog.json`, `artwork-pack.zip`, and `miles-artwork-audit.json` (distinguishes stamps, icons, and missing artwork). The workflow also produces `miles-artwork-preview.png` and `miles-source-diagnostics.json` for visual review and troubleshooting. Merge the reviewed preparation output into the collection archives using the spreadsheet update instructions. The shipped catalog currently maps 15 achievement images. Review the audit for missing images. The blank tracks from the first retrieval were rejected. No preparation workflow is required for installation. Existing bundled and custom artwork is not overwritten. Runtime artwork updates come from the collection archives on GitHub.
 
 ## Spreadsheet catalog expansion
 

@@ -8,12 +8,12 @@ import tempfile
 import unittest
 import zipfile
 from app.catalog import CATEGORIES, EXPANDED, read_open_catalog
-from app.seed import BUNDLE_DIR, IMAGE_PACK, inspect_bundled_data, install_bundled_data
+from app.seed import original_images, BUNDLE_DIR, IMAGE_PACK, inspect_bundled_data, install_bundled_data
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
 from scripts.expand_diy import expand, key, normalize_recipe
-from .support import ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, fresh_database
+from .support import test_db, ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, fresh_database
 
 
 # Catalog
@@ -46,7 +46,7 @@ class CatalogTests(unittest.TestCase):
             root = Path(tmp)
             base = root/'base'; base.mkdir()
             (base/'catalog.json').write_text(json.dumps(dict(MANIFEST, image_mappings=[m for m in MANIFEST['image_mappings'] if m[0] not in ('gyroid','music')])))
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as old, zipfile.ZipFile(base/IMAGE_PACK,'w') as out:
+            with original_images(BUNDLE_DIR) as old, zipfile.ZipFile(base/IMAGE_PACK,'w') as out:
                 png = old.read('fish/Anchovy.png')
                 for entry in old.infolist():
                     if not entry.filename.startswith(('gyroid/','music/')):
@@ -72,12 +72,12 @@ class CatalogTests(unittest.TestCase):
         from scripts.prepare_miles_artwork import prepare, art_key
         with tempfile.TemporaryDirectory() as tmp:
             root=Path(tmp)
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as pack:
+            with original_images(BUNDLE_DIR) as pack:
                 png=pack.read('fish/Anchovy.png')
             report=prepare(BUNDLE_DIR,root,{art_key('Angling for Perfection!'):{'id':'test'}},lambda _:png)
             self.assertEqual(report['completed_cards'],1)
             self.assertEqual(report['mapped'],16)
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as original, zipfile.ZipFile(root/IMAGE_PACK) as merged:
+            with original_images(BUNDLE_DIR) as original, zipfile.ZipFile(root/IMAGE_PACK) as merged:
                 for path in original.namelist():
                     self.assertEqual(original.read(path),merged.read(path))
 
@@ -97,7 +97,7 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(set(mappings),set(report['matches']))
         self.assertEqual(set(mappings)|set(report['missing']),expected)
         self.assertFalse(set(mappings)&set(report['missing']))
-        with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as pack:
+        with original_images(BUNDLE_DIR) as pack:
             for name,match in report['matches'].items():
                 self.assertEqual(mappings[name],match['path'])
                 data=pack.read(match['path'])
@@ -143,18 +143,18 @@ class SeedTests(unittest.TestCase):
             'art': 43, 'diy': DIY_COUNT, 'garden':89, 'gyroid':36, 'music':107, 'miles':99,
         })
         self.assertEqual(len(data['image_mappings']), LINK_COUNT)
-        self.assertTrue((BUNDLE_DIR / IMAGE_PACK).is_file())
+        self.assertTrue((BUNDLE_DIR / 'artwork-groups/manifest.json').is_file())
         items, links, paths = inspect_bundled_data()
         self.assertEqual(len(items), ITEM_COUNT)
         self.assertEqual(len(links), LINK_COUNT)
         self.assertEqual(len(paths), ASSET_COUNT)
-        with zipfile.ZipFile(BUNDLE_DIR / IMAGE_PACK) as images:
+        with original_images(BUNDLE_DIR) as images:
             self.assertEqual(len(images.namelist()), ASSET_COUNT)
             self.assertTrue(all(i.file_size > 0 for i in images.infolist()))
         self.assertFalse(list(BUNDLE_DIR.rglob('.env')))
         self.assertFalse(list(BUNDLE_DIR.rglob('*.ts')))
         self.assertFalse(list(BUNDLE_DIR.rglob('*.tsx')))
-        self.assertEqual(list(BUNDLE_DIR.rglob('*.zip')), [BUNDLE_DIR / IMAGE_PACK])
+        self.assertTrue(all(p.is_relative_to(BUNDLE_DIR / "artwork-groups") for p in BUNDLE_DIR.rglob("*.zip")))
 
     def test_missing_artwork_has_specific_error_before_database_changes(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -162,7 +162,7 @@ class SeedTests(unittest.TestCase):
             bundle = root / 'bundle'
             bundle.mkdir()
             (bundle / 'catalog.json').write_bytes((BUNDLE_DIR / 'catalog.json').read_bytes())
-            with zipfile.ZipFile(BUNDLE_DIR / IMAGE_PACK) as src, zipfile.ZipFile(bundle / IMAGE_PACK, 'w') as out:
+            with original_images(BUNDLE_DIR) as src, zipfile.ZipFile(bundle / IMAGE_PACK, 'w') as out:
                 for name in src.namelist():
                     if name != 'fish/Anchovy.png':
                         out.writestr(name, src.read(name))
@@ -170,7 +170,7 @@ class SeedTests(unittest.TestCase):
             fresh_database(database)
             with self.assertRaisesRegex(ValueError, 'fish/Anchovy.png'):
                 install_bundled_data(str(database), str(root), bundle)
-            with sqlite3.connect(database) as con:
+            with test_db(database) as con:
                 self.assertEqual(con.execute('SELECT count(*) FROM catalog_items').fetchone()[0], 0)
 
     def test_new_and_existing_installations_preserve_user_data(self):
@@ -183,7 +183,7 @@ class SeedTests(unittest.TestCase):
             self.assertEqual(initial['catalog_added'], ITEM_COUNT)
             self.assertEqual(initial['images_copied'], ASSET_COUNT)
             self.assertEqual(initial['images_mapped'], LINK_COUNT)
-            with sqlite3.connect(database) as con:
+            with test_db(database) as con:
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_images').fetchone()[0], LINK_COUNT)
                 first = con.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
                 con.execute('INSERT INTO owned_items VALUES(?,?,?)', (7, 'fish', first))
@@ -197,7 +197,7 @@ class SeedTests(unittest.TestCase):
             self.assertEqual(repeat['catalog_added'], 0)
             self.assertEqual(repeat['images_copied'], 0)
             self.assertEqual(image.read_bytes(), b'user replacement is protected')
-            with sqlite3.connect(database) as con:
+            with test_db(database) as con:
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
                 self.assertEqual(con.execute('SELECT price FROM catalog_items WHERE category=? AND name=?',
                                              ('fish', first)).fetchone()[0], 999999)
@@ -207,7 +207,7 @@ class SeedTests(unittest.TestCase):
             # Upgrades repair missing seed records without clearing collection checkmarks.
             repair = install_bundled_data(str(database), str(root))
             self.assertEqual(repair['catalog_added'], 1)
-            with sqlite3.connect(database) as con:
+            with test_db(database) as con:
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
 
@@ -216,11 +216,11 @@ class SeedTests(unittest.TestCase):
             root = Path(temp)
             database = root / 'tracker.sqlite3'
             fresh_database(database)
-            with sqlite3.connect(database) as con:
+            with test_db(database) as con:
                 con.execute('INSERT INTO owned_items VALUES(?,?,?)', (5, 'bugs', 'Agrias butterfly'))
             result = install_bundled_data(str(database), str(root))
             self.assertEqual(result['catalog_total'], ITEM_COUNT)
-            with sqlite3.connect(database) as con:
+            with test_db(database) as con:
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0], 1)
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT)
 
@@ -254,13 +254,13 @@ class ExpansionTests(unittest.TestCase):
                    'metadata':{'type':'tool','materials':[{'name':'Wood','quantity':1}],'sources':[]}}
             (base/'catalog.json').write_text(json.dumps({'format_version':1,'items':[item,other],
                 'image_mappings':[['diy','Flimsy axe','recipe/Flimsy-axe.png']]}))
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as source:
+            with original_images(BUNDLE_DIR) as source:
                 png=source.read('recipe/Flimsy-axe.png')
             with zipfile.ZipFile(base/IMAGE_PACK,'w') as pack:
                 pack.writestr('recipe/Flimsy-axe.png',png)
             db=root/'tracker.sqlite3';fresh_database(db)
             install_bundled_data(str(db),str(root),base)
-            with sqlite3.connect(db) as con:
+            with test_db(db) as con:
                 con.execute("INSERT INTO owned_items VALUES (1,'diy','Spooky fence x10')")
                 con.execute("UPDATE catalog_images SET path='custom/axe.png' WHERE name='Flimsy axe'")
             requests=[]
@@ -275,7 +275,7 @@ class ExpansionTests(unittest.TestCase):
             self.assertEqual(len(requests),2)
             self.assertEqual(len(inspect_bundled_data(target)[0]),3)
             install_bundled_data(str(db),str(root),target)
-            with sqlite3.connect(db) as con:
+            with test_db(db) as con:
                 self.assertEqual(con.execute("SELECT name FROM owned_items").fetchone()[0],'Spooky fence x10')
                 price,metadata=con.execute("SELECT price,metadata FROM catalog_items WHERE name='Spooky fence x10'").fetchone()
                 self.assertEqual(price,1234)
@@ -284,7 +284,7 @@ class ExpansionTests(unittest.TestCase):
                 self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Flimsy axe'").fetchone()[0],'custom/axe.png')
                 self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Spooky fence x10'").fetchone()[0],'recipe/source-1.png')
             install_bundled_data(str(db),str(root),target)
-            with sqlite3.connect(db) as con:
+            with test_db(db) as con:
                 self.assertEqual(con.execute('SELECT count(*) FROM catalog_corrections WHERE version=2').fetchone()[0],1)
                 self.assertEqual(con.execute('SELECT count(*) FROM catalog_items').fetchone()[0],3)
 
@@ -373,7 +373,7 @@ class RarityUpdateTests(unittest.TestCase):
             path=str(Path(directory)/'tracker.sqlite3')
             fresh_database(Path(path))
             install_bundled_data(path,directory)
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 db.execute('DELETE FROM catalog_corrections WHERE version=3')
                 uid=1
                 key=('deepsea','Sea Pig')
@@ -383,7 +383,7 @@ class RarityUpdateTests(unittest.TestCase):
                 db.execute('UPDATE catalog_items SET metadata=?,price=1234 WHERE category=? AND name=?',(json.dumps(metadata),*key))
             install_bundled_data(path,directory)
             install_bundled_data(path,directory)
-            with sqlite3.connect(path) as db:
+            with test_db(path) as db:
                 raw,price=db.execute('SELECT metadata,price FROM catalog_items WHERE category=? AND name=?',key).fetchone()
                 metadata=json.loads(raw)
                 self.assertEqual(metadata['rarity'],'Rare');self.assertEqual(metadata['custom_note'],'keep me');self.assertEqual(price,1234)
@@ -426,7 +426,7 @@ class GardeningValidation(unittest.TestCase):
             # downloader and existing-installation upgrade are still tested.
             manifest = dict(MANIFEST, image_mappings=[m for m in MANIFEST['image_mappings'] if m[0]!='garden'])
             (old/'catalog.json').write_text(json.dumps(manifest))
-            with zipfile.ZipFile(BUNDLE_DIR/IMAGE_PACK) as archive, zipfile.ZipFile(old/IMAGE_PACK,'w') as previous:
+            with original_images(BUNDLE_DIR) as archive, zipfile.ZipFile(old/IMAGE_PACK,'w') as previous:
                 valid = archive.read('fish/Anchovy.png')
                 for entry in archive.infolist():
                     if not entry.filename.startswith('garden/'):
@@ -448,13 +448,13 @@ class GardeningValidation(unittest.TestCase):
             dbfile = root/'tracker.sqlite3'
             fresh_database(dbfile)
             install_bundled_data(str(dbfile),tmp,old)
-            with sqlite3.connect(dbfile) as db:
+            with test_db(dbfile) as db:
                 db.execute("INSERT INTO owned_items VALUES(1,'garden','Blue rose')")
                 db.execute("INSERT INTO catalog_images VALUES('garden','Blue rose','custom/blue.png')")
             result = install_bundled_data(str(dbfile),tmp)
             self.assertEqual(result['catalog_added'],0)
             self.assertEqual(result['images_copied'],89)
-            with sqlite3.connect(dbfile) as db:
+            with test_db(dbfile) as db:
                 self.assertEqual(db.execute("SELECT count(*) FROM catalog_images WHERE category='garden'").fetchone()[0],89)
                 self.assertEqual(db.execute("SELECT path FROM catalog_images WHERE category='garden' AND name='Blue rose'").fetchone()[0],'custom/blue.png')
                 self.assertEqual(db.execute("SELECT count(*) FROM owned_items WHERE user_id=1 AND category='garden' AND name='Blue rose'").fetchone()[0],1)

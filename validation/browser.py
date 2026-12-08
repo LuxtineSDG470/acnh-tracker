@@ -121,7 +121,7 @@ CHROMIUM_PATH to a system executable). Renders the actual collection template.
     HTML = ENV.get_template('collection.html').render(
         user={'id': 1, 'theme': 'light', 'display_name': 'Tester'}, csrf='token',
         offline_namespace='test', clock_mode='device', effective_clock_zone='America/Chicago', detected_device_zone='America/Chicago', clock_display='Example clock', category='fish', categories={'fish': 'Fish'},
-        icons={'fish': 'Fish'}, total_owned=0, overall_total=80, hemisphere='north',
+        available_now_items=[], always_available_items=[], current_month_name='June', diy_more_url=None, history_sorting=False, collection_groups=[('Museum', ('fish',))], icons={'fish': 'Fish'}, total_owned=0, overall_total=80, hemisphere='north',
         current_collection_url='/collection', q='', status='all', sort='name',
         month='all', season='all', months=[], total_filtered=0, show_missing_url='/collection', reset_filters_url='/collections/fish?status=missing&month=current',
         facets={'location': ['River', 'Ocean', 'Pond'] * 5},
@@ -225,7 +225,8 @@ This is a browser fixture, not a replacement for authenticated Flask route tests
         model['events'].append(dict(name=e['title'],start=e['start'].isoformat(),end=e['end'].isoformat(),group=e['group'],icon=e['icon'],note=e['description'],hours=e['hours'],url='/events',recipe_url='/events/recipes/'+e['key'] if e['recipe'] else None))
     catalog=json.loads((ROOT/'bundle/catalog.json').read_text())
     artwork={(category,name):path for category,name,path in catalog['image_mappings']}
-    with zipfile.ZipFile(ROOT/'bundle/artwork-pack.zip') as archive:
+    from app.seed import original_images
+    with original_images(ROOT/'bundle') as archive:
         def fixture_item(record, hours):
             category,name=record['category'],record['name']
             meta=dict(record['metadata'],months={'north':'111111111111'},time=hours,time_by_month={})
@@ -254,7 +255,9 @@ This is a browser fixture, not a replacement for authenticated Flask route tests
     model['visitors']=visitor_calendar(day, [])
     model['stats']={k:dict(total=sum(r['category']==k for r in catalog['items']),owned=0,percent=0) for k in CATEGORIES}
     model['overview']=overview_totals(model['stats'])
-    common=dict(dashboard_sections=SECTIONS,layout_state={'layout':None,'revision':0},user={'id':1,'theme':'light','display_name':'Tester','hemisphere':'north','landing_page':'overview','daily_reset_mode':'automatic','timezone':None},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
+    from app.catalog import COLLECTION_GROUPS
+    from app.spreadsheet import STYLE_OPTIONS, STYLE_LABELS
+    common=dict(collection_groups=COLLECTION_GROUPS,artwork_options=STYLE_OPTIONS,artwork_labels=STYLE_LABELS,artwork_preferences={},dashboard_sections=SECTIONS,layout_state={'layout':None,'revision':0},user={'track_variations':False,'id':1,'theme':'light','display_name':'Tester','hemisphere':'north','landing_page':'overview','daily_reset_mode':'automatic','timezone':None},categories=CATEGORIES,icons=ICONS,csrf='fixture',offline_namespace='fixture',clock_mode='device',effective_clock_zone='America/Chicago',detected_device_zone='America/Chicago',clock_display='8:59 AM CST')
     css=(ROOT/'app/static/style.css').read_text()
     import re
     def markup(account,profile=False):

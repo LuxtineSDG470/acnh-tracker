@@ -23,7 +23,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.seed import inspect_bundled_data, IMAGE_PACK
+from app.seed import original_images, inspect_bundled_data, IMAGE_PACK
 
 SOURCE = 'https://raw.githubusercontent.com/Norviah/animal-crossing/master/json/data/Recipes.json'
 TYPES = {'housewares':'houseware', 'miscellaneous':'misc', 'wall-mounted':'wallMounted',
@@ -175,7 +175,7 @@ def expand(bundle, source_bytes, output, min_recipes=924, fetch_artwork=get_artw
         stage = Path(temporary)
         (stage/'catalog.json').write_text(json.dumps(manifest,ensure_ascii=False,indent=2)+'\n')
         (stage/'diy-corrections.json').write_text(json.dumps({'version':2,'patches':patches},ensure_ascii=False,indent=2)+'\n')
-        with zipfile.ZipFile(bundle/IMAGE_PACK) as old, zipfile.ZipFile(stage/IMAGE_PACK,'w',zipfile.ZIP_DEFLATED) as new:
+        with original_images(bundle) as old, zipfile.ZipFile(stage/IMAGE_PACK,'w',zipfile.ZIP_DEFLATED) as new:
             for info in old.infolist():
                 if info.filename in artwork:
                     raise ValueError(f'Artwork filename collision: {info.filename}')

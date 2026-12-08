@@ -3,6 +3,7 @@
 Uses the standard library and Bash, available on GitHub's Linux runners.
 The workflow uses literal YAML run blocks with quoted Python heredocs.
 """
+import os
 import re
 import subprocess
 from pathlib import Path
@@ -25,7 +26,7 @@ def check_workflow(path=WORKFLOW):
                 break
             body.append(row[len(prefix):] if row.startswith(prefix) else '')
         script = '\n'.join(body) + '\n'
-        subprocess.run(['bash', '-n'], input=script, text=True, check=True)
+        subprocess.run([os.environ.get('BASH_EXECUTABLE', 'bash'), '-n'], input=script, text=True, check=True)
         blocks += 1
         for j, command in enumerate(body):
             heredoc = re.search(r"\bpython\s+-\s+<<'([A-Za-z_][A-Za-z_0-9]*)'\s*$", command)

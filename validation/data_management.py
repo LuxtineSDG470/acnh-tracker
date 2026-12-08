@@ -17,7 +17,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
-from .support import ROOT, TEMPLATES, create_app
+from .support import test_db, ROOT, TEMPLATES, create_app
 
 
 # Complete restore
@@ -36,7 +36,7 @@ PNG = bytes.fromhex('89504e470d0a1a0a') + b'png-test-bytes'
 
 
 def sample_db(path, user='Alice', item='Anchovy'):
-    with sqlite3.connect(path) as con:
+    with test_db(path) as con:
         con.executescript(SCHEMA)
         con.execute('INSERT INTO users(id,username,password_hash,display_name,is_admin,hemisphere,theme) VALUES(1,?,?,?,?,?,?)', (user, 'hash', user, 1, 'north','dark'))
         con.execute('INSERT INTO catalog_items VALUES(?,?,?,?,?)', ('fish',item,1,200,'{}'))
@@ -74,7 +74,7 @@ class CompleteRestoreTests(unittest.TestCase):
     def test_restore_all_tables_and_artwork_and_keep_previous_snapshot(self):
         data=self.root/'data';data.mkdir()
         current=data/'tracker.sqlite3';sample_db(current,'Current','Anchovy')
-        with sqlite3.connect(current) as con:
+        with test_db(current) as con:
             self.assertEqual(con.execute('PRAGMA journal_mode=WAL').fetchone()[0].lower(), 'wal')
         (data/'artwork'/'fish').mkdir(parents=True)
         (data/'artwork'/'fish'/'Anchovy.png').write_bytes(b'old image')
@@ -85,15 +85,15 @@ class CompleteRestoreTests(unittest.TestCase):
         with zipfile.ZipFile(artwork_safety) as existing:
             self.assertEqual(existing.read('fish/Anchovy.png'),b'old image')
         self.assertEqual((data/'artwork'/'fish'/'Anchovy.png').read_bytes(),PNG)
-        with sqlite3.connect(current) as con:
+        with test_db(current) as con:
             self.assertEqual(con.execute('SELECT username FROM users').fetchone()[0],'Restored')
             self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
             self.assertEqual(con.execute('SELECT theme FROM users').fetchone()[0],'dark')
-        with sqlite3.connect(safety) as con:
+        with test_db(safety) as con:
             self.assertEqual(con.execute('SELECT username FROM users').fetchone()[0],'Current')
         # A second restore remains idempotent for the user's data.
         restore_complete_backup(inspect_complete_backup(self.blob),str(current),str(data))
-        with sqlite3.connect(current) as con:
+        with test_db(current) as con:
             self.assertEqual(con.execute('SELECT username FROM users').fetchone()[0],'Restored')
 
     def test_malicious_paths_and_missing_image_rejected_before_restore(self):
@@ -162,7 +162,7 @@ class DownloadsAndRoutesTests(unittest.TestCase):
         with patch.dict(os.environ, {'DATA_DIR': temp.name, 'TZ': 'America/Chicago'}):
             self.app = create_app({'TESTING': True})
         db = self.app.config['DATABASE']
-        with sqlite3.connect(db) as con:
+        with test_db(db) as con:
             self.uid = con.execute("INSERT INTO users(username,password_hash,display_name,is_admin,timezone) VALUES ('tester','unused','Tester',1,'Asia/Tokyo')").lastrowid
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
@@ -180,10 +180,12 @@ class DownloadsAndRoutesTests(unittest.TestCase):
 
     def test_backups_have_time_stamped_files_and_keep_valid_payloads(self):
         database = self.client.get('/data/database-backup')
+        self.addCleanup(database.close)
         self.assertEqual(database.status_code, 200)
         self.assertRegex(database.headers['Content-Disposition'],
                          r'acnh-tracker-backup-\d{4}-\d{2}-\d{2}_\d{2}-\d{2}-\d{2}\+0900\.sqlite3')
         self.assertTrue(database.data.startswith(b'SQLite format 3'))
+        database.close()
         archive = self.client.get('/data/complete-backup')
         self.assertEqual(archive.status_code, 200)
         self.assertRegex(archive.headers['Content-Disposition'],
@@ -211,7 +213,7 @@ class ReliabilityTests(unittest.TestCase):
         with patch.dict(os.environ, {'DATA_DIR': tmp.name, 'TZ': 'America/Chicago'}):
             self.app = create_app({'TESTING': True})
         self.db = self.app.config['DATABASE']
-        with sqlite3.connect(self.db) as db:
+        with test_db(self.db) as db:
             self.uid = db.execute("INSERT INTO users(username,password_hash,display_name,is_admin) VALUES ('testuser','unused','Test',1)").lastrowid
             self.name = db.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
             db.execute('INSERT INTO owned_items VALUES (?,?,?)', (self.uid, 'fish', self.name))
@@ -228,7 +230,7 @@ class ReliabilityTests(unittest.TestCase):
                     'file': (io.BytesIO(body), 'progress.json')}, follow_redirects=True)
                 self.assertEqual(result.status_code, 200)
                 self.assertIn(b'Expected a JSON object', result.data)
-                with sqlite3.connect(self.db) as db:
+                with test_db(self.db) as db:
                     self.assertEqual(db.execute('SELECT count(*) FROM owned_items WHERE user_id=?', (self.uid,)).fetchone()[0], 1)
 
     def test_reserved_query_parameters_do_not_break_collection(self):
@@ -293,7 +295,7 @@ class FlaskFeatureTests(unittest.TestCase):
             self.app = create_app({'TESTING':True})
         from werkzeug.security import generate_password_hash
         self.password = 'this-is-a-test-admin-password'
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.uid = db.execute('''INSERT INTO users(username,password_hash,display_name,is_admin)
                             VALUES(?,?,?,1)''',('adminuser',generate_password_hash(self.password),'Admin')).lastrowid
         self.client = self.app.test_client()
@@ -305,7 +307,7 @@ class FlaskFeatureTests(unittest.TestCase):
         for action in ['add','add','remove']:
             result = self.client.post('/checklist/tree-extend', data={'_csrf':'v14-csrf', 'action':action})
             self.assertEqual(result.status_code,302)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM money_tree_journal WHERE user_id=?',
                                         (self.uid,)).fetchone()[0],1)
         html = self.client.get('/checklist')
@@ -314,12 +316,12 @@ class FlaskFeatureTests(unittest.TestCase):
         self.assertIn(b'Remove latest day',html.data)
 
     def test_complete_backup_preview_rejects_invalid_and_restores(self):
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             db.execute('INSERT INTO owned_items VALUES(?,?,?)',(self.uid,'fish','Anchovy'))
         backup = self.client.get('/data/complete-backup')
         self.assertEqual(backup.status_code,200)
         payload = backup.data
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             db.execute('DELETE FROM owned_items WHERE user_id=?',(self.uid,))
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],0)
         wrong = self.client.post('/data/restore-complete-backup', data={
@@ -330,14 +332,14 @@ class FlaskFeatureTests(unittest.TestCase):
             '_csrf':'v14-csrf','password':self.password,'mode':'preview',
             'file':(io.BytesIO(payload),'backup.zip')}, content_type='multipart/form-data')
         self.assertEqual(preview.status_code,302)
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],0)
         applied = self.client.post('/data/restore-complete-backup', data={
             '_csrf':'v14-csrf','password':self.password,'mode':'restore','confirm':'RESTORE',
             'file':(io.BytesIO(payload),'backup.zip')}, content_type='multipart/form-data')
         self.assertEqual(applied.status_code,302)
         self.assertIn('/login', applied.headers['Location'])
-        with sqlite3.connect(self.app.config['DATABASE']) as db:
+        with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
         self.assertTrue((Path(self.app.config['DATA_DIR'])/'backups'/'pre-restore.sqlite3').exists())
         self.assertEqual(self.client.get('/collections/fish').status_code,302)

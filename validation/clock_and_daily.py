@@ -15,7 +15,7 @@ from jinja2 import Environment, FileSystemLoader
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
-from .support import DIY_COUNT, ITEM_COUNT, create_app, fresh_database
+from .support import test_db, DIY_COUNT, ITEM_COUNT, create_app, fresh_database
 
 
 # Timezone
@@ -86,11 +86,11 @@ class CatalogClockTests(unittest.TestCase):
     def test_existing_database_corrected_once_preserves_ownership_and_custom_data(self):
         with tempfile.TemporaryDirectory() as temp:
             db=Path(temp)/'db.sqlite3';fresh_database(db)
-            with sqlite3.connect(db) as con:
+            with test_db(db) as con:
                 con.execute('INSERT INTO catalog_items VALUES(?,?,?,?,?)',('fish','Barreleye',1,777,json.dumps({'custom':'keep','catches':1})))
                 con.execute('INSERT INTO owned_items VALUES(?,?,?)',(1,'fish','Barreleye'))
             install_bundled_data(str(db),temp)
-            with sqlite3.connect(db) as con:
+            with test_db(db) as con:
                 price,raw=con.execute("SELECT price,metadata FROM catalog_items WHERE name='Barreleye'").fetchone()
                 self.assertEqual(price,777);metadata=json.loads(raw)
                 self.assertEqual(metadata['custom'],'keep');self.assertEqual(metadata['catches'],100)
@@ -98,7 +98,7 @@ class CatalogClockTests(unittest.TestCase):
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
                 con.execute("UPDATE catalog_items SET metadata=? WHERE name='Barreleye'",(json.dumps({'catches':99}),))
             install_bundled_data(str(db),temp)
-            with sqlite3.connect(db) as con:
+            with test_db(db) as con:
                 self.assertEqual(json.loads(con.execute("SELECT metadata FROM catalog_items WHERE name='Barreleye'").fetchone()[0])['catches'],99)
 
     def test_no_empty_diy_material_lists(self):
@@ -149,7 +149,7 @@ class ApplicationBehaviorTests(unittest.TestCase):
         self.database = Path(temp.name)/'tracker.sqlite3'
         with patch.dict(os.environ, {'DATA_DIR':temp.name,'TZ':'America/Chicago'}):
             self.app = create_app({'TESTING':True})
-        with sqlite3.connect(self.database) as con:
+        with test_db(self.database) as con:
             self.uid = con.execute("INSERT INTO users(username,password_hash,display_name,is_admin) VALUES ('alice','unused','Alice',1)").lastrowid
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
@@ -179,11 +179,11 @@ class ApplicationBehaviorTests(unittest.TestCase):
     def test_account_timezone_preferences_validate_and_persist(self):
         invalid = self.post('/settings', hemisphere='north', theme='light', timezone='Nowhere/Unknown',daily_reset_mode='manual')
         self.assertEqual(invalid.status_code, 302)
-        with sqlite3.connect(self.database) as con:
+        with test_db(self.database) as con:
             self.assertIsNone(con.execute('SELECT timezone FROM users WHERE id=?',(self.uid,)).fetchone()[0])
         ok = self.post('/settings', hemisphere='south',theme='dark',timezone='Asia/Tokyo',daily_reset_mode='manual')
         self.assertEqual(ok.status_code, 302)
-        with sqlite3.connect(self.database) as con:
+        with test_db(self.database) as con:
             tz,mode = con.execute('SELECT timezone,daily_reset_mode FROM users WHERE id=?',(self.uid,)).fetchone()
         self.assertEqual((tz,mode),('Asia/Tokyo','manual'))
         page = self.client.get('/settings')
@@ -195,17 +195,17 @@ class ApplicationBehaviorTests(unittest.TestCase):
         with patch('app.web.local_date', return_value=date(2026,11,22)):
             self.post('/checklist/task', task='moneyRock', done='1')
             self.post('/settings', hemisphere='north',theme='light',timezone='UTC',daily_reset_mode='manual')
-        with sqlite3.connect(self.database) as con:
+        with test_db(self.database) as con:
             self.assertEqual(con.execute("SELECT COUNT(*) FROM daily_tasks WHERE user_id=? AND day='manual' AND task_key='moneyRock'",(self.uid,)).fetchone()[0],1)
         with patch('app.web.local_date', return_value=date(2026,11,23)):
             self.assertIn(b'class="task-form done"', self.client.get('/checklist').data)
             self.post('/settings', hemisphere='north',theme='light',timezone='UTC',daily_reset_mode='automatic')
-        with sqlite3.connect(self.database) as con:
+        with test_db(self.database) as con:
             self.assertEqual(con.execute("SELECT COUNT(*) FROM daily_tasks WHERE user_id=? AND day='2026-11-23' AND task_key='moneyRock'",(self.uid,)).fetchone()[0],1)
             self.assertEqual(con.execute("SELECT COUNT(*) FROM daily_tasks WHERE user_id=? AND day='2026-11-22' AND task_key='moneyRock'",(self.uid,)).fetchone()[0],1)
 
     def test_two_users_in_different_timezones_have_independent_local_days(self):
-        with sqlite3.connect(self.database) as con:
+        with test_db(self.database) as con:
             bob = con.execute("INSERT INTO users(username,password_hash,display_name,is_admin,timezone) VALUES ('bob','unused','Bob',0,'Asia/Tokyo')").lastrowid
             con.execute('UPDATE users SET timezone=? WHERE id=?',('America/Chicago',self.uid))
         def mocked_day(zone):
@@ -216,7 +216,7 @@ class ApplicationBehaviorTests(unittest.TestCase):
                 sess['uid']=bob
                 sess['csrf']='test-token'
             self.post('/checklist/task', task='moneyTree',done='1')
-        with sqlite3.connect(self.database) as con:
+        with test_db(self.database) as con:
             rows=con.execute("SELECT user_id,day FROM daily_tasks WHERE task_key='moneyTree' ORDER BY user_id").fetchall()
         self.assertEqual(rows,[(self.uid,'2026-11-22'),(bob,'2026-11-23')])
 
@@ -226,14 +226,14 @@ class DatabaseSchemaUpgradeTests(unittest.TestCase):
     def test_upgrade_from_v14_keeps_existing_data(self):
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)/'tracker.sqlite3'
-            with sqlite3.connect(path) as con:
+            with test_db(path) as con:
                 con.executescript('''CREATE TABLE users (id INTEGER PRIMARY KEY,username TEXT,password_hash TEXT,display_name TEXT,is_admin INTEGER,hemisphere TEXT,theme TEXT,created_at TEXT);
                     CREATE TABLE daily_tasks (user_id INTEGER,day TEXT,task_key TEXT,PRIMARY KEY(user_id,day,task_key));''')
                 con.execute("INSERT INTO users VALUES (1,'alice','hash','Alice',1,'north','light','2026-11-01')")
                 con.execute("INSERT INTO daily_tasks VALUES (1,'2026-11-22','moneyRock')")
             with patch.dict(os.environ, {'DATA_DIR':directory, 'TZ':'America/Chicago'}):
                 create_app({'TESTING':True})
-            with sqlite3.connect(path) as con:
+            with test_db(path) as con:
                 row=con.execute('SELECT username,timezone,daily_reset_mode FROM users').fetchone()
                 self.assertEqual(row, ('alice',None,'automatic'))
                 self.assertEqual(con.execute('SELECT COUNT(*) FROM daily_tasks').fetchone()[0],1)
