@@ -443,3 +443,23 @@ class RemainingCollectionAuditTests(unittest.TestCase):
         self.assertEqual(classify_etc('new unreviewed item'),'item_review')
         with self.assertRaises(ValueError):
             verify_etc([])
+
+
+class CalendarSourceAuditTests(unittest.TestCase):
+    def test_entire_calendar_matches_source_projection(self):
+        from scripts.audit_calendar_source import audit_calendar, SOURCE_KEYS
+        report=audit_calendar()
+        self.assertEqual(len(SOURCE_KEYS),128)
+        self.assertEqual(report['source_rows'],128)
+        self.assertEqual(report['event_keys'],116)
+        self.assertEqual(report['event_key_days'],340358)
+        self.assertTrue(report['reference_verified'])
+        self.assertFalse(report['workbook_reopened'])
+        self.assertFalse(report['hours_verified'])
+
+    def test_calendar_source_window_rollover(self):
+        from datetime import date
+        from scripts.audit_calendar_source import parse_window
+        self.assertEqual(parse_window('Dec 1 – Feb 29',2026),(date(2026,12,1),date(2027,2,28)))
+        self.assertEqual(parse_window('Dec 1 – Feb 29',2027),(date(2027,12,1),date(2028,2,29)))
+        self.assertIsNone(parse_window('NA',2026))

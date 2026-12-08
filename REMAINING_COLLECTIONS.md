@@ -55,3 +55,7 @@ Reopened the matching workbook (SHA-256 `d9d318c128d7c63b2798ee7a0cb06ddc89e750e
 | Total | 329 |
 
 These are review decisions, not assertions that every candidate is an appropriate new collection. Materials include reusable recipe ingredients and seasonal gatherables; consumables and currencies are separate candidates. No new checkmarks, names or database migrations are introduced. A full matching-workbook audit now checks per-disposition counts and Etc source-ID digests; CI checks classification uniqueness and candidate/operational separation. Calendar schedule verification and choices about optional collections remain open.
+
+## Calendar review
+
+All 128 calendar source rows are included in the civil-date reference projection, with Birthday intentionally unscheduled because the workbook supplies no fixed dates. See [EVENT_CALENDAR.md](EVENT_CALENDAR.md). The 2000–2060 reference covers both hemispheres and is enforced by the complete catalog audit and a regression test. This closes the date-reference preparation portion of the remaining collection audit; new character/construction/material collection scope remains a deliberate product decision, and game-hour and historical-availability verification are not claimed.
