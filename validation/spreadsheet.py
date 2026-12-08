@@ -379,3 +379,30 @@ class RemainingCollectionAuditTests(unittest.TestCase):
         self.assertEqual(audit_remaining({'workbook_sha256':'unknown'})['reference_gap_counts'],{})
         with self.assertRaises(ValueError):
             audit_remaining({'workbook_sha256':WORKBOOK_SHA256},{})
+
+
+    def test_plant_and_misc_semantic_review(self):
+        from scripts.audit_remaining_collections import garden_index, reviewed_disposition, MATURE_PLANT_IDS
+        from scripts.audit_version3 import id_digest
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
+        index=garden_index(overlay)
+        ids=[i for r in overlay['records'] if r['category']=='garden' for i in r['metadata']['workbook_fields']['Unique Entry ID']]
+        self.assertEqual(len(index),89)
+        self.assertEqual((len(ids),id_digest(ids)),(86,MATURE_PLANT_IDS))
+        cases=[
+            ('Plants','large young apple','Plants','grouped_growth_stage','Apple tree'),
+            ('Plants','young blue hydrangea','Plants','grouped_growth_stage','Blue hydrangea bush'),
+            ('Plants','lg. green-pumpkin sprout','Plants','grouped_growth_stage','Green pumpkin'),
+            ('Plants','large pumpkin sprout','Plants','generic_pumpkin_stage',None),
+            ('Other','blue pansies','Plants','garden_related','Blue pansy'),
+            ('Other','clump of weeds','Plants','garden_related','Weeds'),
+            ('Other','vine','FieldVine','garden_related','Vines'),
+            ('Other','rare mushroom','Plants','gatherable_candidate',None),
+            ('Other','present','Etc','operational_item',None),
+            ('Other','iron nugget','Etc','material_or_goods_candidate',None),
+            ('Other','delivery','Unnecessary','source_excluded',None),
+        ]
+        for tab,name,tag,status,target in cases:
+            with self.subTest(name=name):
+                actual,_,key=reviewed_disposition(tab,{'name':name,'tag':tag},index)
+                self.assertEqual((actual,key),(status,target))
