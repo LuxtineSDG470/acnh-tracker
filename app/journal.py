@@ -84,21 +84,79 @@ for key,names in REWARD_GROUPS.items():
         REWARD_EVENTS.setdefault(name, []).append(key)
 
 
+# Preserve the existing recipe preference for previously linked event rewards.
+# Never conflate two distinct non-recipe items with the same name.
+REWARD_CATALOG_CATEGORIES = ('furniture','clothing','goods','photos','posters',
+                             'wallpaper','flooring','rugs','fencing','cards',
+                             'reactions','music','gyroid','diy')
+RETIRED_HALLOWEEN = ('Spooky wall','Spooky flooring','Spooky rug')
+
+
 def reward_identity(db, name):
-    """Use a unique catalog match for new rewards and keep existing reward keys."""
+    """Resolve exact, unambiguous existing catalog names; never invent keys."""
+    placeholders = ','.join('?' for _ in REWARD_CATALOG_CATEGORIES)
+    matches = [tuple(row) for row in db.execute(
+        f"""SELECT category,name FROM catalog_items
+            WHERE category IN ({placeholders}) AND name=? COLLATE NOCASE""",
+        (*REWARD_CATALOG_CATEGORIES,name))]
+    # Recipe identity was already used for legacy rewards. Keep it stable.
     if name in LEGACY_REWARD_NAMES:
-        row = db.execute(
-            "SELECT name FROM catalog_items WHERE category='diy' AND name=? COLLATE NOCASE",
-            (name,),
-        ).fetchone()
-        return ('diy', row[0]) if row else ('reward', name)
-    matches = db.execute(
-        """SELECT category, name FROM catalog_items
-           WHERE category IN ('furniture', 'clothing', 'goods', 'diy')
-             AND name=? COLLATE NOCASE LIMIT 2""",
-        (name,),
-    ).fetchall()
-    return tuple(matches[0]) if len(matches) == 1 else ('reward', name)
+        recipes = [row for row in matches if row[0]=='diy']
+        if len(recipes)==1:
+            return recipes[0]
+    return matches[0] if len(matches)==1 else ('reward',name)
+
+
+def reconcile_reward_history(db, uid=None):
+    """Move duplicate checkmarks after catalog installation; caller owns transaction.
+
+    Keep original states in an archive. The latest explicit change wins over
+    an undated legacy value; for equally reliable ties keep the catalog state.
+    """
+    db.execute("""CREATE TABLE IF NOT EXISTS reward_history_archive (
+        user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        source_category TEXT NOT NULL, source_name TEXT NOT NULL,
+        target_category TEXT NOT NULL, target_name TEXT NOT NULL,
+        owned INTEGER NOT NULL, changed_at INTEGER NOT NULL, legacy INTEGER NOT NULL,
+        PRIMARY KEY(user_id,source_category,source_name,target_category,target_name,
+                    owned,changed_at,legacy))""")
+    params = () if uid is None else (uid,)
+    user_filter = '' if uid is None else ' AND user_id=?'
+    aliases = db.execute("""SELECT user_id,category,name FROM collection_history
+        WHERE (category='reward' OR (category='diy' AND name IN
+              ('Spooky wall','Spooky flooring','Spooky rug')))""" + user_filter, params).fetchall()
+    moved = 0
+    def rank(value):
+        return (not value['legacy'], value['changed_at'] or 0)
+    def archive(user,source,target,value):
+        if value['changed_at'] is None:
+            return
+        db.execute('INSERT OR IGNORE INTO reward_history_archive VALUES(?,?,?,?,?,?,?,?)',
+                   (user,*source,*target,int(value['owned']),value['changed_at'],int(value['legacy'])))
+    for user, category, name in aliases:
+        if name not in REWARD_EVENTS:
+            continue
+        if category=='diy' and db.execute(
+            "SELECT 1 FROM catalog_items WHERE category='diy' AND name=?",(name,)).fetchone():
+            continue
+        source = (category,name)
+        target = reward_identity(db,name)
+        if target == source or target[0]=='reward':
+            continue
+        original = state(db,user,*source)
+        current = state(db,user,*target)
+        archive(user,source,target,original)
+        archive(user,target,target,current)
+        if current['changed_at'] is None or rank(original)>rank(current):
+            if original['owned']:
+                db.execute('INSERT OR IGNORE INTO owned_items VALUES(?,?,?)',(user,*target))
+            else:
+                db.execute('DELETE FROM owned_items WHERE user_id=? AND category=? AND name=?',(user,*target))
+            write_history(db,user,*target,original['changed_at'],original['legacy'])
+        db.execute('DELETE FROM owned_items WHERE user_id=? AND category=? AND name=?',(user,*source))
+        db.execute('DELETE FROM collection_history WHERE user_id=? AND category=? AND name=?',(user,*source))
+        moved += 1
+    return moved
 
 
 def reward_source(key, name):

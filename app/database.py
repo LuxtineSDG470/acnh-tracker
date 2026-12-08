@@ -6,7 +6,7 @@ import sqlite3
 from pathlib import Path
 from .sqlite_backup import make_backup
 from .collection_history import initialize_history
-from .journal import SCHEMA as JOURNAL_SCHEMA, initialize_reward_history
+from .journal import SCHEMA as JOURNAL_SCHEMA, initialize_reward_history, reconcile_reward_history
 from .turnips import initialize_turnip_advisor
 from .variations import SCHEMA as VARIATION_SCHEMA
 from flask import g, current_app
@@ -96,6 +96,13 @@ def init_db(path: str) -> None:
         initialize_turnip_advisor(con)
         initialize_history(con)
         initialize_reward_history(con)
+
+
+def reconcile_rewards(path):
+    """Catalog installation must finish before resolving reward identities."""
+    with closing(connect(path)) as con, con:
+        con.execute('BEGIN IMMEDIATE')
+        return reconcile_reward_history(con)
 
 
 def get_db() -> sqlite3.Connection:

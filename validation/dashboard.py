@@ -645,6 +645,9 @@ class SeasonalRewardTests(unittest.TestCase):
             db.executescript(SCHEMA)
             set_owned(db, 1, 'furniture', 'Dinosaur toy', True)
             set_owned(db, 1, 'reward', 'Chocolate heart', True)
+            from app.journal import reconcile_reward_history
+            self.assertEqual(reconcile_reward_history(db),1)
+            self.assertTrue(db.execute("SELECT 1 FROM owned_items WHERE category='furniture' AND name='Chocolate heart'").fetchone())
             toys = {row['name']: row for row in reward_rows(db, 1, 'toy-prep', 'UTC')}
             self.assertEqual(toys['Dinosaur toy']['category'], 'furniture')
             self.assertTrue(toys['Dinosaur toy']['owned'])
@@ -714,3 +717,44 @@ class SpreadsheetEventReconciliationTests(unittest.TestCase):
             self.assertEqual([(r['category'],r['name'],r['owned']) for r in rows],
                              [('reactions','Haunt',True)])
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
+
+
+class RewardMigrationTests(unittest.TestCase):
+    def test_exact_matches_conflicts_and_idempotence(self):
+        from app.journal import reward_identity, reconcile_reward_history
+        from app.collection_history import SCHEMA, state, set_owned, write_history
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE users(id INTEGER PRIMARY KEY);
+                INSERT INTO users VALUES(1),(2);
+                CREATE TABLE catalog_items(category TEXT,name TEXT);
+                CREATE TABLE owned_items(user_id INTEGER,category TEXT,name TEXT,
+                    PRIMARY KEY(user_id,category,name));
+                INSERT INTO catalog_items VALUES('wallpaper','Spooky wall'),
+                  ('furniture','Chocolate heart'),('photos',"Jingle's photo"),
+                  ('furniture','Fish print'),('goods','Fish print');
+            """)
+            db.executescript(SCHEMA)
+            db.executemany('INSERT INTO owned_items VALUES(?,?,?)',[
+                (1,'reward','Chocolate heart'),(2,'reward','Chocolate heart'),
+                (1,'diy','Spooky wall'),(1,'reward','Fish print')])
+            for uid,cat,name,stamp,legacy in [
+                (1,'reward','Chocolate heart',100,0),
+                (1,'furniture','Chocolate heart',200,0),
+                (2,'reward','Chocolate heart',300,0),
+                (2,'furniture','Chocolate heart',400,1),
+                (1,'diy','Spooky wall',500,0),
+                (1,'reward','Fish print',600,0)]:
+                write_history(db,uid,cat,name,stamp,legacy)
+            self.assertEqual(reward_identity(db,"Jingle's photo"),('photos',"Jingle's photo"))
+            self.assertEqual(reward_identity(db,'Fish print'),('reward','Fish print'))
+            self.assertEqual(reconcile_reward_history(db),3)
+            self.assertEqual(reconcile_reward_history(db),0)
+            self.assertFalse(state(db,1,'furniture','Chocolate heart')['owned'])
+            self.assertEqual(state(db,1,'furniture','Chocolate heart')['changed_at'],200)
+            self.assertTrue(state(db,2,'furniture','Chocolate heart')['owned'])
+            self.assertEqual(state(db,2,'furniture','Chocolate heart')['changed_at'],300)
+            self.assertTrue(state(db,1,'wallpaper','Spooky wall')['owned'])
+            self.assertTrue(state(db,1,'reward','Fish print')['owned'])
+            self.assertIsNone(state(db,1,'diy','Spooky wall')['changed_at'])
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM reward_history_archive').fetchone()[0],5)

@@ -25,14 +25,14 @@ from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, collection_rows
 from . import spreadsheet as sheet
 from . import variations
 from .identity import display_name, search_names, resolve, alias_index, fossil_progress
-from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows, catalog_event_rows,
+from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows, catalog_event_rows, reconcile_reward_history,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
 from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, selling_window
 from .collection_history import HISTORY_SORTS, history_sort, history_label, set_owned, valid_stamp, now_ms, write_history
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches, CATALOG_EVENT_TAGS, catalog_event_matches
 from .visitors import visitor_calendar, visitor_rows
 from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress, visibility_modes, collection_visibility
-from .database import close_db, get_db, init_db, make_backup
+from .database import close_db, get_db, init_db, make_backup, reconcile_rewards
 from .seed import install_bundled_data, BUNDLE_DIR
 from .artwork_sync import active_path
 from .artwork_archives import original_id, local_manifest
@@ -90,6 +90,7 @@ def create_app(test_config=None):
     seed_result = install_bundled_data(app.config['DATABASE'], app.config['DATA_DIR'])
     app.logger.info('Bundled collection initialization: %s', seed_result)
     sheet.install(app.config['DATABASE'])
+    reconcile_rewards(app.config['DATABASE'])
     app.teardown_appcontext(close_db)
 
     def device_timezone():
@@ -526,7 +527,8 @@ def create_app(test_config=None):
         if category not in (*CATEGORIES, 'reward') or not name or len(name) > 200:
             abort(400)
         if category == 'reward':
-            if name not in REWARD_EVENTS or reward_identity(get_db(),name)[0] != 'reward': abort(404)
+            if name not in REWARD_EVENTS: abort(404)
+            category,name = reward_identity(get_db(),name)
         else:
             name=resolve(get_db(),category,name)
             if name is None: abort(404)
@@ -968,7 +970,7 @@ def create_app(test_config=None):
                 if not isinstance(values,list): raise ValueError(f'Invalid {category} collection')
                 if len(values) > 10000 or not all(isinstance(x,str) and 0<len(x)<=200 for x in values):
                     raise ValueError(f'Invalid items in {category}')
-                if category == 'reward' and any(x not in REWARD_EVENTS or reward_identity(get_db(),x)[0]!='reward' for x in values): raise ValueError('Invalid event reward')
+                if category == 'reward' and any(x not in REWARD_EVENTS for x in values): raise ValueError('Invalid event reward')
                 valid[category] = list(dict.fromkeys(resolve(get_db(),category,x,indexes.get(category)) or x for x in values))
             raw_history = doc.get('collectionHistory', [])
             if not isinstance(raw_history,list) or len(raw_history)>60000:
@@ -1006,6 +1008,7 @@ def create_app(test_config=None):
                     for (cat,name),(stamp,legacy) in history.items():
                         if (cat,name) not in incoming:
                             write_history(db,uid,cat,name,stamp,legacy)
+                reconcile_reward_history(db,uid)
                 variations.import_history(db,uid,variant_history,replace=mode=='replace')
             count = sum(map(len,valid.values()))
             flash(f'{count} collected-item names imported ({mode}).', 'success')
@@ -1063,7 +1066,9 @@ def create_app(test_config=None):
                     # A v0.1.14 backup has no per-user timezone/reset columns.
                     # Upgrade it before allowing any restored account to log in.
                     init_db(app.config['DATABASE'])
+                    install_bundled_data(app.config['DATABASE'], app.config['DATA_DIR'])
                     sheet.install(app.config['DATABASE'])
+                    reconcile_rewards(app.config['DATABASE'])
                     os.replace(pending, secret_file)
                 finally:
                     pending.unlink(missing_ok=True)
