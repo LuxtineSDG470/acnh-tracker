@@ -15,12 +15,12 @@
   <h2>Color and pattern variations</h2>
   {% if item.variation_options %}
   {% set owned_count = item.variation_options|selectattr('owned')|list|length %}
-  <p><strong>{{ owned_count }} / {{ item.variation_options|length }}</strong> variations collected</p>
+  <p><strong data-variation-count>{{ owned_count }} / {{ item.variation_options|length }}</strong> variations collected</p>
   <progress value="{{ owned_count }}" max="{{ item.variation_options|length }}" aria-label="Variation completion"></progress>
   <p class="muted small-copy">Independent of your base-item checkmark.</p>
   <div class="variation-grid">
   {% for option in item.variation_options %}
-  <form method="post" action="{{ url_for('set_variation') }}" class="variation-option">
+  <form method="post" action="{{ url_for('set_variation') }}" class="variation-option" data-variant-id="{{ option.id }}" data-item-category="{{ category }}" data-item-name="{{ item.name }}" data-variant-label="{{ option.label }}" data-variant-owned="{{ '1' if option.owned else '0' }}" data-changed-at="{{ option.changed_at or '' }}">
     <input type="hidden" name="_csrf" value="{{ csrf }}">
     <input type="hidden" name="category" value="{{ category }}">
     <input type="hidden" name="name" value="{{ item.name }}">

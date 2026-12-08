@@ -54,6 +54,23 @@ class VariationTests(unittest.TestCase):
         v.set_owned(self.db,1,self.category,self.name,self.key,False,stamp+2)
         self.assertEqual(v.export_history(self.db,1)[0]['owned'],0)
 
+    def test_offline_ordering_duplicate_and_uncheck_tombstone(self):
+        cat,name,key=self.category,self.name,self.key
+        def change(owned,stamp,uid=1):
+            return v.set_owned(self.db,uid,cat,name,key,owned,stamp,ordered=True)
+        self.assertEqual(change(False,2000),dict(owned=False,changed_at=2000))
+        self.assertTrue(change(True,1000)['conflict'])
+        self.assertTrue(change(True,2000)['conflict'])
+        self.assertEqual(change(True,3000),dict(owned=True,changed_at=3000))
+        self.assertEqual(change(True,3000),dict(owned=True,changed_at=3000))
+        self.assertEqual(change(True,4000),dict(owned=True,changed_at=4000))
+        self.assertTrue(change(False,3500)['conflict'])
+        self.assertEqual(change(False,5000),dict(owned=False,changed_at=5000))
+        self.assertTrue(change(True,4500)['conflict'])
+        self.assertTrue(change(True,1000,uid=2)['owned'])
+        self.assertFalse(v.export_history(self.db,1)[0]['owned'])
+        self.assertTrue(v.export_history(self.db,2)[0]['owned'])
+
     def test_import_old_export_preserves_history_and_newer_changes_win(self):
         stamp=now_ms()-1000
         v.set_owned(self.db,1,self.category,self.name,self.key,True,stamp)
@@ -123,6 +140,10 @@ class VariationTests(unittest.TestCase):
             v.identity_keys.cache_clear()
             self.assertFalse(v.known(self.category,self.name,old))
             self.assertTrue(v.parse_history(v.export_history(self.db,1)))
+            result=v.set_owned(self.db,1,self.category,self.name,alias,True,stamp+2,
+                               ordered=True,include_retired=True)
+            self.assertTrue(result['owned'])
+            self.assertEqual(v.export_history(self.db,1)[0]['variant_id'],old)
         self.assertEqual(v.identity.reconcile(retired,incoming)[self.category][self.name][0][1],'Blue')
 
     def test_reconciliation_rejects_ambiguous_or_moved_identity(self):

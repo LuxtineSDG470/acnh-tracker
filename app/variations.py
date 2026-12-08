@@ -49,13 +49,14 @@ def options(category, name):
 
 def rows(db, uid, category, name, root):
     saved = {}
-    for key, owned in db.execute(
-        'SELECT variant_id,owned FROM variation_history WHERE user_id=? AND category=? AND name=? ORDER BY changed_at,variant_id',
+    for key, owned, stamp in db.execute(
+        'SELECT variant_id,owned,changed_at FROM variation_history WHERE user_id=? AND category=? AND name=? ORDER BY changed_at,variant_id',
         (uid,category,name)):
         canonical = resolve_key(category,name,key)
         if canonical:
-            saved[canonical] = bool(owned)
-    return [dict(id=key,label=label,owned=saved.get(key,False),
+            saved[canonical] = (bool(owned), stamp)
+    return [dict(id=key,label=label,owned=saved.get(key,(False,None))[0],
+                 changed_at=saved.get(key,(False,None))[1],
                  asset=next((entry['asset'] for entry in entries
                              if sheet.asset_path(root,entry['asset'])),None))
             for key,label,entries in options(category,name)]
@@ -122,16 +123,33 @@ def known(category,name,key):
     return resolve_key(category,name,key) is not None
 
 
-def set_owned(db,uid,category,name,key,owned,stamp=None):
-    key = resolve_key(category,name,key)
+def set_owned(db,uid,category,name,key,owned,stamp=None,*,ordered=False,include_retired=False):
+    """Caller holds a write transaction for ordered device interactions."""
+    key = resolve_key(category,name,key,include_retired=include_retired)
     if key is None:
         raise ValueError('Unknown collectible variation')
-    stamp = now_ms() if stamp is None else stamp
+    stamp = now_ms() if stamp is None else valid_stamp(stamp)
+    if stamp is None:
+        raise ValueError('Invalid variation timestamp')
+    row = db.execute("""SELECT owned,changed_at FROM variation_history
+        WHERE user_id=? AND category=? AND name=? AND variant_id=?""",
+        (uid,category,name,key)).fetchone()
+    old = dict(owned=bool(row[0]) if row else False,
+               changed_at=row[1] if row else None)
+    if row:
+        if ordered and stamp <= row[1]:
+            return old | ({'conflict':True} if old['owned'] != owned else {})
+        if not ordered and old['owned'] == owned:
+            return old
+        if not ordered:
+            stamp = max(stamp,row[1]+1)
+    # Keep a newer explicit uncheck even when already unowned. Otherwise an
+    # older queued check could resurrect it. Exact retries are idempotent.
     db.execute("""INSERT INTO variation_history(user_id,category,name,variant_id,owned,changed_at)
         VALUES(?,?,?,?,?,?) ON CONFLICT(user_id,category,name,variant_id)
-        DO UPDATE SET owned=excluded.owned, changed_at=excluded.changed_at
-        WHERE variation_history.owned != excluded.owned""",
+        DO UPDATE SET owned=excluded.owned, changed_at=excluded.changed_at""",
         (uid,category,name,key,int(owned),stamp))
+    return dict(owned=bool(owned),changed_at=stamp)
 
 def export_history(db,uid):
     return [dict(zip(('category','name','variant_id','owned','changed_at'),row))

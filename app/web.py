@@ -177,6 +177,14 @@ def create_app(test_config=None):
             submitted = request.headers.get('X-CSRF-Token') or request.form.get('_csrf')
             if not submitted or not secrets.compare_digest(submitted, session['csrf']):
                 abort(400, 'Invalid security token. Refresh the page and try again.')
+            # A stale tab must never replay another account's queued actions,
+            # even if its request happens to carry a current CSRF token.
+            scope_user = request.form.get('offline_user')
+            scope_install = request.form.get('offline_install')
+            if scope_user is not None or scope_install is not None:
+                if (g.user is None or scope_user != str(g.user['id']) or
+                    scope_install != app.config['OFFLINE_NAMESPACE']):
+                    abort(403, 'Offline account or installation changed.')
         # No scheduler required: a regular Docker health-check request triggers
         # a single rolling daily online backup, including WAL state.
         marker = Path(app.config['DATA_DIR']) / '.last-backup'
@@ -798,20 +806,34 @@ def create_app(test_config=None):
     @app.post('/collection/variation')
     @requires_login
     def set_variation():
-        if not g.user['track_variations']:
+        # A previously queued action may finish after the preference is turned
+        # off or the variation is retired. The account scope is checked above.
+        replay = request.form.get('offline_user') is not None
+        if not g.user['track_variations'] and not replay:
             abort(403)
         category=request.form.get('category','')
         name=request.form.get('name','')
         key=request.form.get('variant_id','')
         have=request.form.get('have')
-        if category not in variations.CATEGORIES or have not in ('0','1') or len(name)>200 or len(key)!=64:
+        raw_stamp=request.form.get('changed_at')
+        stamp=valid_stamp(raw_stamp)
+        if (category not in variations.CATEGORIES or have not in ('0','1') or
+            not name or len(name)>200 or len(key)!=64 or
+            ((raw_stamp is not None or replay) and stamp is None)):
             abort(400)
         db=get_db()
+        original_name=name
         name=resolve(db,category,name)
-        if name is None or not variations.known(category,name,key):
+        if name is None and replay:
+            name=original_name
+        if name is None or not variations.resolve_key(category,name,key,include_retired=replay):
             abort(404)
         with db:
-            variations.set_owned(db,g.user['id'],category,name,key,have=='1')
+            db.execute('BEGIN IMMEDIATE')
+            result=variations.set_owned(db,g.user['id'],category,name,key,have=='1',
+                                        stamp,ordered=raw_stamp is not None,include_retired=replay)
+        if request.headers.get('Accept') == 'application/json':
+            return jsonify(ok=True, **result)
         return redirect(url_for('collectible_detail',category=category,name=name)+'#variations')
 
     @app.post('/golden-progress')

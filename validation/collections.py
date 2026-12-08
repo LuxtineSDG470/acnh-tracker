@@ -331,6 +331,34 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(self.client.get('/data/export').json['collections']['garden'],['Blue rose'])
         self.assertIn(b'1 / 89 collected',self.client.get('/').data)
 
+    def test_offline_variation_route_order_and_scope(self):
+        from app import variations
+        cat,name='gyroid','Aluminoid'
+        key=variations.options(cat,name)[0][0]
+        with test_db(self.app.config['DATABASE']) as db:
+            db.execute('UPDATE users SET track_variations=1 WHERE id=?',(self.uid,))
+        detail=self.client.get('/collectible/gyroid/Aluminoid')
+        self.assertEqual(detail.status_code,200)
+        self.assertIn(b'data-variant-id',detail.data)
+        payload={'_csrf':'test-csrf-token','category':cat,'name':name,'variant_id':key,
+                 'offline_user':str(self.uid),'offline_install':self.app.config['OFFLINE_NAMESPACE']}
+        def send(have,stamp,**extra):
+            return self.client.post('/collection/variation',data=payload | {'have':str(int(have)),
+                'changed_at':str(stamp)} | extra,headers={'Accept':'application/json'})
+        self.assertEqual(send(True,1000,offline_user=str(self.uid+1)).status_code,403)
+        self.assertEqual(send(True,1000,offline_install='wrong').status_code,403)
+        self.assertEqual(send(True,0).status_code,400)
+        self.assertEqual(send(False,2000).json['changed_at'],2000)
+        self.assertTrue(send(True,1000).json['conflict'])
+        self.assertTrue(send(True,3000).json['owned'])
+        self.assertEqual(send(True,3000).json['changed_at'],3000)
+        with test_db(self.app.config['DATABASE']) as db:
+            db.execute('UPDATE users SET track_variations=0 WHERE id=?',(self.uid,))
+        self.assertFalse(send(False,4000).json['owned'])
+        history=self.client.get('/data/export').json
+        self.assertEqual(history['variationHistory'][0]['changed_at'],4000)
+        self.assertNotIn(name,history['collections']['gyroid'])
+
     def test_collection_history_routes_and_progress_export(self):
         with test_db(self.app.config['DATABASE']) as db:
             names = [r[0] for r in db.execute("SELECT name FROM catalog_items WHERE category='fish' ORDER BY position LIMIT 2")]

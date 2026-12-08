@@ -155,6 +155,49 @@ async function offline() {
     }
   }
   await run({storageFails:true}); await run(); await run({pending:true}); console.log('Offline regression checks passed');
+  // The real handler persists variant actions separately from base checkmarks.
+  {
+    const records={}, requests=[], alerts=[];
+    const key='acnh-tracker:offline:install:1:pending';
+    const variant='a'.repeat(64), id='gyroid\u0000Aluminoid\u0000'+variant;
+    function boot(user,online=false) {
+      const listeners={}, events={}, input={value:'1'}, status={hidden:true};
+      const button={classList:{toggle(){}},setAttribute(){},textContent:''};
+      const form={dataset:{variantId:variant,itemCategory:'gyroid',itemName:'Aluminoid',
+        variantLabel:'Blue',variantOwned:'0',changedAt:''},querySelector(s){return s.includes('input')?input:button;}};
+      const count={textContent:''}, progress={value:0};
+      const document={body:{dataset:{user,install:'install'}},
+        addEventListener(t,fn){listeners[t]=fn;},dispatchEvent(){},
+        querySelector(s){return s==='meta[name="csrf-token"]'?{content:'csrf'}:s==='#offline-status'?status:s==='[data-variation-count]'?count:s==='#variations progress'?progress:null;},
+        querySelectorAll(s){return s.startsWith('form.variation-option')?[form]:[];}};
+      const navigator={onLine:online};
+      vm.runInNewContext(script,{document,navigator,window:{addEventListener(t,fn){events[t]=fn;}},
+        localStorage:{getItem:k=>records[k]||null,setItem(k,v){records[k]=v;}},
+        setInterval(){},setTimeout(){},alert:s=>alerts.push(s),AbortSignal,Event:class {},
+        FormData:class {constructor(){this.values={};} append(k,v){this.values[k]=v;}},
+        fetch:async(url,{body})=>{requests.push({url,...body.values});return {ok:true,json:async()=>({ok:true,owned:body.values.have==='1',changed_at:Number(body.values.changed_at)})};}});
+      listeners.DOMContentLoaded();
+      return {form,input,button,count,progress,navigator,events,
+        submit:()=>listeners.submit({target:form,preventDefault(){}})};
+    }
+    let first=boot('1');
+    await first.submit();
+    assert.equal(first.form.dataset.variantOwned,'1'); assert.equal(first.count.textContent,'1 / 1');
+    let saved=JSON.parse(records[key])[id];
+    assert.equal(saved.owned,true); assert.equal(saved.variant_id,variant);
+    assert.ok(saved.changed_at>0); assert.equal(requests.length,0);
+    let other=boot('2'); assert.equal(other.form.dataset.variantOwned,'0');
+    let reopened=boot('1'); assert.equal(reopened.form.dataset.variantOwned,'1');
+    await reopened.submit(); assert.equal(reopened.form.dataset.variantOwned,'0');
+    const stamp=JSON.parse(records[key])[id].changed_at;
+    assert.ok(stamp>saved.changed_at);
+    reopened.navigator.onLine=true; await reopened.events.online();
+    assert.equal(requests.length,1); assert.equal(requests[0].url,'/collection/variation');
+    assert.equal(requests[0].offline_user,'1'); assert.equal(requests[0].offline_install,'install');
+    assert.equal(requests[0].variant_id,variant); assert.equal(requests[0].changed_at,String(stamp));
+    assert.equal(requests[0].have,'0'); assert.deepEqual(JSON.parse(records[key]),{});
+    assert.equal(alerts.length,0);
+  }
   // The startup snapshot should serialize a category only once, not once per card.
   {
     const cards = Array.from({length:924},(_,i)=>({dataset:{itemCategory:'diy',itemName:'Recipe '+i,itemOwned:i%2?'1':'0'}}));

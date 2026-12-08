@@ -161,7 +161,31 @@ document.addEventListener('DOMContentLoaded', () => {
     }
     for (const [key, records] of batches) setStored(key, records);
   }
-  function queuedId(category, name) { return `${category}\u0000${name}`; }
+  function queuedId(category, name, variant) { return `${category}\u0000${name}` + (variant ? `\u0000${variant}` : ''); }
+  function variationForms() {
+    return [...document.querySelectorAll('form.variation-option[data-variant-id]')].filter(form => form.dataset.variantId);
+  }
+  function variationRef(form) {
+    return {category:form.dataset.itemCategory, name:form.dataset.itemName, variant_id:form.dataset.variantId};
+  }
+  function changeVariation(form, owned, stamp) {
+    form.dataset.variantOwned = owned ? '1' : '0';
+    if (stamp !== undefined) form.dataset.changedAt = stamp == null ? '' : String(stamp);
+    const input = form.querySelector('input[name="have"]');
+    const button = form.querySelector('.collect-button');
+    if (input) input.value = owned ? '0' : '1';
+    if (button) {
+      button.classList.toggle('collected', owned);
+      button.setAttribute('aria-pressed', String(owned));
+      button.textContent = (owned ? '✓ ' : '+ ') + form.dataset.variantLabel;
+    }
+    const forms = variationForms();
+    const count = forms.filter(f => f.dataset.variantOwned === '1').length;
+    const label = document.querySelector('[data-variation-count]');
+    const progress = document.querySelector('#variations progress');
+    if (label) label.textContent = `${count} / ${forms.length}`;
+    if (progress) progress.value = count;
+  }
   function applyOfflineQueueToCards() {
     const queued = getStored(pendingKey);
     document.querySelectorAll('.item-card[data-item-name]').forEach(card => {
@@ -169,16 +193,25 @@ document.addEventListener('DOMContentLoaded', () => {
       const entry = queued[queuedId(category, name)];
       if (entry && typeof entry.owned === 'boolean') changeCard(card, entry.owned, entry.changed_at);
     });
+    for (const form of variationForms()) {
+      const ref = variationRef(form);
+      const entry = queued[queuedId(ref.category,ref.name,ref.variant_id)];
+      if (entry && typeof entry.owned === 'boolean') changeVariation(form, entry.owned, entry.changed_at);
+    }
   }
   function queueLocalChange(card, owned, stamp=Date.now(), ref=null, expected=undefined) {
     if (!offlinePrefix || (!card && !ref)) return false;
-    const {category,name} = ref || {category:card.dataset.itemCategory,name:card.dataset.itemName};
+    const {category,name,variant_id} = ref || {category:card.dataset.itemCategory,name:card.dataset.itemName};
     if (!category || !name) return false;
     const queued = getStored(pendingKey);
-    queued[queuedId(category, name)] = {category, name, owned, changed_at:stamp, expected_changed_at:expected};
+    queued[queuedId(category, name, variant_id)] = {category, name, variant_id, owned, changed_at:stamp, expected_changed_at:expected};
     if (!setStored(pendingKey, queued)) return false;
-    changeCard(card, owned, stamp);
-    saveCardSnapshot(card);
+    if (variant_id) {
+      if (card) changeVariation(card, owned, stamp);
+    } else {
+      changeCard(card, owned, stamp);
+      saveCardSnapshot(card);
+    }
     markOffline('Your checkmark is saved in this browser and is waiting to sync with the Pi.');
     return true;
   }
@@ -206,17 +239,25 @@ document.addEventListener('DOMContentLoaded', () => {
         form.append('category', entry.category);
         form.append('name', entry.name);
         form.append('have', entry.owned ? '1' : '0');
+        form.append('offline_user', offlineUser);
+        form.append('offline_install', offlineInstall);
+        if (entry.variant_id) form.append('variant_id', entry.variant_id);
         if (entry.changed_at) form.append('changed_at', String(entry.changed_at));
         if (entry.expected_changed_at) form.append('expected_changed_at', String(entry.expected_changed_at));
         let response;
         try {
-          response = await fetch('/collection/set', {
+          response = await fetch(entry.variant_id ? '/collection/variation' : '/collection/set', {
             method:'POST', body:form, credentials:'same-origin',
             headers:{'Accept':'application/json'},
             signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(10000) : undefined
           });
         } catch (_) { break; }
-        if (!response.ok) break;
+        if (!response.ok) {
+          // Keep unrecognized/invalid variation actions for review; do not
+          // let one removed or invalid choice block other queued checkmarks.
+          if (entry.variant_id && [400,404].includes(response.status)) continue;
+          break;
+        }
         let result;
         try { result = await response.json(); }
         catch (_) { break; /* An expired login can return an HTML page. */ }
@@ -227,13 +268,20 @@ document.addEventListener('DOMContentLoaded', () => {
         const latest = getStored(pendingKey);
         if (latest[id] && latest[id].owned === entry.owned && latest[id].changed_at === entry.changed_at) {
           if (result.conflict) conflicts++;
-          if (lastChange && lastChange.category === entry.category && lastChange.name === entry.name && lastChange.stamp === entry.changed_at) {
+          if (!entry.variant_id && lastChange && lastChange.category === entry.category && lastChange.name === entry.name && lastChange.stamp === entry.changed_at) {
             if (result.conflict) hideUndo();
             else { lastChange.stamp = result.changed_at; lastChange.confirmed = true; undoMessage.textContent = `${entry.name} ${entry.owned ? 'collected' : 'uncollected'}`; }
           }
-          for (const card of document.querySelectorAll('.item-card[data-item-name]')) {
-            if (card.dataset.itemCategory === entry.category && card.dataset.itemName === entry.name) {
-              changeCard(card, Boolean(result.owned), result.changed_at, result.history_label); saveCardSnapshot(card);
+          if (entry.variant_id) {
+            for (const form of variationForms()) {
+              const ref = variationRef(form);
+              if (queuedId(ref.category,ref.name,ref.variant_id) === id) changeVariation(form, Boolean(result.owned), result.changed_at);
+            }
+          } else {
+            for (const card of document.querySelectorAll('.item-card[data-item-name]')) {
+              if (card.dataset.itemCategory === entry.category && card.dataset.itemName === entry.name) {
+                changeCard(card, Boolean(result.owned), result.changed_at, result.history_label); saveCardSnapshot(card);
+              }
             }
           }
           delete latest[id];
@@ -461,6 +509,21 @@ document.addEventListener('DOMContentLoaded', () => {
   // Event delegation matters: results are replaced after live filters/checkmarks.
   document.addEventListener('submit', async event => {
     const form = event.target;
+    // Variation actions use the same account-scoped write-ahead queue even
+    // online, so closing the browser during a request cannot lose an action.
+    if (form.dataset?.variantId) {
+      event.preventDefault();
+      const ref = variationRef(form);
+      const input = form.querySelector('input[name="have"]');
+      const previous = getStored(pendingKey)[queuedId(ref.category,ref.name,ref.variant_id)];
+      const stamp = Math.max(Date.now(), Number(form.dataset.changedAt || 0)+1, Number(previous?.changed_at || 0)+1);
+      if (!input || !queueLocalChange(form, input.value === '1', stamp, ref)) {
+        alert('Browser storage is unavailable. The variation change was not saved.');
+        return;
+      }
+      if (navigator.onLine) await syncOfflineQueue();
+      return;
+    }
     if (!form.matches('.collect-form, .task-form')) return;
     event.preventDefault();
     const button = form.querySelector('button[type="submit"]');
