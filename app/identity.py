@@ -23,7 +23,7 @@ def display_name(key, metadata):
 
 def search_names(key, metadata):
     return [key, *[str(metadata.get(field) or '') for field in
-                   ('official_name','display_name','full_name','artist','real_name')]]
+                   ('official_name','display_name','full_name','artist','real_name','artist_credit')]]
 
 
 def alias_index(db, category):

@@ -2,7 +2,7 @@ name: Validate and publish Docker image
 
 on:
   push:
-    branches: [main, artwork-release-migration]
+    branches: [main, catalog-reconciliation]
     tags: ["v*"]
   pull_request:
     branches: [main]
@@ -37,6 +37,9 @@ jobs:
         run: python scripts/hydrate_artwork_release.py
       - name: Verify bundled artwork integrity
         run: python scripts/verify_bundle.py
+      - name: Audit complete catalog
+        run: |
+          python scripts/audit_catalog.py --output "$RUNNER_TEMP/catalog-audit.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Run release validation
         run: python -m unittest -v validation
       - name: Check Flask health and login routes
@@ -273,10 +276,10 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  promote-artwork-migration:
-    name: Promote verified artwork migration
+  promote-catalog-reconciliation:
+    name: Promote verified catalog reconciliation
     needs: [validation, container-validation]
-    if: github.event_name == 'push' && github.ref == 'refs/heads/artwork-release-migration'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/catalog-reconciliation'
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -285,20 +288,13 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
-      - name: Refresh release links and fast-forward unchanged main
+      - name: Fast-forward unchanged main
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch origin main artwork-release-migration
-          test "$(git rev-parse origin/main)" = "f09a41d74ebed9bc31a22635b739d61b18dbb26d"
-          test "$(git rev-parse origin/artwork-release-migration)" = "$GITHUB_SHA"
-          python scripts/refresh_artwork_release_links.py
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add spreadsheet-artwork/index bundle/artwork-groups/README.md
-          if ! git diff --cached --quiet; then
-            git commit -m 'Refresh artwork browse links to verified release assets'
-          fi
+          git fetch origin main catalog-reconciliation
+          test "$(git rev-parse origin/main)" = "91e523b517238e4b34b94861840d452ef9ced98a"
+          test "$(git rev-parse origin/catalog-reconciliation)" = "$GITHUB_SHA"
           git push origin HEAD:main
           gh workflow run docker-publish.yml --ref main

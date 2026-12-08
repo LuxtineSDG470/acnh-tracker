@@ -5,7 +5,7 @@ from pathlib import Path
 from functools import lru_cache
 from contextlib import closing
 from .identity import permanent_id
-from .display import catch_schedule
+from .catalog_reconcile import version as catalog_version, validate_records, merge_metadata
 from .sqlite_backup import make_backup
 from .artwork_paths import existing_png
 from .artwork_sync import active_path
@@ -26,42 +26,35 @@ def preferences(raw):
 def install(db_path, bundle=BUNDLE):
     path=bundle/'spreadsheet-catalog.json'
     if not path.is_file(): return 0
-    data=json.loads(path.read_text()); version=data['workbook_sha256']+':3'
+    data=json.loads(path.read_text()); revision=catalog_version(bundle)
+    version='reconcile:'+revision
+    validate_records(data['records'])
     with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
         db.execute('CREATE TABLE IF NOT EXISTS spreadsheet_imports (version TEXT PRIMARY KEY)')
         if db.execute('SELECT 1 FROM spreadsheet_imports WHERE version=?',(version,)).fetchone(): return 0
         # A read-consistent backup before the one-time enrichment. No user
         # tables are rewritten: all original keys and dates remain untouched.
         backup=Path(db_path).parent/'backups'/'pre-catalog-identity-v3.sqlite3'
+        if db.execute('SELECT 1 FROM spreadsheet_imports').fetchone():
+            backup=Path(db_path).parent/'backups'/('pre-catalog-reconcile-'+revision.split(':')[1][:16]+'.sqlite3')
         if not backup.exists(): make_backup(str(db_path),str(backup))
         db.execute('BEGIN IMMEDIATE')
         if db.execute('SELECT 1 FROM spreadsheet_imports WHERE version=?',(version,)).fetchone(): return 0
         for record in data['records']:
             key=(record['category'],record['name']); row=db.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?',key).fetchone()
+            patch=record['metadata']
             if row:
-                meta=json.loads(row[0]); patch=record['metadata'].copy()
-                # Keep verified display wording and game schedules unless the new
-                # value adds information. Store the exact source record separately.
-                meta['spreadsheet']=patch
-                meta['collectible_id']=permanent_id(*key)
-                for k,v in patch.items():
-                    if k not in meta or meta[k] is None or k in ('catches','spreadsheet_id','game_id','description','achievement_criteria','achievement_tiers','achievement_description','spawn_rates','catch_difficulty','vision','official_name','display_name','full_name','fossil_group','real_name','artist_credit','forgery'):
-                        meta[k]=v
-                if key[0] in ('fish','bugs','deepsea') and 'months' in patch:
-                    # Accept complete parseable spreadsheet schedules as a unit.
-                    if all(len(patch['months'][h])==12 and all(
-                        bool(w)==(m=='1') for m,w in zip(patch['months'][h],catch_schedule(patch,h)))
-                        for h in ('north','south')):
-                        for field in ('months','time','time_by_month'): meta[field]=patch[field]
+                meta=merge_metadata(key,json.loads(row[0]),patch,revision)
                 if 'price' in record and record['price'] is not None:
                     db.execute('UPDATE catalog_items SET price=? WHERE category=? AND name=?',(record['price'],*key))
                 db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(json.dumps(meta,ensure_ascii=False),*key))
             elif 'position' in record:
-                db.execute('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',(*key,record['position'],record.get('price'),json.dumps(record['metadata'] | {'collectible_id':permanent_id(*key)},ensure_ascii=False)))
+                meta=merge_metadata(key,{},patch,revision)
+                db.execute('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',(*key,record['position'],record.get('price'),json.dumps(meta,ensure_ascii=False)))
         for cat,key,raw in db.execute('SELECT category,name,metadata FROM catalog_items').fetchall():
             meta=json.loads(raw)
-            if not meta.get('collectible_id'):
-                meta['collectible_id']=permanent_id(cat,key)
+            if meta.get('catalog_revision') != revision or not meta.get('collectible_id'):
+                meta.update(collectible_id=permanent_id(cat,key),catalog_revision=revision)
                 db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(json.dumps(meta,ensure_ascii=False),cat,key))
         db.execute('INSERT INTO spreadsheet_imports VALUES (?)',(version,))
     return len(data['records'])

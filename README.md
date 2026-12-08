@@ -155,3 +155,7 @@ See [Spreadsheet update and artwork download instructions](SPREADSHEET_UPDATE.md
 
 ### Catalog identity and fossil names
 See [CATALOG_IDENTITY_UPDATE.md](CATALOG_IDENTITY_UPDATE.md) for the upgrade and compatibility details.
+
+### Catalog reconciliation
+
+The catalog reconciliation policy starts at **0.1** and combines the version with a content digest of the retained catalog, spreadsheet overlay and correction files. A changed source or policy automatically reapplies metadata on startup without renaming storage keys or altering progress. The Data & backups page shows the packaged revision. Run `python scripts/audit_catalog.py --output catalog-audit.json` for field coverage, source discrepancies and artwork assignment gaps across all collections. This audit checks retained evidence, not independent completeness against the live game.

@@ -91,6 +91,13 @@
   {% endif %}
   {% if detail %}
     {% if item.meta.get('description') %}<p class="small-copy">{{ item.meta.description }}</p>{% endif %}
+    {% if item.meta.get('achievement_description') %}<p class="small-copy">{{ item.meta.achievement_description }}</p>{% endif %}
+    {% if item.meta.get('achievement_criteria') %}<p class="item-sources"><strong>Achievement criteria:</strong> {{ item.meta.achievement_criteria }}</p>{% endif %}
+    {% if item.meta.get('spreadsheet_source_notes') and item.meta.spreadsheet_source_notes not in item.meta.get('source_notes', []) %}<p class="item-sources"><strong>Source notes:</strong> {{ item.meta.spreadsheet_source_notes }}</p>{% endif %}
+    {% if item.meta.get('season_event') %}<p class="item-sources"><strong>Season / event:</strong> {{ item.meta.season_event }}</p>{% endif %}
+    {% if item.meta.get('game_version') %}<p class="small-copy muted">Introduced in game version {{ item.meta.game_version }}</p>{% endif %}
+    {% if item.meta.get('artist_credit') %}<p class="item-sources">{{ item.meta.artist_credit }}</p>{% endif %}
+    {% for field,label in [('spawn_rates','Spawn rates'),('catch_difficulty','Catch difficulty'),('vision','Vision')] %}{% if item.meta.get(field) is not none %}<p class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</p>{% endif %}{% endfor %}
     {% if item.meta.get('achievement_tiers') %}<div class="item-sources"><strong>Achievement tiers</strong>{% for tier in item.meta.achievement_tiers %}<p>{{ tier.target }} · {{ tier.reward }} miles</p>{% endfor %}</div>{% endif %}
     {% if item.artwork_variants %}<div class="item-sources"><strong>Game appearances</strong><div class="sheet-gallery">{% for variant in item.artwork_variants %}<a href="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" alt="{{ variant.style }} {{ variant.get('variant','') }}" loading="lazy"><small>{{ variant.style|replace('_',' ')|capitalize }} {{ variant.get('variant','') }}</small></a>{% endfor %}</div></div>{% endif %}
   {% endif %}

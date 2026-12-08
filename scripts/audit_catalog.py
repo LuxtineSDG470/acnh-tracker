@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""Audit every retained catalog record and artwork reference without inventing metadata."""
+import argparse
+import json
+import sys
+from collections import Counter, defaultdict
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT))
+from app.catalog import CATEGORIES, read_open_catalog
+from app.catalog_reconcile import version, validate_records, merge_metadata, present, complete_schedule
+from app.artwork_archives import local_manifest
+
+
+def audit(bundle):
+    base = json.loads((bundle/'catalog.json').read_bytes())
+    read_open_catalog((bundle/'catalog.json').read_bytes())
+    sheet = json.loads((bundle/'spreadsheet-catalog.json').read_bytes())
+    art = json.loads((bundle/'spreadsheet-artwork.json').read_bytes())
+    revision = version(bundle)
+    records = {(r['category'],r['name']):r for r in base['items']}
+    if len(records) != len(base['items']):
+        raise ValueError('Duplicate baseline keys')
+    overlay = validate_records(sheet['records'])
+    expected = set(records)
+    for r in sheet['records']:
+        key = r['category'],r['name']
+        if key not in records and 'position' not in r:
+            raise ValueError(f'Orphan spreadsheet record {key}')
+        expected.add(key)
+    unmatched = set(records)-overlay
+    if unmatched != {tuple(r) for r in sheet['unmatched']}:
+        raise ValueError('Spreadsheet unmatched inventory differs')
+    # Seed corrections apply in the same order as the runtime importer.
+    for name in ('catalog-corrections.json','diy-corrections.json','rarity-corrections.json'):
+        path = bundle/name
+        if path.is_file():
+            for patch in json.loads(path.read_bytes())['patches']:
+                key = patch['category'],patch['name']
+                if key in records:
+                    r = records[key]
+                    r['metadata'].update(patch['metadata'])
+                    if 'price_from' in patch and r.get('price') == patch['price_from']:
+                        r['price'] = patch['price_to']
+    conflicts = []
+    for row in sheet['records']:
+        key = row['category'],row['name']
+        current = records.get(key,{'metadata':{},'price':None})
+        merged = merge_metadata(key,current['metadata'],row['metadata'],revision)
+        for field,value in row['metadata'].items():
+            old = current['metadata'].get(field)
+            if present(old) and present(value) and old != value:
+                conflicts.append(dict(category=key[0],name=key[1],field=field,
+                    curated=old,spreadsheet=value,effective=merged.get(field),
+                    decision='spreadsheet' if merged.get(field)==value else 'curated or specialized'))
+        records[key] = dict(current,metadata=merged,price=row.get('price') if row.get('price') is not None else current.get('price'))
+    if set(records) != expected:
+        raise ValueError('Catalog identity inventory changed')
+    assigned = set()
+    by_category = defaultdict(Counter)
+    coverage = defaultdict(Counter)
+    missing_art = []
+    originals = {(r[0],r[1]) for r in base['image_mappings']}
+    for cat,items in art['items'].items():
+        for name,entries in items.items():
+            if (cat,name) not in records:
+                raise ValueError(f'Orphan artwork key {cat}/{name}')
+            for entry in entries:
+                if entry['asset'] not in art['urls']:
+                    raise ValueError('Unknown artwork asset')
+                assigned.add(entry['asset'])
+    for (cat,name),row in sorted(records.items()):
+        tally = by_category[cat]
+        tally['items'] += 1
+        tally['spreadsheet_matched'] += (cat,name) in overlay
+        tally['price_present'] += row.get('price') is not None
+        for field,value in row['metadata'].items():
+            if present(value) or value is False or value == 0:
+                coverage[cat][field] += 1
+        if (cat,name) in originals or art['items'].get(cat,{}).get(name):
+            tally['artwork_reference'] += 1
+        else:
+            missing_art.append([cat,name])
+        if cat in ('fish','bugs','deepsea') and not complete_schedule(row['metadata']):
+            raise ValueError(f'Invalid effective schedule: {cat}/{name}')
+    release = local_manifest(bundle)
+    packaged = {asset for d in release['archives'].values() for asset,row in d['assets'].items() if 'legacy' not in row}
+    if packaged != art['urls'].keys():
+        raise ValueError('Artwork manifest coverage mismatch')
+    return dict(revision=revision,items=len(records),categories=len(by_category),
+        matched=len(overlay),unmatched=sorted(unmatched),artwork_assets=len(packaged),
+        unassigned_assets=sorted(art['urls'].keys()-assigned),missing_artwork_references=missing_art,
+        source_versions=dict(Counter(r['metadata'].get('game_version','unknown') for r in records.values())),
+        category_summary={c:dict(by_category[c]) for c in CATEGORIES},
+        field_coverage={c:dict(coverage[c]) for c in CATEGORIES},source_conflicts=conflicts)
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--bundle',type=Path,default=ROOT/'bundle')
+    parser.add_argument('--output',type=Path)
+    args=parser.parse_args()
+    result=audit(args.bundle)
+    if args.output:
+        args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
+    print('Catalog revision:',result['revision'])
+    print(f"{result['items']} collectibles across {result['categories']} categories; {result['matched']} spreadsheet records; {len(result['unmatched'])} baseline-only.")
+    print(f"{result['artwork_assets']} spreadsheet assets; {len(result['unassigned_assets'])} unassigned; {len(result['missing_artwork_references'])} collectibles without an artwork reference.")
+    print(f"{len(result['source_conflicts'])} source-field differences documented (including formatting and richer curated information).")
+    for category,counts in result['category_summary'].items():
+        print(category,counts)
+
+
+if __name__=='__main__':
+    main()

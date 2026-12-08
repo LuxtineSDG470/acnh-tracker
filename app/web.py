@@ -900,7 +900,7 @@ def create_app(test_config=None):
             except (OSError,ValueError,TypeError,KeyError,OverflowError):
                 pass
             return None
-        return render_template('data.html', artwork_status=read_artwork_report('artwork-status.json'),
+        return render_template('data.html', catalog_revision=sheet.catalog_version(sheet.BUNDLE), artwork_status=read_artwork_report('artwork-status.json'),
                                artwork_integrity=read_artwork_report('artwork-integrity.json'),
                                auto_artwork=os.environ.get('ACNH_AUTO_ARTWORK','1') == '1')
 

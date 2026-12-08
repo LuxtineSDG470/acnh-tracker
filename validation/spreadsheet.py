@@ -199,3 +199,52 @@ class CollectionModernizationTests(unittest.TestCase):
             report=json.loads((root/'artwork-integrity.json').read_text())
             self.assertEqual((report['valid'],report['missing'],report['invalid']),(1,1,1))
             self.assertEqual(paths[1].read_bytes(),b'corrupt')
+
+class CatalogReconciliationTests(unittest.TestCase):
+    def test_full_catalog_audit(self):
+        from scripts.audit_catalog import audit
+        report=audit(sheet.BUNDLE)
+        self.assertEqual((report['items'],report['categories'],report['matched']), (7180,21,7177))
+        self.assertEqual(len(report['unassigned_assets']),2590)
+        self.assertEqual(report['artwork_assets'],35102)
+        self.assertEqual(len(report['unmatched']),3)
+
+    def test_policy_reconciles_without_erasing_curated_data(self):
+        from app.catalog_reconcile import merge_metadata, complete_schedule
+        from app.identity import permanent_id
+        patch={'location':'Shaking trees (hardwood or cedar only)','catches':0,
+               'months':{'north':'1'*12,'south':'1'*12},'time':'All day','time_by_month':{},
+               'spreadsheet_source_notes':'Source note','description':'New description'}
+        old={'location':'Shaking Trees','rarity':'Common','source_notes':['Curated note'],'description':'Old'}
+        result=merge_metadata(('bugs','Bagworm'),old,patch,'0.1:test')
+        self.assertEqual(result['location'],patch['location'])
+        self.assertEqual(result['catches'],0)
+        self.assertEqual(result['rarity'],'Common')
+        self.assertEqual(result['source_notes'],['Curated note'])
+        self.assertEqual(result['collectible_id'],permanent_id('bugs','Bagworm'))
+        self.assertEqual(result['spreadsheet'],patch)
+        self.assertTrue(complete_schedule(result))
+        self.assertFalse(complete_schedule(patch | {'months':{'north':'x'*12,'south':'1'*12}}))
+
+    def test_same_workbook_modified_metadata_reapplies_preserving_history(self):
+        from app.catalog_reconcile import version
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp); db=root/'db.sqlite3'; bundle=root/'bundle'; bundle.mkdir()
+            fresh_database(db)
+            data={'workbook_sha256':'unchanged','records':[{'category':'furniture','name':'Test','position':1,'price':10,'metadata':{'description':'First'}}]}
+            path=bundle/'spreadsheet-catalog.json'
+            path.write_text(json.dumps(data))
+            self.assertEqual(sheet.install(db,bundle),1)
+            revision=version(bundle)
+            with test_db(db) as conn:
+                conn.execute("INSERT INTO owned_items VALUES(1,'furniture','Test')")
+            data['records'][0]['metadata']['description']='Corrected'
+            path.write_text(json.dumps(data))
+            self.assertNotEqual(revision,version(bundle))
+            self.assertEqual(sheet.install(db,bundle),1)
+            self.assertEqual(sheet.install(db,bundle),0)
+            with test_db(db) as conn:
+                self.assertEqual(conn.execute('SELECT * FROM owned_items').fetchall(),[(1,'furniture','Test')])
+                meta=json.loads(conn.execute('SELECT metadata FROM catalog_items').fetchone()[0])
+                self.assertEqual(meta['description'],'Corrected')
+                self.assertEqual(meta['catalog_revision'],version(bundle))
