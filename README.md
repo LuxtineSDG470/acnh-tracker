@@ -166,3 +166,7 @@ The catalog reconciliation policy is **0.2** and combines the version with a con
 ### ACNH 3.x source audit
 
 See [ACNH 3.x completeness audit](ACNH_3_AUDIT.md). The release audit verifies the 840 retained source rows and 156 collectible keys against the original workbook's fingerprinted source-ID digests. Use `python scripts/audit_catalog.py --workbook "Editors' Copy - Data Spreadsheet for ACNH.xlsx" --output catalog-audit.json` for the optional full sheet comparison, including untracked rows.
+
+### Remaining workbook collections
+
+See [the remaining collection audit](REMAINING_COLLECTIONS.md) for the source-row review policy, prior gap counts, and reproducible workbook comparison. This audit does not change collectibles or account progress.

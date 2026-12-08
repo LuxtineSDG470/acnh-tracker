@@ -24,6 +24,8 @@ The original workbook was compared by Unique Entry ID, not image count or name a
 
 The full source-ID comparison found unrepresented rows in Music (3, named Hazure01/02/03), Plants (226 grouped plant stages), Other (329 rows, including 83 tagged Unnecessary), Construction (418), Villagers (417), Special NPCs (74), Paradise Planning (413), and Seasons and Events (128 calendar rows, not catalog collectibles). The Plants and Other sheets require a separate semantic audit before adding items; many rows represent materials, non-collectibles, duplicate life stages, or operational items. These counts are source rows, not additional collectible counts. No decision to add new collection types is made by this audit.
 
+The [remaining collection audit](REMAINING_COLLECTIONS.md) now supplies read-only row-level triage and preserves unresolved candidates rather than treating all unmatched rows as new collectibles.
+
 ## Reproduction
 
 ```sh

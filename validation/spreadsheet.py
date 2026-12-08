@@ -345,3 +345,37 @@ class Version3AuditTests(unittest.TestCase):
         data=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
         with self.assertRaisesRegex(ValueError,'lack artwork'):
             audit_version3(data,[('miles','Decorate a Hotel Room')])
+
+
+class RemainingCollectionAuditTests(unittest.TestCase):
+    def test_gap_triage_preserves_ids_and_never_auto_adds(self):
+        from scripts.audit_remaining_collections import summarize_gaps
+        def entry(name, identity, tag=None):
+            return {'name':name,'source_id':identity,'tag':tag,'version':'1.0.0'}
+        source={
+            'Music': {'unmatched':[entry('Hazure01','music1'),entry('Unknown tune','music2')]},
+            'Plants': {'unmatched':[entry('Example stage','plant1')]},
+            'Other': {'unmatched':[entry('Temporary','other1','Unnecessary'),entry('Unknown','other2')]},
+            'Villagers': {'unmatched':[entry('Example','villager1')]},
+            'Seasons and Events': {'unmatched':[entry('Example event','event1')]},
+        }
+        report=summarize_gaps(source)
+        self.assertEqual(report['source_rows'],7)
+        self.assertEqual(report['dispositions'],{'internal_music':1,'unclassified':1,
+            'plant_review':1,'source_excluded':1,'item_review':1,'scope_review':1,'calendar_review':1})
+        self.assertEqual({r['source_id'] for r in report['rows']},{'music1','music2','plant1','other1','other2','villager1','event1'})
+        source['Other']['unmatched'].append(entry('Duplicate','music1'))
+        with self.assertRaises(ValueError): summarize_gaps(source)
+
+    def test_missing_workbook_is_not_claimed_as_verified(self):
+        from scripts.audit_remaining_collections import audit_remaining, REFERENCE_GAPS
+        from scripts.audit_version3 import WORKBOOK_SHA256
+        report=audit_remaining({'workbook_sha256':WORKBOOK_SHA256})
+        self.assertEqual(report['status'],'source_required')
+        self.assertFalse(report['source_reopened'])
+        self.assertFalse(report['semantic_review_complete'])
+        self.assertEqual(report['catalog_changes'],0)
+        self.assertEqual(report['reference_gap_counts'],REFERENCE_GAPS)
+        self.assertEqual(audit_remaining({'workbook_sha256':'unknown'})['reference_gap_counts'],{})
+        with self.assertRaises(ValueError):
+            audit_remaining({'workbook_sha256':WORKBOOK_SHA256},{})

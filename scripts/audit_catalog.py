@@ -12,6 +12,7 @@ from app.catalog import CATEGORIES, read_open_catalog
 from app.catalog_reconcile import version, validate_records, merge_metadata, present, complete_schedule
 from app.artwork_archives import local_manifest
 from scripts.audit_version3 import audit_version3, compare_workbook
+from scripts.audit_remaining_collections import audit_remaining
 
 
 def audit(bundle, workbook=None):
@@ -94,6 +95,7 @@ def audit(bundle, workbook=None):
     source_comparison = compare_workbook(workbook, sheet) if workbook else None
     return dict(revision=revision,items=len(records),categories=len(by_category),
         version3=v3, workbook_comparison=source_comparison,
+        remaining_collections=audit_remaining(sheet, source_comparison),
         workbook_details_schema=sheet.get('workbook_details_schema'),
         workbook_details_matched=sum(bool(fields) for fields in source_fields),
         workbook_field_entries=sum(len(fields) for fields in source_fields),
@@ -122,6 +124,11 @@ def main():
     print(f"{result['items']} collectibles across {result['categories']} categories; {result['matched']} spreadsheet records; {len(result['unmatched'])} baseline-only.")
     print(f"{result['artwork_assets']} spreadsheet assets; {len(result['unassigned_assets'])} unassigned; {len(result['missing_artwork_references'])} collectibles without an artwork reference.")
     print(f"{len(result['source_conflicts'])} source-field differences documented (including formatting and richer curated information).")
+    remaining=result['remaining_collections']
+    if remaining['source_reopened']:
+        print(f"Remaining source rows: {remaining['source_rows']}; dispositions: {remaining['dispositions']}")
+    else:
+        print('Remaining source-row review requires the original workbook (--workbook); prior inventory:',remaining['reference_gap_counts'])
     for category,counts in result['category_summary'].items():
         print(category,counts)
 
