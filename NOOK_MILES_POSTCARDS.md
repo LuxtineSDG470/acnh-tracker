@@ -1,8 +1,8 @@
 # Nook Miles postcard reconciliation
 
-Snapshot: 99 permanent achievement keys, 15 legacy game-icon mappings, 84 without bundled original artwork, **0 verified full postcards**. No new image files are included. The legacy archive and user-supplied artwork are retained. The collection, detail and search views suppress the known bundled game-icon fallback paths; missing full postcards use a text-only placeholder. User-provided replacements at other paths remain available, without a claim of verification. Completion is one existing account checkmark; the workbook's tier metadata is retained as source evidence but not rendered as an achievement tier list. No keys or history are changed.
+Snapshot: 99 permanent achievement keys, 15 legacy game-icon mappings, 84 with bundled full-card artwork, **84 automatically verified full-card captures**. 84 new image files are included in the versioned release. The legacy archive and user-supplied artwork are retained. The collection, detail and search views suppress the known bundled game-icon fallback paths; missing full postcards use a text-only placeholder. User-provided replacements at other paths remain available, without a claim of verification. Completion is one existing account checkmark; the workbook's tier metadata is retained as source evidence but not rendered as an achievement tier list. No keys or history are changed.
 
-Sources reviewed: [AC Miles](https://acmiles.com/) (individual stamp graphics; not a verified full-card archive), [Nook Miles achievements Carrd](https://nookmiles.carrd.co/) (partial reference), [Nookipedia](https://nookipedia.com/wiki/Nook_Miles) (achievement reference and game icons), and [Animal Crossing IRL screenshots](https://www.animalcrossingirl.com/animal-crossing-achievements-nook-miles-screenshots/) (potential visual reference, not an individually verified reusable archive). Nintendo retains its game intellectual property. Catalog data: [ACNH Data Spreadsheet contributors](https://tinyurl.com/acnh-sheet). No screenshots or external images were copied in this update.
+Sources reviewed: [AC Miles](https://acmiles.com/) (individual stamp graphics; not a verified full-card archive), [Nook Miles achievements Carrd](https://nookmiles.carrd.co/) (partial reference), [Nookipedia](https://nookipedia.com/wiki/Nook_Miles) (achievement reference and game icons), and [Animal Crossing IRL screenshots](https://www.animalcrossingirl.com/animal-crossing-achievements-nook-miles-screenshots/) (potential visual reference, not an individually verified reusable archive). Nintendo retains its game intellectual property. Catalog data: [ACNH Data Spreadsheet contributors](https://tinyurl.com/acnh-sheet). 84 full AC Miles captures were integrated with source attribution; no Carrd screenshots were copied.
 
 Future artwork must be reviewed against the exact achievement, represent the full card rather than a stamp/icon, and be sourced with appropriate attribution. Publish the reviewed archive using the existing release workflow; do not change collectible keys. An image path or valid checksum alone does not prove a full card.
 
@@ -18,90 +18,90 @@ The successful capture run produced 84 full-card PNGs. The integration workflow 
 
 | Permanent key | Bundled original mapping | Verified full postcard |
 |---|---|---|
-| (Island Name) Miles! | None | Missing |
-| Angling for Perfection! | None | Missing |
-| Island Ichthyologist | None | Missing |
-| Island Togetherness | None | Missing |
-| You've Got the Bug | None | Missing |
-| Bugs Don't Bug Me | None | Missing |
-| Have a Nice DIY! | None | Missing |
-| DIY Tools | None | Missing |
-| DIY Furniture | None | Missing |
-| Furniture Freshener | None | Missing |
-| Rough-hewn | None | Missing |
-| Trashed Tools | None | Missing |
-| Rock-Splitting Champ | None | Missing |
-| Bona Fide Bone Finder! | None | Missing |
-| Fossil Assessment | None | Missing |
-| Greedy Weeder | None | Missing |
-| Flower Power | None | Missing |
-| Flower Tender | None | Missing |
-| Tomorrow's Trees Today | None | Missing |
-| Pick of the Bunch | None | Missing |
-| Fruit Roots | None | Missing |
-| Shrubbery Hubbubbery | None | Missing |
-| Go Ahead. Be Shellfish! | None | Missing |
-| Clam and Collected | None | Missing |
-| Trash Fishin' | None | Missing |
-| Cast Master | None | Missing |
-| Dream House | None | Missing |
-| Decorated Decorator | None | Missing |
-| Hoard Reward | None | Missing |
-| Good Things in Store! | None | Missing |
-| Remarkable Remodeler | None | Missing |
-| Smile Isle | None | Missing |
-| Reaction Ruler | None | Missing |
-| Island Shutterbug | None | Missing |
-| Edit Credit | None | Missing |
-| NookPhone Life | None | Missing |
-| That's One Smart Phone | None | Missing |
-| Shop to It | None | Missing |
-| Growing Collection | None | Missing |
-| Nook Miles for Miles! | None | Missing |
-| First-Time Buyer | None | Missing |
-| Seller of Unwanted Stuff | None | Missing |
-| Moving Fees Paid! | None | Missing |
-| Bell Ringer | None | Missing |
-| Miles for Stalkholders | None | Missing |
-| Cornering the Stalk Market | None | Missing |
-| No More Loan Payments! | None | Missing |
-| Bulletin-Board Benefit | None | Missing |
-| Popular Pen Pal | None | Missing |
-| Flea Flicker | None | Missing |
-| Cicada Memories | None | Missing |
-| Netting Better! | None | Missing |
-| Pit-y Party | None | Missing |
-| Taking the Sting Out | None | Missing |
-| Faint of Heart | None | Missing |
-| Overcoming Pitfalls | None | Missing |
-| Faked Out! | None | Missing |
-| Lost Treasure | None | Missing |
-| It's Raining Treasure! | None | Missing |
-| Fun with Fences | None | Missing |
-| Snowmaestro | None | Missing |
-| Wishes Come True | None | Missing |
-| Exterior Decorator | None | Missing |
-| (Island Name) Icons | None | Missing |
-| Island Designer | None | Missing |
-| Wispy Island Secrets | None | Missing |
-| Gulliver's Travails | None | Missing |
-| K.K. Mania | None | Missing |
-| True Patron of the Arts | None | Missing |
-| True Friends | None | Missing |
-| Birthday Celebration | None | Missing |
-| Happy Birthday! | None | Missing |
-| Fishing Tourney! | None | Missing |
-| Bug-Off! | None | Missing |
-| Countdown Celebration | None | Missing |
-| Making a Change | None | Missing |
-| First Custom Design! | None | Missing |
-| Custom Design Pro! | None | Missing |
-| Paydirt! | None | Missing |
-| Shady Shakedown | None | Missing |
-| Golden Milestone | None | Missing |
-| Island and Yourland | None | Missing |
-| Host the Most | None | Missing |
-| Active Island Resident | None | Missing |
+| (Island Name) Miles! | AC Miles full card | Captured; automated checks passed |
+| Angling for Perfection! | AC Miles full card | Captured; automated checks passed |
+| Island Ichthyologist | AC Miles full card | Captured; automated checks passed |
+| Island Togetherness | AC Miles full card | Captured; automated checks passed |
+| You've Got the Bug | AC Miles full card | Captured; automated checks passed |
+| Bugs Don't Bug Me | AC Miles full card | Captured; automated checks passed |
+| Have a Nice DIY! | AC Miles full card | Captured; automated checks passed |
+| DIY Tools | AC Miles full card | Captured; automated checks passed |
+| DIY Furniture | AC Miles full card | Captured; automated checks passed |
+| Furniture Freshener | AC Miles full card | Captured; automated checks passed |
+| Rough-hewn | AC Miles full card | Captured; automated checks passed |
+| Trashed Tools | AC Miles full card | Captured; automated checks passed |
+| Rock-Splitting Champ | AC Miles full card | Captured; automated checks passed |
+| Bona Fide Bone Finder! | AC Miles full card | Captured; automated checks passed |
+| Fossil Assessment | AC Miles full card | Captured; automated checks passed |
+| Greedy Weeder | AC Miles full card | Captured; automated checks passed |
+| Flower Power | AC Miles full card | Captured; automated checks passed |
+| Flower Tender | AC Miles full card | Captured; automated checks passed |
+| Tomorrow's Trees Today | AC Miles full card | Captured; automated checks passed |
+| Pick of the Bunch | AC Miles full card | Captured; automated checks passed |
+| Fruit Roots | AC Miles full card | Captured; automated checks passed |
+| Shrubbery Hubbubbery | AC Miles full card | Captured; automated checks passed |
+| Go Ahead. Be Shellfish! | AC Miles full card | Captured; automated checks passed |
+| Clam and Collected | AC Miles full card | Captured; automated checks passed |
+| Trash Fishin' | AC Miles full card | Captured; automated checks passed |
+| Cast Master | AC Miles full card | Captured; automated checks passed |
+| Dream House | AC Miles full card | Captured; automated checks passed |
+| Decorated Decorator | AC Miles full card | Captured; automated checks passed |
+| Hoard Reward | AC Miles full card | Captured; automated checks passed |
+| Good Things in Store! | AC Miles full card | Captured; automated checks passed |
+| Remarkable Remodeler | AC Miles full card | Captured; automated checks passed |
+| Smile Isle | AC Miles full card | Captured; automated checks passed |
+| Reaction Ruler | AC Miles full card | Captured; automated checks passed |
+| Island Shutterbug | AC Miles full card | Captured; automated checks passed |
+| Edit Credit | AC Miles full card | Captured; automated checks passed |
+| NookPhone Life | AC Miles full card | Captured; automated checks passed |
+| That's One Smart Phone | AC Miles full card | Captured; automated checks passed |
+| Shop to It | AC Miles full card | Captured; automated checks passed |
+| Growing Collection | AC Miles full card | Captured; automated checks passed |
+| Nook Miles for Miles! | AC Miles full card | Captured; automated checks passed |
+| First-Time Buyer | AC Miles full card | Captured; automated checks passed |
+| Seller of Unwanted Stuff | AC Miles full card | Captured; automated checks passed |
+| Moving Fees Paid! | AC Miles full card | Captured; automated checks passed |
+| Bell Ringer | AC Miles full card | Captured; automated checks passed |
+| Miles for Stalkholders | AC Miles full card | Captured; automated checks passed |
+| Cornering the Stalk Market | AC Miles full card | Captured; automated checks passed |
+| No More Loan Payments! | AC Miles full card | Captured; automated checks passed |
+| Bulletin-Board Benefit | AC Miles full card | Captured; automated checks passed |
+| Popular Pen Pal | AC Miles full card | Captured; automated checks passed |
+| Flea Flicker | AC Miles full card | Captured; automated checks passed |
+| Cicada Memories | AC Miles full card | Captured; automated checks passed |
+| Netting Better! | AC Miles full card | Captured; automated checks passed |
+| Pit-y Party | AC Miles full card | Captured; automated checks passed |
+| Taking the Sting Out | AC Miles full card | Captured; automated checks passed |
+| Faint of Heart | AC Miles full card | Captured; automated checks passed |
+| Overcoming Pitfalls | AC Miles full card | Captured; automated checks passed |
+| Faked Out! | AC Miles full card | Captured; automated checks passed |
+| Lost Treasure | AC Miles full card | Captured; automated checks passed |
+| It's Raining Treasure! | AC Miles full card | Captured; automated checks passed |
+| Fun with Fences | AC Miles full card | Captured; automated checks passed |
+| Snowmaestro | AC Miles full card | Captured; automated checks passed |
+| Wishes Come True | AC Miles full card | Captured; automated checks passed |
+| Exterior Decorator | AC Miles full card | Captured; automated checks passed |
+| (Island Name) Icons | AC Miles full card | Captured; automated checks passed |
+| Island Designer | AC Miles full card | Captured; automated checks passed |
+| Wispy Island Secrets | AC Miles full card | Captured; automated checks passed |
+| Gulliver's Travails | AC Miles full card | Captured; automated checks passed |
+| K.K. Mania | AC Miles full card | Captured; automated checks passed |
+| True Patron of the Arts | AC Miles full card | Captured; automated checks passed |
+| True Friends | AC Miles full card | Captured; automated checks passed |
+| Birthday Celebration | AC Miles full card | Captured; automated checks passed |
+| Happy Birthday! | AC Miles full card | Captured; automated checks passed |
+| Fishing Tourney! | AC Miles full card | Captured; automated checks passed |
+| Bug-Off! | AC Miles full card | Captured; automated checks passed |
+| Countdown Celebration | AC Miles full card | Captured; automated checks passed |
+| Making a Change | AC Miles full card | Captured; automated checks passed |
+| First Custom Design! | AC Miles full card | Captured; automated checks passed |
+| Custom Design Pro! | AC Miles full card | Captured; automated checks passed |
+| Paydirt! | AC Miles full card | Captured; automated checks passed |
+| Shady Shakedown | AC Miles full card | Captured; automated checks passed |
+| Golden Milestone | AC Miles full card | Captured; automated checks passed |
+| Island and Yourland | AC Miles full card | Captured; automated checks passed |
+| Host the Most | AC Miles full card | Captured; automated checks passed |
+| Active Island Resident | AC Miles full card | Captured; automated checks passed |
 | Deep Dive | Legacy game icon | Missing |
 | Underwater Understudy | Legacy game icon | Missing |
 | You Otter Know | Legacy game icon | Missing |
