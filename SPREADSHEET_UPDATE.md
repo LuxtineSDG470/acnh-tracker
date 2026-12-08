@@ -38,3 +38,18 @@ Review the unmatched list and diff before publishing. The importer is additive; 
 ### Reconciliation policy 0.1
 
 The installer uses a content-versioned reconciliation policy; all 7,180 existing keys are retained, including the three baseline-only gardening entries. The audit compares the normalized workbook overlay, curated corrections and asset manifest. It distinguishes missing values and conflicting source fields, preserves curated specialist information, and records the effective choice. No unassigned artwork is guessed. The original workbook is needed to audit fields not retained in the normalized overlay (for example buy prices, source rows discarded by grouping, and independent variation labels). The audit does not establish that every ACNH 3.0 item is represented. Run `python scripts/audit_catalog.py --output catalog-audit.json`.
+
+
+### Reconciliation policy 0.2: workbook evidence
+
+The original workbook fingerprint was verified against the packaged overlay. All 76 message-card records now include their workbook purchase values (including NFS), release versions and applicable date ranges. The detail page shows source values, not inferred availability. A date range is not a guarantee that a card can be purchased; NFS remains distinct from a zero price. Collectible keys, artwork IDs, checkmarks and collection dates are unchanged.
+
+The importer now retains distinct values for useful source columns across grouped rows and supports a metadata-only refresh:
+
+```sh
+python scripts/import_spreadsheet.py "Editors' Copy - Data Spreadsheet for ACNH.xlsx" --metadata-only --source-inventory workbook-inventory.json
+python scripts/audit_catalog.py
+python -m unittest validation
+```
+
+This refresh refuses a different workbook fingerprint or changed key inventory. It does not rewrite artwork indexes, prices or positions. The optional inventory records every named row and non-image source field for authoring review, including untracked sheets. Review it locally; it is not required at runtime. A full refresh of the other collections still requires running this command with the original workbook and reviewing its output before publishing the regenerated overlay. Distinct values are preserved without asserting a particular variant's price or acquisition for all variants.

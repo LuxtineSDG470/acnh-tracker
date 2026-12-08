@@ -7,7 +7,7 @@ from .catalog import CATEGORIES
 from .display import available_months, catch_schedule
 from .identity import permanent_id
 
-POLICY_VERSION = '0.1'
+POLICY_VERSION = '0.2'
 SOURCE_FILES = ('catalog.json', 'spreadsheet-catalog.json', 'catalog-corrections.json',
                 'diy-corrections.json', 'rarity-corrections.json')
 CRITTERS = frozenset(('fish', 'bugs', 'deepsea'))
@@ -15,7 +15,7 @@ CRITTERS = frozenset(('fish', 'bugs', 'deepsea'))
 SOURCE_FIELDS = frozenset(('catches','spreadsheet_id','game_id','description',
     'achievement_criteria','achievement_tiers','achievement_description','spawn_rates',
     'catch_difficulty','vision','official_name','display_name','full_name','fossil_group',
-    'real_name','artist_credit','forgery','spreadsheet_source_notes'))
+    'real_name','artist_credit','forgery','spreadsheet_source_notes','workbook_fields','game_version'))
 # These source descriptions add specific constraints or instructions absent
 # from the old generic locations. Retain the curated wording for other conflicts.
 BUG_LOCATION_UPDATES = frozenset(('Bagworm','Brown cicada','Cicada shell','Evening cicada',

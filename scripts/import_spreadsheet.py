@@ -54,6 +54,28 @@ def images(row):
             if p.scheme in ('http','https') and p.hostname in HOSTS:
                 yield STYLES.get(col,col),url
 
+# Keep source labels and distinct values, including nonnumeric price statuses.
+# Images remain in the existing independent asset index.
+DETAIL_FIELDS = (
+    'Buy', 'Sell', 'Source', 'Source Notes', 'Season/Event', 'Season/Event Exclusive',
+    'Exchange Price', 'Exchange Currency', 'Catalog', 'Version Added', 'Version',
+    'Unlocked?', 'DIY', 'Category', 'Catch phrase', 'Size', 'Color 1', 'Color 2',
+    'Start Date', 'End Date', 'NH Start Date', 'NH End Date', 'SH Start Date', 'SH End Date',
+    'Uses', 'Stack Size', 'Food Power', 'Customize', 'Body Customize', 'Pattern Customize',
+    'Kit Cost', 'Cyrus Customize Price', 'Seasonal Availability', 'Seasonality',
+    'Style 1', 'Style 2', 'Label Themes', 'Fossil Group', 'Crafted Item Internal ID',
+    'Serial ID', 'Card Color', 'Num of Tiers', 'Sequential',
+)
+
+def workbook_details(rows):
+    """Distinct source values; never assign one variant's price to an entire item."""
+    fields = {}
+    for col in DETAIL_FIELDS:
+        values = list(dict.fromkeys(r[col] for r in rows if good(r.get(col))))
+        if values:
+            fields[col] = values
+    return fields
+
 def build(workbook,baseline):
     sheets=dict(read_workbook(workbook)); urls={asset_id(url):url for rows in sheets.values() for r in rows for _,url in images(r)}
     indexes={s:collections.defaultdict(list) for s in sheets}
@@ -63,6 +85,9 @@ def build(workbook,baseline):
     overlay=[]; unmatched=[]; variants={}
     def record(category,name,rows,sheet,old=None):
         primary=next((r for r in rows if r.get('Genuine')=='Yes'),rows[0]); meta={}
+        meta['workbook_fields'] = workbook_details(rows)
+        if good(primary.get('Version')) and not good(primary.get('Version Added')):
+            meta['game_version'] = primary['Version']
         for col,key in [('Unique Entry ID','spreadsheet_id'),('Internal ID','game_id'),('Description','description'),('Version Added','game_version'),('Source Notes','spreadsheet_source_notes'),('Season/Event','season_event'),('Spawn Rates','spawn_rates'),('Catch Difficulty','catch_difficulty'),('Vision','vision')]:
             if good(primary.get(col)): meta[key]=primary[col]
         if category in ('fish','bugs','deepsea'):
@@ -130,9 +155,52 @@ def build(workbook,baseline):
                 seen.add(key); name=rows[0]['Name']; name=name[:1].upper()+name[1:]; record(cat,name,rows,sheet)
     return {'source':'Editors’ Copy – Data Spreadsheet for ACNH','source_url':'https://tinyurl.com/acnh-sheet','workbook_sha256':hashlib.sha256(Path(workbook).read_bytes()).hexdigest(),'records':overlay,'unmatched':unmatched}, {'urls':urls,'items':variants}
 
+def refresh_metadata(existing, generated):
+    """Refresh metadata only for existing immutable keys from the exact workbook.
+    Fail closed on identity changes; leave prices, positions and artwork untouched.
+    """
+    if existing['workbook_sha256'] != generated['workbook_sha256']:
+        raise ValueError('Metadata-only refresh requires the same workbook fingerprint')
+    before = {(r['category'], r['name']): r for r in existing['records']}
+    after = {(r['category'], r['name']): r for r in generated['records']}
+    if len(before) != len(existing['records']) or len(after) != len(generated['records']) or before.keys() != after.keys():
+        raise ValueError('Metadata-only refresh would change collectible identities')
+    for key, row in before.items():
+        fresh = after[key]['metadata']
+        row['metadata']['workbook_fields'] = fresh['workbook_fields']
+        if fresh.get('game_version'):
+            row['metadata']['game_version'] = fresh['game_version']
+    return existing
+
+def source_inventory(workbook):
+    """List every named source row, including sheets not currently tracked."""
+    result = {}
+    for sheet, rows in read_workbook(workbook):
+        rows = [r for r in rows if good(r.get('Name'))]
+        result[sheet] = {
+            'rows': len(rows),
+            'distinct_names': len({norm(r['Name']) for r in rows}),
+            'field_coverage': dict(collections.Counter(
+                col for r in rows for col, value in r.items() if good(value))),
+            'entries': [{k: v for k, v in r.items() if good(v) and not IMAGE.search(v)}
+                        for r in rows],
+        }
+    return result
+
 def main():
-    p=argparse.ArgumentParser(); p.add_argument('workbook'); p.add_argument('--bundle',type=Path,default=Path('bundle')); a=p.parse_args()
+    p=argparse.ArgumentParser(); p.add_argument('workbook'); p.add_argument('--bundle',type=Path,default=Path('bundle'))
+    p.add_argument('--metadata-only',action='store_true',help='Update source metadata without rebuilding artwork or changing identities')
+    p.add_argument('--source-inventory',type=Path,help='Write every named workbook row and field coverage to a review file')
+    a=p.parse_args()
+    if a.source_inventory:
+        save_json(a.source_inventory, source_inventory(a.workbook))
     data,art=build(a.workbook,json.loads((a.bundle/'catalog.json').read_text(encoding='utf-8')))
+    if a.metadata_only:
+        target = a.bundle/'spreadsheet-catalog.json'
+        data = refresh_metadata(json.loads(target.read_text(encoding='utf-8')), data)
+        save_json(target, data)
+        print('Refreshed metadata for', len(data['records']), 'existing identities; artwork unchanged.')
+        return
     prepare_library(a.bundle.resolve(), data, art)
     for filename,value in [('spreadsheet-catalog.json',data),('spreadsheet-artwork.json',art)]:
         save_json(a.bundle/filename, value)

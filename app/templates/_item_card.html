@@ -95,6 +95,14 @@
     {% if item.meta.get('achievement_criteria') %}<p class="item-sources"><strong>Achievement criteria:</strong> {{ item.meta.achievement_criteria }}</p>{% endif %}
     {% if item.meta.get('spreadsheet_source_notes') and item.meta.spreadsheet_source_notes not in item.meta.get('source_notes', []) %}<p class="item-sources"><strong>Source notes:</strong> {{ item.meta.spreadsheet_source_notes }}</p>{% endif %}
     {% if item.meta.get('season_event') %}<p class="item-sources"><strong>Season / event:</strong> {{ item.meta.season_event }}</p>{% endif %}
+    {% set source_fields = item.meta.get('workbook_fields', {}) %}
+    {% if source_fields %}
+      <div class="item-sources"><strong>Spreadsheet details</strong>
+      {% for field in ('Buy','Sell','Source','Exchange Price','Exchange Currency','Catalog','Catch phrase','Start Date','End Date','NH Start Date','NH End Date','SH Start Date','SH End Date','Uses','Stack Size','Food Power','Seasonal Availability','Seasonality','Customize','Body Customize','Pattern Customize','Kit Cost','Cyrus Customize Price','Style 1','Style 2','Label Themes') %}
+        {% if source_fields.get(field) %}<p><strong>{{ field }}:</strong> {{ source_fields[field]|join(' / ') }}</p>{% endif %}
+      {% endfor %}
+      <p class="muted small-copy">Source: <a href="https://tinyurl.com/acnh-sheet" target="_blank" rel="noopener noreferrer">ACNH Data Spreadsheet contributors</a>. Multiple values reflect distinct source entries, not necessarily every variant.</p></div>
+    {% endif %}
     {% if item.meta.get('game_version') %}<p class="small-copy muted">Introduced in game version {{ item.meta.game_version }}</p>{% endif %}
     {% if item.meta.get('artist_credit') %}<p class="item-sources">{{ item.meta.artist_credit }}</p>{% endif %}
     {% for field,label in [('spawn_rates','Spawn rates'),('catch_difficulty','Catch difficulty'),('vision','Vision')] %}{% if item.meta.get(field) is not none %}<p class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</p>{% endif %}{% endfor %}

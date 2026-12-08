@@ -248,3 +248,40 @@ class CatalogReconciliationTests(unittest.TestCase):
                 meta=json.loads(conn.execute('SELECT metadata FROM catalog_items').fetchone()[0])
                 self.assertEqual(meta['description'],'Corrected')
                 self.assertEqual(meta['catalog_revision'],version(bundle))
+
+
+class WorkbookDetailsTests(unittest.TestCase):
+    def test_metadata_refresh_retains_distinct_values_and_identity(self):
+        from scripts.import_spreadsheet import workbook_details, refresh_metadata
+        rows = [{'Buy':'200.0','Sell':'NA','Version':'1.0.0','Source':'Shop'},
+                {'Buy':'NFS','Sell':'NA','Version':'1.0.0','Source':'Shop'}]
+        fields = workbook_details(rows)
+        self.assertEqual(fields['Buy'], ['200.0','NFS'])
+        self.assertEqual(fields['Source'], ['Shop'])
+        self.assertNotIn('Sell', fields)
+        existing = {'workbook_sha256':'same','records':[{'category':'cards','name':'Old key',
+            'position':1,'price':None,'metadata':{'display_name':'Correct name','workbook_fields':{}}}]}
+        generated = {'workbook_sha256':'same','records':[{'category':'cards','name':'Old key',
+            'position':99,'price':200,'metadata':{'workbook_fields':fields,'game_version':'1.0.0'}}]}
+        refreshed = refresh_metadata(existing,generated)['records'][0]
+        self.assertEqual((refreshed['position'],refreshed['price']), (1,None))
+        self.assertEqual(refreshed['metadata']['display_name'],'Correct name')
+        self.assertEqual(refreshed['metadata']['workbook_fields'],fields)
+        with self.assertRaises(ValueError):
+            refresh_metadata(existing,dict(generated,workbook_sha256='different'))
+        with self.assertRaises(ValueError):
+            refresh_metadata(existing,dict(generated,records=[]))
+
+    def test_message_card_source_metadata(self):
+        from app.catalog_reconcile import merge_metadata
+        data=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
+        cards={r['name']:r['metadata'] for r in data['records'] if r['category']=='cards'}
+        self.assertEqual(len(cards),76)
+        self.assertTrue(all('Buy' in meta['workbook_fields'] and meta.get('game_version')
+                            for meta in cards.values()))
+        self.assertEqual(cards['Animal Crossing card']['game_version'],'3.0.2')
+        self.assertEqual(cards['Animal Crossing card']['workbook_fields']['Buy'],['NFS'])
+        self.assertEqual(cards['Beach card']['workbook_fields']['SH End Date'],['2/28\n2/29'])
+        self.assertEqual(merge_metadata(('cards','Beach card'),{'workbook_fields':{'old':['value']}},
+                         cards['Beach card'],'0.2:test')['workbook_fields'],
+                         cards['Beach card']['workbook_fields'])
