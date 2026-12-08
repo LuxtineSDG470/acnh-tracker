@@ -362,8 +362,10 @@ class EventCalendarTests(unittest.TestCase):
         self.assertEqual(self.starts(2027,'dragon-boat'),[date(2027,5,31)])
         self.assertEqual(self.starts(2027,'cowherd'),[date(2027,7,30)])
         self.assertEqual(self.starts(2027,'moon'),[date(2027,9,6)])
-        self.assertEqual(self.starts(2032,'lunar-shop'),[])
-        self.assertTrue(self.starts(2032,'bunny'))
+        self.assertEqual(self.starts(2032,'lunar-shop'),[date(2032,2,9)])
+        self.assertEqual(self.starts(2060,'lunar-day'),[date(2060,2,2)])
+        self.assertEqual(self.starts(2061,'lunar-shop'),[])
+        self.assertTrue(self.starts(2061,'bunny'))
 
     def test_recipe_groups_use_exact_catalog_tags(self):
         catalog=json.loads((ROOT/'bundle/catalog.json').read_text())
@@ -668,3 +670,47 @@ class SeasonalRewardTests(unittest.TestCase):
         self.assertIn((date(2026, 12, 1), date(2026, 12, 25)),
                       [(event['start'], event['end']) for event in calendar_events(2026, 'north', date(2026, 12, 25))
                        if event['key'] == 'toy-prep'])
+
+
+class SpreadsheetEventReconciliationTests(unittest.TestCase):
+    def test_workbook_calendar_boundaries_and_hours(self):
+        rows=occurrences(2026,'north')
+        children=next(r for r in rows if r['key']=='children')
+        self.assertEqual((children['start'],children['end']), (date(2026,4,26),date(2026,5,5)))
+        self.assertIn('2 AM next day',INFO['countdown']['hours'])
+        self.assertEqual(len(LUNAR),35)
+        self.assertEqual(LUNAR[2044],((1,30),(5,31),(7,31),(10,5)))
+
+    def test_exact_event_associations(self):
+        from app.events import catalog_event_matches
+        def meta(value):
+            return {'workbook_fields':{'Season/Event':[value]}}
+        self.assertTrue(catalog_event_matches(meta('Summer (shopping); Fireworks Show (1)'), 'fireworks'))
+        self.assertTrue(catalog_event_matches(meta('Toy Day (day after)'), 'toy-prep'))
+        self.assertFalse(catalog_event_matches(meta('Toy Day (day after)'), 'toy-day'))
+        self.assertTrue(catalog_event_matches(meta('Wedding Season (Nook Shopping)'), 'wedding-shop'))
+        self.assertFalse(catalog_event_matches(meta('Wedding Season (Nook Shopping)'), 'wedding'))
+        self.assertFalse(catalog_event_matches(meta('Halloween (days before)'), 'halloween'))
+
+    def test_catalog_event_rows_reuse_progress_and_exclude_legacy_duplicates(self):
+        from app.journal import catalog_event_rows
+        from app.collection_history import SCHEMA, set_owned
+        with sqlite3.connect(':memory:') as db:
+            db.executescript("""
+                CREATE TABLE users(id INTEGER PRIMARY KEY);
+                INSERT INTO users VALUES(1);
+                CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT);
+                CREATE TABLE catalog_images(category TEXT,name TEXT);
+                CREATE TABLE owned_items(user_id INTEGER,category TEXT,name TEXT,
+                    PRIMARY KEY(user_id,category,name));
+            """)
+            db.executescript(SCHEMA)
+            data=json.dumps({'workbook_fields':{'Season/Event':['Halloween']}})
+            db.executemany('INSERT INTO catalog_items VALUES(?,?,?)',[
+                ('furniture',"Jack's portrait",data),('reactions','Haunt',data),
+                ('diy','Spooky arch',data)])
+            set_owned(db,1,'reactions','Haunt',True)
+            rows=catalog_event_rows(db,1,'halloween','UTC',excluded=["Jack's portrait"])
+            self.assertEqual([(r['category'],r['name'],r['owned']) for r in rows],
+                             [('reactions','Haunt',True)])
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)

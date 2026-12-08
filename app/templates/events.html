@@ -12,7 +12,7 @@
     <button class="button primary" type="submit">Apply</button><a class="button subtle" href="{{ url_for('events') }}">Reset</a>
   </form>
   <p class="muted small-copy event-note">Dates are inclusive and follow your tracker clock. “Current” means the calendar date is in the event window; check listed hours and in-game unlocks before participating.</p>
-  {% if not lunar_supported %}<p class="tip">Lunar shopping dates are not verified for {{ event_year }}. These seven offers are omitted rather than showing estimated dates. Other recurring events remain available.</p>{% endif %}
+  {% if not lunar_supported %}<p class="tip">Lunar shopping dates are not verified for {{ event_year }}. Seven shopping offers and the island Lunar New Year event are omitted rather than showing estimated dates. Other recurring events remain available.</p>{% endif %}
 </section>
 <div class="results-heading"><h2>Calendar · {{ event_year }}{% if event_month %} / {{ event_months[event_month-1][1] }}{% endif %}</h2><span class="muted small-copy" id="event-count"></span></div>
 <div class="event-calendar-grid">
@@ -23,11 +23,11 @@
     <div class="event-date">{{ event.start.strftime('%b %d, %Y') }}{% if event.end != event.start %} – {{ event.end.strftime('%b %d, %Y') }}{% endif %}</div>
     {% if event.hours %}<div class="muted small-copy">{{ event.hours }}</div>{% endif %}
     <p>{{ event.description }}</p>
-    {% if event.recipe or event.key in reward_groups|default({}) %}<a class="button subtle small" href="{{ url_for('event_recipes',event_key=event.key) }}">View &amp; track {{ 'recipes and rewards' if event.recipe and event.key in reward_groups|default({}) else ('recipes' if event.recipe else 'rewards') }}</a>{% endif %}
+    {% if event.recipe or event.key in reward_groups|default({}) or event.key in catalog_event_tags|default({}) %}<a class="button subtle small" href="{{ url_for('event_recipes',event_key=event.key) }}">View &amp; track {{ 'recipes and rewards' if event.recipe and event.key in reward_groups|default({}) else ('recipes' if event.recipe else ('rewards' if event.key in reward_groups|default({}) else 'related items')) }}</a>{% endif %}
   </article>
 {% endfor %}
 </div>
 {% set visible=event_rows|selectattr('status','equalto','active')|list if event_status=='active' else (event_rows|rejectattr('status','equalto','past')|list if event_status=='upcoming' else event_rows) %}
 <div class="empty panel" id="event-empty" {% if visible %}hidden{% endif %}><h2>No matching events</h2><p>Try another month or choose All dates.</p></div>
-<p class="muted small-copy event-source">Calendar references: <a href="https://nookipedia.com/wiki/Event/New_Horizons">Island events</a> · <a href="https://nookipedia.com/wiki/Nook_Shopping_seasonal_event">Nook Shopping</a> · <a href="https://nookipedia.com/wiki/Hemisphere">Seasonal materials</a>. Dates may differ from your Switch if you time travel.</p>
+<p class="muted small-copy event-source">Calendar references: <a href="https://tinyurl.com/acnh-sheet">ACNH Data Spreadsheet contributors</a> · <a href="https://nookipedia.com/wiki/Event/New_Horizons">Island events</a> · <a href="https://nookipedia.com/wiki/Nook_Shopping_seasonal_event">Nook Shopping</a> · <a href="https://nookipedia.com/wiki/Hemisphere">Seasonal materials</a>. Dates may differ from your Switch if you time travel.</p>
 {% endblock %}

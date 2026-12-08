@@ -2,7 +2,7 @@
 from datetime import date, timedelta
 import json
 from .catalog import CATEGORIES
-from .events import INFO, recipe_matches
+from .events import INFO, recipe_matches, catalog_event_matches
 from .collection_history import state, history_label, write_history, now_ms
 
 SCHEMA = '''
@@ -153,6 +153,27 @@ def reward_rows(db, uid, key, zone):
         rows.append(dict(item, name=canonical, category=cat, label=history_label(item,zone),
             source=reward_source(key,name),
             image=bool(db.execute('SELECT 1 FROM catalog_images WHERE category=? AND name=?',(cat,canonical)).fetchone())))
+    return rows
+
+
+def catalog_event_rows(db, uid, key, zone, excluded=()):
+    """Existing catalog checkmarks only. Never create reward keys from tags."""
+    excluded = {name.casefold() for name in excluded}
+    rows = []
+    # SQLite filters to records with a populated source field before decoding.
+    for category, name, raw in db.execute("""SELECT category,name,metadata
+            FROM catalog_items WHERE category!='diy'
+              AND json_type(metadata,'$.workbook_fields."Season/Event"')='array'
+            ORDER BY category,name"""):
+        if category not in CATEGORIES or name.casefold() in excluded:
+            continue
+        if not catalog_event_matches(json.loads(raw),key):
+            continue
+        item = state(db,uid,category,name)
+        rows.append(dict(item,name=name,category=category,label=history_label(item,zone),
+                         source='Spreadsheet seasonal association (not necessarily an event prize)',
+                         image=bool(db.execute('SELECT 1 FROM catalog_images WHERE category=? AND name=?',
+                                               (category,name)).fetchone())))
     return rows
 
 

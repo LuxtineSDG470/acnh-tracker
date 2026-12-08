@@ -25,11 +25,11 @@ from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, collection_rows
 from . import spreadsheet as sheet
 from . import variations
 from .identity import display_name, search_names, resolve, alias_index, fossil_progress
-from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows,
+from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows, catalog_event_rows,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
 from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, selling_window
 from .collection_history import HISTORY_SORTS, history_sort, history_label, set_owned, valid_stamp, now_ms, write_history
-from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches
+from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches, CATALOG_EVENT_TAGS, catalog_event_matches
 from .visitors import visitor_calendar, visitor_rows
 from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress, visibility_modes, collection_visibility
 from .database import close_db, get_db, init_db, make_backup
@@ -554,6 +554,10 @@ def create_app(test_config=None):
             )
         ):
             return redirect(url_for('event_recipes',event_key=event_key))
+        if event_key in EVENT_INFO and category in CATEGORIES:
+            row = db.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?',(category,name)).fetchone()
+            if row and catalog_event_matches(json.loads(row[0]),event_key):
+                return redirect(url_for('event_recipes',event_key=event_key))
         if request.form.get('detail') == '1' and category in CATEGORIES: return redirect(url_for('collectible_detail',category=category,name=name))
         if category == 'reward': return redirect(url_for('event_recipes',event_key=REWARD_EVENTS[name][0]))
         return redirect(url_for('collection', category=category))
@@ -690,7 +694,7 @@ def create_app(test_config=None):
                                event_group=group, event_status=status, event_today=today.isoformat(),
                                event_years=sorted(set(range(min(today.year,year)-2,max(today.year,year)+4)) & set(range(2001,2061))),
                                event_months=list(enumerate(calendar.month_name))[1:], lunar_supported=year in LUNAR,
-                               hemisphere=g.user['hemisphere'], reward_groups=REWARD_GROUPS)
+                               hemisphere=g.user['hemisphere'], reward_groups=REWARD_GROUPS, catalog_event_tags=CATALOG_EVENT_TAGS)
 
     @app.get('/events/nature')
     @requires_login
@@ -699,7 +703,7 @@ def create_app(test_config=None):
 
     def render_event_recipes(event_key):
         event = EVENT_INFO.get(event_key)
-        if not event or not (event['recipe'] or event_key in REWARD_GROUPS):
+        if not event:
             abort(404)
         items = []
         materials = {}
@@ -717,7 +721,10 @@ def create_app(test_config=None):
                     materials[name] = materials.get(name,0) + qty
         recipe_names = {item['name'] for item in items}
         rewards = []
-        for reward in reward_rows(get_db(), g.user['id'], event_key, user_timezone()):
+        curated = reward_rows(get_db(), g.user['id'], event_key, user_timezone())
+        linked = catalog_event_rows(get_db(), g.user['id'], event_key, user_timezone(),
+                                    excluded=[*REWARD_GROUPS.get(event_key, ()), *(r['name'] for r in curated)])
+        for reward in curated + linked:
             category, name = reward['category'], reward['name']
             if category == 'diy' and name in recipe_names:
                 continue

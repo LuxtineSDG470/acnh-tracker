@@ -26,3 +26,10 @@ The previous page had only Bunny Day and a Nature Day placeholder. The replaceme
 ## Verification
 
 74 Python tests passed, 28 skipped due to missing Flask/Werkzeug. Jinja calendar and recipe templates rendered with standalone Jinja fixtures. JavaScript clock and offline regressions passed, including calendar date boundaries and Central Time. Bundled artwork verifier passed for all 1,240 collectible mappings and 1,276 images. Authenticated event routes and recipe pages are included in the CI smoke test. Live Flask/Docker/Portainer behavior and full visual browser testing are not verified in this environment.
+
+
+## Spreadsheet calendar reconciliation
+
+Source: Editors' Copy – Data Spreadsheet for ACNH, **Seasons and Events** worksheet, credited to the [ACNH Data Spreadsheet contributors](https://tinyurl.com/acnh-sheet). The supplied sheet contains 128 rows with dates from 2000–2060. This update extends verified lunar holiday values to 2026–2060, adds the separate island Lunar New Year date, corrects the Children's Day shopping start to April 26, and records the countdown's 11 PM–2 AM next-day window. The existing recurring rules remain for other dates. Civil-date badges do not claim that a host NPC is active outside the published hours.
+
+Event detail pages also use exact semicolon-separated Season/Event associations from the versioned workbook metadata. Related collectibles use their existing catalog checkmarks, artwork and timestamps. Associations are not interpreted as proof of a direct event prize; existing curated reward entries take precedence within an event to avoid duplicate rows. Historical reward-category keys are not migrated in this update, so some existing standalone reward checkmarks remain independent of the general collection. No user data or images are deleted. The original recipe collection and material totals are unchanged. Full review of all 128 calendar rows, historical availability, zodiac and blooming seasons, and legacy reward identity migration remains separate work.

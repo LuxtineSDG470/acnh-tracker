@@ -8,7 +8,8 @@ from datetime import date, timedelta
 
 DAY = timedelta(days=1)
 GROUPS = {'island': 'Island events', 'season': 'Seasonal crafting', 'shopping': 'Nook Shopping'}
-# Lunar holiday dates, as published in Nookipedia Module:Event/Data/NH.
+# Lunar holiday dates: ACNH Data Spreadsheet, Seasons and Events worksheet.
+# Verified modern-year values 2026–2060; not historical availability.
 # Each tuple: Lunar New Year, Dragon Boat, Qixi, Mid-Autumn (month, day).
 LUNAR = {
     2026: ((2,17),(6,19),(8,19),(9,25)),
@@ -17,6 +18,35 @@ LUNAR = {
     2029: ((2,13),(6,16),(8,16),(9,22)),
     2030: ((2,3),(6,5),(8,5),(9,12)),
     2031: ((1,23),(6,24),(8,24),(10,1)),
+    2032: ((2,11),(6,12),(8,12),(9,19)),
+    2033: ((1,31),(6,1),(8,1),(9,8)),
+    2034: ((2,19),(6,20),(8,20),(9,27)),
+    2035: ((2,8),(6,10),(8,10),(9,16)),
+    2036: ((1,28),(5,30),(8,28),(10,4)),
+    2037: ((2,15),(6,18),(8,17),(9,24)),
+    2038: ((2,4),(6,7),(8,7),(9,13)),
+    2039: ((1,24),(5,27),(8,26),(10,2)),
+    2040: ((2,12),(6,14),(8,14),(9,21)),
+    2041: ((2,1),(6,3),(8,3),(9,10)),
+    2042: ((1,22),(6,22),(8,22),(9,28)),
+    2043: ((2,10),(6,11),(8,11),(9,17)),
+    2044: ((1,30),(5,31),(7,31),(10,5)),
+    2045: ((2,17),(6,19),(8,19),(9,25)),
+    2046: ((2,6),(6,9),(8,8),(9,15)),
+    2047: ((1,26),(5,29),(8,27),(10,4)),
+    2048: ((2,14),(6,15),(8,16),(9,22)),
+    2049: ((2,2),(6,4),(8,5),(9,11)),
+    2050: ((1,23),(6,23),(8,23),(9,30)),
+    2051: ((2,11),(6,13),(8,13),(9,19)),
+    2052: ((2,1),(6,1),(8,1),(9,7)),
+    2053: ((2,19),(6,20),(8,20),(9,26)),
+    2054: ((2,8),(6,10),(8,10),(9,16)),
+    2055: ((1,28),(5,30),(8,29),(10,5)),
+    2056: ((2,15),(6,17),(8,17),(9,24)),
+    2057: ((2,4),(6,6),(8,6),(9,13)),
+    2058: ((1,24),(6,25),(8,25),(10,2)),
+    2059: ((2,12),(6,14),(8,14),(9,21)),
+    2060: ((2,2),(6,3),(8,2),(9,9)),
 }
 
 
@@ -68,7 +98,8 @@ for args in [
  ('nook-friday','Nook Friday','island','🏷️','Check Nook’s Cranny for its seasonal 30% sale.'),
  ('toy-prep','Toy Day toy sale','island','🧸','Check the seasonal toy display at the upgraded Nook’s Cranny.'),
  ('toy-day','Toy Day','island','🎁','Help Jingle deliver presents to villagers.','Toy Day'),
- ('countdown','New Year’s Eve Countdown','island','⏰','Meet at the plaza for the countdown and midnight fireworks.'),
+ ('countdown','New Year’s Eve Countdown','island','⏰','Meet at the plaza for the countdown and midnight fireworks.',None,'11 PM – 2 AM next day (countdown festivities)'),
+ ('lunar-day','Lunar New Year','island','🏮','Lunar New Year island celebration.',None,'5 AM – 5 AM next day'),
  ('bamboo','Young spring bamboo','season','🎋','Hit bamboo with an axe and collect seasonal recipes.','young spring bamboo'),
  ('cherry','Cherry-blossom season','season','🌸','Catch petals and learn cherry-blossom recipes.','cherry-blossom petals'),
  ('shells','Summer shell season','season','🐚','Pick up blue summer shells and learn seasonal recipes.','summer shells'),
@@ -94,7 +125,7 @@ SHOP = [
  ('singmogil','Singmogil',(4,1),(4,10),'Forsythia'),
  ('prom','Prom',(4,1),(4,30),'Prom-themed items'),
  ('nature','Nature Day',(4,15),(4,22),'Cool globe. The 2020 Nook Miles activity was removed in version 1.9.0.'),
- ('children','Children’s Day',(4,28),(5,5),'Carp banner and newsprint helmet'),
+ ('children','Children’s Day',(4,26),(5,5),'Carp banner and newsprint helmet'),
  ('mothers','Mother’s Day',(5,1),(5,31),'Thank-you Mom mug and carnations'),
  ('international-children','International Children’s Day',(6,1),(6,15),'Handmade cape and crown'),
  ('wedding-shop','Wedding Season',(6,1),(6,30),'Wedding-themed items'),
@@ -168,6 +199,7 @@ def occurrences(y,hemi):
     add('venice',fest-21*DAY,fest+DAY)
     if y in LUNAR:
         lunar,dragon,cowherd,moon=(date(y,*md) for md in LUNAR[y])
+        add('lunar-day',lunar)
         for key in ('lunar-shop','seollal'): add(key,lunar-2*DAY,lunar+5*DAY)
         for key,day in [('dano',dragon),('dragon-boat',dragon),('cowherd',cowherd),('moon',moon),('chuseok',moon)]: add(key,day-9*DAY,day)
     return rows
@@ -184,6 +216,40 @@ def calendar_events(year,hemi,today,month=0,group='all'):
         rows.append(row)
     return sorted(rows,key=lambda r:(r['start'],r['end'],r['title'],r['group']))
 
+
+# Workbook labels are deliberately distinct from display names and curated
+# reward lists. A seasonal association alone does not prove an item is a prize.
+CATALOG_EVENT_TAGS = {
+    'fishing': tuple('Fishing Tourney (' + season + ')' for season in ('Spring','Summer','Fall','Winter')),
+    'bug-off': tuple(f'Bug-Off ({i})' for i in range(1,5)),
+    'fireworks': tuple(f'Fireworks Show ({i})' for i in range(1,6)),
+    'bunny-prep': ('Bunny Day (days before)',), 'bunny': ('Bunny Day',),
+    'festivale-prep': ('Festivale (days before)',), 'festivale': ('Festivale',),
+    'halloween-prep': ('Halloween (days before)',), 'halloween': ('Halloween',),
+    'toy-prep': ('Toy Day (weeks before)','Toy Day (days before)','Toy Day (day after)'),
+    'toy-day': ('Toy Day',), 'turkey': ('Turkey Day',),
+    'turkey-after': ('Turkey Day (days after)',),
+    'countdown': ('Countdown',), 'new-year': ("New Year's Day",),
+    'lunar-day': ('Lunar New Year',), 'setsubun': ('Setsubun (Able Sisters)',),
+    'valentine': ("Valentine's Day",), 'wedding-shop': ('Wedding Season (Nook Shopping)',),
+    'lunar-shop': ('Lunar New Year (Nook Shopping)',),
+    'valentine-shop': ("Valentine's Day (Nook Shopping)",),
+    'setsubun-shop': ('Setsubun',), 'pi': ('π Day',),
+    'new-year-shop': ("New Year's Day (Nook Shopping)",),
+    'nye-shop': ("New Year's Eve",),
+}
+for key, info in INFO.items():
+    if key not in CATALOG_EVENT_TAGS:
+        CATALOG_EVENT_TAGS[key] = (info['recipe'] if info['group']=='season' else
+                                   info['title'].replace('’', "'"),)
+
+def catalog_event_matches(metadata, key):
+    values = metadata.get('workbook_fields', {}).get('Season/Event', [])
+    if not isinstance(values, list):
+        return False
+    tokens = {part.strip().casefold() for value in values if isinstance(value,str)
+              for part in value.split(';')}
+    return bool(tokens.intersection(tag.casefold() for tag in CATALOG_EVENT_TAGS.get(key, ())))
 
 def recipe_matches(metadata,token):
     return token.casefold() in {part.strip().casefold() for part in str(metadata.get('season_event') or '').split(';')}
