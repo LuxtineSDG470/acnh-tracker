@@ -41,6 +41,8 @@ def review_authenticity_pairs(report, ledger=None):
             pair['visual_review']['references'] = ledger['references']
             if 'followup' in record:
                 pair['visual_review']['followup'] = record['followup']
+            if 'native_followup' in record:
+                pair['visual_review']['native_followup'] = record['native_followup']
             used.add(key)
         else:
             pair['visual_review'] = {'status': 'pending', 'evidence': 'Missing or changed pair evidence'}

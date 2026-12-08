@@ -46,6 +46,25 @@
           "https://nookipedia.com/wiki/Forgery/New_Horizons",
           "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
         ]
+      },
+      "native_followup": {
+        "run": 48152575655,
+        "artifact": 16209649217,
+        "native_dimensions": [
+          128,
+          128
+        ],
+        "date": "2026-12-08",
+        "references": [
+          "https://nookipedia.com/wiki/File:Amazing_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Amazing_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_images": [
+          "https://dodo.ac/np/images/a/a5/Amazing_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/a/af/Amazing_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
+        "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
       }
     },
     {
@@ -140,6 +159,25 @@
           "https://nookipedia.com/wiki/Forgery/New_Horizons",
           "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
         ]
+      },
+      "native_followup": {
+        "run": 48152575655,
+        "artifact": 16209649217,
+        "native_dimensions": [
+          128,
+          128
+        ],
+        "date": "2026-12-08",
+        "references": [
+          "https://nookipedia.com/wiki/File:Famous_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Famous_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_images": [
+          "https://dodo.ac/np/images/1/1c/Famous_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/1/16/Famous_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
+        "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
       }
     },
     {
@@ -273,6 +311,25 @@
           "https://nookipedia.com/wiki/Forgery/New_Horizons",
           "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
         ]
+      },
+      "native_followup": {
+        "run": 48152575655,
+        "artifact": 16209649217,
+        "native_dimensions": [
+          128,
+          128
+        ],
+        "date": "2026-12-08",
+        "references": [
+          "https://nookipedia.com/wiki/File:Mystic_Statue_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Mystic_Statue_(Fake)_NH_Icon.png"
+        ],
+        "reference_images": [
+          "https://dodo.ac/np/images/e/e8/Mystic_Statue_NH_Icon.png",
+          "https://dodo.ac/np/images/6/64/Mystic_Statue_%28Fake%29_NH_Icon.png"
+        ],
+        "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
+        "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
       }
     },
     {
@@ -312,6 +369,25 @@
           "https://nookipedia.com/wiki/Forgery/New_Horizons",
           "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
         ]
+      },
+      "native_followup": {
+        "run": 48152575655,
+        "artifact": 16209649217,
+        "native_dimensions": [
+          128,
+          128
+        ],
+        "date": "2026-12-08",
+        "references": [
+          "https://nookipedia.com/wiki/File:Robust_Statue_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Robust_Statue_(Fake)_NH_Icon.png"
+        ],
+        "reference_images": [
+          "https://dodo.ac/np/images/6/6e/Robust_Statue_NH_Icon.png",
+          "https://dodo.ac/np/images/e/ed/Robust_Statue_%28Fake%29_NH_Icon.png"
+        ],
+        "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
+        "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
       }
     },
     {
@@ -391,6 +467,25 @@
           "https://nookipedia.com/wiki/Forgery/New_Horizons",
           "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
         ]
+      },
+      "native_followup": {
+        "run": 48152575655,
+        "artifact": 16209649217,
+        "native_dimensions": [
+          128,
+          128
+        ],
+        "date": "2026-12-08",
+        "references": [
+          "https://nookipedia.com/wiki/File:Solemn_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Solemn_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_images": [
+          "https://dodo.ac/np/images/0/0d/Solemn_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/8/8c/Solemn_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
+        "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
       }
     },
     {
@@ -428,8 +523,8 @@
       "name": "Valiant statue",
       "style": "item",
       "signature": "cfcedb0877816a3b4c99316fd49b4bf715edcdc2a42eef5730d8c5dd822c362b",
-      "status": "inconclusive",
-      "evidence": "Different pose and silhouette are visible, but the anatomical forward leg cannot be resolved confidently from the small oblique views.",
+      "status": "confirmed",
+      "evidence": "The native genuine icon shows a narrower, more upright wing silhouette and the counterfeit a broader horizontal wing silhouette. Both match the respective separately labeled Nookipedia inventory icons. This corroborates the assignment, not a direct leg-position reading.",
       "preview": "authenticity-036.png",
       "previous_review": {
         "status": "inconclusive",
@@ -445,7 +540,27 @@
           "https://nookipedia.com/wiki/Forgery/New_Horizons",
           "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
         ]
-      }
+      },
+      "native_followup": {
+        "run": 48152575655,
+        "artifact": 16209649217,
+        "native_dimensions": [
+          128,
+          128
+        ],
+        "date": "2026-12-08",
+        "references": [
+          "https://nookipedia.com/wiki/File:Valiant_Statue_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Valiant_Statue_(Fake)_NH_Icon.png"
+        ],
+        "reference_images": [
+          "https://dodo.ac/np/images/1/1e/Valiant_Statue_NH_Icon.png",
+          "https://dodo.ac/np/images/5/57/Valiant_Statue_%28Fake%29_NH_Icon.png"
+        ],
+        "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
+        "observation": "Distinct pose and wing silhouettes correspond to the separately labeled genuine and counterfeit reference icons; no independent anatomical leg identification is claimed."
+      },
+      "previous_native_status": "inconclusive"
     },
     {
       "name": "Warrior statue",
@@ -508,6 +623,25 @@
           "https://nookipedia.com/wiki/Forgery/New_Horizons",
           "https://www.gamespot.com/articles/animal-crossing-redds-art-guide-how-to-tell-fake-a/1100-6476493/"
         ]
+      },
+      "native_followup": {
+        "run": 48152575655,
+        "artifact": 16209649217,
+        "native_dimensions": [
+          128,
+          128
+        ],
+        "date": "2026-12-08",
+        "references": [
+          "https://nookipedia.com/wiki/File:Wistful_Painting_NH_Icon.png",
+          "https://nookipedia.com/wiki/File:Wistful_Painting_(Fake)_NH_Icon.png"
+        ],
+        "reference_images": [
+          "https://dodo.ac/np/images/a/ab/Wistful_Painting_NH_Icon.png",
+          "https://dodo.ac/np/images/3/36/Wistful_Painting_%28Fake%29_NH_Icon.png"
+        ],
+        "reference_provenance": "Nookipedia separately labeled game icons; credits ACNH Data Spreadsheet project. Shared upstream provenance.",
+        "observation": "Native 128x128 pair and separately labeled reference icons inspected. Subtle difference cannot be reliably resolved by visual inspection at this resolution. Exact decoded pixel comparison pending."
       }
     },
     {

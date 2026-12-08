@@ -47,6 +47,11 @@ jobs:
           path: ${{ runner.temp }}/catalog-audit.json
       - name: Generate artwork visual review pages
         run: python scripts/audit_artwork_identity.py --output "$RUNNER_TEMP/artwork-review.json" --previews "$RUNNER_TEMP/artwork-review"
+      - name: Compare unresolved icons with published references
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        timeout-minutes: 4
+        run: python -m scripts.compare_artwork_icons --report "$RUNNER_TEMP/artwork-review.json" --previews "$RUNNER_TEMP/artwork-review" --output "$RUNNER_TEMP/artwork-review/icon-reference-comparison.json"
       - name: Upload artwork visual review pages
         uses: actions/upload-artifact@v7
         with:

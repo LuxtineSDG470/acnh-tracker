@@ -1,0 +1,83 @@
+{
+  "schema": 1,
+  "provenance": "Nookipedia file labels, ACNH Data Spreadsheet project upstream; cross-publisher corroboration, not independent extraction",
+  "records": [
+    {
+      "name": "Amazing painting",
+      "style": "item",
+      "signature": "21a2b0a9979d820fa8dbf9615ad674b7763c8c023f56206f6eab0be40cc833da",
+      "genuine": "https://dodo.ac/np/images/a/a5/Amazing_Painting_NH_Icon.png",
+      "counterfeit": "https://dodo.ac/np/images/a/af/Amazing_Painting_%28Fake%29_NH_Icon.png",
+      "pages": [
+        "https://nookipedia.com/wiki/File:Amazing_Painting_NH_Icon.png",
+        "https://nookipedia.com/wiki/File:Amazing_Painting_(Fake)_NH_Icon.png"
+      ]
+    },
+    {
+      "name": "Famous painting",
+      "style": "item",
+      "signature": "cd7d623d1c67eca68bc475dc2fca04c8a3e657bb5b608c32562dfc2f5e759f0a",
+      "genuine": "https://dodo.ac/np/images/1/1c/Famous_Painting_NH_Icon.png",
+      "counterfeit": "https://dodo.ac/np/images/1/16/Famous_Painting_%28Fake%29_NH_Icon.png",
+      "pages": [
+        "https://nookipedia.com/wiki/File:Famous_Painting_NH_Icon.png",
+        "https://nookipedia.com/wiki/File:Famous_Painting_(Fake)_NH_Icon.png"
+      ]
+    },
+    {
+      "name": "Mystic statue",
+      "style": "item",
+      "signature": "cbb87c0583293e9ff6a9a9956def08a5afb659c27da67065ce7f3628b77e1115",
+      "genuine": "https://dodo.ac/np/images/e/e8/Mystic_Statue_NH_Icon.png",
+      "counterfeit": "https://dodo.ac/np/images/6/64/Mystic_Statue_%28Fake%29_NH_Icon.png",
+      "pages": [
+        "https://nookipedia.com/wiki/File:Mystic_Statue_NH_Icon.png",
+        "https://nookipedia.com/wiki/File:Mystic_Statue_(Fake)_NH_Icon.png"
+      ]
+    },
+    {
+      "name": "Robust statue",
+      "style": "item",
+      "signature": "3186aa5f8fe7ffe3facbe90d04aa96fd0b9a74106c3bc00d771a085db319b0ad",
+      "genuine": "https://dodo.ac/np/images/6/6e/Robust_Statue_NH_Icon.png",
+      "counterfeit": "https://dodo.ac/np/images/e/ed/Robust_Statue_%28Fake%29_NH_Icon.png",
+      "pages": [
+        "https://nookipedia.com/wiki/File:Robust_Statue_NH_Icon.png",
+        "https://nookipedia.com/wiki/File:Robust_Statue_(Fake)_NH_Icon.png"
+      ]
+    },
+    {
+      "name": "Solemn painting",
+      "style": "item",
+      "signature": "24e500911bd0d94cbd3910c0d9b0c2c34a63460f1fbc71b05612ebafe11fa969",
+      "genuine": "https://dodo.ac/np/images/0/0d/Solemn_Painting_NH_Icon.png",
+      "counterfeit": "https://dodo.ac/np/images/8/8c/Solemn_Painting_%28Fake%29_NH_Icon.png",
+      "pages": [
+        "https://nookipedia.com/wiki/File:Solemn_Painting_NH_Icon.png",
+        "https://nookipedia.com/wiki/File:Solemn_Painting_(Fake)_NH_Icon.png"
+      ]
+    },
+    {
+      "name": "Valiant statue",
+      "style": "item",
+      "signature": "cfcedb0877816a3b4c99316fd49b4bf715edcdc2a42eef5730d8c5dd822c362b",
+      "genuine": "https://dodo.ac/np/images/1/1e/Valiant_Statue_NH_Icon.png",
+      "counterfeit": "https://dodo.ac/np/images/5/57/Valiant_Statue_%28Fake%29_NH_Icon.png",
+      "pages": [
+        "https://nookipedia.com/wiki/File:Valiant_Statue_NH_Icon.png",
+        "https://nookipedia.com/wiki/File:Valiant_Statue_(Fake)_NH_Icon.png"
+      ]
+    },
+    {
+      "name": "Wistful painting",
+      "style": "item",
+      "signature": "e23ed6bef1c9be3b7e1aa1458bcc220dc4fcb26c2509ca9316192c3625ef8eec",
+      "genuine": "https://dodo.ac/np/images/a/ab/Wistful_Painting_NH_Icon.png",
+      "counterfeit": "https://dodo.ac/np/images/3/36/Wistful_Painting_%28Fake%29_NH_Icon.png",
+      "pages": [
+        "https://nookipedia.com/wiki/File:Wistful_Painting_NH_Icon.png",
+        "https://nookipedia.com/wiki/File:Wistful_Painting_(Fake)_NH_Icon.png"
+      ]
+    }
+  ]
+}

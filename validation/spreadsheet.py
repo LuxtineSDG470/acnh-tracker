@@ -627,7 +627,7 @@ class ArtworkAuthenticityPhaseThreeTests(unittest.TestCase):
         from scripts.audit_artwork_identity import audit_bundle
         report=audit_bundle(sheet.BUNDLE)
         if report['release_version']=='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
-            self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':36,'inconclusive':7})
+            self.assertEqual(report['authenticity_visual_review_summary'],{'confirmed':37,'inconclusive':6})
             self.assertFalse(report['stale_authenticity_reviews'])
             self.assertFalse(report['authenticity_visual_review_complete'])
         self.assertEqual(sum(report['authenticity_visual_review_summary'].values()),
@@ -659,3 +659,37 @@ class ArtworkFocusedReviewTests(unittest.TestCase):
             with Image.open(Path(folder)/'test-counterfeit.png') as saved:
                 self.assertEqual(saved.tobytes(),right.tobytes())
             self.assertTrue((Path(folder)/'test-comparison.png').is_file())
+
+
+class ArtworkIconReferenceTests(unittest.TestCase):
+    def test_exact_reference_matching_never_uses_similarity(self):
+        from scripts.compare_artwork_icons import classify
+        self.assertEqual(classify('a','b','a','b'),'exact_expected')
+        self.assertEqual(classify('a','b','b','a'),'exact_reversed')
+        self.assertEqual(classify('a','a','a','b'),'ambiguous_identical')
+        self.assertEqual(classify('a','b','a','a'),'ambiguous_identical')
+        self.assertEqual(classify('a','b','a','c'),'not_exact')
+
+    def test_pixel_digest_preserves_visible_content_and_dimensions(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest('Pillow required')
+        from scripts.compare_artwork_icons import pixel_digest
+        a=Image.new('RGBA',(2,2),(255,0,0,0))
+        b=Image.new('RGBA',(2,2),(0,255,0,0))
+        self.assertEqual(pixel_digest(a),pixel_digest(b))
+        b.putpixel((0,0),(0,255,0,255))
+        self.assertNotEqual(pixel_digest(a),pixel_digest(b))
+        self.assertNotEqual(pixel_digest(a),pixel_digest(Image.new('RGBA',(1,4))))
+
+    def test_reference_review_rejects_changed_pairs_before_network(self):
+        from pathlib import Path
+        from scripts.compare_artwork_icons import compare_references
+        ref=dict(name='Test',style='item',signature='old',genuine='g',counterfeit='f',pages=[])
+        pair=dict(name='Test',style='item',genuine=[dict(asset='a',sha256='one')],
+                  counterfeit=[dict(asset='b',sha256='two')])
+        def no_fetch(url):
+            self.fail('Changed pair must not request a reference')
+        result=compare_references(dict(authenticity_pairs=[pair]),Path('.'),[ref],no_fetch)
+        self.assertEqual(result[0]['status'],'changed_pair')
