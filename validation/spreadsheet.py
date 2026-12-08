@@ -285,3 +285,41 @@ class WorkbookDetailsTests(unittest.TestCase):
         self.assertEqual(merge_metadata(('cards','Beach card'),{'workbook_fields':{'old':['value']}},
                          cards['Beach card'],'0.2:test')['workbook_fields'],
                          cards['Beach card']['workbook_fields'])
+
+
+class WorkbookSourceIntegrityTests(unittest.TestCase):
+    def test_cached_formula_values_are_not_displayed_as_formulas(self):
+        from xml.etree import ElementTree as ET
+        from scripts.import_spreadsheet import cell_value
+        ns = 'http://schemas.openxmlformats.org/spreadsheetml/2006/main'
+        def cell(body, kind='str'):
+            return ET.fromstring(f'<c xmlns="{ns}" t="{kind}">{body}</c>')
+        self.assertEqual(cell_value(cell('<f>CONCATENATE(A1,B1)</f><v>2.0.0</v>'), []), '2.0.0')
+        self.assertEqual(cell_value(cell('<f>IMAGE("https://acnhcdn.com/test.png")</f><v>#VALUE!</v>', 'e'), []),
+                         '=IMAGE("https://acnhcdn.com/test.png")')
+        self.assertEqual(cell_value(cell('<f>A1/B1</f><v>#DIV/0!</v>', 'e'), []), '')
+        self.assertEqual(cell_value(cell('<f t="shared" si="1"/><v>2.0.0</v>'), []), '2.0.0')
+
+    def test_complete_workbook_schema_requires_source_identity_and_values(self):
+        from app.catalog_reconcile import validate_records
+        record = {'category':'fish','name':'Test','metadata':{
+            'spreadsheet_id':'source-1','workbook_fields':{'Unique Entry ID':['source-1'],
+                                                          'Sell':['100.0']}}}
+        self.assertEqual(validate_records([record],workbook_details_schema=1), {('fish','Test')})
+        record['metadata']['workbook_fields']['Sell']=['=A1']
+        with self.assertRaises(ValueError):
+            validate_records([record],workbook_details_schema=1)
+        record['metadata']['workbook_fields']={'Unique Entry ID':['different']}
+        with self.assertRaises(ValueError):
+            validate_records([record],workbook_details_schema=1)
+
+    def test_complete_packaged_workbook_details_when_published(self):
+        from app.catalog_reconcile import validate_records
+        data=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
+        validate_records(data['records'],workbook_details_schema=data.get('workbook_details_schema'))
+        if data.get('workbook_details_schema') == 1:
+            self.assertTrue(all(r['metadata']['workbook_fields'] for r in data['records']))
+            self.assertEqual(len(data['records']), 7177)
+            cards={r['name']:r['metadata'] for r in data['records'] if r['category']=='cards'}
+            self.assertEqual(cards['Card from Paradise Planning']['game_version'], '2.0.0')
+            self.assertEqual(cards['Card from Paradise Planning']['workbook_fields']['Version'], ['2.0.0'])

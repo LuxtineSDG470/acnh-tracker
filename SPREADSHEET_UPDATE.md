@@ -53,3 +53,10 @@ python -m unittest validation
 ```
 
 This refresh refuses a different workbook fingerprint or changed key inventory. It does not rewrite artwork indexes, prices or positions. The optional inventory records every named row and non-image source field for authoring review, including untracked sheets. Review it locally; it is not required at runtime. A full refresh of the other collections still requires running this command with the original workbook and reviewing its output before publishing the regenerated overlay. Distinct values are preserved without asserting a particular variant's price or acquisition for all variants.
+
+
+### Full workbook details schema 1
+
+The metadata-only importer retains additional furnishing, clothing, source identity, variant, and achievement fields and uses cached non-image formula values rather than formula text. The complete regenerated overlay has a `workbook_details_schema: 1` marker. Runtime and audit validation require every matched record in this schema to have its source row identity and nonempty, literal source values. Legacy partial overlays remain supported until the full dataset is published.
+
+Distinct source values are evidence, not a per-variation mapping. The schema does not add checkmarks, alter permanent storage keys, or assign source prices to user-owned variants. The three baseline-only garden records remain in the catalog. The full overlay is generated from the exact supplied workbook; publish it by replacing only `bundle/spreadsheet-catalog.json`. No artwork index regeneration is required. The content digest automatically triggers the existing reconciliation when that file changes.

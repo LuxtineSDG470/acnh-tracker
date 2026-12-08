@@ -27,6 +27,20 @@ def number(v):
     try: return int(float(v)) if float(v).is_integer() else None
     except (TypeError,ValueError): return None
 
+def cell_value(cell, shared_strings):
+    """Keep IMAGE formulas for asset discovery; use cached values for other cells."""
+    formula = cell.find('m:f', NS)
+    value = cell.find('m:v', NS)
+    inline = cell.find('m:is', NS)
+    kind = cell.attrib.get('t')
+    if formula is not None and formula.text and IMAGE.search(formula.text):
+        return '=' + formula.text
+    if kind == 'e':
+        return ''
+    if value is not None and value.text is not None:
+        return shared_strings[int(value.text)] if kind == 's' else value.text
+    return ''.join(inline.itertext()) if inline is not None else ''
+
 def read_workbook(path):
     with zipfile.ZipFile(path) as z:
         ss = [''.join(t.text or '' for t in x.findall('.//m:t',NS)) for x in ET.fromstring(z.read('xl/sharedStrings.xml'))] if 'xl/sharedStrings.xml' in z.namelist() else []
@@ -39,8 +53,7 @@ def read_workbook(path):
             def values(row):
                 result={}
                 for c in row:
-                    f=c.find('m:f',NS); v=c.find('m:v',NS); inline=c.find('m:is',NS)
-                    value='='+f.text if f is not None and f.text else ss[int(v.text)] if c.attrib.get('t')=='s' and v is not None else v.text if v is not None else ''.join(inline.itertext()) if inline is not None else ''
+                    value=cell_value(c, ss)
                     result[re.match('[A-Z]+',c.attrib['r']).group()]=value
                 return result
             header=values(rows[0]); yield sheet.attrib['name'], [ {header[k]:v for k,v in values(r).items() if k in header} for r in list(rows)[1:] ]
@@ -65,7 +78,18 @@ DETAIL_FIELDS = (
     'Kit Cost', 'Cyrus Customize Price', 'Seasonal Availability', 'Seasonality',
     'Style 1', 'Style 2', 'Label Themes', 'Fossil Group', 'Crafted Item Internal ID',
     'Serial ID', 'Card Color', 'Num of Tiers', 'Sequential',
-)
+    'Pattern Customize Options', 'Kit Type', 'HHA Base Points', 'HHA Concept 1',
+    'HHA Concept 2', 'HHA Series', 'HHA Set', 'HHA Category', 'Interact', 'Tag',
+    'Outdoor', 'Surface', 'Speaker Type', 'Lighting Type', 'Sound Type', 'Door Deco',
+    'VFX', 'VFX Type', 'Window Type', 'Window Color', 'Pane Type', 'Curtain Type',
+    'Curtain Color', 'Ceiling Type', 'Size Category', 'Set', 'Villager Equippable',
+    'Mannequin Season', 'Gender', 'Villager Gender', 'Primary Shape',
+    'Secondary Shape', 'Type', 'Museum', 'Unique Entry ID', 'Internal ID',
+    'Variant ID', 'Variation', 'Pattern', 'Genuine', 'Body Title', 'Pattern Title',
+    'ClothGroup ID', 'Sort Order', 'Back Color', 'Body Color', 'Head Color', 'Foot Color',
+    'Pen Color 1', 'Pen Color 2', 'Pen Color 3', 'Pen Color 4', 'Internal Name',
+    'Internal Category',
+) + tuple(f'Tier {i} {part}' for i in range(1,7) for part in ('Modifier','Noun'))
 
 def workbook_details(rows):
     """Distinct source values; never assign one variant's price to an entire item."""
@@ -153,7 +177,7 @@ def build(workbook,baseline):
             for key,rows in indexes[sheet].items():
                 if key in seen: continue
                 seen.add(key); name=rows[0]['Name']; name=name[:1].upper()+name[1:]; record(cat,name,rows,sheet)
-    return {'source':'Editors’ Copy – Data Spreadsheet for ACNH','source_url':'https://tinyurl.com/acnh-sheet','workbook_sha256':hashlib.sha256(Path(workbook).read_bytes()).hexdigest(),'records':overlay,'unmatched':unmatched}, {'urls':urls,'items':variants}
+    return {'source':'Editors’ Copy – Data Spreadsheet for ACNH','source_url':'https://tinyurl.com/acnh-sheet','workbook_sha256':hashlib.sha256(Path(workbook).read_bytes()).hexdigest(),'workbook_details_schema':1,'records':overlay,'unmatched':unmatched}, {'urls':urls,'items':variants}
 
 def refresh_metadata(existing, generated):
     """Refresh metadata only for existing immutable keys from the exact workbook.
@@ -165,11 +189,21 @@ def refresh_metadata(existing, generated):
     after = {(r['category'], r['name']): r for r in generated['records']}
     if len(before) != len(existing['records']) or len(after) != len(generated['records']) or before.keys() != after.keys():
         raise ValueError('Metadata-only refresh would change collectible identities')
+    if 'unmatched' in existing and 'unmatched' in generated:
+        if {tuple(r) for r in existing['unmatched']} != {tuple(r) for r in generated['unmatched']}:
+            raise ValueError('Metadata-only refresh would change unmatched inventory')
+    for key, row in before.items():
+        old_id = row['metadata'].get('spreadsheet_id')
+        fresh = after[key]['metadata']
+        if old_id and old_id != fresh.get('spreadsheet_id'):
+            raise ValueError(f'Metadata-only refresh would change source identity: {key}')
     for key, row in before.items():
         fresh = after[key]['metadata']
         row['metadata']['workbook_fields'] = fresh['workbook_fields']
         if fresh.get('game_version'):
             row['metadata']['game_version'] = fresh['game_version']
+    if 'workbook_details_schema' in generated:
+        existing['workbook_details_schema'] = generated['workbook_details_schema']
     return existing
 
 def source_inventory(workbook):

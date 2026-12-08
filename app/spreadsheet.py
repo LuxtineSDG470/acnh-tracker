@@ -28,7 +28,7 @@ def install(db_path, bundle=BUNDLE):
     if not path.is_file(): return 0
     data=json.loads(path.read_text()); revision=catalog_version(bundle)
     version='reconcile:'+revision
-    validate_records(data['records'])
+    validate_records(data['records'], workbook_details_schema=data.get('workbook_details_schema'))
     with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
         db.execute('CREATE TABLE IF NOT EXISTS spreadsheet_imports (version TEXT PRIMARY KEY)')
         if db.execute('SELECT 1 FROM spreadsheet_imports WHERE version=?',(version,)).fetchone(): return 0

@@ -52,7 +52,9 @@ def complete_schedule(meta):
         return False
 
 
-def validate_records(records):
+def validate_records(records, *, workbook_details_schema=None):
+    if workbook_details_schema not in (None, 1):
+        raise ValueError('Unsupported workbook details schema')
     if not isinstance(records, list) or len(records) > 20000:
         raise ValueError('Invalid spreadsheet catalog')
     keys = set()
@@ -64,6 +66,20 @@ def validate_records(records):
         meta = row['metadata']
         if not isinstance(meta, dict):
             raise ValueError(f'Invalid metadata for {key}')
+        fields = meta.get('workbook_fields')
+        if fields is not None and (
+            not isinstance(fields, dict) or any(
+                not isinstance(label, str) or not label or not isinstance(values, list)
+                or not values or any(not isinstance(v, str) or not v or v.startswith('=') for v in values)
+                for label, values in fields.items()
+            )
+        ):
+            raise ValueError(f'Invalid workbook fields for {key}')
+        if workbook_details_schema == 1 and (
+            not fields or not meta.get('spreadsheet_id')
+            or meta['spreadsheet_id'] not in fields.get('Unique Entry ID', [])
+        ):
+            raise ValueError(f'Missing source identity or workbook details for {key}')
         if 'price' in row and row['price'] is not None and (type(row['price']) is not int or row['price'] < 0):
             raise ValueError(f'Invalid catalog price for {key}')
         if 'position' in row and (type(row['position']) is not int or row['position'] < 0):

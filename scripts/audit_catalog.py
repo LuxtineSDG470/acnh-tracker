@@ -22,7 +22,7 @@ def audit(bundle):
     records = {(r['category'],r['name']):r for r in base['items']}
     if len(records) != len(base['items']):
         raise ValueError('Duplicate baseline keys')
-    overlay = validate_records(sheet['records'])
+    overlay = validate_records(sheet['records'], workbook_details_schema=sheet.get('workbook_details_schema'))
     expected = set(records)
     for r in sheet['records']:
         key = r['category'],r['name']
@@ -88,7 +88,13 @@ def audit(bundle):
     packaged = {asset for d in release['archives'].values() for asset,row in d['assets'].items() if 'legacy' not in row}
     if packaged != art['urls'].keys():
         raise ValueError('Artwork manifest coverage mismatch')
+    source_fields = [row['metadata'].get('workbook_fields', {}) for row in sheet['records']]
     return dict(revision=revision,items=len(records),categories=len(by_category),
+        workbook_details_schema=sheet.get('workbook_details_schema'),
+        workbook_details_matched=sum(bool(fields) for fields in source_fields),
+        workbook_field_entries=sum(len(fields) for fields in source_fields),
+        workbook_source_values=sum(len(values) for fields in source_fields for values in fields.values()),
+        workbook_row_references=sum(len(fields.get('Unique Entry ID', [])) for fields in source_fields),
         matched=len(overlay),unmatched=sorted(unmatched),artwork_assets=len(packaged),
         unassigned_assets=sorted(art['urls'].keys()-assigned),missing_artwork_references=missing_art,
         source_versions=dict(Counter(r['metadata'].get('game_version','unknown') for r in records.values())),
@@ -105,6 +111,7 @@ def main():
     if args.output:
         args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('Catalog revision:',result['revision'])
+    print(f"Workbook detail coverage: {result['workbook_details_matched']}/{result['matched']} records; {result['workbook_field_entries']} populated fields; {result['workbook_row_references']} source-row references.")
     print(f"{result['items']} collectibles across {result['categories']} categories; {result['matched']} spreadsheet records; {len(result['unmatched'])} baseline-only.")
     print(f"{result['artwork_assets']} spreadsheet assets; {len(result['unassigned_assets'])} unassigned; {len(result['missing_artwork_references'])} collectibles without an artwork reference.")
     print(f"{len(result['source_conflicts'])} source-field differences documented (including formatting and richer curated information).")
