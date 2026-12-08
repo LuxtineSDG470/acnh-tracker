@@ -159,3 +159,8 @@ See [CATALOG_IDENTITY_UPDATE.md](CATALOG_IDENTITY_UPDATE.md) for the upgrade and
 ### Catalog reconciliation
 
 The catalog reconciliation policy is **0.2** and combines the version with a content digest of the retained catalog, spreadsheet overlay and correction files. A changed source or policy automatically reapplies metadata on startup without renaming storage keys or altering progress. The Data & backups page shows the packaged revision. Run `python scripts/audit_catalog.py --output catalog-audit.json` for field coverage, source discrepancies and artwork assignment gaps across all collections. This audit checks retained evidence, not independent completeness against the live game. It reports workbook field coverage and validates the complete workbook details schema when the regenerated overlay is published.
+
+
+### ACNH 3.x source audit
+
+See [ACNH 3.x completeness audit](ACNH_3_AUDIT.md). The release audit verifies the 840 retained source rows and 156 collectible keys against the original workbook's fingerprinted source-ID digests. Use `python scripts/audit_catalog.py --workbook "Editors' Copy - Data Spreadsheet for ACNH.xlsx" --output catalog-audit.json` for the optional full sheet comparison, including untracked rows.

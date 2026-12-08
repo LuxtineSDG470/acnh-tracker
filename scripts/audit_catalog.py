@@ -11,9 +11,10 @@ sys.path.insert(0,str(ROOT))
 from app.catalog import CATEGORIES, read_open_catalog
 from app.catalog_reconcile import version, validate_records, merge_metadata, present, complete_schedule
 from app.artwork_archives import local_manifest
+from scripts.audit_version3 import audit_version3, compare_workbook
 
 
-def audit(bundle):
+def audit(bundle, workbook=None):
     base = json.loads((bundle/'catalog.json').read_bytes())
     read_open_catalog((bundle/'catalog.json').read_bytes())
     sheet = json.loads((bundle/'spreadsheet-catalog.json').read_bytes())
@@ -89,7 +90,10 @@ def audit(bundle):
     if packaged != art['urls'].keys():
         raise ValueError('Artwork manifest coverage mismatch')
     source_fields = [row['metadata'].get('workbook_fields', {}) for row in sheet['records']]
+    v3 = audit_version3(sheet, missing_art)
+    source_comparison = compare_workbook(workbook, sheet) if workbook else None
     return dict(revision=revision,items=len(records),categories=len(by_category),
+        version3=v3, workbook_comparison=source_comparison,
         workbook_details_schema=sheet.get('workbook_details_schema'),
         workbook_details_matched=sum(bool(fields) for fields in source_fields),
         workbook_field_entries=sum(len(fields) for fields in source_fields),
@@ -106,11 +110,14 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle',type=Path,default=ROOT/'bundle')
     parser.add_argument('--output',type=Path)
+    parser.add_argument('--workbook',type=Path,help='Compare original workbook source IDs by sheet')
     args=parser.parse_args()
-    result=audit(args.bundle)
+    result=audit(args.bundle,args.workbook)
     if args.output:
         args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print('Catalog revision:',result['revision'])
+    v3=result['version3']
+    print(f"Version 3.x: {v3['collectible_keys']} collectible keys, {v3['source_rows']} source rows; reference verified={v3['reference_verified']}; {len(v3['missing_artwork_references'])} missing artwork references.")
     print(f"Workbook detail coverage: {result['workbook_details_matched']}/{result['matched']} records; {result['workbook_field_entries']} populated fields; {result['workbook_row_references']} source-row references.")
     print(f"{result['items']} collectibles across {result['categories']} categories; {result['matched']} spreadsheet records; {len(result['unmatched'])} baseline-only.")
     print(f"{result['artwork_assets']} spreadsheet assets; {len(result['unassigned_assets'])} unassigned; {len(result['missing_artwork_references'])} collectibles without an artwork reference.")

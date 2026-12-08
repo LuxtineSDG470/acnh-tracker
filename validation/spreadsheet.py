@@ -323,3 +323,25 @@ class WorkbookSourceIntegrityTests(unittest.TestCase):
             cards={r['name']:r['metadata'] for r in data['records'] if r['category']=='cards'}
             self.assertEqual(cards['Card from Paradise Planning']['game_version'], '2.0.0')
             self.assertEqual(cards['Card from Paradise Planning']['workbook_fields']['Version'], ['2.0.0'])
+
+
+class Version3AuditTests(unittest.TestCase):
+    def test_version3_source_snapshot_coverage(self):
+        from scripts.audit_version3 import audit_version3
+        data=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
+        report=audit_version3(data)
+        self.assertTrue(report['reference_verified'])
+        self.assertEqual((report['collectible_keys'],report['source_rows'],
+                          report['workbook_version3_rows']),(156,840,857))
+        self.assertEqual(sum(map(len,report['excluded_source_rows'].values())),17)
+        self.assertEqual(report['categories']['furniture'],{'collectibles':79,'source_rows':735})
+        item=next(r for r in data['records'] if r['metadata'].get('game_version')=='3.0.0')
+        item['metadata']['workbook_fields']['Unique Entry ID'][0]='incorrect-source-id'
+        with self.assertRaisesRegex(ValueError,'source ID'):
+            audit_version3(data)
+
+    def test_artwork_reference_gap_is_detected(self):
+        from scripts.audit_version3 import audit_version3
+        data=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_text())
+        with self.assertRaisesRegex(ValueError,'lack artwork'):
+            audit_version3(data,[('miles','Decorate a Hotel Room')])
