@@ -16,6 +16,7 @@ from scripts.audit_remaining_collections import audit_remaining
 from scripts.audit_calendar_source import audit_calendar
 from scripts.audit_artwork_identity import audit_identity
 from scripts.audit_source_coverage import audit_source_coverage
+from scripts.audit_unassigned_artwork import audit_unassigned
 
 
 def audit(bundle, workbook=None):
@@ -96,12 +97,14 @@ def audit(bundle, workbook=None):
     source_fields = [row['metadata'].get('workbook_fields', {}) for row in sheet['records']]
     v3 = audit_version3(sheet, missing_art)
     source_comparison = compare_workbook(workbook, sheet) if workbook else None
+    identity = audit_identity(base,art,release)
     return dict(revision=revision,items=len(records),categories=len(by_category),
         version3=v3, workbook_comparison=source_comparison,
         source_coverage=audit_source_coverage(sheet,art,source_comparison),
         remaining_collections=audit_remaining(sheet, source_comparison),
         calendar_source=audit_calendar(workbook),
-        artwork_identity=audit_identity(base,art,release),
+        artwork_identity=identity,
+        unassigned_artwork=audit_unassigned(identity,sheet,workbook),
         workbook_details_schema=sheet.get('workbook_details_schema'),
         workbook_details_matched=sum(bool(fields) for fields in source_fields),
         workbook_field_entries=sum(len(fields) for fields in source_fields),
@@ -141,6 +144,8 @@ def main():
     print(f"Calendar: {calendar['source_rows']} source rows, {calendar['event_keys']} event keys, {calendar['event_key_days']} verified event-key days (2000–2060, both hemispheres).")
     identity=result['artwork_identity']
     print(f"Artwork identity: {identity['total_assets']} release assets; {len(identity['cross_collectible_duplicates'])} cross-collectible duplicate groups; {len(identity['variation_collisions'])} variation collision groups; {len(identity['authenticity_collisions'])} authenticity collision groups. Visual review pending.")
+    unassigned=result['unassigned_artwork']
+    print(f"Unassigned artwork lineage: {unassigned['spreadsheet_assets']} spreadsheet, {unassigned['legacy_assets']} legacy; status={unassigned['status']}.")
     for category,counts in result['category_summary'].items():
         print(category,counts)
 

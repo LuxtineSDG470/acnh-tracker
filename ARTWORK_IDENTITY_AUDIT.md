@@ -130,3 +130,21 @@ The revised [CI similarity artifact](https://github.com/LuxtineSDG470/acnh-track
 Inspected all 60 native preview panels: 38 other cross-collectible, 14 variation, six critter-container, two achievement-postcard pairs. Observed distinct art halves, creature silhouettes, sock logos, wreath colors, plants, plaque finishes, console cartridges, clothing patterns and other expected visual differences. Dream net/net (0017) and dream vaulting pole/vaulting pole (0046) look very similar; no mapping error established. Keep distinct tool identities. The Merchandise table comparisons 0025 and 0052 visibly share the blue and green curtain renders across base labels. The full numeric report additionally shows eight cross-base-color pairs for blue, green, yellow and stripes with zero dHash distance and foreground mean difference from 0.000003 to 0.000098. The added yellow and stripe candidates are supported by metrics, not individually inspected native panels. The four no-curtain variants are not included in this finding.
 
 A new small release evidence file records all 16 curtain choices, exact asset IDs, labels and byte hashes, with provenance. The runtime uses those reviewed groups alongside the existing exact-file rule to suppress misleading near-identical previews in the detail grid; six additional thumbnails are affected. Evidence expires per member on changed bytes or labels, and at least two still-matching primary labels are required before the reviewed group can suppress anything. This is not a general perceptual threshold on the Pi and does not declare any source file incorrect. All 20 choices remain independently checkable. No archives, source mappings, variation identities, schema, or history changed. Four no-curtain previews remain eligible. The base-item image remains representative. The 60 panels are a limited prioritized review, not complete semantic certification of the 37,459 candidates. Four source collisions and missing differentiated replacement images remain outstanding.
+
+
+## Unassigned artwork reconciliation, Phase 1: exact source lineage
+
+The preceding CI and Docker publication passed ([run 48199949066](https://github.com/LuxtineSDG470/acnh-tracker/actions/runs/48199949066)). Reopened the original workbook, SHA-256 d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0, and compared IMAGE formula URLs to the unassigned asset inventory in CI artifact 16235531650. The workbook contains 35,102 distinct approved source URLs; all 2,590 unassigned spreadsheet assets have exact source URL matches with 2,807 distinct named row/column references. No missing or unnamed references. The other 36 assets are original legacy files, not spreadsheet URLs.
+
+| Sheet | Distinct unassigned assets |
+|---|---:|
+| Villagers | 1,251 |
+| Special NPCs | 131 |
+| Construction | 418 |
+| Plants | 279 |
+| Other | 511 |
+| Total | 2,590 |
+
+The source sheet counts are disjoint in this snapshot. Other contains 243 Etc-only images, 222 Plants-only, 37 Unnecessary-only, two each FossilUnknown, FieldWeedLight, HaniwaPiece and FieldVine, and one shared Etc/Unnecessary image. These are distinct asset counts, not collectible or source-row counts. Plant/Other artwork still needs reconciliation with mature garden keys, excluded source rows and possible material collections.
+
+New audit stores the exact unassigned inventory and source-lineage reference digests and reports fresh row/column provenance when the fingerprinted workbook is explicitly supplied. Run `python scripts/audit_catalog.py --workbook "path/to/workbook.xlsx" --output catalog-audit.json`. CI without the workbook checks the reference inventory and reports that the source was not reopened; it does not claim fresh lineage verification. Tests cover exact URLs, shared references and missing source rows. Original source reference digests were computed from the uploaded workbook and latest CI inventory, not inferred from filenames. No runtime behavior, asset mappings, image archives, keys or ownership changed. Next: reconcile plant and Other references against existing collectible identities and scope dispositions, and review the 36 legacy paths separately. No assets are deleted.

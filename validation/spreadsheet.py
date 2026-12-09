@@ -919,3 +919,44 @@ class ArtworkSimilarityReviewPriorityTests(unittest.TestCase):
                          {'cross_collectible_other','labeled_variations','critter_container'})
         self.assertEqual(preview_selection(rows,0),[])
         self.assertEqual(len(preview_selection(rows,100)),len(rows))
+
+
+class UnassignedArtworkLineageTests(unittest.TestCase):
+    def test_trace_exact_urls_and_source_rows_without_inventing_mappings(self):
+        import hashlib
+        from scripts.audit_unassigned_artwork import trace_rows
+        url='https://nh-cdn.catalogue.ac/MenuIcon/test.png'
+        asset=hashlib.sha256(url.encode()).hexdigest()
+        inventory=[dict(asset=asset,source_url=url,legacy=None,path='test.png')]
+        source=[('Other',[{'Unique Entry ID':'one','Name':'Example','Tag':'Etc',
+                           'Inventory Image':'=IMAGE("'+url+'")'},
+                          {'Unique Entry ID':'two','Name':'Another','Tag':'Unnecessary',
+                           'Storage Image':'=IMAGE("'+url+'")'}])]
+        traced=trace_rows(source,inventory)
+        self.assertEqual(traced['traced_assets'],1)
+        self.assertEqual(traced['source_references'],2)
+        self.assertEqual(traced['sheet_asset_counts'],{'Other':1})
+        self.assertEqual(traced['other_tag_asset_counts'],{'Etc / Unnecessary':1})
+        self.assertEqual(traced['records'][0]['references'][0],
+                         ['Other','one','Example','Inventory Image','Etc'])
+        self.assertFalse(traced['missing_source_assets'])
+        self.assertEqual(trace_rows([],inventory)['missing_source_assets'],[asset])
+        with self.assertRaises(ValueError):
+            trace_rows([('Other',[{'Inventory Image':'=IMAGE("'+url+'")'}])],inventory)
+
+    def test_current_unassigned_inventory_reference_is_not_fresh_workbook_review(self):
+        from scripts.audit_artwork_identity import audit_bundle
+        from scripts.audit_unassigned_artwork import audit_unassigned, REFERENCE_RELEASE
+        report=audit_bundle(sheet.BUNDLE)
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_bytes())
+        result=audit_unassigned(report,overlay)
+        self.assertFalse(result['workbook_reopened'])
+        self.assertFalse(result['source_lineage_complete'])
+        self.assertFalse(result['semantic_mapping_complete'])
+        if report['release_version']==REFERENCE_RELEASE:
+            self.assertTrue(result['reference_inventory_matches'])
+            self.assertEqual(result['spreadsheet_assets'],2590)
+            self.assertEqual(result['legacy_assets'],36)
+            self.assertEqual(sum(result['reference_sheet_asset_counts'].values()),2590)
+        self.assertEqual(result['automatic_mappings'],0)
+        self.assertEqual(result['automatic_deletions'],0)
