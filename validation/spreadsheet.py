@@ -825,3 +825,62 @@ class ArtworkVariationDispositionTests(unittest.TestCase):
         invalid['records'][0]['variation_disposition']['kind']='shared_primary_preview'
         with self.assertRaises(ValueError):
             review_groups(report(group),invalid)
+
+
+class ArtworkSimilarityAuditTests(unittest.TestCase):
+    def test_band_index_covers_four_bit_changes(self):
+        from itertools import combinations
+        from scripts.audit_artwork_similarity import bands
+        original=0x13579bdf2468ace0
+        expected=set(bands(original))
+        # A representative position from each band: every four-band combination.
+        for positions in combinations((0,13,26,39,52),4):
+            changed=original
+            for pos in positions:
+                changed ^= 1 << pos
+            self.assertTrue(expected.intersection(bands(changed)))
+
+    def test_exact_and_near_candidates_are_separate_and_scoped(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest('Pillow required')
+        from scripts.audit_artwork_similarity import fingerprint, scan
+        a=Image.new('RGBA',(32,32),(100,100,100,255))
+        b=Image.new('RGBA',(32,32),(101,101,101,255))
+        c=Image.new('RGBA',(32,32),(250,250,250,255))
+        fp={'a':fingerprint(a),'b':fingerprint(a.copy()),'c':fingerprint(b),
+            'd':fingerprint(c),'e':fingerprint(b.copy())}
+        refs={'a':{('furniture','A','item','')},'b':{('goods','B','item','')},
+              'c':{('furniture','C','item','')},'d':{('furniture','D','item','')},
+              'e':{('clothing','E','item','')}}
+        result=scan(fp,refs)
+        self.assertEqual({tuple(g['byte_sha256']) for g in result['exact_pixel_groups']},
+                         {('a','b'),('c','e')})
+        self.assertEqual([(x['left'],x['right']) for x in result['near_candidates']],[('a','c')])
+        self.assertTrue(result['near_scan_complete'])
+        self.assertFalse(result['overall_visual_verification_complete'])
+
+    def test_budget_reports_incomplete_without_losing_exact_groups(self):
+        try:
+            from PIL import Image
+        except ImportError:
+            self.skipTest('Pillow required')
+        from scripts.audit_artwork_similarity import fingerprint, scan
+        fp={str(i):fingerprint(Image.new('RGBA',(16,16),(100+i,100+i,100+i,255)))
+            for i in range(4)}
+        fp['copy']=fp['0']
+        refs={k:{('furniture',k,'item','')} for k in fp}
+        result=scan(fp,refs,budget=1)
+        self.assertFalse(result['near_scan_complete'])
+        self.assertTrue(result['exact_pixel_scan_complete'])
+        self.assertEqual(result['near_comparisons'],1)
+        self.assertEqual(result['exact_pixel_groups'][0]['byte_sha256'],['0','copy'])
+
+    def test_variation_and_same_identity_relations(self):
+        from scripts.audit_artwork_similarity import relation
+        red={('furniture','Chair','item','Red')}
+        blue={('furniture','Chair','item','Blue')}
+        self.assertEqual(relation(red,blue),'variation')
+        self.assertIsNone(relation(red,red))
+        self.assertIsNone(relation(red,{('furniture','Chair','storage','Blue')}))

@@ -60,6 +60,19 @@ jobs:
             ${{ runner.temp }}/artwork-review.json
             ${{ runner.temp }}/artwork-review/
           if-no-files-found: error
+      - name: Scan assigned artwork for non-identical-file similarities
+        if: github.event_name != 'pull_request'
+        timeout-minutes: 15
+        run: python -m scripts.audit_artwork_similarity --output "$RUNNER_TEMP/artwork-similarity.json" --previews "$RUNNER_TEMP/artwork-similarity"
+      - name: Upload artwork similarity review
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: artwork-similarity-review
+          path: |
+            ${{ runner.temp }}/artwork-similarity.json
+            ${{ runner.temp }}/artwork-similarity/
+          if-no-files-found: error
       - name: Run release validation
         run: python -m unittest -v validation
       - name: Check Flask health and login routes
