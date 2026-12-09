@@ -79,6 +79,23 @@ class VariationTests(unittest.TestCase):
         hashes['b']='corrected'
         self.assertFalse(v.ambiguous_preview_assets(choices,hashes))
 
+    def test_reviewed_preview_evidence_reopens_when_bytes_or_labels_change(self):
+        choices=[('one','Red / Blue',({'style':'item','asset':'a'},)),
+                 ('two','Wooden / Blue',({'style':'item','asset':'b'},)),
+                 ('three','White / Blue',({'style':'item','asset':'c'},))]
+        hashes=dict(a='x',b='y',c='z')
+        groups=[dict(category='furniture',name='Table',style='item',members=[
+            dict(label=label,asset=entries[0]['asset'],sha256=hashes[entries[0]['asset']])
+            for _,label,entries in choices])]
+        def hidden(cat='furniture',name='Table'):
+            return v.reviewed_ambiguous_assets(cat,name,choices,hashes,groups)
+        self.assertEqual(hidden(),{'a','b','c'})
+        self.assertFalse(hidden(name='Different'))
+        hashes['c']='repaired'
+        self.assertEqual(hidden(),{'a','b'})
+        choices[1]=('two','Wooden / Yellow',choices[1][2])
+        self.assertFalse(hidden())
+
     def test_merchandise_table_all_choices_and_ambiguous_images(self):
         from scripts.audit_artwork_identity import audit_bundle
         report=audit_bundle(v.sheet.BUNDLE)
@@ -93,8 +110,10 @@ class VariationTests(unittest.TestCase):
         with patch.object(v.sheet,'asset_path',return_value='available'):
             rows=v.rows(self.db,1,category,name,'.')
         hidden={r['label'] for r in rows if r['ambiguous_preview']}
-        self.assertEqual(hidden,expected)
-        self.assertEqual(sum(bool(r['asset']) for r in rows),10)
+        self.assertTrue(expected <= hidden)
+        self.assertEqual(hidden,{label for _,label,_ in choices if not label.endswith(' / None')})
+        self.assertEqual(len(hidden),16)
+        self.assertEqual(sum(bool(r['asset']) for r in rows),4)
         self.assertEqual(len({r['id'] for r in rows}),20)
         first=next(r for r in rows if r['ambiguous_preview'])
         v.set_owned(self.db,1,category,name,first['id'],True,1000,ordered=True)

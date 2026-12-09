@@ -375,7 +375,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(response.status_code,200)
         page=response.get_data(as_text=True)
         self.assertIn('Some variation previews are shared across different colors',page)
-        self.assertEqual(page.count('Preview ambiguous'),10)
+        self.assertEqual(page.count('Preview ambiguous'),16)
         self.assertEqual(page.count('class="variation-option"'),20)
         self.assertIn('0 / 20',page)
 

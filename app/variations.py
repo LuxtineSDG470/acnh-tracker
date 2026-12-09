@@ -68,6 +68,37 @@ def ambiguous_preview_assets(choices, hashes):
 
 
 @lru_cache(maxsize=1)
+def reviewed_preview_groups():
+    path = sheet.BUNDLE / 'reviewed-preview-ambiguity.json'
+    if not path.is_file():
+        return ()
+    data = json.loads(path.read_text(encoding='utf-8'))
+    if data['schema'] != 1:
+        raise ValueError('Unknown preview ambiguity evidence schema')
+    return tuple(data['groups'])
+
+
+def reviewed_ambiguous_assets(category, name, choices, hashes, groups):
+    """Only apply reviewed, hash-bound evidence to current exact mappings.
+
+    Require at least two surviving primary labels within a reviewed group.
+    Corrected asset bytes or changed labels are never hidden by stale evidence.
+    """
+    current = {(label, entry['style'], entry['asset'])
+               for _, label, entries in choices for entry in entries}
+    hidden = set()
+    for group in groups:
+        if (group['category'], group['name']) != (category, name):
+            continue
+        matches = [m for m in group['members']
+                   if (m['label'], group['style'], m['asset']) in current
+                   and hashes.get(m['asset']) == m['sha256']]
+        if len({m['label'].partition(' / ')[0] for m in matches}) > 1:
+            hidden.update(m['asset'] for m in matches)
+    return frozenset(hidden)
+
+
+@lru_cache(maxsize=1)
 def release_asset_hashes():
     from .artwork_archives import local_manifest
     release = local_manifest(sheet.BUNDLE)
@@ -84,9 +115,12 @@ def rows(db, uid, category, name, root):
         if canonical:
             saved[canonical] = (bool(owned), stamp)
     choices = options(category,name)
-    ambiguous = (ambiguous_preview_assets(choices, release_asset_hashes())
-                 if category == 'furniture' and any(' / ' in label for _,label,_ in choices)
-                 else frozenset())
+    ambiguous = frozenset()
+    if category == 'furniture' and any(' / ' in label for _,label,_ in choices):
+        hashes = release_asset_hashes()
+        ambiguous = (ambiguous_preview_assets(choices, hashes) |
+                     reviewed_ambiguous_assets(category, name, choices, hashes,
+                                               reviewed_preview_groups()))
     result = []
     for key,label,entries in choices:
         asset = next((entry['asset'] for entry in entries

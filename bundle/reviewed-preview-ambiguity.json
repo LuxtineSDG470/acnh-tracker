@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "source": {
+    "release": "c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7",
+    "run": 48198881212,
+    "artifact": 16233844481,
+    "report_sha256": "bf9dec6cfd11ad0ffddc5726ffd6e79eb1a366ed7df117e831c76e2495bce80c",
+    "visual_previews": [
+      "similarity-0025.png",
+      "similarity-0052.png"
+    ],
+    "scope": "Eight zero-dHash-distance cross-color pairs with foreground difference at most 0.000098; blue and green native previews inspected; stripe and yellow extra variants supported by numeric similarity only. Ambiguity, not confirmed wrong image."
+  },
+  "groups": [
+    {
+      "category": "furniture",
+      "name": "Merchandise table",
+      "style": "item",
+      "pattern": "Blue",
+      "members": [
+        {
+          "label": "Black / Blue",
+          "asset": "ea0e02bd50bd20bfece9e59f9394cca6e159779ad3b337573da98b37981dfd3a",
+          "sha256": "e05daf7c1a39a6a59f4f6d1fdc7caa4bcdaa634070ccc953aea92f2c822754c3"
+        },
+        {
+          "label": "Red / Blue",
+          "asset": "768c95ba44f517762323e873c2a7613fccbe1b32f0001af749d165809e706983",
+          "sha256": "e0310c21179c91410fdcb0c7cd1b7c136d4f6a5f8f4ead4877eeaa23a9def1e3"
+        },
+        {
+          "label": "White / Blue",
+          "asset": "f8a2331aa9a149e11769731f07712de790962c670da283273d3469535d35415b",
+          "sha256": "32b510c06b694310b68b999d9cc2829eed46fca0deab0bb96271b0ed09ecabfc"
+        },
+        {
+          "label": "Wooden / Blue",
+          "asset": "1bade025977c1bf2065de8afcf49431a80d01fb6773793eafcdb69de8f18a0f8",
+          "sha256": "e0310c21179c91410fdcb0c7cd1b7c136d4f6a5f8f4ead4877eeaa23a9def1e3"
+        }
+      ]
+    },
+    {
+      "category": "furniture",
+      "name": "Merchandise table",
+      "style": "item",
+      "pattern": "Green",
+      "members": [
+        {
+          "label": "Black / Green",
+          "asset": "8f1cab013fa8c8b9ce78a5a494254498beb09f2d3bcf4de0d9daf5c2cfa5047a",
+          "sha256": "96a66eecfd46476475e342ce8467a440db48e5fa48b2165f65a7922e6948cb46"
+        },
+        {
+          "label": "Red / Green",
+          "asset": "883bc33b75e59e0373022acecfe578cb4549abb051c7ad53b499577c4f8e3a51",
+          "sha256": "5f0835886630316226c1d163faeeb3c52a8cf1466b53dc362f11db811fb35ae5"
+        },
+        {
+          "label": "White / Green",
+          "asset": "1ed383a6db5189cad250cabefb7e8c1d9022a4b1c5982c332010a395e0245e59",
+          "sha256": "6c857750ab860728dc143a7c87225e4f879920165c31826c7cf88d2be6e4ec4b"
+        },
+        {
+          "label": "Wooden / Green",
+          "asset": "efe193de89d1dbc4dde245046dc1ab0cbbc0cb72cd490815d63cd8144d84d3c8",
+          "sha256": "5f0835886630316226c1d163faeeb3c52a8cf1466b53dc362f11db811fb35ae5"
+        }
+      ]
+    },
+    {
+      "category": "furniture",
+      "name": "Merchandise table",
+      "style": "item",
+      "pattern": "Yellow",
+      "members": [
+        {
+          "label": "Black / Yellow",
+          "asset": "a9b739fb2e2820cbc0c6ad72d2e895c5b47d92623e23822d55adb8084cae27b6",
+          "sha256": "bff1f9b1e7a542cb266d14276b9529c2b601d27c1ac45daa1d776df2adef6f1d"
+        },
+        {
+          "label": "Red / Yellow",
+          "asset": "ecf3ddd814363ff8fa3d18b3d8bf80974cc8fbb9f1f60f5a3e2da977125d6da3",
+          "sha256": "bff1f9b1e7a542cb266d14276b9529c2b601d27c1ac45daa1d776df2adef6f1d"
+        },
+        {
+          "label": "White / Yellow",
+          "asset": "a7d9c87703646f24bdf8dc5ba6f094e1bb527b5c66e6e12012106a8819f7d2f1",
+          "sha256": "62019dd2466ef33843204746dd0f7dec56c4cf39a82a611ffd887552134481f2"
+        },
+        {
+          "label": "Wooden / Yellow",
+          "asset": "2d32fad397c49f4ef9f5fab032d5b24fe11b824c7b95598aa5ba1259542cb382",
+          "sha256": "bff1f9b1e7a542cb266d14276b9529c2b601d27c1ac45daa1d776df2adef6f1d"
+        }
+      ]
+    },
+    {
+      "category": "furniture",
+      "name": "Merchandise table",
+      "style": "item",
+      "pattern": "Red & white stripes",
+      "members": [
+        {
+          "label": "Black / Red & white stripes",
+          "asset": "35669978a9cad06e000abf7e5396fe4a4df64b83ddde5767a22c1781d75b9efb",
+          "sha256": "e97b9dc2c7e44b78ecda3f0c4944fd57c5f675b1c583ec4bb625768ad0a28cd7"
+        },
+        {
+          "label": "Red / Red & white stripes",
+          "asset": "ca33f3b71c6951ad26b62b31cdcfc44107f41a9a9267a42a325ad387e98a2bd2",
+          "sha256": "e97b9dc2c7e44b78ecda3f0c4944fd57c5f675b1c583ec4bb625768ad0a28cd7"
+        },
+        {
+          "label": "White / Red & white stripes",
+          "asset": "03de357763952ae476162f15ffcb780bc5dd09e6e0bb96d3e544012825a5b5e6",
+          "sha256": "8e106f98e08d7f2d6a278f3e5998fb17d78e23676d0fdab26ad17ed7d9e6df1c"
+        },
+        {
+          "label": "Wooden / Red & white stripes",
+          "asset": "e0113a6992abaf2ad681f7108d6eee1020824bc241305894cc7902d61438644f",
+          "sha256": "e97b9dc2c7e44b78ecda3f0c4944fd57c5f675b1c583ec4bb625768ad0a28cd7"
+        }
+      ]
+    }
+  ]
+}
