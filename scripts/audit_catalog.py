@@ -18,6 +18,7 @@ from scripts.audit_artwork_identity import audit_identity
 from scripts.audit_source_coverage import audit_source_coverage
 from scripts.audit_unassigned_artwork import audit_unassigned
 from scripts.audit_legacy_artwork import audit_legacy
+from scripts.audit_artwork_inventory import reconcile_inventory
 
 
 def audit(bundle, workbook=None):
@@ -101,22 +102,23 @@ def audit(bundle, workbook=None):
     identity = audit_identity(base,art,release)
     unassigned = audit_unassigned(identity,sheet,workbook)
     legacy = audit_legacy(base,art,release,identity)
-    reviewed = {r['asset'] for r in legacy['records'] if r['disposition']!='unclassified_legacy'}
-    for section in ('plant_misc_artwork','character_construction'):
-        review = unassigned[section]
-        if review['source_dispositions_complete']:
-            reviewed.update(r['asset'] for r in review['records'])
-    inventory = {r['asset'] for r in identity['unassigned_assets']}
+    inventory = reconcile_inventory(base,art,release,identity,unassigned,legacy,set(records))
+    reviewed = {r['asset'] for r in inventory['records']
+                if r['state'] in ('source_disposition','legacy_disposition')}
+    pending = {r['asset'] for r in identity['unassigned_assets']}
     unassigned['disposition_coverage'] = dict(
-        reviewed_assets=len(reviewed & inventory),total_assets=len(inventory),
-        complete=reviewed==inventory and unassigned['source_lineage_complete'],
-        remaining_assets=sorted(inventory-reviewed))
+        reviewed_assets=len(reviewed),total_assets=len(pending),
+        complete=reviewed==pending,
+        remaining_assets=sorted(pending-reviewed))
+    unassigned['legacy_review_pending'] = sum(
+        r['state']=='unresolved' and r['origin']=='original' for r in inventory['records'])
     return dict(revision=revision,items=len(records),categories=len(by_category),
         version3=v3, workbook_comparison=source_comparison,
         source_coverage=audit_source_coverage(sheet,art,source_comparison),
         remaining_collections=audit_remaining(sheet, source_comparison),
         calendar_source=audit_calendar(workbook),
         artwork_identity=identity,
+        artwork_inventory=inventory,
         unassigned_artwork=unassigned,
         legacy_artwork=legacy,
         workbook_details_schema=sheet.get('workbook_details_schema'),
@@ -160,6 +162,8 @@ def main():
     print(f"Artwork identity: {identity['total_assets']} release assets; {len(identity['cross_collectible_duplicates'])} cross-collectible duplicate groups; {len(identity['variation_collisions'])} variation collision groups; {len(identity['authenticity_collisions'])} authenticity collision groups. Visual review pending.")
     unassigned=result['unassigned_artwork']
     print(f"Unassigned artwork lineage: {unassigned['spreadsheet_assets']} spreadsheet, {unassigned['legacy_assets']} legacy; status={unassigned['status']}.")
+    inventory=result['artwork_inventory']
+    print(f"Full release inventory: {inventory['total_assets']} assets; {inventory['counts']}; disposition complete={inventory['disposition_complete']}; visual verification complete={inventory['visual_verification_complete']}.")
     for category,counts in result['category_summary'].items():
         print(category,counts)
 

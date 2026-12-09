@@ -1094,3 +1094,66 @@ class CharacterConstructionArtworkTests(unittest.TestCase):
         self.assertFalse(result['workbook_reopened'])
         self.assertFalse(result['source_dispositions_complete'])
         self.assertEqual(audit_character_construction({},False)['reference_counts'],{})
+
+
+class ArtworkInventoryReconciliationTests(unittest.TestCase):
+    def fixture(self):
+        from app.artwork_archives import original_id
+        from scripts.audit_artwork_inventory import reconcile_inventory
+        old=original_id('missing.png')
+        def row(path,**kw):
+            return dict(path=path,sha256='hash',size=10,**kw)
+        release=dict(version='fixture',archives={'all.zip':{'assets':{
+            'mapped':row('mapped.png'),'extra':row('extra.png'),
+            old:row('original/missing.png',legacy='missing.png')}}})
+        art=dict(urls={'mapped':'url1','extra':'url2'},
+                 items={'fish':{'Fish':[dict(asset='mapped',style='item')]}})
+        base=dict(image_mappings=[])
+        identity=dict(release_version='fixture',total_assets=3,assigned_assets=1,
+                      unassigned_spreadsheet=1,unassigned_original=1,
+                      unassigned_assets=[dict(asset='extra'),dict(asset=old)])
+        unassigned=dict(workbook_reopened=False,reference_inventory_matches=True,
+                        plant_misc_artwork=dict(source_dispositions_complete=False),
+                        character_construction=dict(source_dispositions_complete=False))
+        legacy=dict(records=[dict(asset=old,disposition='support_reference')])
+        return reconcile_inventory,[base,art,release,identity,unassigned,legacy,{('fish','Fish')}]
+
+    def test_reference_only_not_fresh_and_shared_dispositions_count_once(self):
+        audit,args=self.fixture()
+        report=audit(*args)
+        self.assertEqual(report['counts'],{'mapped':1,'reference_only':1,'legacy_disposition':1})
+        self.assertEqual(report['accounted_assets'],2)
+        self.assertFalse(report['disposition_complete'])
+        source=args[4]
+        source['workbook_reopened']=True
+        for section in ('plant_misc_artwork','character_construction'):
+            source[section]=dict(source_dispositions_complete=True,
+                                 records=[dict(asset='extra',disposition='mixed_reference')])
+        report=audit(*args)
+        self.assertEqual(report['accounted_assets'],3)
+        self.assertTrue(report['disposition_complete'])
+        self.assertFalse(report['visual_verification_complete'])
+        extra=next(r for r in report['records'] if r['asset']=='extra')
+        self.assertEqual(len(extra['source_dispositions']),2)
+        self.assertEqual(report['counts']['source_disposition'],1)
+        self.assertEqual(report['automatic_deletions'],0)
+
+    def test_reject_orphan_mapping_and_foreign_disposition(self):
+        audit,args=self.fixture()
+        args[-1].clear()
+        with self.assertRaises(ValueError):
+            audit(*args)
+        audit,args=self.fixture()
+        args[4]['plant_misc_artwork']['records']=[dict(asset='mapped',disposition='optional_collection')]
+        with self.assertRaises(ValueError):
+            audit(*args)
+
+    def test_reject_duplicate_or_missing_inventory_members(self):
+        audit,args=self.fixture()
+        args[3]['unassigned_assets'].append(dict(asset='extra'))
+        with self.assertRaises(ValueError):
+            audit(*args)
+        audit,args=self.fixture()
+        args[5]['records']=[]
+        with self.assertRaises(ValueError):
+            audit(*args)
