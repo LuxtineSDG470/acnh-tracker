@@ -884,3 +884,38 @@ class ArtworkSimilarityAuditTests(unittest.TestCase):
         self.assertEqual(relation(red,blue),'variation')
         self.assertIsNone(relation(red,red))
         self.assertIsNone(relation(red,{('furniture','Chair','storage','Blue')}))
+
+
+class ArtworkSimilarityReviewPriorityTests(unittest.TestCase):
+    def test_foreground_metric_exposes_padding_dilution(self):
+        from PIL import Image
+        from scripts.audit_artwork_similarity import fingerprint, foreground_difference, color_difference
+        a=Image.new('RGBA',(32,32))
+        b=a.copy()
+        for x in range(12,20):
+            for y in range(12,20):
+                a.putpixel((x,y),(255,0,0,255))
+                b.putpixel((x,y),(0,0,255,255))
+        fa,fb=fingerprint(a),fingerprint(b)
+        delta,coverage=foreground_difference(fa,fb)
+        self.assertAlmostEqual(coverage,64/1024)
+        self.assertGreater(delta,color_difference(fa.thumb,fb.thumb)*10)
+        self.assertEqual(foreground_difference(fingerprint(Image.new('RGBA',(8,8))),
+                                              fingerprint(Image.new('RGBA',(8,8)))),(None,0.0))
+
+    def test_review_context_is_only_priority_not_filter(self):
+        from scripts.audit_artwork_similarity import review_context, preview_selection
+        self.assertEqual(review_context({('bugs','A','furniture','')},
+                                       {('bugs','B','furniture','')},'cross_collectible'),'critter_container')
+        self.assertEqual(review_context({('miles','A','original','')},
+                                       {('miles','B','original','')},'cross_collectible'),'achievement_postcard')
+        self.assertEqual(review_context({('furniture','Chair','item','Red')},
+                                       {('furniture','Chair','item','Blue')},'variation'),'labeled_variations')
+        rows=[dict(context='cross_collectible_other',scopes=[('goods','item')],left='a',right=str(i))
+              for i in range(5)]
+        rows.append(dict(context='labeled_variations',scopes=[('furniture','item')],left='b',right='c'))
+        rows.append(dict(context='critter_container',scopes=[('bugs','furniture')],left='d',right='e'))
+        self.assertEqual({r['context'] for r in preview_selection(rows,3)},
+                         {'cross_collectible_other','labeled_variations','critter_container'})
+        self.assertEqual(preview_selection(rows,0),[])
+        self.assertEqual(len(preview_selection(rows,100)),len(rows))

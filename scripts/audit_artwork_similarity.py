@@ -29,6 +29,7 @@ class Fingerprint:
     dhash: int
     size: tuple
     thumb: object
+    alpha: object
 
 
 def fingerprint(image):
@@ -44,7 +45,8 @@ def fingerprint(image):
         for x in range(8):
             bits = (bits << 1) | (values[y*9+x] > values[y*9+x+1])
     return Fingerprint(pixel_digest(rgba), bits, rgba.size,
-                       rgb.resize((32, 32), Image.Resampling.LANCZOS))
+                       rgb.resize((32, 32), Image.Resampling.LANCZOS),
+                       rgba.getchannel('A').resize((32,32), Image.Resampling.LANCZOS))
 
 
 def bands(value):
@@ -58,6 +60,51 @@ def bands(value):
 def color_difference(left, right):
     from PIL import ImageChops, ImageStat
     return sum(ImageStat.Stat(ImageChops.difference(left, right)).mean)/(3*255)
+
+
+def foreground_difference(left, right):
+    """Compare on the union of visible silhouettes; transparent padding is not evidence."""
+    from PIL import ImageChops, ImageStat
+    union = ImageChops.lighter(left.alpha, right.alpha).point(lambda p: 255 if p >= 16 else 0)
+    count = union.histogram()[255]
+    if not count:
+        return None, 0.0
+    difference = ImageChops.difference(left.thumb, right.thumb)
+    return sum(ImageStat.Stat(difference, mask=union).mean)/(3*255), count/(32*32)
+
+
+def review_context(left, right, kind):
+    """Context for sorting only, not an assertion of equivalent or correct artwork."""
+    shared = scopes(left) & scopes(right)
+    if kind == 'variation':
+        return 'labeled_variations'
+    if shared and all(cat in ('fish','bugs','deepsea') and style == 'furniture'
+                      for cat,style in shared):
+        return 'critter_container'
+    if shared == {('miles','original')}:
+        return 'achievement_postcard'
+    return 'cross_collectible_other'
+
+
+def preview_selection(candidates, limit):
+    """Round-robin across contexts and categories, without dropping JSON evidence."""
+    if limit <= 0:
+        return []
+    buckets = defaultdict(list)
+    for row in candidates:
+        buckets[(row['context'], tuple(tuple(scope) for scope in row['scopes']))].append(row)
+    # Cross-item discrepancies outside obvious shared-design contexts first.
+    priority = {'cross_collectible_other':0,'labeled_variations':1,
+                'critter_container':2,'achievement_postcard':3}
+    order = sorted(buckets, key=lambda key:(priority.get(key[0],4),key[1]))
+    chosen = []
+    for rank in range(max((len(v) for v in buckets.values()),default=0)):
+        for key in order:
+            if rank < len(buckets[key]):
+                chosen.append(buckets[key][rank])
+                if len(chosen) >= limit:
+                    return chosen
+    return chosen
 
 
 def aspect_difference(a, b):
@@ -129,14 +176,21 @@ def scan(fingerprints, mappings, budget=DEFAULT_BUDGET):
             comparisons += 1
             difference = color_difference(fp.thumb,old.thumb)
             if difference <= COLOR_LIMIT:
+                foreground, coverage = foreground_difference(fp,old)
                 candidates.append(dict(left=other,right=key,relation=kind,
-                    hamming_distance=distance,mean_color_difference=round(difference,6)))
+                    context=review_context(mappings[key],mappings[other],kind),
+                    scopes=sorted(scopes(mappings[key]) & scopes(mappings[other])),
+                    hamming_distance=distance,mean_color_difference=round(difference,6),
+                    foreground_mean_difference=round(foreground,6) if foreground is not None else None,
+                    foreground_coverage=round(coverage,6)))
         if not near_complete:
             break
         for token in tokens:
             index[token].append(key)
         indexed += 1
     candidates.sort(key=lambda c:(c['relation']!='cross_collectible',
+                                 c['foreground_mean_difference'] is None,
+                                 c['foreground_mean_difference'] if c['foreground_mean_difference'] is not None else 1,
                                  c['mean_color_difference'],c['hamming_distance'],c['left'],c['right']))
     return dict(exact_pixel_groups=exact_groups,near_candidates=candidates,
                 near_comparisons=comparisons,near_comparison_budget=budget,
@@ -180,7 +234,7 @@ def audit(bundle, budget=DEFAULT_BUDGET):
     result = scan(fingerprints,mappings,budget)
     flagged = {key for group in result['exact_pixel_groups'] for key in group['byte_sha256']}
     flagged.update(key for row in result['near_candidates'] for key in (row['left'],row['right']))
-    result.update(schema=1,release_version=release['version'],assigned_assets=len(found),
+    result.update(schema=2,release_version=release['version'],assigned_assets=len(found),
         release_assets=sum(len(a['assets']) for a in release['archives'].values()),
         unique_assigned_byte_hashes=len(fingerprints),
         unassigned_assets_excluded=sum(len(a['assets']) for a in release['archives'].values())-len(found),
@@ -188,37 +242,68 @@ def audit(bundle, budget=DEFAULT_BUDGET):
         exact_scope='all assigned assets, distinct byte hashes, all categories/styles',
         thresholds=dict(hamming=HAMMING_LIMIT,mean_color_difference=COLOR_LIMIT,aspect=ASPECT_LIMIT),
         near_counts=dict(Counter(c['relation'] for c in result['near_candidates'])),
+        context_counts=dict(Counter(c['context'] for c in result['near_candidates'])),
         flagged_files={key:dict(dimensions=list(fingerprints[key].size),assets=by_hash[key])
                        for key in sorted(flagged)})
     return result,fingerprints
 
 
-def preview(result, fingerprints, output, limit=60):
-    """Bound preview count only; full detected candidates remain in JSON."""
+def preview(result, bundle, output, limit=60):
+    """Read native pixels for selected pairs; record exactly which pairs appear."""
     from PIL import Image, ImageDraw
+    from textwrap import wrap
     output.mkdir(parents=True,exist_ok=True)
+    release = local_manifest(bundle)
+    if release['version'] != result['release_version']:
+        raise ValueError('Preview release changed')
     rows=[]
     for group in result['exact_pixel_groups']:
         keys=group['byte_sha256']
-        rows.append((keys[0],keys[1],'Exact decoded pixels (different file bytes)'))
-    rows.extend((c['left'],c['right'],f"{c['relation']} | dHash {c['hamming_distance']} | color {c['mean_color_difference']}")
-                for c in result['near_candidates'])
-    # Reuse bounded thumbnails for triage, not final visual verification.
-    for i,(left,right,caption) in enumerate(rows[:limit],1):
-        page=Image.new('RGB',(700,380),'white')
-        draw=ImageDraw.Draw(page)
-        draw.text((10,8),caption,fill='black')
-        for x,key in ((10,left),(360,right)):
-            image=fingerprints[key].thumb.resize((192,192),Image.Resampling.NEAREST)
-            page.paste(image,(x,30))
-            draw.text((x,228),key[:20],fill='black')
-            refs=sorted({tuple(r) for a in result['flagged_files'][key]['assets'] for r in a['references']})
-            from textwrap import wrap
-            text='\n'.join(' / '.join(r) for r in refs)
-            lines=[line for item in text.splitlines() for line in wrap(item,48)]
-            draw.multiline_text((x,248),'\n'.join(lines[:8]),fill='black')
-        page.save(output/f'similarity-{i:04}.png')
-    return min(len(rows),limit)
+        rows.append((keys[0],keys[1],'Exact decoded pixels (different file bytes)','exact_pixels'))
+    rows=rows[:limit]
+    for c in preview_selection(result['near_candidates'], max(0,limit-len(rows))):
+        rows.append((c['left'],c['right'],
+                     f"{c['relation']} | dHash {c['hamming_distance']} | foreground {c['foreground_mean_difference']}",
+                     c['context']))
+    records=[]
+    with ExitStack() as stack:
+        zips={}
+        for i,(left,right,caption,context) in enumerate(rows,1):
+            page=Image.new('RGB',(780,470),'white')
+            draw=ImageDraw.Draw(page)
+            draw.text((10,8),caption,fill='black')
+            for x,key in ((10,left),(400,right)):
+                asset=result['flagged_files'][key]['assets'][0]
+                archive=asset['archive']
+                desc=release['archives'][archive]
+                if archive not in zips:
+                    path=bundle/'artwork-groups'/archive
+                    check_zip(path,desc)
+                    zips[archive]=stack.enter_context(ZipFile(path))
+                row=desc['assets'][asset['asset']]
+                if row['sha256'] != key:
+                    raise ValueError('Preview asset checksum changed')
+                with Image.open(io.BytesIO(image_bytes(zips[archive],row))) as source:
+                    rgba=source.convert('RGBA')
+                # Crop transparent margins only for inspection; never modify the source.
+                bounds=rgba.getchannel('A').getbbox()
+                crop=rgba.crop(bounds) if bounds else rgba
+                original_size=crop.size
+                scale=min(320/crop.width,280/crop.height)
+                crop=crop.resize((max(1,int(crop.width*scale)),max(1,int(crop.height*scale))),
+                                 Image.Resampling.NEAREST if scale>1 else Image.Resampling.LANCZOS)
+                bg=Image.new('RGBA',crop.size,'#eeeeee')
+                bg.alpha_composite(crop)
+                page.paste(bg.convert('RGB'),(x+(360-crop.width)//2,32))
+                draw.text((x,319),key[:20]+' / '+str(original_size),fill='black')
+                refs=sorted({tuple(r) for a in result['flagged_files'][key]['assets'] for r in a['references']})
+                lines=[line for r in refs for line in wrap(' / '.join(r),52)]
+                draw.multiline_text((x,339),'\n'.join(lines[:8]),fill='black')
+            filename=f'similarity-{i:04}.png'
+            page.save(output/filename)
+            records.append(dict(file=filename,left=left,right=right,context=context))
+    result['preview_pairs']=records
+    return len(records)
 
 
 def main():
@@ -230,7 +315,7 @@ def main():
     args=parser.parse_args()
     result,fingerprints=audit(args.bundle,args.budget)
     if args.previews:
-        result['preview_count']=preview(result,fingerprints,args.previews)
+        result['preview_count']=preview(result,args.bundle,args.previews)
     args.output.write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')
     print(f"Artwork similarity: {result['assigned_assets']} assigned assets, "
           f"{result['unique_assigned_byte_hashes']} distinct files; "
