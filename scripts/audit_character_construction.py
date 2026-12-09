@@ -19,6 +19,7 @@ CONSTRUCTION_TYPES = dict(Siding=214,Door=123,Mailbox=33,Roof=32,Bridge=8,Inclin
 
 def reconcile(records, overlay, sheets):
     from scripts.audit_unassigned_artwork import digest
+    from scripts.import_spreadsheet import images
     indexed, related = defaultdict(set), defaultdict(set)
     for row in overlay['records']:
         key = row['category'],row['name']
@@ -71,7 +72,8 @@ def reconcile(records, overlay, sheets):
                            disposition=next(iter(roles)) if len(roles)==1 else 'mixed_reference',
                            references=refs,retain_asset=True,
                            shared_source_rows=len({(r['sheet'],r['source_id']) for r in refs})>1))
-    missing = sorted(set(rows)-covered)
+    no_image = {key for key,row in rows.items() if not any(images(row))}
+    missing = sorted(set(rows)-covered-no_image)
     return dict(assets=len(result),source_references=sum(len(r['references']) for r in result),
                 counts=dict(Counter(r['disposition'] for r in result)),
                 source_rows=dict(Counter(s for s,_ in rows)),
@@ -82,7 +84,8 @@ def reconcile(records, overlay, sheets):
                 lineage_sha256=digest(selected),shared_assets=sum(r['shared_source_rows'] for r in result),
                 existing_source_key_references=sum(bool(x['existing_source_keys'])
                                                    for r in result for x in r['references']),
-                missing_source_rows=missing,unresolved_references=unresolved,
+                missing_source_rows=missing,source_rows_without_approved_image=sorted(no_image-covered),
+                unresolved_references=unresolved,
                 source_dispositions_complete=not unresolved and not missing and bool(result),
                 semantic_mapping_complete=False,automatic_mappings=0,automatic_deletions=0,
                 records=result)
@@ -104,6 +107,11 @@ def audit_character_construction(overlay,known,traced=None,sheets=()):
                   or fresh['unique_names']!={'Villagers':417,'Special NPCs':65,'Construction':353}
                   or fresh['construction_types']!=CONSTRUCTION_TYPES
                   or fresh['lineage_sha256']!=REFERENCE_LINEAGE or fresh['shared_assets']!=1
+                  or fresh['source_rows_without_approved_image']!=[
+                      ('Special NPCs','7xsvyLFW2m8cWS4Nm'),
+                      ('Special NPCs','JwobQ4qgtkxv4y6hJ'),
+                      ('Special NPCs','enmnJ3QchD9qgbkPr'),
+                      ('Special NPCs','tJZGzhrXiu2Ft7Fj7')]
                   or fresh['existing_source_key_references']
                   or not fresh['source_dispositions_complete']):
         raise ValueError('Character/construction source scope differs from reviewed workbook')

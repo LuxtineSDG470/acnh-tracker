@@ -1064,7 +1064,8 @@ class CharacterConstructionArtworkTests(unittest.TestCase):
             dict(asset='door2',source_url='two',references=[
                 ['Construction','d','Door','Image','']])]
         sheets = [('Special NPCs',[{'Name':'Timmy','Unique Entry ID':'a'},
-                                    {'Name':'Tommy','Unique Entry ID':'b'}]),
+                                    {'Name':'Tommy','Unique Entry ID':'b'},
+                                    {'Name':'No image','Unique Entry ID':'e'}]),
                   ('Construction',[{'Name':'Door','Unique Entry ID':'c','Category':'Door'},
                                    {'Name':'Door','Unique Entry ID':'d','Category':'Door'}])]
         overlay = {'records':[dict(category='photos',name="Timmy's photo",
@@ -1074,6 +1075,7 @@ class CharacterConstructionArtworkTests(unittest.TestCase):
         self.assertEqual(result['assets'],3)
         self.assertEqual(result['source_references'],4)
         self.assertEqual(result['shared_assets'],1)
+        self.assertEqual(result['source_rows_without_approved_image'],[('Special NPCs','e')])
         self.assertTrue(result['source_dispositions_complete'])
         self.assertFalse(result['semantic_mapping_complete'])
         self.assertEqual(result['existing_source_key_references'],0)
