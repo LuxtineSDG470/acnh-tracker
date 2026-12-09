@@ -1892,6 +1892,2146 @@
       "1.0.0",
       "jGJNCRi6kcXXTD67g",
       "https://nh-cdn.catalogue.ac/HouseDoorIcon/HouseDoorJapaneseAR.png"
+    ],
+    [
+      "HouseWallNABrickA",
+      "simple red-brick trim",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "osbinqGeRWD6aT5zg",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickA.png"
+    ],
+    [
+      "HouseWallNABrickB",
+      "simple black-brick trim",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Wu5L8rZytQ8Msw5R2",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickB.png"
+    ],
+    [
+      "HouseWallNABrickC",
+      "simple white-brick trim",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "3xiDTaNBb5Doq53yy",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickC.png"
+    ],
+    [
+      "HouseWallNABrickD",
+      "simple tan-brick trim",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "GNWYodDYkeFKcvg2m",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickD.png"
+    ],
+    [
+      "HouseWallNABrickE",
+      "simple yellow-brick trim",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "s9LDqHL4MCxcH454B",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickE.png"
+    ],
+    [
+      "HouseWallNABrickF",
+      "simple brown-brick trim",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "vQeA4vyuXmx4yyhpw",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickF.png"
+    ],
+    [
+      "HouseWallNABrickG",
+      "green brick-trim exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "TwzGfbBAjLJ8cq8Qm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickG.png"
+    ],
+    [
+      "HouseWallNABrickH",
+      "black brick-trim exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "h5FGYpsGfxEYvpwyt",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNABrickH.png"
+    ],
+    [
+      "HouseWallNAMetalA",
+      "white striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "j3zWLuerp3mcWhr4a",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalA.png"
+    ],
+    [
+      "HouseWallNAMetalB",
+      "beige striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "XEGM8kgj83EXZGces",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalB.png"
+    ],
+    [
+      "HouseWallNAMetalC",
+      "red striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "cvFqhzYySPfNpGaQ9",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalC.png"
+    ],
+    [
+      "HouseWallNAMetalD",
+      "pink striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "W9RLxtwXnRCjeXwYC",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalD.png"
+    ],
+    [
+      "HouseWallNAMetalE",
+      "blue striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "kK26gaagd9nDGWtJo",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalE.png"
+    ],
+    [
+      "HouseWallNAMetalF",
+      "yellow striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "5gsDfPeZdQ6HaXLEJ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalF.png"
+    ],
+    [
+      "HouseWallNAMetalG",
+      "green striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ngqgTxENDENDu2v7y",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalG.png"
+    ],
+    [
+      "HouseWallNAMetalH",
+      "black striped siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "8ezwCcMzih4cP6S34",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAMetalH.png"
+    ],
+    [
+      "HouseWallNAStuccoA",
+      "orange stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Ld8FWPkGFByYvHwBa",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoA.png"
+    ],
+    [
+      "HouseWallNAStuccoB",
+      "light-gray stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "8KaQYBJxWggZzkJGS",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoB.png"
+    ],
+    [
+      "HouseWallNAStuccoC",
+      "pink stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "KDAhNBGwQLcCjXC3r",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoC.png"
+    ],
+    [
+      "HouseWallNAStuccoD",
+      "yellow stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "BuyDh6eoYjsKAv9QQ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoD.png"
+    ],
+    [
+      "HouseWallNAStuccoE",
+      "blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "28mC6z7b8pZfPeTvs",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoE.png"
+    ],
+    [
+      "HouseWallNAStuccoF",
+      "green stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "vChjafXsrdRBkTxbk",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoF.png"
+    ],
+    [
+      "HouseWallNAStuccoG",
+      "gray stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ajZsKgrvwxqj8FdCG",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoG.png"
+    ],
+    [
+      "HouseWallNAStuccoH",
+      "black stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "FboEwmNMpyRN7zET2",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAStuccoH.png"
+    ],
+    [
+      "HouseWallNAWoodsidingA",
+      "cream panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "qSAYK7KRYjZ8ejbCh",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingA.png"
+    ],
+    [
+      "HouseWallNAWoodsidingB",
+      "black & white panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "z2w7oAQd7wfWfzfzN",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingB.png"
+    ],
+    [
+      "HouseWallNAWoodsidingC",
+      "white & red panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "958t3sG7S6bGsv636",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingC.png"
+    ],
+    [
+      "HouseWallNAWoodsidingD",
+      "brown panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "xGNS9qrkubzXHyo7X",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingD.png"
+    ],
+    [
+      "HouseWallNAWoodsidingE",
+      "blue & white panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "xMG6H4mPRsQ45vHqX",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingE.png"
+    ],
+    [
+      "HouseWallNAWoodsidingF",
+      "gray panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "JBns8QjhTJpRe56W4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingF.png"
+    ],
+    [
+      "HouseWallNAWoodsidingG",
+      "light-brown panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "xuGe4uvN7v6tkWH3P",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingG.png"
+    ],
+    [
+      "HouseWallNAWoodsidingH",
+      "dark-brown panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "P8GtnqAu2gsrcbcK2",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingH.png"
+    ],
+    [
+      "HouseWallNAWoodsidingI",
+      "purple & white panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "moRCgCDGDDFEeBrfR",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingI.png"
+    ],
+    [
+      "HouseWallNAWoodsidingJ",
+      "pink & white panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Mirnta8rgXYuBfHNo",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNAWoodsidingJ.png"
+    ],
+    [
+      "HouseWallNBLogA",
+      "natural log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "oz9vcn3haXFxT7GH8",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogA.png"
+    ],
+    [
+      "HouseWallNBLogB",
+      "white log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "nMQa7rPp2Ft866nMa",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogB.png"
+    ],
+    [
+      "HouseWallNBLogC",
+      "light-brown log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "43G7yna6392MAJvqo",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogC.png"
+    ],
+    [
+      "HouseWallNBLogD",
+      "pink log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "bfWX3tzhwSLhxMAd4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogD.png"
+    ],
+    [
+      "HouseWallNBLogE",
+      "yellow log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "qWFo5ESr4YiSRwjLk",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogE.png"
+    ],
+    [
+      "HouseWallNBLogF",
+      "ash-brown log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "agcGhdCB4SMtDAhW5",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogF.png"
+    ],
+    [
+      "HouseWallNBLogG",
+      "dark-brown log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "kvvCDgujneJJ7xeY4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogG.png"
+    ],
+    [
+      "HouseWallNBLogH",
+      "black log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "HBduEun9nEfa43fdJ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBLogH.png"
+    ],
+    [
+      "HouseWallNBStoneA",
+      "white cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "mzEQGfjjeo2mJHain",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneA.png"
+    ],
+    [
+      "HouseWallNBStoneB",
+      "beige cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "5cGobyNcFy94sRxr3",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneB.png"
+    ],
+    [
+      "HouseWallNBStoneC",
+      "light-blue cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "YrGKk3uFZ5GA4Mx5L",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneC.png"
+    ],
+    [
+      "HouseWallNBStoneD",
+      "light-brown cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Aa7FWnHaZ6mpCdipJ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneD.png"
+    ],
+    [
+      "HouseWallNBStoneE",
+      "light-gray cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "HFpwxjZokzm92XR5t",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneE.png"
+    ],
+    [
+      "HouseWallNBStoneF",
+      "brown cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "n2R7SMBY4CyMMx9mn",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneF.png"
+    ],
+    [
+      "HouseWallNBStoneG",
+      "gray cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "E6fbKkKbHAAy5LePJ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneG.png"
+    ],
+    [
+      "HouseWallNBStoneH",
+      "black cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "rPxNkakgwQ5rkg7jq",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStoneH.png"
+    ],
+    [
+      "HouseWallNBStuccoA",
+      "white stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ENGNAgCSrnAz8ecq6",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoA.png"
+    ],
+    [
+      "HouseWallNBStuccoB",
+      "light-brown stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "2QegXP8oQWqKN4kSn",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoB.png"
+    ],
+    [
+      "HouseWallNBStuccoC",
+      "gray stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "r2DWjrbR34FwRRNZL",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoC.png"
+    ],
+    [
+      "HouseWallNBStuccoD",
+      "red stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Aim6T9TrmipdQQBas",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoD.png"
+    ],
+    [
+      "HouseWallNBStuccoE",
+      "blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "vao77AKRbiSCKLLPH",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoE.png"
+    ],
+    [
+      "HouseWallNBStuccoF",
+      "orange stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "crt2gKoFQwerNHfuD",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoF.png"
+    ],
+    [
+      "HouseWallNBStuccoG",
+      "green stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "KJFFvxnH6cxfPr74G",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoG.png"
+    ],
+    [
+      "HouseWallNBStuccoH",
+      "mint-blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "NWbw4muaEMp7egxST",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNBStuccoH.png"
+    ],
+    [
+      "HouseWallNCJapaneseA",
+      "natural zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "HzZZRy4wfMv4EdbYK",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseA.png"
+    ],
+    [
+      "HouseWallNCJapaneseB",
+      "standard zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "HyzzRrfudwfFnxiHT",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseB.png"
+    ],
+    [
+      "HouseWallNCJapaneseC",
+      "popular zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "55aQmqfJyGJAXKSbW",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseC.png"
+    ],
+    [
+      "HouseWallNCJapaneseD",
+      "classy zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "p6P4N76nkGpzgTeYY",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseD.png"
+    ],
+    [
+      "HouseWallNCJapaneseE",
+      "basic zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "v5hSQEnvqgvnMxNf6",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseE.png"
+    ],
+    [
+      "HouseWallNCJapaneseF",
+      "simple zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "jJCMZiZSutXLCjEAc",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseF.png"
+    ],
+    [
+      "HouseWallNCJapaneseG",
+      "plain zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "GraQmcPMnRydx7DJ4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseG.png"
+    ],
+    [
+      "HouseWallNCJapaneseH",
+      "chic zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "wDY4RfZ7j2rtyDf5r",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCJapaneseH.png"
+    ],
+    [
+      "HouseWallNCOrientalA",
+      "white & red Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "HvmS5DH5BfMNyPjPP",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalA.png"
+    ],
+    [
+      "HouseWallNCOrientalB",
+      "red & green Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "69koFkRDMabasrrEe",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalB.png"
+    ],
+    [
+      "HouseWallNCOrientalC",
+      "yellow & white Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "E9ReAMTNmxtSr8SpE",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalC.png"
+    ],
+    [
+      "HouseWallNCOrientalD",
+      "white & brown Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "kNDBEjxazTjoMnkaj",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalD.png"
+    ],
+    [
+      "HouseWallNCOrientalE",
+      "white & natural Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "n2ZJ7tZJhapDMW8e7",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalE.png"
+    ],
+    [
+      "HouseWallNCOrientalF",
+      "pink & white Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "X8WwpdPonWE5cn6zi",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalF.png"
+    ],
+    [
+      "HouseWallNCOrientalG",
+      "green & brown Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ukYJn8MXADYFSbEK6",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalG.png"
+    ],
+    [
+      "HouseWallNCOrientalH",
+      "black & brown Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "LQBASL33D4MonSqYw",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCOrientalH.png"
+    ],
+    [
+      "HouseWallNCWoodA",
+      "tan panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "yQW28dXnqS8KAbMMo",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodA.png"
+    ],
+    [
+      "HouseWallNCWoodB",
+      "brown panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "rioZpHGa2GY5sDugy",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodB.png"
+    ],
+    [
+      "HouseWallNCWoodC",
+      "walnut panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "JQHgLTMS6Ca92uxeJ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodC.png"
+    ],
+    [
+      "HouseWallNCWoodD",
+      "blue panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "T95FhcWw9umLm3Jnp",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodD.png"
+    ],
+    [
+      "HouseWallNCWoodE",
+      "green panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "nL6sJ5fRNcg7P8npw",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodE.png"
+    ],
+    [
+      "HouseWallNCWoodF",
+      "pink panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "AzqnNFfYq4bNhnyEf",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodF.png"
+    ],
+    [
+      "HouseWallNCWoodG",
+      "white panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "gWaWehTzbBqz5tS7T",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodG.png"
+    ],
+    [
+      "HouseWallNCWoodH",
+      "black panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "gFWvG2DuFfXAFqsuo",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNCWoodH.png"
+    ],
+    [
+      "HouseWallNDSoilA",
+      "yellow clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "sGghant9wMantXqw7",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilA.png"
+    ],
+    [
+      "HouseWallNDSoilB",
+      "white clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "SHXXSozrkbX579ofe",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilB.png"
+    ],
+    [
+      "HouseWallNDSoilC",
+      "beige clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Nfhad3MKWWEYfgYbd",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilC.png"
+    ],
+    [
+      "HouseWallNDSoilD",
+      "orange clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "xDw86YCeCnBuPBX6v",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilD.png"
+    ],
+    [
+      "HouseWallNDSoilE",
+      "pink clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "baDmBTzvFSMedHSsZ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilE.png"
+    ],
+    [
+      "HouseWallNDSoilF",
+      "sage clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "zmRnFRYnYQqiwZbj6",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilF.png"
+    ],
+    [
+      "HouseWallNDSoilG",
+      "green clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "SrRuBietDPv5QarSz",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilG.png"
+    ],
+    [
+      "HouseWallNDSoilH",
+      "brown clay exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "cMuyGzRWprwsFruor",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDSoilH.png"
+    ],
+    [
+      "HouseWallNDStuccoA",
+      "white stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "bz4gXLXyCwCT8H7Sk",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoA.png"
+    ],
+    [
+      "HouseWallNDStuccoB",
+      "beige stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "XXRmNQ6rGhkh5AMAa",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoB.png"
+    ],
+    [
+      "HouseWallNDStuccoC",
+      "yellow stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ThkLS9YC4NaJrzkgv",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoC.png"
+    ],
+    [
+      "HouseWallNDStuccoD",
+      "brown stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "sGD4DTjq4TcLwpMnu",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoD.png"
+    ],
+    [
+      "HouseWallNDStuccoE",
+      "gray stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "QHsrt84KFH5RP4W2J",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoE.png"
+    ],
+    [
+      "HouseWallNDStuccoF",
+      "mint-blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "tuFwLBPyQSqZPcnT8",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoF.png"
+    ],
+    [
+      "HouseWallNDStuccoG",
+      "red stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "gyxHNDN2Gr3QoQCbG",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoG.png"
+    ],
+    [
+      "HouseWallNDStuccoH",
+      "blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "azyK8onQ9GwkRA6ex",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDStuccoH.png"
+    ],
+    [
+      "HouseWallNDWoodA",
+      "natural woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "uR25vwZFbwdFKap9f",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodA.png"
+    ],
+    [
+      "HouseWallNDWoodB",
+      "yellow & green woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "xQ5Q5RKZ5DMufgfjm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodB.png"
+    ],
+    [
+      "HouseWallNDWoodC",
+      "green & brown woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ijSD8ucXhRsvpDkhm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodC.png"
+    ],
+    [
+      "HouseWallNDWoodD",
+      "pink & black woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "jXCPAqfP4CM8Pazmj",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodD.png"
+    ],
+    [
+      "HouseWallNDWoodE",
+      "beige & red woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "2wGaRW2eSYHCGjQo5",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodE.png"
+    ],
+    [
+      "HouseWallNDWoodF",
+      "green & orange woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Mso24dF3RAyQSzihs",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodF.png"
+    ],
+    [
+      "HouseWallNDWoodG",
+      "blue & orange woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "YumxsZgapdBAaDQi6",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodG.png"
+    ],
+    [
+      "HouseWallNDWoodH",
+      "beige woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "RaWKak29F7NfxGA3A",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallNDWoodH.png"
+    ],
+    [
+      "HouseWallPA00StandardA",
+      "よくあるかべ",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "mjqvXbH7cr3A6TDF5",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA00StandardA.png"
+    ],
+    [
+      "HouseWallPA01StandardA",
+      "よくあるかべ",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "KzhwPpG4X5fLN9Tfx",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA01StandardA.png"
+    ],
+    [
+      "HouseWallPA02StandardA",
+      "よくあるかべ",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "DH8rXHLs2pDdLijtp",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA02StandardA.png"
+    ],
+    [
+      "HouseWallPA03StandardA",
+      "よくあるかべ",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "xQsbC7idyLeaaLDfC",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA03StandardA.png"
+    ],
+    [
+      "HouseWallPA04StandardA",
+      "common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "tvSkijt9ictdZ5haB",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardA.png"
+    ],
+    [
+      "HouseWallPA04StandardB",
+      "red-trim common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "ckT8w7sPNqY2aRMcH",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardB.png"
+    ],
+    [
+      "HouseWallPA04StandardC",
+      "blue-trim common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "9gtBjJE4tYb6wQczz",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardC.png"
+    ],
+    [
+      "HouseWallPA04StandardD",
+      "gray-trim common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "JfXXtqNSk5D2jYMYf",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardD.png"
+    ],
+    [
+      "HouseWallPA04StandardE",
+      "yellow common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "BGfRq5YPPAt93qsms",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardE.png"
+    ],
+    [
+      "HouseWallPA04StandardF",
+      "pink common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "ceKL4XwfZzkGoYpg9",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardF.png"
+    ],
+    [
+      "HouseWallPA04StandardG",
+      "red common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "cwEx7XyAwefNQJ8Rr",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardG.png"
+    ],
+    [
+      "HouseWallPA04StandardH",
+      "black common exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "di7Pmwx9aDN4v4Xfc",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StandardH.png"
+    ],
+    [
+      "HouseWallPA04StoneA",
+      "light-gray cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "ZH4zSM5t8CkRN6WL7",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneA.png"
+    ],
+    [
+      "HouseWallPA04StoneB",
+      "chic cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "Lms2QszBWsfaCCxGf",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneB.png"
+    ],
+    [
+      "HouseWallPA04StoneC",
+      "brown cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "NL3LEQdCu2TtcE9eW",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneC.png"
+    ],
+    [
+      "HouseWallPA04StoneD",
+      "red cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "xXRQfdAGyLJCXSbY6",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneD.png"
+    ],
+    [
+      "HouseWallPA04StoneE",
+      "orange cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "Xs4kXRbnMnnkzzdGm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneE.png"
+    ],
+    [
+      "HouseWallPA04StoneF",
+      "blue cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "eTg7RcPdjkGPBeWL4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneF.png"
+    ],
+    [
+      "HouseWallPA04StoneG",
+      "green cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "Jiy9DpvuhLX6skBrR",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneG.png"
+    ],
+    [
+      "HouseWallPA04StoneH",
+      "gray cobblestones",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "8GYy5WLx9jCpap6uY",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StoneH.png"
+    ],
+    [
+      "HouseWallPA04StuccoA",
+      "white stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "QkWc3tQAiWrNhewAw",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoA.png"
+    ],
+    [
+      "HouseWallPA04StuccoB",
+      "beige stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "qbKmPn2exhSsqLCw5",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoB.png"
+    ],
+    [
+      "HouseWallPA04StuccoC",
+      "gray stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "niRaBvHzn59TEuTtu",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoC.png"
+    ],
+    [
+      "HouseWallPA04StuccoD",
+      "red stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "c27kqMPWnha8RjEki",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoD.png"
+    ],
+    [
+      "HouseWallPA04StuccoE",
+      "blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "g6d8pc3feddvfd3wm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoE.png"
+    ],
+    [
+      "HouseWallPA04StuccoF",
+      "yellow stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "78XQwM8DMwK8YsJig",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoF.png"
+    ],
+    [
+      "HouseWallPA04StuccoG",
+      "pink stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "xmPeJk2bKkAWYtF64",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoG.png"
+    ],
+    [
+      "HouseWallPA04StuccoH",
+      "black stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "gJeYNSQ4cBQuMiJXS",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04StuccoH.png"
+    ],
+    [
+      "HouseWallPA04WoodframeA",
+      "chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "RBTZCSQfgD2vQH3Ze",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeA.png"
+    ],
+    [
+      "HouseWallPA04WoodframeB",
+      "brown chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "xAmRhhZacLmi3ySCm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeB.png"
+    ],
+    [
+      "HouseWallPA04WoodframeC",
+      "red chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "cA9eF8iCxf8nJhZMy",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeC.png"
+    ],
+    [
+      "HouseWallPA04WoodframeD",
+      "light-blue chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "9SCJMuao7JJBS3iry",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeD.png"
+    ],
+    [
+      "HouseWallPA04WoodframeE",
+      "yellow chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "t7eP9mfhqemhFXnBh",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeE.png"
+    ],
+    [
+      "HouseWallPA04WoodframeF",
+      "orange chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "ug4QTydifE3YXJqHR",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeF.png"
+    ],
+    [
+      "HouseWallPA04WoodframeG",
+      "cream chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "KAwpDuD4BQAodaghb",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeG.png"
+    ],
+    [
+      "HouseWallPA04WoodframeH",
+      "black chalet exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "1.0.0",
+      "kYAfpnwSRtZfZs4SG",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPA04WoodframeH.png"
+    ],
+    [
+      "HouseWallPB04BrickA",
+      "red brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "kGXCqHaQbSJ4H8vkx",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickA.png"
+    ],
+    [
+      "HouseWallPB04BrickB",
+      "brown brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "8bEGpsoBoFsZr3i4p",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickB.png"
+    ],
+    [
+      "HouseWallPB04BrickC",
+      "gray brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "pdA7Jb66DBuj4FCTE",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickC.png"
+    ],
+    [
+      "HouseWallPB04BrickD",
+      "pale-green brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "pmoDuJDLoxqDLmDrM",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickD.png"
+    ],
+    [
+      "HouseWallPB04BrickE",
+      "pink brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "xr7hcs8eiGaeYCG7E",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickE.png"
+    ],
+    [
+      "HouseWallPB04BrickF",
+      "beige brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "LS7badPhZ8J7y5geJ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickF.png"
+    ],
+    [
+      "HouseWallPB04BrickG",
+      "blue brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "EPQBZs37HWgd2W2Lf",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickG.png"
+    ],
+    [
+      "HouseWallPB04BrickH",
+      "green brick exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "DWfEiB2GJ9y6JR8s2",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04BrickH.png"
+    ],
+    [
+      "HouseWallPB04LogA",
+      "natural log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "sdeaNfBhNoDMX69pj",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogA.png"
+    ],
+    [
+      "HouseWallPB04LogB",
+      "white log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ApQ35h6mnmdi25iW4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogB.png"
+    ],
+    [
+      "HouseWallPB04LogC",
+      "light-brown log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "e75K3EMygFAArxDDX",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogC.png"
+    ],
+    [
+      "HouseWallPB04LogD",
+      "pink log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "F2GxTFDQSC3KXPR5o",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogD.png"
+    ],
+    [
+      "HouseWallPB04LogE",
+      "yellow log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "QotP3o6f54HD8fujT",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogE.png"
+    ],
+    [
+      "HouseWallPB04LogF",
+      "ash-brown log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "hzkYgksv2Thc29DPH",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogF.png"
+    ],
+    [
+      "HouseWallPB04LogG",
+      "dark-brown log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "9Smq3cNo7NBxDemnp",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogG.png"
+    ],
+    [
+      "HouseWallPB04LogH",
+      "black log exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "piKD5D7LQPLkMHiTN",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04LogH.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngA",
+      "natural panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "KNQHAFN4mQ3EGJRou",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngA.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngB",
+      "pink & brown panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "LBzSEticEDLRdyGpE",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngB.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngC",
+      "blue & black panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "cQ5Kat5xj9t3e57an",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngC.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngD",
+      "yellow & ochre panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "yCa5Tur8a2669hopn",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngD.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngE",
+      "pink & purple panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ZLFPNXCdxM2mCexTQ",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngE.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngF",
+      "green & brown panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "rLyeE59wcGNj63kxc",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngF.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngG",
+      "cream & gray panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "43fZsai5kuZCeRyf2",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngG.png"
+    ],
+    [
+      "HouseWallPB04WoodsidngH",
+      "gray & black panel siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "5rpWDknseFb9uZWbS",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPB04WoodsidngH.png"
+    ],
+    [
+      "HouseWallPC04JapaneseA",
+      "natural zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "fhnuLatWR3BawC2bp",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseA.png"
+    ],
+    [
+      "HouseWallPC04JapaneseB",
+      "standard zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "5qr2mkABSq3nv4NBD",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseB.png"
+    ],
+    [
+      "HouseWallPC04JapaneseC",
+      "popular zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "4n7v3CbSNMmvbaXKm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseC.png"
+    ],
+    [
+      "HouseWallPC04JapaneseD",
+      "classy zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "D4HRimNjSCs3MacMS",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseD.png"
+    ],
+    [
+      "HouseWallPC04JapaneseE",
+      "basic zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "kap6r2JcTCR6pk2xB",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseE.png"
+    ],
+    [
+      "HouseWallPC04JapaneseF",
+      "simple zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "aQEwQzPQfqGZkcZ9n",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseF.png"
+    ],
+    [
+      "HouseWallPC04JapaneseG",
+      "plain zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "PKFr3hM9cKs3n86s7",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseG.png"
+    ],
+    [
+      "HouseWallPC04JapaneseH",
+      "chic zen exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "KMxDjNZDirGaGCqiE",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04JapaneseH.png"
+    ],
+    [
+      "HouseWallPC04OrientalA",
+      "white & red Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "d2QmygGP4CqmJ3aRp",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalA.png"
+    ],
+    [
+      "HouseWallPC04OrientalB",
+      "red & green Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "D8fabk22gSJzacdHh",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalB.png"
+    ],
+    [
+      "HouseWallPC04OrientalC",
+      "yellow & white Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Fi2WahXNxBjJwadcy",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalC.png"
+    ],
+    [
+      "HouseWallPC04OrientalD",
+      "white & brown Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "b4CM3MSzrJDQSDyDs",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalD.png"
+    ],
+    [
+      "HouseWallPC04OrientalE",
+      "white & natural Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "iGZTvtqtZdgDTK6Hz",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalE.png"
+    ],
+    [
+      "HouseWallPC04OrientalF",
+      "pink & white Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "PABW6hziCXkqQKWqu",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalF.png"
+    ],
+    [
+      "HouseWallPC04OrientalG",
+      "green & brown Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Bd9kJXQKcMvGGHg3t",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalG.png"
+    ],
+    [
+      "HouseWallPC04OrientalH",
+      "black & brown Asian siding",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Ctd337LzqYesoqjw4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04OrientalH.png"
+    ],
+    [
+      "HouseWallPC04StoneA",
+      "white castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "8Es45bW3RHZRFLhmz",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneA.png"
+    ],
+    [
+      "HouseWallPC04StoneB",
+      "black castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "TZ2mm8TQzyythG5YH",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneB.png"
+    ],
+    [
+      "HouseWallPC04StoneC",
+      "red castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Xp3QhTcH6nGEx84Mx",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneC.png"
+    ],
+    [
+      "HouseWallPC04StoneD",
+      "purple castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "XuYf9HFidxss8w4oy",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneD.png"
+    ],
+    [
+      "HouseWallPC04StoneE",
+      "blue castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "nYogCLCgq65Mh76me",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneE.png"
+    ],
+    [
+      "HouseWallPC04StoneF",
+      "green castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "zhGtAZB89xtfyrnvm",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneF.png"
+    ],
+    [
+      "HouseWallPC04StoneG",
+      "gold castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "QEoZTPE83uQqaoNGv",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneG.png"
+    ],
+    [
+      "HouseWallPC04StoneH",
+      "silver castle exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "hZdJZvySwnwFFPgJk",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPC04StoneH.png"
+    ],
+    [
+      "HouseWallPD04SoilA",
+      "yellow two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "dXR67qxGi2AmwNHcD",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilA.png"
+    ],
+    [
+      "HouseWallPD04SoilB",
+      "white two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "6dwacA4gLfamai6jk",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilB.png"
+    ],
+    [
+      "HouseWallPD04SoilC",
+      "beige two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "iZkEyFJnxZhPFKuQ2",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilC.png"
+    ],
+    [
+      "HouseWallPD04SoilD",
+      "orange two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "pxrCfEzS4S8yoqmPe",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilD.png"
+    ],
+    [
+      "HouseWallPD04SoilE",
+      "pink two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "eibQLwBJTJQSLN7fY",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilE.png"
+    ],
+    [
+      "HouseWallPD04SoilF",
+      "sage two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "344Xu4durvD6gLYQH",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilF.png"
+    ],
+    [
+      "HouseWallPD04SoilG",
+      "green two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "mvFPXSD8sac4E6QNh",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilG.png"
+    ],
+    [
+      "HouseWallPD04SoilH",
+      "brown two-tone exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "KjCmBEn6DtkwCmNjA",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04SoilH.png"
+    ],
+    [
+      "HouseWallPD04StuccoA",
+      "white stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "cfWMYhEY5RaRDLcuN",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoA.png"
+    ],
+    [
+      "HouseWallPD04StuccoB",
+      "beige stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "7rumCEEPaziHSSRLX",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoB.png"
+    ],
+    [
+      "HouseWallPD04StuccoC",
+      "yellow stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "dgeqhkzf9RFR3MHqP",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoC.png"
+    ],
+    [
+      "HouseWallPD04StuccoD",
+      "brown stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "jWELhm74YSRfpKTuW",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoD.png"
+    ],
+    [
+      "HouseWallPD04StuccoE",
+      "gray stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "znu62t8nrf7tYTBkz",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoE.png"
+    ],
+    [
+      "HouseWallPD04StuccoF",
+      "mint-blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "n7xsWtKc9caDeRhqH",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoF.png"
+    ],
+    [
+      "HouseWallPD04StuccoG",
+      "red stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "cdqd3rEsWqfHXdYjH",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoG.png"
+    ],
+    [
+      "HouseWallPD04StuccoH",
+      "blue stucco exterior",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "KakS3oHuNipYfpujt",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04StuccoH.png"
+    ],
+    [
+      "HouseWallPD04WoodA",
+      "natural woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "tdoxZcRhxYhFMtMD2",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodA.png"
+    ],
+    [
+      "HouseWallPD04WoodB",
+      "yellow & green woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "A3ZJ7JzrrjsXZZF9m",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodB.png"
+    ],
+    [
+      "HouseWallPD04WoodC",
+      "green & brown woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "X5J7BiDDeGX8e4ovC",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodC.png"
+    ],
+    [
+      "HouseWallPD04WoodD",
+      "pink & black woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "tp52iHmLaPZbfZTcE",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodD.png"
+    ],
+    [
+      "HouseWallPD04WoodE",
+      "beige & red woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "Ytum7hzNR2CoPJuxs",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodE.png"
+    ],
+    [
+      "HouseWallPD04WoodF",
+      "green & orange woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "HCgSntTapsbjqvP2w",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodF.png"
+    ],
+    [
+      "HouseWallPD04WoodG",
+      "blue & orange woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "ZtTX4WXtduwizR5a4",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodG.png"
+    ],
+    [
+      "HouseWallPD04WoodH",
+      "beige woodwork",
+      "Siding",
+      5000,
+      "5th House Upgrade (2nd Floor)",
+      "2.0.0",
+      "fjh8WedLELC3jPeap",
+      "https://nh-cdn.catalogue.ac/HouseWallIcon/HouseWallPD04WoodH.png"
     ]
   ]
 }

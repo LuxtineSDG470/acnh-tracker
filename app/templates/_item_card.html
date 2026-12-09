@@ -17,6 +17,7 @@
   {% endif %}
   {% set shown = item.meta.get('display_name') or item.name %}
   <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ shown }}</a>{% else %}{{ shown }}{% endif %}{% if category == 'fossil' and item.meta.get('full_name') and item.meta.full_name != shown %}<span class="muted small-copy fossil-full-name">{{ item.meta.full_name }}</span>{% endif %}</h3>
+  {% if category == 'house_exteriors' and item.meta.get('design_reference') %}<div class="muted small-copy">Design: {{ item.meta.design_reference }}</div>{% endif %}
   {% set badges = item.get('badges', {}) %}
   <div class="availability-tags" aria-label="Availability status">
       {% if category in ['fish','bugs','deepsea'] %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}

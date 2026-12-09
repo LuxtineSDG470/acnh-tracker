@@ -1193,8 +1193,8 @@ class InstallationIdentityValidationTests(unittest.TestCase):
     def test_expected_runtime_keys_include_all_optional_villagers(self):
         from app.verify_installation import expected_catalog, verify_keys
         keys,mappings,optional=expected_catalog()
-        self.assertEqual(len(keys),7866)
-        self.assertEqual(len(optional['house_exteriors']),188)
+        self.assertEqual(len(keys),8080)
+        self.assertEqual(len(optional['house_exteriors']),402)
         self.assertEqual(len(optional['special_npcs']),65)
         self.assertEqual(len(optional['construction']),16)
         self.assertEqual(len(optional['villagers']),417)
@@ -1253,7 +1253,13 @@ class OptionalHouseExteriorTests(unittest.TestCase):
         from app import house_exteriors
         from app.artwork_archives import local_manifest
         designs=house_exteriors.designs()
-        self.assertEqual(len(designs),188)
+        self.assertEqual(len(designs),402)
+        self.assertEqual(sum(r['kind']=='Siding' for r in designs.values()),214)
+        self.assertEqual(len({r['name'] for r in designs.values() if r['kind']=='Siding'}),149)
+        self.assertEqual(designs['HouseWallPA00StandardA']['name'],'よくあるかべ')
+        self.assertEqual(designs['HouseWallNBLogF']['unlock'],'5th House Upgrade (2nd Floor)')
+        self.assertEqual(designs['HouseWallNBLogF']['name'],designs['HouseWallPB04LogF']['name'])
+        self.assertNotEqual(designs['HouseWallNBLogF']['artwork'],designs['HouseWallPB04LogF']['artwork'])
         self.assertEqual(sum(r['kind']=='Door' for r in designs.values()),123)
         self.assertEqual(designs['HouseDoorCercleWindowAR']['name'],'basic door')
         self.assertEqual(designs['HouseDoorCercleWindowAR']['unlock'],'4th House Upgrade (Right Room)')
@@ -1264,9 +1270,9 @@ class OptionalHouseExteriorTests(unittest.TestCase):
         self.assertEqual(designs['HouseRoofPA04StandardA']['name'],'red tile roof')
         self.assertEqual(designs['HouseRoofPA04StandardA']['unlock'],'Initial House')
         self.assertEqual({r['price'] for r in designs.values()},{5000})
-        self.assertEqual(len({r['source_id'] for r in designs.values()}),188)
+        self.assertEqual(len({r['source_id'] for r in designs.values()}),402)
         assets={e['asset'] for r in designs.values() for e in r['artwork']}
-        self.assertEqual(len(assets),188)
+        self.assertEqual(len(assets),402)
         release=local_manifest(sheet.BUNDLE)
         self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
         self.assertEqual(sheet.variants('house_exteriors','FtrPostSimple'),designs['FtrPostSimple']['artwork'])
@@ -1279,3 +1285,11 @@ class OptionalHouseExteriorTests(unittest.TestCase):
         self.assertEqual(len(prior),65)
         digest=hashlib.sha256(json.dumps(prior,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
         self.assertEqual(digest,'687a2dc123a80952152b3682504bf367d296577c858797fde9a663deb53c00ee')
+
+    def test_all_previous_exterior_source_rows_unchanged(self):
+        import hashlib
+        data=json.loads((sheet.BUNDLE/'house-exteriors.json').read_bytes())
+        prior=sorted(r for r in data['rows'] if r[2]!='Siding')
+        self.assertEqual(len(prior),188)
+        digest=hashlib.sha256(json.dumps(prior,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
+        self.assertEqual(digest,'a5de2ec72c171ad1587f087d0c82fa066e365d95fff0ff45657c606ccbf9459c')

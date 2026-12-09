@@ -11,8 +11,8 @@ from .identity import permanent_id
 
 BUNDLE=Path(__file__).resolve().parent.parent/'bundle'
 WORKBOOK_SHA256='d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0'
-SOURCE_SHA256='a5de2ec72c171ad1587f087d0c82fa066e365d95fff0ff45657c606ccbf9459c'
-EXPECTED={'Mailbox':33,'Roof':32,'Door':123}
+SOURCE_SHA256='268fc102b3dbe0fcc12741c00f27e6cb05ed8194ac39682a1f550d9ab7e9c1c4'
+EXPECTED={'Mailbox':33,'Roof':32,'Door':123,'Siding':214}
 # Append new groups without shifting previously installed catalog positions.
 GROUP_ORDER={'Mailbox':0,'Roof':1,'Door':2,'Siding':3}
 STYLES=('item',)
@@ -49,10 +49,13 @@ def designs():
 
 def install(db_path):
     values=[]
+    name_counts=Counter(row['name'] for row in designs().values())
     for pos,(key,row) in enumerate(sorted(designs().items(),key=lambda p:(GROUP_ORDER[p[1]['kind']],p[1]['name'].casefold(),p[0])),1):
         meta=dict(display_name=row['name'],official_name=row['name'],kind=row['kind'],
                   spreadsheet_id=row['source_id'],collectible_id=permanent_id('house_exteriors',key),
                   sources=[row['unlock']],game_version=row['version'])
+        if name_counts[row['name']]>1:
+            meta['design_reference']=key.removeprefix('HouseWall')
         values.append(('house_exteriors',key,pos,row['price'],json.dumps(meta,ensure_ascii=False)))
     with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
         before=db.total_changes

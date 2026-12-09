@@ -231,7 +231,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+188)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+402)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
@@ -243,10 +243,10 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertFalse(self.client.get('/api/today').json['visibility']['house_exteriors'])
         page=self.client.get('/collections/house_exteriors?status=all&view=all')
         self.assertEqual(page.status_code,200)
-        self.assertEqual(page.data.count(b'data-item-category="house_exteriors"'),188)
+        self.assertEqual(page.data.count(b'data-item-category="house_exteriors"'),402)
         self.assertIn(b'Mark used',page.data)
         self.assertIn(b'5,000',page.data)
-        for kind,count in [('Mailbox',33),('Roof',32),('Door',123)]:
+        for kind,count in [('Mailbox',33),('Roof',32),('Door',123),('Siding',214)]:
             response=self.client.get('/collections/house_exteriors?kind='+kind+'&status=all&view=all')
             self.assertEqual(response.data.count(b'data-item-category="house_exteriors"'),count)
         detail=self.client.get('/collectible/house_exteriors/rustic%20mailbox')
@@ -272,6 +272,19 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertTrue(result.json['owned'])
         self.assertEqual(set(self.client.get('/data/export').json['collections']['house_exteriors']),{key,door_key})
         self.assertEqual(house_exteriors.install(self.app.config['DATABASE']),0)
+        siding_key='HouseWallNBLogF'
+        other_key='HouseWallPB04LogF'
+        for design_key in (siding_key,other_key):
+            design=self.client.get('/collectible/house_exteriors/'+design_key)
+            self.assertEqual(design.status_code,200)
+            self.assertIn(b'ash-brown log exterior',design.data)
+            self.assertIn(design_key.removeprefix('HouseWall').encode(),design.data)
+        result=self.client.post('/collection/set',data={'_csrf':'test-csrf-token','category':'house_exteriors','name':siding_key,'have':'1'},headers={'Accept':'application/json'})
+        self.assertEqual(result.status_code,200)
+        self.assertTrue(result.json['owned'])
+        saved=self.client.get('/data/export').json['collections']['house_exteriors']
+        self.assertEqual(set(saved),{key,door_key,siding_key})
+        self.assertNotIn(other_key,saved)
 
     def test_special_npc_checkmarks_and_source_appearances_are_independent(self):
         import io
