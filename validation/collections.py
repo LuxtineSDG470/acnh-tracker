@@ -366,6 +366,19 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(self.client.get('/data/export').json['collections']['garden'],['Blue rose'])
         self.assertIn(b'1 / 89 collected',self.client.get('/').data)
 
+    def test_merchandise_table_ambiguous_previews_are_not_rendered(self):
+        from app import variations
+        with test_db(self.app.config['DATABASE']) as db:
+            db.execute('UPDATE users SET track_variations=1 WHERE id=?',(self.uid,))
+        with patch.object(variations.sheet,'asset_path',return_value='available'):
+            response=self.client.get('/collectible/furniture/Merchandise%20table')
+        self.assertEqual(response.status_code,200)
+        page=response.get_data(as_text=True)
+        self.assertIn('Some variation previews are shared across different colors',page)
+        self.assertEqual(page.count('Preview ambiguous'),10)
+        self.assertEqual(page.count('class="variation-option"'),20)
+        self.assertIn('0 / 20',page)
+
     def test_offline_variation_route_order_and_scope(self):
         from app import variations
         cat,name='gyroid','Aluminoid'

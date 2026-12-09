@@ -47,6 +47,34 @@ def options(category, name):
                  key=lambda e: (e['style'] not in ('item','wardrobe'), e['style'], e['asset']))))
                  for label,entries in sorted(groups.items(),key=lambda p:p[0].casefold()))
 
+def ambiguous_preview_assets(choices, hashes):
+    """Conservatively suppress identical previews across distinct primary labels.
+
+    Scope by style and full item, not by color words alone. A compound label
+    is a display convention, not an identity or semantic artwork certificate.
+    """
+    grouped = {}
+    for _, label, entries in choices:
+        primary, separator, pattern = label.partition(' / ')
+        if not separator or not primary.strip() or not pattern.strip():
+            continue
+        for entry in entries:
+            digest = hashes.get(entry['asset'])
+            if digest:
+                grouped.setdefault((entry['style'], digest), []).append((primary, entry['asset']))
+    return frozenset(asset for group in grouped.values()
+                     if len({primary for primary, _ in group}) > 1
+                     for _, asset in group)
+
+
+@lru_cache(maxsize=1)
+def release_asset_hashes():
+    from .artwork_archives import local_manifest
+    release = local_manifest(sheet.BUNDLE)
+    return {asset: row['sha256'] for archive in release['archives'].values()
+            for asset, row in archive['assets'].items()}
+
+
 def rows(db, uid, category, name, root):
     saved = {}
     for key, owned, stamp in db.execute(
@@ -55,11 +83,18 @@ def rows(db, uid, category, name, root):
         canonical = resolve_key(category,name,key)
         if canonical:
             saved[canonical] = (bool(owned), stamp)
-    return [dict(id=key,label=label,owned=saved.get(key,(False,None))[0],
-                 changed_at=saved.get(key,(False,None))[1],
-                 asset=next((entry['asset'] for entry in entries
-                             if sheet.asset_path(root,entry['asset'])),None))
-            for key,label,entries in options(category,name)]
+    choices = options(category,name)
+    ambiguous = (ambiguous_preview_assets(choices, release_asset_hashes())
+                 if category == 'furniture' and any(' / ' in label for _,label,_ in choices)
+                 else frozenset())
+    result = []
+    for key,label,entries in choices:
+        asset = next((entry['asset'] for entry in entries
+                      if entry['asset'] not in ambiguous and sheet.asset_path(root,entry['asset'])),None)
+        result.append(dict(id=key,label=label,owned=saved.get(key,(False,None))[0],
+                           changed_at=saved.get(key,(False,None))[1],asset=asset,
+                           ambiguous_preview=asset is None and any(e['asset'] in ambiguous for e in entries)))
+    return result
 
 def progress(db, uid, category):
     """One query for the category's progress; ignore retired or unknown IDs."""

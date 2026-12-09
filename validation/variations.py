@@ -67,6 +67,42 @@ class VariationTests(unittest.TestCase):
         self.assertEqual(v.export_history(self.db,2),[])
         self.assertEqual(self.db.execute('SELECT * FROM owned_items').fetchall(),[(1,'gyroid','Aluminoid')])
 
+    def test_cross_color_previews_are_hidden_not_identity_merged(self):
+        choices=[
+            ('one','Red / Blue',({'style':'item','asset':'a'},)),
+            ('two','Wooden / Blue',({'style':'item','asset':'b'},)),
+            ('three','Red / Green',({'style':'item','asset':'c'},)),
+            ('four','Red / Yellow',({'style':'item','asset':'d'},)),
+            ('five','Wooden / Green',({'style':'storage','asset':'e'},))]
+        hashes=dict(a='same',b='same',c='other',d='other',e='same')
+        self.assertEqual(v.ambiguous_preview_assets(choices,hashes),{'a','b'})
+        hashes['b']='corrected'
+        self.assertFalse(v.ambiguous_preview_assets(choices,hashes))
+
+    def test_merchandise_table_all_choices_and_ambiguous_images(self):
+        from scripts.audit_artwork_identity import audit_bundle
+        report=audit_bundle(v.sheet.BUNDLE)
+        if report['release_version']!='c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7':
+            self.skipTest('Reference release changed')
+        category,name='furniture','Merchandise table'
+        expected={label for g in report['variation_collisions'] if g['name']==name
+                  for label in g['labels']}
+        choices=v.options(category,name)
+        self.assertEqual(len(choices),20)
+        self.assertEqual(len(expected),10)
+        with patch.object(v.sheet,'asset_path',return_value='available'):
+            rows=v.rows(self.db,1,category,name,'.')
+        hidden={r['label'] for r in rows if r['ambiguous_preview']}
+        self.assertEqual(hidden,expected)
+        self.assertEqual(sum(bool(r['asset']) for r in rows),10)
+        self.assertEqual(len({r['id'] for r in rows}),20)
+        first=next(r for r in rows if r['ambiguous_preview'])
+        v.set_owned(self.db,1,category,name,first['id'],True,1000,ordered=True)
+        with patch.object(v.sheet,'asset_path',return_value='available'):
+            updated=v.rows(self.db,1,category,name,'.')
+        self.assertEqual([r['id'] for r in updated if r['owned']],[first['id']])
+        self.assertEqual(next(r['changed_at'] for r in updated if r['owned']),1000)
+
     def test_history_isolated_and_base_ownership_unchanged(self):
         stamp=now_ms()-1000
         v.set_owned(self.db,1,self.category,self.name,self.key,True,stamp)
