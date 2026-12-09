@@ -23,7 +23,7 @@ from werkzeug.security import check_password_hash, generate_password_hash
 
 from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, collection_rows
 from . import spreadsheet as sheet
-from . import variations, villagers, construction, special_npcs, house_exteriors, materials
+from . import variations, villagers, construction, special_npcs, house_exteriors, materials, paradise
 from .identity import display_name, search_names, resolve, alias_index, fossil_progress
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows, catalog_event_rows, reconcile_reward_history,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
@@ -59,6 +59,7 @@ ICONS['construction'] = '🌉'
 ICONS['special_npcs'] = '👤'
 ICONS['house_exteriors'] = '🏠'
 ICONS['materials'] = '🪵'
+ICONS['paradise'] = '🏖️'
 MONTHS = list(enumerate(calendar.month_abbr))[1:]
 _lock = threading.Lock()
 _restore_lock = threading.Lock()
@@ -105,6 +106,7 @@ def create_app(test_config=None):
     special_npcs.install(app.config['DATABASE'])
     house_exteriors.install(app.config['DATABASE'])
     materials.install(app.config['DATABASE'])
+    paradise.install(app.config['DATABASE'])
     reconcile_rewards(app.config['DATABASE'])
     app.teardown_appcontext(close_db)
 
@@ -922,7 +924,7 @@ def create_app(test_config=None):
                 new_day = local_date(chosen_timezone or device_timezone() or app.config['TIMEZONE']).isoformat()
             modes = visibility_modes(g.user['collection_visibility'])
             if request.form.get('collection_visibility_present') == '1':
-                modes = {cat: request.form.get('visibility_'+cat, modes[cat] if cat in ('villagers','construction','special_npcs','house_exteriors','materials') else 'auto') for cat in CATEGORIES}
+                modes = {cat: request.form.get('visibility_'+cat, modes[cat] if cat in ('villagers','construction','special_npcs','house_exteriors','materials','paradise') else 'auto') for cat in CATEGORIES}
                 if any(mode not in ('auto','show','hide') for mode in modes.values()): abort(400)
             track_variations = int(g.user['track_variations'])
             if request.form.get('variation_preferences_present') == '1':
@@ -1110,6 +1112,7 @@ def create_app(test_config=None):
                     special_npcs.install(app.config['DATABASE'])
                     house_exteriors.install(app.config['DATABASE'])
                     materials.install(app.config['DATABASE'])
+                    paradise.install(app.config['DATABASE'])
                     reconcile_rewards(app.config['DATABASE'])
                     os.replace(pending, secret_file)
                 finally:

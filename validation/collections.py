@@ -231,11 +231,40 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+402+64)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+402+64+413)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
+
+    def test_paradise_requests_are_independent_of_villager_meetings(self):
+        import io
+        from app import paradise
+        self.assertFalse(self.client.get('/api/today').json['visibility']['paradise'])
+        page=self.client.get('/collections/paradise?status=all&view=all')
+        self.assertEqual(page.status_code,200)
+        self.assertEqual(page.data.count(b'data-item-category="paradise"'),413)
+        self.assertIn(b'Mark complete',page.data)
+        result=self.client.get('/collections/paradise?q=Fishin&status=all&view=all')
+        self.assertEqual(result.data.count(b'data-item-category="paradise"'),1)
+        detail=self.client.get('/collectible/paradise/Ace')
+        self.assertEqual(detail.status_code,200)
+        self.assertIn(b"Fishin",detail.data)
+        self.assertIn(b'/collectible/villagers/brd09',detail.data)
+        self.assertEqual(self.client.get('/collectible/paradise/squ19').status_code,404)
+        result=self.client.post('/collection/set',data={'_csrf':'test-csrf-token','category':'paradise','name':'brd09','have':'1'},headers={'Accept':'application/json'})
+        self.assertEqual(result.status_code,200)
+        self.assertTrue(result.json['owned'])
+        progress=self.client.get('/data/export').json['collections']
+        self.assertEqual(progress['paradise'],['brd09'])
+        self.assertEqual(progress['villagers'],[])
+        self.assertEqual(progress['photos'],[])
+        self.assertEqual(progress['posters'],[])
+        self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace','file':(io.BytesIO(json.dumps({'collections':{'villagers':['brd09']}}).encode()),'old.json')})
+        self.assertEqual(paradise.install(self.app.config['DATABASE']),0)
+        progress=self.client.get('/data/export').json['collections']
+        self.assertEqual(progress['paradise'],['brd09'])
+        self.assertEqual(progress['villagers'],['brd09'])
 
     def test_material_collection_is_independent_of_recipes_and_gardening(self):
         import io

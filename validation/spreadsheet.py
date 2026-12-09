@@ -1193,7 +1193,8 @@ class InstallationIdentityValidationTests(unittest.TestCase):
     def test_expected_runtime_keys_include_all_optional_villagers(self):
         from app.verify_installation import expected_catalog, verify_keys
         keys,mappings,optional=expected_catalog()
-        self.assertEqual(len(keys),8144)
+        self.assertEqual(len(keys),8557)
+        self.assertEqual(len(optional['paradise']),413)
         self.assertEqual(len(optional['materials']),64)
         self.assertEqual(len(optional['house_exteriors']),402)
         self.assertEqual(len(optional['special_npcs']),65)
@@ -1322,3 +1323,28 @@ class OptionalGatheringTests(unittest.TestCase):
         overlay['records'].append(dict(category='goods',name='gold nugget',metadata={'official_name':'gold nugget'}))
         with self.assertRaisesRegex(ValueError,'overlaps'):
             materials.build(overlay,sheet.index())
+
+
+class OptionalParadiseTests(unittest.TestCase):
+    def test_exact_source_requests_and_existing_client_artwork(self):
+        from app import paradise, villagers
+        from app.artwork_archives import local_manifest
+        requests=paradise.requests()
+        roster=villagers.roster()
+        self.assertEqual(len(requests),413)
+        self.assertEqual(set(roster)-set(requests),set(paradise.EXCLUDED))
+        self.assertEqual(requests['brd09']['name'],'Ace')
+        self.assertEqual(requests['brd09']['request'],"The Fishin' Hole")
+        self.assertEqual(requests['brd09']['source_id'],'yrzvoz4kNmqN8N2pX')
+        self.assertEqual(len({r['source_id'] for r in requests.values()}),413)
+        self.assertTrue(all(r['name']==roster[k]['name'] and r['artwork']==roster[k]['artwork'][:2]
+                            for k,r in requests.items()))
+        assets={e['asset'] for r in requests.values() for e in r['artwork']}
+        self.assertEqual(len(assets),826)
+        release=local_manifest(sheet.BUNDLE)
+        self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
+        self.assertEqual(sheet.variants('paradise','brd09'),requests['brd09']['artwork'])
+        self.assertEqual(set(sheet.collection_artwork('paradise')),set(requests))
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_bytes())
+        with self.assertRaises(ValueError):
+            paradise.build(dict(overlay,workbook_sha256='changed'),sheet.index())

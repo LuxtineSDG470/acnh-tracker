@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.catalog import CATEGORIES, read_open_catalog
-from app import villagers, construction, special_npcs, house_exteriors, materials
+from app import villagers, construction, special_npcs, house_exteriors, materials, paradise
 from app.catalog_reconcile import version, validate_records, merge_metadata, present, complete_schedule
 from app.artwork_archives import local_manifest
 from scripts.audit_version3 import audit_version3, compare_workbook
@@ -118,6 +118,10 @@ def audit(bundle, workbook=None):
     npcs = special_npcs.build(sheet,art,bundle)
     exteriors = house_exteriors.build(sheet,art,bundle)
     gathering = materials.build(sheet,art,bundle)
+    requests = paradise.build(sheet,art,bundle)
+    paradise_assets={e['asset'] for r in requests.values() for e in r['artwork']}
+    if not paradise_assets <= packaged:
+        raise ValueError('Paradise Planning release artwork missing')
     gathering_assets={e['asset'] for r in gathering.values() for e in r['artwork']}
     if not gathering_assets <= packaged:
         raise ValueError('Gathering release artwork missing')
@@ -139,6 +143,8 @@ def audit(bundle, workbook=None):
             identity_digest=house_exteriors.SOURCE_SHA256,reference_scope_separate=True),
         optional_materials=dict(items=len(gathering),artwork_assets=len(gathering_assets),
             identity_digest=materials.SOURCE_SHA256,reference_scope_separate=True),
+        optional_paradise=dict(items=len(requests),artwork_assets=len(paradise_assets),
+            identity_digest=paradise.SOURCE_SHA256,reference_scope_separate=True),
         version3=v3, workbook_comparison=source_comparison,
         source_coverage=audit_source_coverage(sheet,art,source_comparison),
         remaining_collections=audit_remaining(sheet, source_comparison),
