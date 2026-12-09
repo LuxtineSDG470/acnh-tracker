@@ -1,0 +1,68 @@
+"""Read-only verification of a freshly seeded CI installation.
+
+Compare exact catalog keys, not merely counts. Existing customized user
+installations may legitimately contain additional records or artwork mappings.
+"""
+import argparse
+from collections import Counter
+from contextlib import closing
+import json
+from pathlib import Path
+import sqlite3
+
+from . import spreadsheet, villagers
+from .artwork_archives import original_id
+from .artwork_sync import active_path
+from .seed import BUNDLE_DIR, inspect_bundled_data
+
+
+def expected_catalog(bundle=BUNDLE_DIR):
+    records,mappings,_=inspect_bundled_data(bundle)
+    baseline={(r[0],r[1]) for r in records}
+    manifest=json.loads((bundle/'catalog.json').read_bytes())
+    retired=set(manifest.get('retired_diy_recipes',[])) & {'Spooky flooring','Spooky rug','Spooky wall'}
+    baseline-={('diy',name) for name in retired}
+    overlay=json.loads((bundle/'spreadsheet-catalog.json').read_bytes())
+    baseline.update((r['category'],r['name']) for r in overlay['records'] if 'position' in r)
+    art=json.loads((bundle/'spreadsheet-artwork.json').read_bytes())
+    optional={'villagers':villagers.build(overlay,art)}
+    keys=baseline | {(category,key) for category,rows in optional.items() for key in rows}
+    return keys,set(mappings),optional
+
+
+def verify_keys(expected,actual,label):
+    missing=expected-actual
+    extra=actual-expected
+    if missing or extra:
+        raise ValueError(f'{label}: expected {len(expected)}, actual {len(actual)}; '
+                         f'missing {len(missing)} {sorted(missing)[:5]}; '
+                         f'unexpected {len(extra)} {sorted(extra)[:5]}')
+
+
+def verify_installation(root,bundle=BUNDLE_DIR):
+    keys,mappings,optional=expected_catalog(bundle)
+    with closing(sqlite3.connect(root/'tracker.sqlite3')) as db:
+        verify_keys(keys,set(db.execute('SELECT category,name FROM catalog_items')),'Catalog identities')
+        verify_keys(mappings,set(db.execute('SELECT category,name,path FROM catalog_images')),'Artwork mappings')
+        for category,rows in optional.items():
+            for key,raw in db.execute('SELECT name,metadata FROM catalog_items WHERE category=?',(category,)):
+                meta=json.loads(raw)
+                if meta.get('display_name')!=rows[key]['name']:
+                    raise ValueError(f'Incorrect optional display name: {category}/{key}')
+    for _,_,path in mappings:
+        if not (active_path(root,original_id(path)) or (root/'artwork'/path).is_file()):
+            raise ValueError('Mapped artwork missing: '+path)
+    for category,rows in optional.items():
+        for key,row in rows.items():
+            for entry in row['artwork']:
+                if not spreadsheet.asset_path(root,entry['asset']):
+                    raise ValueError(f'Optional artwork missing: {category}/{key}/{entry["style"]}')
+    return dict(Counter(category for category,_ in keys))
+
+
+if __name__=='__main__':
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--data-dir',type=Path,default=Path('/data'))
+    args=parser.parse_args()
+    counts=verify_installation(args.data_dir)
+    print(f'Verified {sum(counts.values())} exact catalog identities, original mappings and optional artwork: {counts}',flush=True)

@@ -139,10 +139,12 @@ class CollectionModernizationTests(unittest.TestCase):
 
     def test_artwork_preferences_use_manifest_styles(self):
         for category, options in sheet.STYLE_OPTIONS.items():
-            actual = {entry['style'] for entries in sheet.index()['items'][category].values()
+            actual = {entry['style'] for entries in sheet.collection_artwork(category).values()
                       for entry in entries}
             self.assertTrue(set(options) <= actual, category)
         self.assertEqual(sheet.preferences('{"garden":"item"}')['garden'], 'inventory')
+        self.assertEqual(set(sheet.collection_artwork('villagers')),set(sheet.villagers.roster()))
+        self.assertEqual(sheet.preferences('{"villagers":"portrait"}')['villagers'],'portrait')
 
     def test_missing_preferred_asset_uses_original_or_local_fallback(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -1185,3 +1187,19 @@ class OptionalVillagerRosterTests(unittest.TestCase):
         row['metadata']['official_name']="Wrong name's poster"
         with self.assertRaises(ValueError):
             villagers.build(overlay,art)
+
+
+class InstallationIdentityValidationTests(unittest.TestCase):
+    def test_expected_runtime_keys_include_all_optional_villagers(self):
+        from app.verify_installation import expected_catalog, verify_keys
+        keys,mappings,optional=expected_catalog()
+        self.assertEqual(len(keys),7597)
+        self.assertEqual(len(optional['villagers']),417)
+        self.assertEqual({name for category,name in keys if category=='villagers'},
+                         set(optional['villagers']))
+        self.assertTrue(all(category!='villagers' for category,_,_ in mappings))
+        verify_keys(keys,keys,'Catalog identities')
+        wrong=(keys-{('villagers','brd09')})|{('villagers','invalid')}
+        with self.assertRaisesRegex(ValueError,'missing 1.*unexpected 1'):
+            verify_keys(keys,wrong,'Catalog identities')
+

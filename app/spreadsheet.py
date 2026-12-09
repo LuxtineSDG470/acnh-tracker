@@ -68,10 +68,17 @@ def index():
 def asset_path(root,asset):
     return active_path(root, asset) or existing_png(Path(root)/'spreadsheet-artwork', asset, index())
 
+def collection_artwork(category):
+    """Unified view of original and derived collection artwork; no archive changes."""
+    if category == 'villagers':
+        return {key: row['artwork'] for key,row in villagers.roster().items()}
+    return index()['items'].get(category,{})
+
+
 def variants(category,name):
     if category == 'villagers':
         return villagers.roster().get(name,{}).get('artwork',[])
-    return index()['items'].get(category,{}).get(name,[])
+    return collection_artwork(category).get(name,[])
 
 def local_variants(root,category,name):
     return [entry for entry in variants(category,name) if asset_path(root,entry['asset'])]

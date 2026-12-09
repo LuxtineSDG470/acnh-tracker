@@ -129,7 +129,7 @@ jobs:
           # The HTML route previously returned HTTP 500 for blank TZ.
           curl --fail --silent --show-error http://127.0.0.1:18080/login | grep -q ACNH
           docker exec acnh-ci python -c 'from pathlib import Path; assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/.flask-secret").is_file()'
-          docker exec acnh-ci python -c 'import json,sqlite3; from pathlib import Path; m=json.loads(Path("/srv/tracker/bundle/catalog.json").read_text()); c=sqlite3.connect("/data/tracker.sqlite3"); assert c.execute("select count(*) from catalog_items").fetchone()[0] == len(m["items"])+sum("position" in r for r in json.loads(Path("/srv/tracker/bundle/spreadsheet-catalog.json").read_text())["records"]), "Catalog count mismatch"; assert c.execute("select count(*) from catalog_images").fetchone()[0] == len(m["image_mappings"]), "Artwork mapping count mismatch"; from app.artwork_sync import active_path; from app.artwork_archives import original_id; assert all(active_path(Path("/data"),original_id(row[2])) or (Path("/data/artwork") / row[2]).is_file() for row in m["image_mappings"]), "Mapped artwork missing"'
+          docker exec acnh-ci python -m app.verify_installation
           # Exercise the unprivileged offline worker and its second, cache-only pass.
           docker exec --user 10001:10001 acnh-ci python -m app.artwork_sync --offline
           docker exec acnh-ci python -c 'import json; from pathlib import Path; p=Path("/data/.artwork-library/active.json"); s=json.loads(p.read_bytes()); m=json.loads(Path("/srv/tracker/bundle/artwork-groups/manifest.json").read_bytes()); assert s["version"] == m["version"]; assert len(s["files"]) == sum(len(a["assets"]) for a in m["archives"].values())'
@@ -151,6 +151,15 @@ jobs:
                   response = client.get('/collections/'+category+'?month=all')
                   assert response.status_code == 200, (category, response.status_code, response.data[:400])
                   assert (b'Incomplete' if category == 'miles' else b'Mark collected') in response.data, category
+              roster = client.get('/collections/villagers?status=all')
+              assert roster.status_code == 200 and b'Mark met' in roster.data, 'Villager roster failed'
+              detail = client.get('/collectible/villagers/Ace')
+              assert detail.status_code == 200 and b'Ace' in detail.data, 'Villager detail failed'
+              image = client.get('/artwork/villagers/brd09')
+              assert image.status_code == 200 and image.mimetype.startswith('image/'), ('Villager artwork',image.status_code)
+              image.close()
+              met = client.post('/collection/set', data={'_csrf':'ci-check','category':'villagers','name':'brd09','have':'1'}, headers={'Accept':'application/json'})
+              assert met.status_code == 200 and met.get_json()['owned'], 'Villager checkmark failed'
               print('Collection pages rendered', flush=True)
               may = client.get('/collections/fish?month=5')
               assert may.status_code == 200, ('May fish page', may.status_code)
@@ -221,8 +230,9 @@ jobs:
           done
           curl --fail --silent --show-error http://127.0.0.1:18080/health | grep -q ok
           docker exec acnh-ci python -c 'from pathlib import Path; assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/.flask-secret").is_file()'
-          docker exec acnh-ci python -c 'import json,sqlite3; from pathlib import Path; m=json.loads(Path("/srv/tracker/bundle/catalog.json").read_text()); c=sqlite3.connect("/data/tracker.sqlite3"); assert c.execute("select count(*) from catalog_items").fetchone()[0] == len(m["items"])+sum("position" in r for r in json.loads(Path("/srv/tracker/bundle/spreadsheet-catalog.json").read_text())["records"]), "Catalog count mismatch"; assert c.execute("select count(*) from catalog_images").fetchone()[0] == len(m["image_mappings"]), "Artwork mapping count mismatch"; from app.artwork_sync import active_path; from app.artwork_archives import original_id; assert all(active_path(Path("/data"),original_id(row[2])) or (Path("/data/artwork") / row[2]).is_file() for row in m["image_mappings"]), "Mapped artwork missing"'
+          docker exec acnh-ci python -m app.verify_installation
           docker exec acnh-ci python -c 'import json,sqlite3; c=sqlite3.connect("/data/tracker.sqlite3"); layout,rev=c.execute("SELECT dashboard_layout,dashboard_revision FROM users WHERE username=?",("ciuser",)).fetchone(); assert rev == 1 and json.loads(layout)["order"][0] == "catch", "Dashboard layout did not survive restart"'
+          docker exec acnh-ci python -c 'import sqlite3; c=sqlite3.connect("/data/tracker.sqlite3"); uid=c.execute("SELECT id FROM users WHERE username=?",("ciuser",)).fetchone()[0]; assert c.execute("SELECT COUNT(*) FROM owned_items WHERE user_id=? AND category=? AND name=?",(uid,"villagers","brd09")).fetchone()[0]==1, "Villager checkmark did not survive restart"; stamp,legacy=c.execute("SELECT changed_at,legacy FROM collection_history WHERE user_id=? AND category=? AND name=?",(uid,"villagers","brd09")).fetchone(); assert stamp>0 and legacy==0, "Villager history missing after restart"'
           echo 'Container and persistence smoke checks passed'
 
       - name: Reproduce and fix root-owned Portainer bind mount
@@ -250,7 +260,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18081/health | grep -q ok
           docker exec --user 10001:10001 acnh-bind python -m app.artwork_sync --offline
           docker exec --user 10001:10001 acnh-bind python -c 'from pathlib import Path; assert Path("/data/.flask-secret").is_file(); assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/artwork/existing.txt").read_text() == "keep-existing-artwork"'
-          docker exec --user 10001:10001 acnh-bind python -c 'import json,sqlite3; from pathlib import Path; m=json.loads(Path("/srv/tracker/bundle/catalog.json").read_text()); c=sqlite3.connect("/data/tracker.sqlite3"); assert c.execute("select count(*) from catalog_items").fetchone()[0] == len(m["items"])+sum("position" in r for r in json.loads(Path("/srv/tracker/bundle/spreadsheet-catalog.json").read_text())["records"]), "Catalog count mismatch"; assert c.execute("select count(*) from catalog_images").fetchone()[0] == len(m["image_mappings"]), "Artwork mapping count mismatch"; from app.artwork_sync import active_path; from app.artwork_archives import original_id; assert all(active_path(Path("/data"),original_id(row[2])) or (Path("/data/artwork") / row[2]).is_file() for row in m["image_mappings"]), "Mapped artwork missing"'
+          docker exec --user 10001:10001 acnh-bind python -m app.verify_installation
           docker exec acnh-bind python -c 'from pathlib import Path; line=next(s for s in Path("/proc/1/status").read_text().splitlines() if s.startswith("Uid:")); assert line.split()[1:] == ["10001"]*4, line'
           before="$(docker exec --user 10001:10001 acnh-bind python -c 'import hashlib; from pathlib import Path; print(hashlib.sha256(Path("/data/.flask-secret").read_bytes()).hexdigest())')"
           docker restart acnh-bind
