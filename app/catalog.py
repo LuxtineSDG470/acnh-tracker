@@ -14,6 +14,7 @@ CATEGORIES = {
     'reactions':'Reactions','photos':'Photos','posters':'Posters','wallpaper':'Wallpaper',
     'flooring':'Flooring','rugs':'Rugs','fencing':'Fencing','cards':'Message cards',
     'furniture':'Furniture','clothing':'Clothing','goods':'Tools & goods',
+    'villagers':'Villagers',
 }
 
 # Shared navigation order; categories keep their existing database keys.
@@ -24,9 +25,10 @@ COLLECTION_GROUPS = (
     ('Memorabilia', ('music', 'photos', 'posters', 'cards')),
     ('Home', ('furniture', 'wallpaper', 'flooring', 'rugs')),
     ('Wardrobe', ('clothing',)),
+    ('Characters', ('villagers',)),
 )
 
-EXPANDED = frozenset(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods'))
+EXPANDED = frozenset(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods','villagers'))
 
 def read_open_catalog(blob: bytes) -> list[tuple]:
     """Validate normalized bundled records, returning SQLite insert tuples."""

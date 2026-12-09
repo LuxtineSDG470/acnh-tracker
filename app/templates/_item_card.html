@@ -4,7 +4,7 @@
   <div class="item-media">
   {% if item.image %}
     {% if category == 'art' %}<a class="art-image-link" href="{{ url_for('item_artwork', category=category, name=item.name) }}" target="_blank" rel="noopener" title="View full-size artwork" aria-label="View full-size artwork: {{ item.name }}">{% endif %}
-    <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ item.name }}" loading="lazy" decoding="async">
+    <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ item.meta.get('display_name') or item.name }}" loading="lazy" decoding="async">
     {% if category == 'art' %}</a>{% endif %}
   {% else %}
     {% if category == 'miles' %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>{% endif %}
@@ -123,7 +123,7 @@
     <input type="hidden" name="have" value="{{ '0' if item.owned else '1' }}">
     {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
-    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{% if category == 'miles' %}{{ '✓ Complete' if item.owned else '○ Incomplete' }}{% else %}{{ '✓ Collected' if item.owned else '+ Mark collected' }}{% endif %}</button>
+    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{% if category == 'miles' %}{{ '✓ Complete' if item.owned else '○ Incomplete' }}{% elif category == 'villagers' %}{{ '✓ Met' if item.owned else '+ Mark met' }}{% else %}{{ '✓ Collected' if item.owned else '+ Mark collected' }}{% endif %}</button>
   </form>
 </article>
 {% endmacro %}

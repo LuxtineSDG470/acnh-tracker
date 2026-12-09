@@ -88,7 +88,9 @@ document.addEventListener('DOMContentLoaded', () => {
       button.setAttribute('aria-pressed', owned ? 'true' : 'false');
       button.textContent = card.dataset.itemCategory === 'miles'
         ? (owned ? '✓ Complete' : '○ Incomplete')
-        : (owned ? '✓ Collected' : '+ Mark collected');
+        : card.dataset.itemCategory === 'villagers'
+          ? (owned ? '✓ Met' : '+ Mark met')
+          : (owned ? '✓ Collected' : '+ Mark collected');
     }
   }
   function localChangeLabel(owned, stamp) {

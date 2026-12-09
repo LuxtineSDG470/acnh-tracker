@@ -231,11 +231,40 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
+
+    def test_optional_villager_roster_meeting_is_independent(self):
+        import io
+        from app import villagers
+        self.assertEqual(len(villagers.roster()),417)
+        self.assertFalse(self.client.get('/api/today').json['visibility']['villagers'])
+        page=self.client.get('/collections/villagers?status=all&view=all')
+        self.assertEqual(page.status_code,200)
+        self.assertEqual(page.data.count(b'data-item-category="villagers"'),417)
+        self.assertIn(b'Mark met',page.data)
+        self.assertIn(b'independent of owning their photo or poster',page.data)
+        detail=self.client.get('/collectible/villagers/Ace')
+        self.assertEqual(detail.status_code,200)
+        self.assertIn(b'Ace',detail.data)
+        payload={'_csrf':'test-csrf-token','category':'villagers','name':'brd09','have':'1'}
+        response=self.client.post('/collection/set',data=payload,headers={'Accept':'application/json'})
+        self.assertEqual(response.status_code,200)
+        self.assertTrue(response.json['owned'])
+        self.assertIn(b'Met',self.client.get('/collectible/villagers/brd09').data)
+        progress=self.client.get('/data/export').json['collections']
+        self.assertEqual(progress['villagers'],['brd09'])
+        self.assertNotIn("Ace's photo",progress['photos'])
+        self.assertNotIn("Ace's poster",progress['posters'])
+        old=json.dumps({'collections':{'fish':[]}}).encode()
+        self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace',
+                        'file':(io.BytesIO(old),'old.json')})
+        self.assertEqual(self.client.get('/data/export').json['collections']['villagers'],['brd09'])
+        self.assertEqual(villagers.install(self.app.config['DATABASE']),0)
+        self.assertEqual(self.client.get('/data/export').json['collections']['villagers'],['brd09'])
 
     def test_achievement_checkmark_and_collection_visibility(self):
         html = self.client.get('/collections/miles?status=all').get_data(as_text=True)

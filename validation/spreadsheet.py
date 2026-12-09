@@ -1157,3 +1157,31 @@ class ArtworkInventoryReconciliationTests(unittest.TestCase):
         args[5]['records']=[]
         with self.assertRaises(ValueError):
             audit(*args)
+
+
+class OptionalVillagerRosterTests(unittest.TestCase):
+    def test_roster_exact_source_digest_and_existing_release_assets(self):
+        from app import villagers
+        from app.artwork_archives import local_manifest
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_bytes())
+        art=json.loads((sheet.BUNDLE/'spreadsheet-artwork.json').read_bytes())
+        roster=villagers.build(overlay,art)
+        self.assertEqual(len(roster),417)
+        self.assertEqual(roster['brd09']['name'],'Ace')
+        self.assertEqual(roster['shp14']['name'],'Étoile')
+        self.assertEqual(roster['brd09']['species'],'Bird')
+        assets={e['asset'] for row in roster.values() for e in row['artwork']}
+        release=local_manifest(sheet.BUNDLE)
+        published={a for d in release['archives'].values() for a in d['assets']}
+        self.assertEqual(len(assets),1251)
+        self.assertTrue(assets <= published)
+        self.assertTrue(all([e['style'] for e in r['artwork']]==list(villagers.STYLES)
+                            for r in roster.values()))
+        self.assertEqual(sheet.variants('villagers','brd09'),roster['brd09']['artwork'])
+        with self.assertRaises(ValueError):
+            villagers.build(dict(overlay,workbook_sha256='changed'),art)
+        row=next(r for r in overlay['records'] if r['category']=='posters'
+                 and r['metadata']['official_name']=="Ace's poster")
+        row['metadata']['official_name']="Wrong name's poster"
+        with self.assertRaises(ValueError):
+            villagers.build(overlay,art)
