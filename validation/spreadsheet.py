@@ -1193,7 +1193,8 @@ class InstallationIdentityValidationTests(unittest.TestCase):
     def test_expected_runtime_keys_include_all_optional_villagers(self):
         from app.verify_installation import expected_catalog, verify_keys
         keys,mappings,optional=expected_catalog()
-        self.assertEqual(len(keys),7597)
+        self.assertEqual(len(keys),7613)
+        self.assertEqual(len(optional['construction']),16)
         self.assertEqual(len(optional['villagers']),417)
         self.assertEqual({name for category,name in keys if category=='villagers'},
                          set(optional['villagers']))
@@ -1203,3 +1204,20 @@ class InstallationIdentityValidationTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'missing 1.*unexpected 1'):
             verify_keys(keys,wrong,'Catalog identities')
 
+
+
+class OptionalConstructionTests(unittest.TestCase):
+    def test_verified_projects_and_existing_asset_ids(self):
+        from app import construction
+        from app.artwork_archives import local_manifest
+        projects=construction.projects()
+        self.assertEqual(len(projects),16)
+        self.assertEqual(projects['BridgeBricks']['price'],198000)
+        self.assertEqual(projects['BridgeBricks']['source_id'],'Rvkrg9tcubTMakcBS')
+        self.assertEqual(projects['SlopeNatural']['price'],98000)
+        assets={r['artwork'][0]['asset'] for r in projects.values()}
+        release=local_manifest(sheet.BUNDLE)
+        self.assertEqual(len(assets),16)
+        self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
+        self.assertEqual(sheet.variants('construction','BridgeBricks'),projects['BridgeBricks']['artwork'])
+        self.assertEqual(set(sheet.collection_artwork('construction')),set(projects))

@@ -90,7 +90,9 @@ document.addEventListener('DOMContentLoaded', () => {
         ? (owned ? '✓ Complete' : '○ Incomplete')
         : card.dataset.itemCategory === 'villagers'
           ? (owned ? '✓ Met' : '+ Mark met')
-          : (owned ? '✓ Collected' : '+ Mark collected');
+          : card.dataset.itemCategory === 'construction'
+            ? (owned ? '✓ Built' : '+ Mark built')
+            : (owned ? '✓ Collected' : '+ Mark collected');
     }
   }
   function localChangeLabel(owned, stamp) {

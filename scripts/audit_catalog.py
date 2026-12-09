@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.catalog import CATEGORIES, read_open_catalog
-from app import villagers
+from app import villagers, construction
 from app.catalog_reconcile import version, validate_records, merge_metadata, present, complete_schedule
 from app.artwork_archives import local_manifest
 from scripts.audit_version3 import audit_version3, compare_workbook
@@ -114,9 +114,14 @@ def audit(bundle, workbook=None):
     unassigned['legacy_review_pending'] = sum(
         r['state']=='unresolved' and r['origin']=='original' for r in inventory['records'])
     roster = villagers.build(sheet,art)
+    projects = construction.build(sheet,art,bundle)
+    if not {e['asset'] for r in projects.values() for e in r['artwork']} <= packaged:
+        raise ValueError('Construction release artwork missing')
     return dict(revision=revision,items=len(records),categories=len(by_category),
         optional_villagers=dict(items=len(roster),artwork_assets=sum(len(r['artwork']) for r in roster.values()),
                                identity_digest=villagers.ROSTER_SHA256,reference_scope_separate=True),
+        optional_construction=dict(items=len(projects),artwork_assets=len(projects),
+                                   identity_digest=construction.SOURCE_SHA256,reference_scope_separate=True),
         version3=v3, workbook_comparison=source_comparison,
         source_coverage=audit_source_coverage(sheet,art,source_comparison),
         remaining_collections=audit_remaining(sheet, source_comparison),

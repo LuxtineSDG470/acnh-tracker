@@ -231,11 +231,37 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
+
+    def test_optional_construction_tracks_designs_not_current_structures(self):
+        import io
+        from app import construction
+        self.assertFalse(self.client.get('/api/today').json['visibility']['construction'])
+        page=self.client.get('/collections/construction?status=all')
+        self.assertEqual(page.status_code,200)
+        self.assertEqual(page.data.count(b'data-item-category="construction"'),16)
+        self.assertIn(b'Mark built',page.data)
+        self.assertIn(b'Resident Services Upgrade',page.data)
+        self.assertIn(b'198,000',page.data)
+        self.assertEqual(self.client.get('/collections/construction?kind=Bridge&status=all').data.count(b'data-item-category="construction"'),8)
+        self.assertEqual(self.client.get('/collections/construction?kind=Incline&status=all').data.count(b'data-item-category="construction"'),8)
+        self.assertEqual(self.client.get('/collectible/construction/brick%20bridge').status_code,200)
+        payload={'_csrf':'test-csrf-token','category':'construction','name':'BridgeBricks','have':'1'}
+        result=self.client.post('/collection/set',data=payload,headers={'Accept':'application/json'})
+        self.assertEqual(result.status_code,200)
+        self.assertTrue(result.json['owned'])
+        self.assertIn(b'Built',self.client.get('/collectible/construction/BridgeBricks').data)
+        progress=self.client.get('/data/export').json
+        self.assertEqual(progress['collections']['construction'],['BridgeBricks'])
+        self.assertEqual(progress['collections']['villagers'],[])
+        self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace',
+                         'file':(io.BytesIO(json.dumps({'collections':{'fish':[]}}).encode()),'old.json')})
+        self.assertEqual(construction.install(self.app.config['DATABASE']),0)
+        self.assertEqual(self.client.get('/data/export').json['collections']['construction'],['BridgeBricks'])
 
     def test_optional_villager_roster_meeting_is_independent(self):
         import io

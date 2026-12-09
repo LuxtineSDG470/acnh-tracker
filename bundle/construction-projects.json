@@ -1,0 +1,147 @@
+{
+  "workbook_sha256": "d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0",
+  "source": "https://tinyurl.com/acnh-sheet",
+  "sheet": "Construction",
+  "columns": [
+    "Filename",
+    "Name",
+    "Category",
+    "Buy",
+    "Unique Entry ID",
+    "Image URL"
+  ],
+  "rows": [
+    [
+      "BridgeBricks",
+      "brick bridge",
+      "Bridge",
+      198000,
+      "Rvkrg9tcubTMakcBS",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1wqearthyjuk,.png"
+    ],
+    [
+      "BridgeIron",
+      "iron bridge",
+      "Bridge",
+      228000,
+      "RmQ6iiKkFf3Sy4iSQ",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1wdaeteyhrjtuy.png"
+    ],
+    [
+      "BridgeLog",
+      "log bridge",
+      "Bridge",
+      98000,
+      "Px55sTfjKSbbMtjAK",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1adsvfbgnhjh.png"
+    ],
+    [
+      "BridgeRed",
+      "red zen bridge",
+      "Bridge",
+      228000,
+      "jTziEHXkeYaugKDQQ",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1wdqfegrhtryjmm.png"
+    ],
+    [
+      "BridgeStone",
+      "stone bridge",
+      "Bridge",
+      168000,
+      "JmrwC2tRRCCgbZnrp",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1adwfesgrdthfgmj.png"
+    ],
+    [
+      "BridgeSuspension",
+      "suspension bridge",
+      "Bridge",
+      129800,
+      "q52JebMTHDqHJKBba",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1sxdaefwrge5yhyjum.png"
+    ],
+    [
+      "BridgeWood",
+      "wooden bridge",
+      "Bridge",
+      168000,
+      "7oZ7FMrJEpBLZzsmw",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1adsfhngm.png"
+    ],
+    [
+      "BridgeJapanese",
+      "zen bridge",
+      "Bridge",
+      228000,
+      "TbKbHzJM8j8ezmAEF",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1w.png"
+    ],
+    [
+      "SlopeIronStairBlue",
+      "blue steel staircase",
+      "Incline",
+      228000,
+      "wEC52Lc5cf8TcamMB",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1wdqferbgf%20%20.png"
+    ],
+    [
+      "SlopeWoodBlue",
+      "blue-plank ramp",
+      "Incline",
+      128000,
+      "gHnYrhHS9A7MrPdpr",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1wr3t453y46ujyk%2Cj.png"
+    ],
+    [
+      "SlopeBrickStair",
+      "brick staircase",
+      "Incline",
+      198000,
+      "A8AfTzxqpvzfcMeC5",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1dafsgdb.png"
+    ],
+    [
+      "SlopeWoodStair",
+      "log staircase",
+      "Incline",
+      168000,
+      "wk6oQREwMmRAmkTWJ",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1awr3t45y6u5jky.png"
+    ],
+    [
+      "SlopeNatural",
+      "natural ramp",
+      "Incline",
+      98000,
+      "m7jAPxsGCRgSWo6Ng",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1qewt453yw46ujyk.png"
+    ],
+    [
+      "SlopeIronStair",
+      "red steel staircase",
+      "Incline",
+      228000,
+      "2nygbmutbmBfuzEXp",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1wretehryjm.png"
+    ],
+    [
+      "SlopeStoneStair",
+      "stone staircase",
+      "Incline",
+      168000,
+      "4zszj8KsBNe2XgeGq",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1ewfweaf.png"
+    ],
+    [
+      "SlopeWood",
+      "white-plank ramp",
+      "Incline",
+      128000,
+      "aR8pTDNtanxDQt7MY",
+      "http://acnhcdn.com/drivesync/bridgearamp/NewCanvas1qwr3t4y56ujj.png"
+    ]
+  ],
+  "shared_fields": {
+    "Source": "Resident Services Upgrade",
+    "Version Added": "1.0.0"
+  }
+}
