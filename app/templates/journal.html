@@ -18,7 +18,7 @@
   <p><strong data-variation-count>{{ owned_count }} / {{ item.variation_options|length }}</strong> variations collected</p>
   <progress value="{{ owned_count }}" max="{{ item.variation_options|length }}" aria-label="Variation completion"></progress>
   <p class="muted small-copy">Independent of your base-item checkmark.</p>
-  {% if item.variation_options|selectattr("ambiguous_preview")|list %}<p class="muted small-copy">Some variation previews are shared across different colors and are hidden until distinguishable artwork is available. Use the full color and pattern labels.</p>{% endif %}
+  {% if item.variation_options|selectattr("ambiguous_preview")|list %}<p class="muted small-copy">Some full variation previews cannot distinguish colors. Where available, a separately labeled base-color reference is shown without the pattern. Use the full color and pattern labels.</p>{% endif %}
   <div class="variation-grid">
   {% for option in item.variation_options %}
   <form method="post" action="{{ url_for('set_variation') }}" class="variation-option" data-variant-id="{{ option.id }}" data-item-category="{{ category }}" data-item-name="{{ item.name }}" data-variant-label="{{ option.label }}" data-variant-owned="{{ '1' if option.owned else '0' }}" data-changed-at="{{ option.changed_at or '' }}">
@@ -27,7 +27,7 @@
     <input type="hidden" name="name" value="{{ item.name }}">
     <input type="hidden" name="variant_id" value="{{ option.id }}">
     <input type="hidden" name="have" value="{{ '0' if option.owned else '1' }}">
-    {% if option.asset %}<img src="{{ url_for('spreadsheet_artwork',asset=option.asset) }}" alt="" loading="lazy" decoding="async">{% elif option.ambiguous_preview %}<span class="muted small-copy">Preview ambiguous</span>{% endif %}
+    {% if option.asset %}<img src="{{ url_for('spreadsheet_artwork',asset=option.asset) }}" alt="" loading="lazy" decoding="async">{% elif option.ambiguous_preview %}{% if option.base_reference_asset %}<img src="{{ url_for('spreadsheet_artwork',asset=option.base_reference_asset) }}" alt="Base color reference without pattern" loading="lazy" decoding="async"><span class="muted small-copy">Base color only</span>{% endif %}<span class="muted small-copy">Full preview unavailable</span>{% endif %}
     <button type="submit" class="collect-button {{ 'collected' if option.owned else '' }}" aria-pressed="{{ 'true' if option.owned else 'false' }}">{{ '✓' if option.owned else '+' }} {{ option.label }}</button>
   </form>
   {% endfor %}

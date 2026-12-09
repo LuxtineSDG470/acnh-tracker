@@ -106,6 +106,27 @@ def release_asset_hashes():
             for asset, row in archive['assets'].items()}
 
 
+def preview_ambiguity(category,name,choices=None):
+    """Apply the same evidence to every labeled detail-page artwork surface."""
+    if category != 'furniture':
+        return frozenset()
+    if choices is None:
+        choices = options(category,name)
+    if not any(' / ' in label for _,label,_ in choices):
+        return frozenset()
+    hashes = release_asset_hashes()
+    return (ambiguous_preview_assets(choices,hashes) |
+            reviewed_ambiguous_assets(category,name,choices,hashes,reviewed_preview_groups()))
+
+
+def gallery(root,category,name):
+    """Filter ambiguous labeled renders independently of tracking preferences."""
+    hidden = preview_ambiguity(category,name)
+    available = sheet.local_variants(root,category,name)
+    return [entry for entry in available if entry['asset'] not in hidden], sum(
+        entry['asset'] in hidden for entry in available)
+
+
 def rows(db, uid, category, name, root):
     saved = {}
     for key, owned, stamp in db.execute(
@@ -115,19 +136,29 @@ def rows(db, uid, category, name, root):
         if canonical:
             saved[canonical] = (bool(owned), stamp)
     choices = options(category,name)
-    ambiguous = frozenset()
-    if category == 'furniture' and any(' / ' in label for _,label,_ in choices):
-        hashes = release_asset_hashes()
-        ambiguous = (ambiguous_preview_assets(choices, hashes) |
-                     reviewed_ambiguous_assets(category, name, choices, hashes,
-                                               reviewed_preview_groups()))
+    ambiguous = preview_ambiguity(category,name,choices)
+    base_references = {}
+    if ambiguous:
+        # A separately labeled unpatterned model is a reference, never a
+        # replacement for the full variation image.
+        for _,label,entries in choices:
+            primary,separator,pattern = label.partition(' / ')
+            if separator and pattern == 'None':
+                usable = [e['asset'] for e in entries
+                          if e['style']=='item' and e['asset'] not in ambiguous
+                          and sheet.asset_path(root,e['asset'])]
+                if len(set(usable)) == 1:
+                    base_references[primary] = usable[0]
     result = []
     for key,label,entries in choices:
         asset = next((entry['asset'] for entry in entries
                       if entry['asset'] not in ambiguous and sheet.asset_path(root,entry['asset'])),None)
+        hidden = asset is None and any(e['asset'] in ambiguous for e in entries)
+        primary = label.partition(' / ')[0]
         result.append(dict(id=key,label=label,owned=saved.get(key,(False,None))[0],
                            changed_at=saved.get(key,(False,None))[1],asset=asset,
-                           ambiguous_preview=asset is None and any(e['asset'] in ambiguous for e in entries)))
+                           ambiguous_preview=hidden,
+                           base_reference_asset=base_references.get(primary) if hidden else None))
     return result
 
 def progress(db, uid, category):

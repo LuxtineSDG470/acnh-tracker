@@ -114,6 +114,20 @@ class VariationTests(unittest.TestCase):
         self.assertEqual(hidden,{label for _,label,_ in choices if not label.endswith(' / None')})
         self.assertEqual(len(hidden),16)
         self.assertEqual(sum(bool(r['asset']) for r in rows),4)
+        base = {r['label'].partition(' / ')[0]:r['asset'] for r in rows if r['asset']}
+        self.assertEqual(len(base),4)
+        for row in rows:
+            self.assertEqual(row['base_reference_asset'],
+                base[row['label'].partition(' / ')[0]] if row['ambiguous_preview'] else None)
+        with patch.object(v.sheet,'asset_path',return_value='available'):
+            gallery, hidden_count = v.gallery('.',category,name)
+        self.assertEqual(hidden_count,16)
+        self.assertEqual(len(gallery),4)
+        self.assertTrue(all(e['variant'].endswith(' / None') for e in gallery))
+        with patch.object(v.sheet,'asset_path',return_value=None):
+            missing=v.rows(self.db,1,category,name,'.')
+        self.assertFalse(any(r['base_reference_asset'] for r in missing))
+        self.assertEqual({r['id'] for r in missing},{r['id'] for r in rows})
         self.assertEqual(len({r['id'] for r in rows}),20)
         first=next(r for r in rows if r['ambiguous_preview'])
         v.set_owned(self.db,1,category,name,first['id'],True,1000,ordered=True)

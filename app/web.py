@@ -791,7 +791,7 @@ def create_app(test_config=None):
         if row is None: abort(404)
         item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
         item['image']=bool(item['image'] or image_asset(category,name)) and not legacy_miles_icon(category,item['image_path'])
-        item['artwork_variants']=sheet.local_variants(app.config['DATA_DIR'],category,name)
+        item['artwork_variants'],item['hidden_artwork_previews']=variations.gallery(app.config['DATA_DIR'],category,name)
         item['history_label']=history_label(item,user_timezone())
         item['variation_options'] = variations.rows(get_db(),g.user['id'],category,name,app.config['DATA_DIR']) if g.user['track_variations'] else []
         item['variation_available'] = bool(variations.options(category,name))
