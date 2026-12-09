@@ -117,3 +117,28 @@ The successful capture run produced 84 full-card PNGs. The integration workflow 
 | Decorate a Hotel Room | Legacy game icon | Missing |
 | Take Tourists to the Hotel | Legacy game icon | Missing |
 | DIY Goods Wanted! | Legacy game icon | Missing |
+
+
+## Remaining postcard screenshot review
+
+Individually opened and visually inspected all 15 screenshots linked from Lucy's [Nook Miles guide](https://nookmiles.carrd.co/), including the three 3.0 additions. All show the full in-game postcard and the correct title, but all also contain the player's Miles balance. Three have every stamp visible; twelve have unfilled stamp spaces. The completed examples retain dated stamps. They are visual references, not neutral completed-card PNGs. Reuse permission has not been verified; no image bytes were copied or published.
+
+| Achievement | Screenshot | Filled stamps observed |
+|---|---|---:|
+| Deep Dive | [Reference](https://nookmiles.carrd.co/assets/images/image104.jpg?v=0f86971e) | 2/5 |
+| Underwater Understudy | [Reference](https://nookmiles.carrd.co/assets/images/image105.jpg?v=0f86971e) | 2/5 |
+| Writing a Cookbook? | [Reference](https://nookmiles.carrd.co/assets/images/image110.jpg?v=0f86971e) | 3/3 |
+| Mmm-Mmm-Miles! | [Reference](https://nookmiles.carrd.co/assets/images/image111.jpg?v=0f86971e) | 1/5 |
+| Nice to Meet You, Gyroid! | [Reference](https://nookmiles.carrd.co/assets/images/image116.jpg?v=0f86971e) | 1/1 |
+| Gyroid Getter | [Reference](https://nookmiles.carrd.co/assets/images/image117.jpg?v=0f86971e) | 3/3 |
+| Sprout Out Loud | [Reference](https://nookmiles.carrd.co/assets/images/image125.jpg?v=0f86971e) | 1/5 |
+| Executive Producer | [Reference](https://nookmiles.carrd.co/assets/images/image126.jpg?v=0f86971e) | 1/5 |
+| You Otter Know | [Reference](https://nookmiles.carrd.co/assets/images/image173.jpg?v=0f86971e) | 1/3 |
+| Set Sail for Adventure | [Reference](https://nookmiles.carrd.co/assets/images/image174.jpg?v=0f86971e) | 0/5 |
+| Come Home to the Roost | [Reference](https://nookmiles.carrd.co/assets/images/image175.jpg?v=0f86971e) | 1/5 |
+| Stretch to Refresh! | [Reference](https://nookmiles.carrd.co/assets/images/image176.jpg?v=0f86971e) | 1/5 |
+| Decorate a Hotel Room | [Reference](https://nookmiles.carrd.co/assets/images/image197.jpg?v=0f86971e) | 1/3 |
+| Take Tourists to the Hotel | [Reference](https://nookmiles.carrd.co/assets/images/image198.jpg?v=0f86971e) | 1/3 |
+| DIY Goods Wanted! | [Reference](https://nookmiles.carrd.co/assets/images/image03.jpg?v=0f86971e) | 0/5 |
+
+The machine-readable [reference ledger](bundle/miles-postcard-review.json) records these observations. Run `python -m scripts.audit_miles_postcard_review` for a read-only audit against the current source IDs and stamp-slot counts. The regression check prevents reference coverage from being confused with release coverage. All 15 remain unapproved for import. Retain existing hidden legacy paths, 99 permanent keys, and binary completion behavior. Actual replacement images must be neutral, complete and appropriately sourced before release. No gameplay progress or tier UI added.

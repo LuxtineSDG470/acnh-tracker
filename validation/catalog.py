@@ -126,6 +126,19 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(match_source_cards({'candidates':[card]},ref),{art_key(row['name']):card})
         self.assertFalse(match_source_cards({'candidates':[dict(card,count=0)]},ref))
 
+    def test_remaining_miles_screenshot_references_are_not_published_cards(self):
+        from scripts.audit_miles_postcard_review import audit
+        result=audit(BUNDLE_DIR)
+        self.assertEqual(result['reference_count'],15)
+        self.assertEqual(result['all_stamps_visible'],3)
+        self.assertEqual(result['incomplete'],12)
+        self.assertEqual(result['automatically_approved'],0)
+        self.assertFalse(result['reuse_permission_verified'])
+        self.assertEqual(len({r['source_id'] for r in result['records']}),15)
+        self.assertEqual(result['missing_reviewed'],sum(r['still_missing'] for r in result['records']))
+        self.assertEqual(result['published_full_cards']+result['missing_full_cards'],99)
+        self.assertTrue(all(r['disposition']=='reference_only' for r in result['records']))
+
     def test_blank_miles_track_is_rejected(self):
         from PIL import Image
         from scripts.prepare_miles_artwork import blank_track, checked_card
