@@ -17,6 +17,7 @@ from scripts.audit_calendar_source import audit_calendar
 from scripts.audit_artwork_identity import audit_identity
 from scripts.audit_source_coverage import audit_source_coverage
 from scripts.audit_unassigned_artwork import audit_unassigned
+from scripts.audit_legacy_artwork import audit_legacy
 
 
 def audit(bundle, workbook=None):
@@ -105,6 +106,7 @@ def audit(bundle, workbook=None):
         calendar_source=audit_calendar(workbook),
         artwork_identity=identity,
         unassigned_artwork=audit_unassigned(identity,sheet,workbook),
+        legacy_artwork=audit_legacy(base,art,release,identity),
         workbook_details_schema=sheet.get('workbook_details_schema'),
         workbook_details_matched=sum(bool(fields) for fields in source_fields),
         workbook_field_entries=sum(len(fields) for fields in source_fields),

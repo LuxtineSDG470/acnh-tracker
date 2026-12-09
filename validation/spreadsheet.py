@@ -1003,3 +1003,50 @@ class PlantMiscArtworkDispositionTests(unittest.TestCase):
         self.assertFalse(result['workbook_reopened'])
         self.assertFalse(result['source_dispositions_complete'])
         self.assertFalse(audit_plant_misc({},False)['reference_counts'])
+
+
+class LegacyArtworkReconciliationTests(unittest.TestCase):
+    def test_equal_bytes_do_not_authorize_removing_legacy_paths(self):
+        from scripts.audit_legacy_artwork import audit_legacy
+        from app.artwork_archives import original_id
+        path='recipe/old.png'
+        old=original_id(path)
+        new=original_id('recipe/current.png')
+        support=original_id('missing.png')
+        release={'version':'fixture','archives':{'one.zip':{'assets':{
+            old:dict(legacy=path,path='original/'+path,sha256='same',size=10),
+            new:dict(legacy='recipe/current.png',path='original/recipe/current.png',sha256='same',size=10),
+            support:dict(legacy='missing.png',path='original/missing.png',sha256='other',size=5)
+        }}}}
+        base={'image_mappings':[['diy','Current','recipe/current.png']]}
+        art={'items':{}}
+        identity={'unassigned_assets':[dict(asset=old,legacy=path),
+                                       dict(asset=support,legacy='missing.png')]}
+        result=audit_legacy(base,art,release,identity)
+        self.assertEqual(result['assets'],2)
+        self.assertEqual(result['bytes'],15)
+        self.assertEqual(result['dispositions'],{'recipe_exact_mapped_duplicate':1,'support_reference':1})
+        self.assertEqual(result['safe_to_delete'],[])
+        self.assertFalse(result['installation_mappings_inspected'])
+        self.assertTrue(all(r['retain_path'] for r in result['records']))
+        row=next(r for r in result['records'] if r['asset']==old)
+        self.assertEqual(row['identical_files'][0]['references'],[('diy','Current','original','')])
+        with self.assertRaises(ValueError):
+            audit_legacy(base,art,release,{'unassigned_assets':[]})
+
+    def test_reference_release_legacy_inventory(self):
+        from scripts.audit_legacy_artwork import audit_legacy, REFERENCE_COUNTS
+        from scripts.audit_artwork_identity import audit_bundle
+        from app.artwork_archives import local_manifest
+        from scripts.audit_unassigned_artwork import REFERENCE_RELEASE
+        release=local_manifest(sheet.BUNDLE)
+        if release['version']!=REFERENCE_RELEASE:
+            self.skipTest('Reference release changed')
+        base=json.loads((sheet.BUNDLE/'catalog.json').read_bytes())
+        art=json.loads((sheet.BUNDLE/'spreadsheet-artwork.json').read_bytes())
+        result=audit_legacy(base,art,release,audit_bundle(sheet.BUNDLE))
+        self.assertEqual(result['assets'],36)
+        self.assertEqual(result['bytes'],887618)
+        self.assertEqual(result['dispositions'],REFERENCE_COUNTS)
+        self.assertFalse(result['dependency_review_complete'])
+        self.assertFalse(result['safe_to_delete'])
