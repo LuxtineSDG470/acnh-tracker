@@ -1193,7 +1193,8 @@ class InstallationIdentityValidationTests(unittest.TestCase):
     def test_expected_runtime_keys_include_all_optional_villagers(self):
         from app.verify_installation import expected_catalog, verify_keys
         keys,mappings,optional=expected_catalog()
-        self.assertEqual(len(keys),7613)
+        self.assertEqual(len(keys),7678)
+        self.assertEqual(len(optional['special_npcs']),65)
         self.assertEqual(len(optional['construction']),16)
         self.assertEqual(len(optional['villagers']),417)
         self.assertEqual({name for category,name in keys if category=='villagers'},
@@ -1221,3 +1222,26 @@ class OptionalConstructionTests(unittest.TestCase):
         self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
         self.assertEqual(sheet.variants('construction','BridgeBricks'),projects['BridgeBricks']['artwork'])
         self.assertEqual(set(sheet.collection_artwork('construction')),set(projects))
+
+
+class OptionalSpecialNPCTests(unittest.TestCase):
+    def test_pinned_npc_lineage_and_artwork(self):
+        from app import special_npcs
+        from app.artwork_archives import local_manifest
+        roster=special_npcs.roster()
+        self.assertEqual(len(roster),65)
+        self.assertEqual(sum(len(r['appearances']) for r in roster.values()),74)
+        self.assertEqual(len({a['source_id'] for r in roster.values() for a in r['appearances']}),74)
+        self.assertEqual(sum(not r['versions'] for r in roster.values()),19)
+        self.assertEqual([a['key'] for a in roster['cml']['appearances']],['cml','cmlB'])
+        self.assertEqual(roster['gulB']['name'],'Gullivarrr')
+        self.assertEqual(roster['tkkB']['name'],'DJ KK')
+        self.assertEqual(roster['ttlB']['name'],'Cornimer')
+        self.assertEqual([e['style'] for e in roster['rct']['artwork']],['icon'])
+        self.assertEqual(len(roster['gstA']['appearances']),2)
+        assets={e['asset'] for r in roster.values() for e in r['artwork']}
+        self.assertEqual(len(assets),131)
+        release=local_manifest(sheet.BUNDLE)
+        self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
+        self.assertEqual(sheet.variants('special_npcs','ows'),roster['ows']['artwork'])
+        self.assertEqual(set(sheet.collection_artwork('special_npcs')),set(roster))

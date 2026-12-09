@@ -231,11 +231,39 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
+
+    def test_special_npc_checkmarks_and_source_appearances_are_independent(self):
+        import io
+        from app import special_npcs
+        self.assertFalse(self.client.get('/api/today').json['visibility']['special_npcs'])
+        page=self.client.get('/collections/special_npcs?status=all&view=all')
+        self.assertEqual(page.status_code,200)
+        self.assertEqual(page.data.count(b'data-item-category="special_npcs"'),65)
+        self.assertIn(b'Mark met',page.data)
+        detail=self.client.get('/collectible/special_npcs/Saharah')
+        self.assertEqual(detail.status_code,200)
+        self.assertIn(b'2 source appearance record(s)',detail.data)
+        self.assertIn(b'Usual visitor hours',detail.data)
+        payload={'_csrf':'test-csrf-token','category':'special_npcs','name':'gul','have':'1'}
+        result=self.client.post('/collection/set',data=payload,headers={'Accept':'application/json'})
+        self.assertEqual(result.status_code,200)
+        self.assertTrue(result.json['owned'])
+        self.assertIn(b'Met',self.client.get('/collectible/special_npcs/gul').data)
+        progress=self.client.get('/data/export').json['collections']
+        self.assertEqual(progress['special_npcs'],['gul'])
+        self.assertNotIn('gulB',progress['special_npcs'])
+        self.assertEqual(progress['villagers'],[])
+        self.assertEqual(progress['photos'],[])
+        self.assertEqual(progress['posters'],[])
+        self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace',
+                         'file':(io.BytesIO(json.dumps({'collections':{'fish':[]}}).encode()),'old.json')})
+        self.assertEqual(special_npcs.install(self.app.config['DATABASE']),0)
+        self.assertEqual(self.client.get('/data/export').json['collections']['special_npcs'],['gul'])
 
     def test_optional_construction_tracks_designs_not_current_structures(self):
         import io

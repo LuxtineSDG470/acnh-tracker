@@ -9,10 +9,10 @@ from .catalog_reconcile import version as catalog_version, validate_records, mer
 from .sqlite_backup import make_backup
 from .artwork_paths import existing_png
 from .artwork_sync import active_path
-from . import villagers, construction
+from . import villagers, construction, special_npcs
 
 BUNDLE = Path(__file__).resolve().parent.parent / 'bundle'
-STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'), 'villagers':villagers.STYLES, 'construction':construction.STYLES,
+STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'), 'villagers':villagers.STYLES, 'construction':construction.STYLES, 'special_npcs':special_npcs.STYLES,
     **dict.fromkeys(('fossil','diy','gyroid','reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','goods'), ('item',))}
 STYLE_LABELS = {'item':'In-game item','critterpedia':'Critterpedia','inventory':'Inventory','furniture':'Placed furniture','album':'Album cover','framed':'Framed album','wardrobe':'Wardrobe','storage':'Storage / 3D','texture':'High-resolution artwork','icon':'Character icon','portrait':'Character portrait','house':'House exterior'}
 
@@ -74,6 +74,8 @@ def collection_artwork(category):
         return {key: row['artwork'] for key,row in villagers.roster().items()}
     if category == 'construction':
         return {key: row['artwork'] for key,row in construction.projects().items()}
+    if category == 'special_npcs':
+        return {key: row['artwork'] for key,row in special_npcs.roster().items()}
     return index()['items'].get(category,{})
 
 
@@ -82,6 +84,8 @@ def variants(category,name):
         return villagers.roster().get(name,{}).get('artwork',[])
     if category == 'construction':
         return construction.projects().get(name,{}).get('artwork',[])
+    if category == 'special_npcs':
+        return special_npcs.roster().get(name,{}).get('artwork',[])
     return collection_artwork(category).get(name,[])
 
 def local_variants(root,category,name):

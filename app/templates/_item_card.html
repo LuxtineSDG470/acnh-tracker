@@ -68,6 +68,16 @@
     <div class="item-sources"><strong>{{ 'Completion' if category == 'miles' else 'Acquisition' }}:</strong> {{ item.meta.requirement }}</div>
     {% if not item.image and item.meta.get('reference') %}<a class="small-copy" href="{{ item.meta.reference }}" target="_blank" rel="noopener noreferrer">Game reference</a>{% endif %}
   {% endif %}
+  {% if category == 'special_npcs' %}
+    {% if item.meta.get('npc_birthdays') %}<div class="item-sources"><strong>Birthday:</strong> {{ item.meta.npc_birthdays|join(' / ') }}</div>{% endif %}
+    {% if item.meta.get('npc_visitor_note') %}<div class="item-sources">{{ item.meta.npc_visitor_note }}</div>{% endif %}
+    {% if detail %}
+      {% if item.meta.get('npc_hobbies') %}<div class="item-sources"><strong>Hobby:</strong> {{ item.meta.npc_hobbies|join(' / ') }}</div>{% endif %}
+      {% if item.meta.get('npc_versions') %}<div class="item-sources"><strong>Workbook versions:</strong> {{ item.meta.npc_versions|join(' / ') }}</div>{% else %}<p class="muted small-copy">No version added is recorded in the workbook. Encounter availability is not established by this checklist.</p>{% endif %}
+      {% if item.meta.get('npc_visit_hours') %}<div class="item-sources"><strong>Usual visitor hours:</strong> {{ item.meta.npc_visit_hours }} (if eligible)</div>{% endif %}
+      <p class="muted small-copy">{{ item.meta.npc_appearance_ids|length }} source appearance record(s) · <a href="https://tinyurl.com/acnh-sheet">Workbook</a>{% if item.meta.get('npc_visitor_note') %} · <a href="https://nookipedia.com/wiki/Special_Character">Visitor reference</a>{% endif %}</p>
+    {% endif %}
+  {% endif %}
   {% if category == 'construction' %}<div class="item-sources"><strong>Unlock:</strong> {{ item.meta.get('sources',[])|join(' · ') }}</div>{% endif %}
   {% if category == 'garden' %}
     {% if item.meta.get('bloom') %}<div class="item-sources">🌸 Blooms: {{ item.meta.bloom.get(hemisphere) }}</div>{% endif %}
@@ -124,7 +134,7 @@
     <input type="hidden" name="have" value="{{ '0' if item.owned else '1' }}">
     {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
-    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{% if category == 'miles' %}{{ '✓ Complete' if item.owned else '○ Incomplete' }}{% elif category == 'villagers' %}{{ '✓ Met' if item.owned else '+ Mark met' }}{% elif category == 'construction' %}{{ '✓ Built' if item.owned else '+ Mark built' }}{% else %}{{ '✓ Collected' if item.owned else '+ Mark collected' }}{% endif %}</button>
+    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{% if category == 'miles' %}{{ '✓ Complete' if item.owned else '○ Incomplete' }}{% elif category in ('villagers','special_npcs') %}{{ '✓ Met' if item.owned else '+ Mark met' }}{% elif category == 'construction' %}{{ '✓ Built' if item.owned else '+ Mark built' }}{% else %}{{ '✓ Collected' if item.owned else '+ Mark collected' }}{% endif %}</button>
   </form>
 </article>
 {% endmacro %}

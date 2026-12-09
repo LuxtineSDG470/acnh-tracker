@@ -88,7 +88,7 @@ document.addEventListener('DOMContentLoaded', () => {
       button.setAttribute('aria-pressed', owned ? 'true' : 'false');
       button.textContent = card.dataset.itemCategory === 'miles'
         ? (owned ? '✓ Complete' : '○ Incomplete')
-        : card.dataset.itemCategory === 'villagers'
+        : ['villagers','special_npcs'].includes(card.dataset.itemCategory)
           ? (owned ? '✓ Met' : '+ Mark met')
           : card.dataset.itemCategory === 'construction'
             ? (owned ? '✓ Built' : '+ Mark built')
