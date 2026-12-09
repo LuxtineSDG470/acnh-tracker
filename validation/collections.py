@@ -231,7 +231,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+65)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+188)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
@@ -243,11 +243,11 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertFalse(self.client.get('/api/today').json['visibility']['house_exteriors'])
         page=self.client.get('/collections/house_exteriors?status=all&view=all')
         self.assertEqual(page.status_code,200)
-        self.assertEqual(page.data.count(b'data-item-category="house_exteriors"'),65)
+        self.assertEqual(page.data.count(b'data-item-category="house_exteriors"'),188)
         self.assertIn(b'Mark used',page.data)
         self.assertIn(b'5,000',page.data)
-        for kind,count in [('Mailbox',33),('Roof',32)]:
-            response=self.client.get('/collections/house_exteriors?kind='+kind+'&status=all')
+        for kind,count in [('Mailbox',33),('Roof',32),('Door',123)]:
+            response=self.client.get('/collections/house_exteriors?kind='+kind+'&status=all&view=all')
             self.assertEqual(response.data.count(b'data-item-category="house_exteriors"'),count)
         detail=self.client.get('/collectible/house_exteriors/rustic%20mailbox')
         self.assertEqual(detail.status_code,200)
@@ -263,6 +263,15 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace','file':(io.BytesIO(json.dumps({'collections':{'fish':[]}}).encode()),'old.json')})
         self.assertEqual(house_exteriors.install(self.app.config['DATABASE']),0)
         self.assertEqual(self.client.get('/data/export').json['collections']['house_exteriors'],[key])
+        door=self.client.get('/collectible/house_exteriors/basic%20door')
+        self.assertEqual(door.status_code,200)
+        self.assertIn(b'4th House Upgrade (Right Room)',door.data)
+        door_key='HouseDoorCercleWindowAR'
+        result=self.client.post('/collection/set',data={'_csrf':'test-csrf-token','category':'house_exteriors','name':door_key,'have':'1'},headers={'Accept':'application/json'})
+        self.assertEqual(result.status_code,200)
+        self.assertTrue(result.json['owned'])
+        self.assertEqual(set(self.client.get('/data/export').json['collections']['house_exteriors']),{key,door_key})
+        self.assertEqual(house_exteriors.install(self.app.config['DATABASE']),0)
 
     def test_special_npc_checkmarks_and_source_appearances_are_independent(self):
         import io
