@@ -1193,7 +1193,8 @@ class InstallationIdentityValidationTests(unittest.TestCase):
     def test_expected_runtime_keys_include_all_optional_villagers(self):
         from app.verify_installation import expected_catalog, verify_keys
         keys,mappings,optional=expected_catalog()
-        self.assertEqual(len(keys),7678)
+        self.assertEqual(len(keys),7743)
+        self.assertEqual(len(optional['house_exteriors']),65)
         self.assertEqual(len(optional['special_npcs']),65)
         self.assertEqual(len(optional['construction']),16)
         self.assertEqual(len(optional['villagers']),417)
@@ -1245,3 +1246,24 @@ class OptionalSpecialNPCTests(unittest.TestCase):
         self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
         self.assertEqual(sheet.variants('special_npcs','ows'),roster['ows']['artwork'])
         self.assertEqual(set(sheet.collection_artwork('special_npcs')),set(roster))
+
+
+class OptionalHouseExteriorTests(unittest.TestCase):
+    def test_exact_source_designs_and_release_artwork(self):
+        from app import house_exteriors
+        from app.artwork_archives import local_manifest
+        designs=house_exteriors.designs()
+        self.assertEqual(len(designs),65)
+        self.assertEqual(sum(r['kind']=='Mailbox' for r in designs.values()),33)
+        self.assertEqual(sum(r['kind']=='Roof' for r in designs.values()),32)
+        self.assertEqual(designs['FtrPostSimple']['unlock'],'Tent')
+        self.assertEqual(designs['HouseRoofPA04StandardA']['name'],'red tile roof')
+        self.assertEqual(designs['HouseRoofPA04StandardA']['unlock'],'Initial House')
+        self.assertEqual({r['price'] for r in designs.values()},{5000})
+        self.assertEqual(len({r['source_id'] for r in designs.values()}),65)
+        assets={e['asset'] for r in designs.values() for e in r['artwork']}
+        self.assertEqual(len(assets),65)
+        release=local_manifest(sheet.BUNDLE)
+        self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
+        self.assertEqual(sheet.variants('house_exteriors','FtrPostSimple'),designs['FtrPostSimple']['artwork'])
+        self.assertEqual(set(sheet.collection_artwork('house_exteriors')),set(designs))

@@ -4,7 +4,7 @@
   'use strict';
   const filterFields = new Set(['q','month','status','season','sort','hemisphere','variation','location','rarity','size','movement','type','kind','sources']);
   function categoryOf(path) {
-    return /^\/collections\/(fish|bugs|deepsea|fossil|art|diy|garden|gyroid|music|miles|reactions|photos|posters|wallpaper|flooring|rugs|fencing|cards|furniture|clothing|goods|villagers|construction|special_npcs)$/.exec(path)?.[1];
+    return /^\/collections\/(fish|bugs|deepsea|fossil|art|diy|garden|gyroid|music|miles|reactions|photos|posters|wallpaper|flooring|rugs|fencing|cards|furniture|clothing|goods|villagers|construction|special_npcs|house_exteriors)$/.exec(path)?.[1];
   }
   function filterQuery(search) {
     const params = new URLSearchParams(search);

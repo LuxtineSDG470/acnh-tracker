@@ -1,0 +1,667 @@
+{
+  "workbook_sha256": "d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0",
+  "source": "https://tinyurl.com/acnh-sheet",
+  "sheet": "Construction",
+  "columns": [
+    "Filename",
+    "Name",
+    "Category",
+    "Buy",
+    "Source",
+    "Version Added",
+    "Unique Entry ID",
+    "Image URL"
+  ],
+  "rows": [
+    [
+      "FtrPostLargeBlack",
+      "black large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "MfwnWmtJuJDAvc2Lz",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLargeBlack.png"
+    ],
+    [
+      "FtrPostStandardBlack",
+      "black ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "mrnKiTGF6ra4B8X2T",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandardBlack.png"
+    ],
+    [
+      "FtrPostSquareBlack",
+      "black square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "EePwSJwYCpQZacFqi",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquareBlack.png"
+    ],
+    [
+      "FtrPostLargeBlue",
+      "blue large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "PXyHoT3WdZxgZNngW",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLargeBlue.png"
+    ],
+    [
+      "FtrPostStandardBlue",
+      "blue ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "RzqDEHhw3HSGjpavY",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandardBlue.png"
+    ],
+    [
+      "FtrPostSquareBlue",
+      "blue square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "cP7bYmszxmrmW2ygL",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquareBlue.png"
+    ],
+    [
+      "FtrPostWoodBlue",
+      "blue wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "hc333N34upcNjSabw",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWoodBlue.png"
+    ],
+    [
+      "FtrPostWoodDark",
+      "chic wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "f2YBipw25G8BAxwSt",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWoodDark.png"
+    ],
+    [
+      "FtrPostLargeGreen",
+      "green large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "MkQ6G3TQ7YqhQToAi",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLargeGreen.png"
+    ],
+    [
+      "FtrPostStandardGreen",
+      "green ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "ujFMEsLrnERfkwfP9",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandardGreen.png"
+    ],
+    [
+      "FtrPostSquareGreen",
+      "green square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "xuTEi6Do6tN46d3q5",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquareGreen.png"
+    ],
+    [
+      "FtrPostWoodGreen",
+      "green wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "6bxdrutijtpzKv39F",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWoodGreen.png"
+    ],
+    [
+      "FtrPostLarge",
+      "large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "9mei7SoYtX9WhJqBx",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLarge.png"
+    ],
+    [
+      "FtrPostStandard",
+      "ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "WiXx9pYfimxQTSAuF",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandard.png"
+    ],
+    [
+      "FtrPostLargePink",
+      "pink large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "442cvvb6XZ2ykmMy9",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLargePink.png"
+    ],
+    [
+      "FtrPostStandardPink",
+      "pink ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "TimXNFMGAu2gEdSHg",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandardPink.png"
+    ],
+    [
+      "FtrPostSquarePink",
+      "pink square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "wM9frkMp4Bw3j8siW",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquarePink.png"
+    ],
+    [
+      "FtrPostWoodPink",
+      "pink wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "rFbXYtTBoJmXaHs8o",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWoodPink.png"
+    ],
+    [
+      "FtrPostLargeRed",
+      "red large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "dd7zAjPBuZzeepDg4",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLargeRed.png"
+    ],
+    [
+      "FtrPostStandardRed",
+      "red ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "TBRuBdRZM6YmQPNHp",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandardRed.png"
+    ],
+    [
+      "FtrPostSquareRed",
+      "red square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "hnC7jsEoSKbk5RsEy",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquareRed.png"
+    ],
+    [
+      "FtrPostWoodRed",
+      "red wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "wuakRPNugQ72t832X",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWoodRed.png"
+    ],
+    [
+      "FtrPostSimple",
+      "rustic mailbox",
+      "Mailbox",
+      5000,
+      "Tent",
+      "1.0.0",
+      "vhd8waS64LR47ty8Q",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSimple.png"
+    ],
+    [
+      "FtrPostSquare",
+      "square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "BKJKu7xjhMajA2aFy",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquare.png"
+    ],
+    [
+      "FtrPostLargeWhite",
+      "white large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "uEXJbNeCvpXGjCokH",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLargeWhite.png"
+    ],
+    [
+      "FtrPostStandardWhite",
+      "white ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "QYJ4Xh4GSSi4iYzMb",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandardWhite.png"
+    ],
+    [
+      "FtrPostSquareWhite",
+      "white square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "62DZnrMMYjrk5jbS5",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquareWhite.png"
+    ],
+    [
+      "FtrPostWoodWhite",
+      "white wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "hs8QMbn7caa6z85ha",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWoodWhite.png"
+    ],
+    [
+      "FtrPostWood",
+      "wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "iqx2M7qtMQjSr73dq",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWood.png"
+    ],
+    [
+      "FtrPostLargeYellow",
+      "yellow large mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "Ed6P9B4Y7y6TA99YS",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostLargeYellow.png"
+    ],
+    [
+      "FtrPostStandardYellow",
+      "yellow ordinary mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "egLw54yP3orauEyFd",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostStandardYellow.png"
+    ],
+    [
+      "FtrPostSquareYellow",
+      "yellow square mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "Me97eMZ28yf3j8S8v",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostSquareYellow.png"
+    ],
+    [
+      "FtrPostWoodYellow",
+      "yellow wooden mailbox",
+      "Mailbox",
+      5000,
+      "3rd House Upgrade (Left Room)",
+      "1.0.0",
+      "ZDcPaCBz24tNYiGe4",
+      "https://nh-cdn.catalogue.ac/HousePostIcon/FtrPostWoodYellow.png"
+    ],
+    [
+      "HouseRoofPA04StandardE",
+      "aqua tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "Qnx2RexRkQSfFnLuB",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardE.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileF",
+      "beige curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "jX9sAaudmHztd6WoQ",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileF.png"
+    ],
+    [
+      "HouseRoofPA04StoneB",
+      "beige stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "rJ4yqFWLmk6ykB5Et",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneB.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileH",
+      "black curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "BdGehD5vw6WxG8efX",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileH.png"
+    ],
+    [
+      "HouseRoofPA04StoneH",
+      "black stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "hyshRxYSTue2YG2zE",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneH.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedH",
+      "black thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "53msS63AkP5L46Bq7",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedH.png"
+    ],
+    [
+      "HouseRoofPA04StandardH",
+      "black tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "aEXiJy3tnSJWNTBkv",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardH.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileE",
+      "blue curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "mprPiQG9puuaCguod",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileE.png"
+    ],
+    [
+      "HouseRoofPA04StoneE",
+      "blue stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "2q8sqokbgGi3mebNb",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneE.png"
+    ],
+    [
+      "HouseRoofPA04StandardF",
+      "blue tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "B7gS5WW3ksnrfNeXK",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardF.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileG",
+      "brown curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "zKQZJpWoGzgw7orRW",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileG.png"
+    ],
+    [
+      "HouseRoofPA04StoneG",
+      "brown stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "mapwfPNGnhg62uQkt",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneG.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedB",
+      "brown thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "N9gATxvMvWX5HLEhS",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedB.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedG",
+      "deep-green thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "vc6xgYJWGgA9cTkB7",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedG.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedD",
+      "fresh-grass thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "Z5NELbfAsKrPcwy5L",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedD.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedA",
+      "golden-brown thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "roxKGs7uRQw2pw8to",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedA.png"
+    ],
+    [
+      "HouseRoofPA04StoneA",
+      "gray stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "ab33Skrb5b7oeha7y",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneA.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedE",
+      "gray thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "PpodDcgiEgAJiDiSS",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedE.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileD",
+      "green curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "zH9xBNwrWkv4JfBH3",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileD.png"
+    ],
+    [
+      "HouseRoofPA04StoneF",
+      "green stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "T85hEMqZDuz32hnS2",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneF.png"
+    ],
+    [
+      "HouseRoofPA04StandardD",
+      "green tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "pEWWGqpXPdLucubvS",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardD.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileA",
+      "orange curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "yfLcN39wQrmNt8WHH",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileA.png"
+    ],
+    [
+      "HouseRoofPA04StoneC",
+      "orange stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "ifhZHe9jHujeiSgAu",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneC.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedC",
+      "orange thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "KehTqxnW4g25qgMzj",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedC.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileB",
+      "pink curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "Pcg6fSeBJ5C92kLPs",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileB.png"
+    ],
+    [
+      "HouseRoofPA04StandardB",
+      "pink tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "ve7xChDBdMDgb6nTS",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardB.png"
+    ],
+    [
+      "HouseRoofPA04StandardG",
+      "purple tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "3dBXpZsj6tD2dBzwj",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardG.png"
+    ],
+    [
+      "HouseRoofPA04StoneD",
+      "red stone roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "zPrrQagfzwkhtnAZT",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StoneD.png"
+    ],
+    [
+      "HouseRoofPA04StandardA",
+      "red tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "uifwByFWdDXnTJ4vp",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardA.png"
+    ],
+    [
+      "HouseRoofPA04ThatchedF",
+      "white thatch roof",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "CGCfToQFCeeeMkRWc",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04ThatchedF.png"
+    ],
+    [
+      "HouseRoofPA04WesterntileC",
+      "yellow curved shingles",
+      "Roof",
+      5000,
+      "4th House Upgrade (Right Room)",
+      "1.0.0",
+      "n5Gc39GsgiLg4ofb2",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04WesterntileC.png"
+    ],
+    [
+      "HouseRoofPA04StandardC",
+      "yellow tile roof",
+      "Roof",
+      5000,
+      "Initial House",
+      "1.0.0",
+      "2aQvQYwCsSQyRGyvF",
+      "https://nh-cdn.catalogue.ac/HouseRoofIcon/HouseRoofPA04StandardC.png"
+    ]
+  ]
+}

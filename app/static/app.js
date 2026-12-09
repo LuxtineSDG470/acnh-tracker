@@ -92,6 +92,8 @@ document.addEventListener('DOMContentLoaded', () => {
           ? (owned ? '✓ Met' : '+ Mark met')
           : card.dataset.itemCategory === 'construction'
             ? (owned ? '✓ Built' : '+ Mark built')
+            : card.dataset.itemCategory === 'house_exteriors'
+              ? (owned ? '✓ Used' : '+ Mark used')
             : (owned ? '✓ Collected' : '+ Mark collected');
     }
   }

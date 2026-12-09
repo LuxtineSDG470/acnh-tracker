@@ -10,7 +10,7 @@ import json
 from pathlib import Path
 import sqlite3
 
-from . import spreadsheet, villagers, construction, special_npcs
+from . import spreadsheet, villagers, construction, special_npcs, house_exteriors
 from .artwork_archives import original_id
 from .artwork_sync import active_path
 from .seed import BUNDLE_DIR, inspect_bundled_data
@@ -27,7 +27,8 @@ def expected_catalog(bundle=BUNDLE_DIR):
     art=json.loads((bundle/'spreadsheet-artwork.json').read_bytes())
     optional={'villagers':villagers.build(overlay,art),
               'construction':construction.build(overlay,art,bundle),
-              'special_npcs':special_npcs.build(overlay,art,bundle)}
+              'special_npcs':special_npcs.build(overlay,art,bundle),
+              'house_exteriors':house_exteriors.build(overlay,art,bundle)}
     keys=baseline | {(category,key) for category,rows in optional.items() for key in rows}
     return keys,set(mappings),optional
 
