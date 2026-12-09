@@ -231,11 +231,37 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+402)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+402+64)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
+
+    def test_material_collection_is_independent_of_recipes_and_gardening(self):
+        import io
+        from app import materials
+        self.assertFalse(self.client.get('/api/today').json['visibility']['materials'])
+        page=self.client.get('/collections/materials?status=all&view=all')
+        self.assertEqual(page.status_code,200)
+        self.assertEqual(page.data.count(b'data-item-category="materials"'),64)
+        self.assertIn(b'10,000 Bells',page.data)
+        self.assertIn(b'Stack:',page.data)
+        mushrooms=self.client.get('/collections/materials?kind=Mushrooms&status=all&view=all')
+        self.assertEqual(mushrooms.data.count(b'data-item-category="materials"'),5)
+        detail=self.client.get('/collectible/materials/rainbow%20feather')
+        self.assertEqual(detail.status_code,200)
+        self.assertIn(b'Festivale',detail.data)
+        key='material-3548'
+        result=self.client.post('/collection/set',data={'_csrf':'test-csrf-token','category':'materials','name':key,'have':'1'},headers={'Accept':'application/json'})
+        self.assertEqual(result.status_code,200)
+        self.assertTrue(result.json['owned'])
+        progress=self.client.get('/data/export').json['collections']
+        self.assertEqual(progress['materials'],[key])
+        self.assertEqual(progress['diy'],[])
+        self.assertEqual(progress['garden'],[])
+        self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace','file':(io.BytesIO(json.dumps({'collections':{'fish':[]}}).encode()),'old.json')})
+        self.assertEqual(materials.install(self.app.config['DATABASE']),0)
+        self.assertEqual(self.client.get('/data/export').json['collections']['materials'],[key])
 
     def test_house_exterior_design_history_and_independence(self):
         import io

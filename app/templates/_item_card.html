@@ -79,6 +79,12 @@
       <p class="muted small-copy">{{ item.meta.npc_appearance_ids|length }} source appearance record(s) · <a href="https://tinyurl.com/acnh-sheet">Workbook</a>{% if item.meta.get('npc_visitor_note') %} · <a href="https://nookipedia.com/wiki/Special_Character">Visitor reference</a>{% endif %}</p>
     {% endif %}
   {% endif %}
+  {% if category == 'materials' %}
+    <div class="item-sources"><strong>Sell:</strong> {{ '{:,}'.format(item.meta.material_sell) }} Bells · <strong>Stack:</strong> {{ item.meta.material_stack }}</div>
+    <div class="item-sources"><strong>Source:</strong> {{ item.meta.get('sources',[])|join(' · ') }}</div>
+    {% if item.meta.get('material_notes') %}<div class="item-sources">{{ item.meta.material_notes }}</div>{% endif %}
+    {% if item.meta.get('season_event') %}<div class="item-sources"><strong>Season / event:</strong> {{ item.meta.season_event }}</div>{% endif %}
+  {% endif %}
   {% if category in ('construction','house_exteriors') %}<div class="item-sources"><strong>Unlock:</strong> {{ item.meta.get('sources',[])|join(' · ') }}</div>{% endif %}
   {% if category == 'garden' %}
     {% if item.meta.get('bloom') %}<div class="item-sources">🌸 Blooms: {{ item.meta.bloom.get(hemisphere) }}</div>{% endif %}

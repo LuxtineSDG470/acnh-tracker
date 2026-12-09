@@ -1193,7 +1193,8 @@ class InstallationIdentityValidationTests(unittest.TestCase):
     def test_expected_runtime_keys_include_all_optional_villagers(self):
         from app.verify_installation import expected_catalog, verify_keys
         keys,mappings,optional=expected_catalog()
-        self.assertEqual(len(keys),8080)
+        self.assertEqual(len(keys),8144)
+        self.assertEqual(len(optional['materials']),64)
         self.assertEqual(len(optional['house_exteriors']),402)
         self.assertEqual(len(optional['special_npcs']),65)
         self.assertEqual(len(optional['construction']),16)
@@ -1293,3 +1294,31 @@ class OptionalHouseExteriorTests(unittest.TestCase):
         self.assertEqual(len(prior),188)
         digest=hashlib.sha256(json.dumps(prior,ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
         self.assertEqual(digest,'a5de2ec72c171ad1587f087d0c82fa066e365d95fff0ff45657c606ccbf9459c')
+
+
+class OptionalGatheringTests(unittest.TestCase):
+    def test_gathering_source_digest_and_artwork(self):
+        from app import materials
+        from app.artwork_archives import local_manifest
+        items=materials.items()
+        self.assertEqual(len(items),64)
+        self.assertEqual(sum(r['kind']=='Mushrooms' for r in items.values()),5)
+        self.assertEqual(items['material-2505']['name'],'gold nugget')
+        self.assertEqual(items['material-2505']['sell'],10000)
+        self.assertEqual(items['material-2505']['stack'],30)
+        self.assertEqual(items['material-3548']['name'],'rainbow feather')
+        self.assertEqual(items['material-3548']['season'],'Festivale')
+        self.assertEqual(items['material-3280']['sell'],16000)
+        self.assertEqual(len({r['source_id'] for r in items.values()}),64)
+        assets={e['asset'] for r in items.values() for e in r['artwork']}
+        self.assertEqual(len(assets),128)
+        release=local_manifest(sheet.BUNDLE)
+        self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
+        self.assertEqual(sheet.variants('materials','material-2505'),items['material-2505']['artwork'])
+        self.assertEqual(set(sheet.collection_artwork('materials')),set(items))
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_bytes())
+        with self.assertRaises(ValueError):
+            materials.build(dict(overlay,workbook_sha256='changed'),sheet.index())
+        overlay['records'].append(dict(category='goods',name='gold nugget',metadata={'official_name':'gold nugget'}))
+        with self.assertRaisesRegex(ValueError,'overlaps'):
+            materials.build(overlay,sheet.index())
