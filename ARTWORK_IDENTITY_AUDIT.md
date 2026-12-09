@@ -148,3 +148,22 @@ The preceding CI and Docker publication passed ([run 48199949066](https://github
 The source sheet counts are disjoint in this snapshot. Other contains 243 Etc-only images, 222 Plants-only, 37 Unnecessary-only, two each FossilUnknown, FieldWeedLight, HaniwaPiece and FieldVine, and one shared Etc/Unnecessary image. These are distinct asset counts, not collectible or source-row counts. Plant/Other artwork still needs reconciliation with mature garden keys, excluded source rows and possible material collections.
 
 New audit stores the exact unassigned inventory and source-lineage reference digests and reports fresh row/column provenance when the fingerprinted workbook is explicitly supplied. Run `python scripts/audit_catalog.py --workbook "path/to/workbook.xlsx" --output catalog-audit.json`. CI without the workbook checks the reference inventory and reports that the source was not reopened; it does not claim fresh lineage verification. Tests cover exact URLs, shared references and missing source rows. Original source reference digests were computed from the uploaded workbook and latest CI inventory, not inferred from filenames. No runtime behavior, asset mappings, image archives, keys or ownership changed. Next: reconcile plant and Other references against existing collectible identities and scope dispositions, and review the 36 legacy paths separately. No assets are deleted.
+
+
+## Unassigned artwork reconciliation, Phase 2: plant and miscellaneous dispositions
+
+The preceding CI and Docker publication passed ([run 48202905249](https://github.com/LuxtineSDG470/acnh-tracker/actions/runs/48202905249)). Reopened the fingerprinted workbook and compared its Plants and Other formula URLs with the CI inventory from artifact 16235531650. Reused the reviewed gardening token/alias and miscellaneous source-row dispositions. All 790 assets and 1,006 distinct source row/column references are classified, with 88 distinct existing garden keys referenced. These are source-linked supplementary references, not independently verified artwork pixels or automatic assignments.
+
+| Disposition | Plants | Other | Total |
+|---|---:|---:|---:|
+| Existing garden reference | 276 | 209 | 485 |
+| Optional collection candidate | 0 | 215 | 215 |
+| Operational/precursor | 0 | 42 | 42 |
+| Source-excluded | 0 | 37 | 37 |
+| Mixed/shared reference | 0 | 6 | 6 |
+| Generic pumpkin stage | 3 | 2 | 5 |
+| Total | 279 | 511 | 790 |
+
+Five mixed assets are shared generic flower seed bags, shrub starts or vegetable starts; the sixth is shared by the normal gold nugget and dream gold nugget explicitly marked Unnecessary. Preserve all references, including the excluded row, and never delete a shared asset based on one source tag. The 215 candidate assets are not 215 distinct collectible identities. The 485 single-target garden assets and the mixed seed/start references do not replace mature plant artwork or create extra checkmarks. The exact sorted row-level disposition digest is ee4993471bdcc02d045e72c129ada540536710e72db8e990d4635e50dcf918bd.
+
+The full audit now emits plant/miscellaneous per-asset source dispositions and existing garden targets when supplied the original workbook. Normal CI checks the reference inventory and regression fixtures without claiming the workbook was reopened. Unknown source tags, new cross-sheet references and ambiguous shared targets remain explicit. No runtime artwork, archives, identities, schema, or progress changes. Next: review the 36 legacy assets and character/construction scope; actual supplementary image display and optional new collection choices require separate decisions.

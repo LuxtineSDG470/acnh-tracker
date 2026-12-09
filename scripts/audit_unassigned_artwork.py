@@ -6,6 +6,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from scripts.audit_version3 import WORKBOOK_SHA256
+from scripts.audit_plant_misc_artwork import audit_plant_misc
 
 REFERENCE_RELEASE = 'c33fbd01b072b7aeb437074c1d8a66aa000b0d1bfff53c9711e97c2ec3ba5cf7'
 REFERENCE_INVENTORY = 'aa225f4c69b60ab88e3026f843a54b161bddb38bc8e9f38887ead334482f61f7'
@@ -93,6 +94,7 @@ def audit_unassigned(report, overlay, workbook=None):
                 reference_other_tag_asset_counts=REFERENCE_OTHER_TAGS if known else {},
                 legacy_review_pending=legacy,automatic_mappings=0,automatic_deletions=0)
     if workbook is None:
+        result['plant_misc_artwork']=audit_plant_misc(overlay,known)
         return dict(result,status='reference_inventory_only' if known else 'source_required')
     from scripts.import_spreadsheet import read_workbook
     if hashlib.sha256(Path(workbook).read_bytes()).hexdigest()!=overlay.get('workbook_sha256'):
@@ -105,6 +107,7 @@ def audit_unassigned(report, overlay, workbook=None):
                   or traced['missing_source_assets']):
         raise ValueError('Unassigned workbook lineage differs from original source review')
     result.update(traced)
+    result['plant_misc_artwork']=audit_plant_misc(overlay,known,traced)
     result.update(workbook_reopened=True,status='source_traced',
                   source_lineage_complete=not traced['missing_source_assets'])
     return result

@@ -960,3 +960,46 @@ class UnassignedArtworkLineageTests(unittest.TestCase):
             self.assertEqual(sum(result['reference_sheet_asset_counts'].values()),2590)
         self.assertEqual(result['automatic_mappings'],0)
         self.assertEqual(result['automatic_deletions'],0)
+
+
+class PlantMiscArtworkDispositionTests(unittest.TestCase):
+    def test_shared_seed_and_excluded_gold_are_not_single_target_mappings(self):
+        from scripts.audit_plant_misc_artwork import reconcile
+        index={'red rose':'Red rose','red tulip':'Red tulip','wheat':'Wheat'}
+        records=[
+            dict(asset='seed',references=[
+                ['Other','a','red-rose bag','Inventory Image','Plants'],
+                ['Other','b','red-tulip bag','Inventory Image','Plants']]),
+            dict(asset='gold',references=[
+                ['Other','c','gold nugget','Inventory Image','Etc'],
+                ['Other','d','dream gold nugget','Inventory Image','Unnecessary']]),
+            dict(asset='wheat',references=[
+                ['Plants','e','small wheat sprout','Storage Image','Plants']]),
+            dict(asset='pumpkin',references=[
+                ['Other','f','pumpkin start','Shop Image','Plants']]),
+            dict(asset='future',references=[
+                ['Other','g','Unrecognized item','Inventory Image','Unknown']]),
+            dict(asset='character',references=[
+                ['Villagers','h','Character','Icon Image','']])]
+        result=reconcile(records,index)
+        self.assertEqual(result['assets'],5)
+        self.assertEqual(result['source_references'],7)
+        self.assertEqual(result['counts'],{'mixed_reference':2,'garden_reference':1,
+                         'generic_pumpkin_stage':1,'unresolved':1})
+        self.assertEqual(result['garden_targets'],['Red rose','Red tulip','Wheat'])
+        self.assertFalse(result['source_dispositions_complete'])
+        self.assertFalse(result['semantic_mapping_complete'])
+        self.assertEqual(result['automatic_mappings'],0)
+        self.assertEqual(result['automatic_deletions'],0)
+        shared=next(r for r in result['records'] if r['asset']=='gold')
+        self.assertEqual({r[5] for r in shared['references']},
+                         {'optional_collection','source_excluded'})
+
+    def test_reference_counts_do_not_claim_workbook_reopened(self):
+        from scripts.audit_plant_misc_artwork import audit_plant_misc
+        result=audit_plant_misc({},True)
+        self.assertEqual(sum(result['reference_counts'].values()),790)
+        self.assertEqual(result['reference_garden_targets'],88)
+        self.assertFalse(result['workbook_reopened'])
+        self.assertFalse(result['source_dispositions_complete'])
+        self.assertFalse(audit_plant_misc({},False)['reference_counts'])
