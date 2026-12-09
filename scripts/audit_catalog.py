@@ -99,14 +99,26 @@ def audit(bundle, workbook=None):
     v3 = audit_version3(sheet, missing_art)
     source_comparison = compare_workbook(workbook, sheet) if workbook else None
     identity = audit_identity(base,art,release)
+    unassigned = audit_unassigned(identity,sheet,workbook)
+    legacy = audit_legacy(base,art,release,identity)
+    reviewed = {r['asset'] for r in legacy['records'] if r['disposition']!='unclassified_legacy'}
+    for section in ('plant_misc_artwork','character_construction'):
+        review = unassigned[section]
+        if review['source_dispositions_complete']:
+            reviewed.update(r['asset'] for r in review['records'])
+    inventory = {r['asset'] for r in identity['unassigned_assets']}
+    unassigned['disposition_coverage'] = dict(
+        reviewed_assets=len(reviewed & inventory),total_assets=len(inventory),
+        complete=reviewed==inventory and unassigned['source_lineage_complete'],
+        remaining_assets=sorted(inventory-reviewed))
     return dict(revision=revision,items=len(records),categories=len(by_category),
         version3=v3, workbook_comparison=source_comparison,
         source_coverage=audit_source_coverage(sheet,art,source_comparison),
         remaining_collections=audit_remaining(sheet, source_comparison),
         calendar_source=audit_calendar(workbook),
         artwork_identity=identity,
-        unassigned_artwork=audit_unassigned(identity,sheet,workbook),
-        legacy_artwork=audit_legacy(base,art,release,identity),
+        unassigned_artwork=unassigned,
+        legacy_artwork=legacy,
         workbook_details_schema=sheet.get('workbook_details_schema'),
         workbook_details_matched=sum(bool(fields) for fields in source_fields),
         workbook_field_entries=sum(len(fields) for fields in source_fields),

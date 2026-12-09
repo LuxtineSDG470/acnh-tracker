@@ -1050,3 +1050,45 @@ class LegacyArtworkReconciliationTests(unittest.TestCase):
         self.assertEqual(result['dispositions'],REFERENCE_COUNTS)
         self.assertFalse(result['dependency_review_complete'])
         self.assertFalse(result['safe_to_delete'])
+
+
+class CharacterConstructionArtworkTests(unittest.TestCase):
+    def test_shared_portrait_and_distinct_construction_rows(self):
+        from scripts.audit_character_construction import reconcile
+        records = [
+            dict(asset='shared',source_url='url',references=[
+                ['Special NPCs','a','Timmy','Photo Image',''],
+                ['Special NPCs','b','Tommy','Photo Image','']]),
+            dict(asset='door1',source_url='one',references=[
+                ['Construction','c','Door','Image','']]),
+            dict(asset='door2',source_url='two',references=[
+                ['Construction','d','Door','Image','']])]
+        sheets = [('Special NPCs',[{'Name':'Timmy','Unique Entry ID':'a'},
+                                    {'Name':'Tommy','Unique Entry ID':'b'}]),
+                  ('Construction',[{'Name':'Door','Unique Entry ID':'c','Category':'Door'},
+                                   {'Name':'Door','Unique Entry ID':'d','Category':'Door'}])]
+        overlay = {'records':[dict(category='photos',name="Timmy's photo",
+                                    metadata={'official_name':"Timmy's photo",
+                                    'workbook_fields':{'Unique Entry ID':['other']}})]}
+        result = reconcile(records,overlay,sheets)
+        self.assertEqual(result['assets'],3)
+        self.assertEqual(result['source_references'],4)
+        self.assertEqual(result['shared_assets'],1)
+        self.assertTrue(result['source_dispositions_complete'])
+        self.assertFalse(result['semantic_mapping_complete'])
+        self.assertEqual(result['existing_source_key_references'],0)
+        shared = next(r for r in result['records'] if r['asset']=='shared')
+        self.assertEqual({r['source_id'] for r in shared['references']},{'a','b'})
+        self.assertEqual(shared['references'][0]['related_name_candidates'],[('photos',"Timmy's photo")])
+        self.assertEqual(result['automatic_mappings'],0)
+        self.assertEqual(result['automatic_deletions'],0)
+        records[1]['references'][0][3]='Unknown Image'
+        self.assertFalse(reconcile(records,overlay,sheets)['source_dispositions_complete'])
+
+    def test_reference_summary_is_not_fresh_workbook_evidence(self):
+        from scripts.audit_character_construction import audit_character_construction
+        result = audit_character_construction({},True)
+        self.assertEqual(sum(result['reference_counts'].values()),1800)
+        self.assertFalse(result['workbook_reopened'])
+        self.assertFalse(result['source_dispositions_complete'])
+        self.assertEqual(audit_character_construction({},False)['reference_counts'],{})
