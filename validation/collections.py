@@ -368,16 +368,50 @@ class AuthenticatedPagesTests(unittest.TestCase):
 
     def test_merchandise_table_ambiguous_previews_are_not_rendered(self):
         from app import variations
-        with test_db(self.app.config['DATABASE']) as db:
-            db.execute('UPDATE users SET track_variations=1 WHERE id=?',(self.uid,))
-        with patch.object(variations.sheet,'asset_path',return_value='available'):
-            response=self.client.get('/collectible/furniture/Merchandise%20table')
-        self.assertEqual(response.status_code,200)
-        page=response.get_data(as_text=True)
-        self.assertIn('Some variation previews are shared across different colors',page)
-        self.assertEqual(page.count('Preview ambiguous'),16)
-        self.assertEqual(page.count('class="variation-option"'),20)
-        self.assertIn('0 / 20',page)
+        category,name='furniture','Merchandise table'
+        choices=variations.options(category,name)
+        base_assets={label.partition(' / ')[0]:entries[0]['asset']
+                     for _,label,entries in choices if label.endswith(' / None')}
+        hidden_assets={entry['asset'] for _,label,entries in choices
+                       if not label.endswith(' / None') for entry in entries}
+        self.assertEqual(len(base_assets),4)
+        self.assertEqual(len(hidden_assets),16)
+        for enabled in (1,0):
+            with self.subTest(track_variations=enabled):
+                with test_db(self.app.config['DATABASE']) as db:
+                    db.execute('UPDATE users SET track_variations=? WHERE id=?',(enabled,self.uid))
+                with patch.object(variations.sheet,'asset_path',return_value='available'):
+                    response=self.client.get('/collectible/furniture/Merchandise%20table')
+                self.assertEqual(response.status_code,200)
+                page=response.get_data(as_text=True)
+                self.assertIn('Some labeled game appearances are hidden because the source artwork cannot distinguish their colors.',page)
+                gallery=re.search(r'<div class="sheet-gallery">(.*?)</div>',page,re.S)
+                self.assertIsNotNone(gallery)
+                self.assertEqual(gallery[1].count('<img '),4)
+                for asset in base_assets.values():
+                    self.assertIn(asset,gallery[1])
+                for asset in hidden_assets:
+                    self.assertNotIn(asset,page)
+                if enabled:
+                    self.assertIn('Some full variation previews cannot distinguish colors',page)
+                    self.assertEqual(page.count('Full preview unavailable'),16)
+                    self.assertEqual(page.count('Base color only'),16)
+                    self.assertEqual(page.count('class="variation-option"'),20)
+                    self.assertIn('0 / 20',page)
+                    forms=re.findall(r'<form[^>]*class="variation-option"[^>]*>.*?</form>',page,re.S)
+                    self.assertEqual(len(forms),20)
+                    for key,label,_ in choices:
+                        matching=[form for form in forms if f'data-variant-id="{key}"' in form]
+                        self.assertEqual(len(matching),1)
+                        form=matching[0]
+                        primary,_,pattern=label.partition(' / ')
+                        self.assertIn(base_assets[primary],form)
+                        self.assertEqual('Base color only' in form,pattern!='None')
+                        self.assertEqual('Full preview unavailable' in form,pattern!='None')
+                else:
+                    self.assertNotIn('class="variation-option"',page)
+                    self.assertNotIn('Base color only',page)
+                    self.assertNotIn('Full preview unavailable',page)
 
     def test_offline_variation_route_order_and_scope(self):
         from app import variations
