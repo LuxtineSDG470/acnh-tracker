@@ -154,3 +154,46 @@ The existing 413 request keys and titles remain unchanged. Client detail pages n
 Reopened the original Other worksheet, matching SHA-256 d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0. Included exactly the 44 previously reviewed candidates (8 food, 8 utility, 6 exchange, 20 wrapping and 2 phone cases). All have unique internal IDs, Unique Entry IDs and two source image URLs. Source-derived row projection digest e50449a408bad81fcb3f488f20addc4fe6874727905f1bc33f9ea2e6a5870ce3. The source NA and blank fields are represented by empty strings. Checked exact source names across other workbook sheets: only eight Recipe overlaps, which represent learning rather than acquisition. Runtime rejects non-recipe retained names and gathering overlaps.
 
 New optional Miscellaneous supplies collection, hidden by default under Preferences → Island. Permanent keys supply-<internal ID>; binary acquisition history only, never current inventory quantity or currency balance. Existing 88 inventory/storage artwork assets are reused. Fixed buy and sell values remain separate, exchange prices retain Bells, Nook Miles or Poki, and turnip source notes are retained without inventing a fixed buy/sell price. Promotion and seasonal availability are not guaranteed. The 83 Unnecessary rows, 21 operational/precursor rows and unidentified-color pumpkin start remain excluded from standalone checkmarks. All prior catalog identities, artwork archives and user progress are unchanged. Expected runtime catalog count 8,601. CI and live deployment remain pending.
+
+
+## Current-scope reconciliation (after optional collection expansion)
+
+The exact original workbook was reopened and its SHA-256 matched the pinned
+source. Its 40 data sheets contain 28,606 named rows, each with a unique
+nonempty source ID. Independently extracted source-ID/name/permanent-key
+digests now protect all seven optional collection scopes. The original
+baseline audit remains historical: its 2,008 separate review rows are not
+2,008 missing collectibles.
+
+| Current disposition of historical review rows | Source rows |
+|---|---:|
+| Optional collections (1,421 permanent keys) | 1,430 |
+| Existing gardening identity (growth stage, seed or harvest) | 339 |
+| Calendar reference, including unscheduled Birthday | 128 |
+| Workbook Unnecessary | 83 |
+| Operational or precursor item | 21 |
+| Generic pumpkin stage without identified color | 4 |
+| Internal unnamed music entry | 3 |
+| Total | 2,008 |
+
+The current tracker has 8,601 permanent catalog keys, with 28,028 source rows
+directly represented in collections (26,598 baseline + 1,430 optional).
+The other 578 rows have documented non-standalone dispositions. These counts
+are not a claim that every individual artwork pixel, event hour or gameplay
+availability has been independently verified. Nine alternate Special NPC
+records share the corresponding NPC identity. The optional source mappings
+are independently pinned by category; villager source IDs are joined by
+exact filename/name only when the workbook is supplied. CI without a workbook
+verifies the pinned reference, not a new source comparison.
+
+The new current_collection_coverage section of the full audit validates
+effective catalog keys, source-ID uniqueness across baseline and optional
+collections, exact name/key mapping digests, and deduplicated runtime
+spreadsheet artwork assignments. A matching --workbook run resolves every
+historical review row to its current target or documented disposition;
+unknown, duplicate or missing rows fail rather than silently disappearing.
+Historical baseline and artwork inventory fields remain unchanged for
+compatibility. No catalog keys, artwork assets or user progress are changed.
+Full --workbook execution and latest CI validation remain pending.
+
+Run: python scripts/audit_catalog.py --workbook "Editors' Copy - Data Spreadsheet for ACNH.xlsx" --output catalog-audit.json

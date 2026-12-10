@@ -207,6 +207,23 @@ class CatalogReconciliationTests(unittest.TestCase):
         from scripts.audit_catalog import audit
         report=audit(sheet.BUNDLE)
         self.assertEqual((report['items'],report['categories'],report['matched']), (7180,21,7177))
+        current=report['current_collection_coverage']
+        self.assertEqual(current['runtime_collectible_keys'],8601)
+        self.assertEqual(current['direct_collection_source_rows'],28028)
+        self.assertEqual(current['optional_source_rows'],1430)
+        self.assertEqual(current['optional_collectible_keys'],1421)
+        self.assertEqual(current['remaining_dispositions'],{
+            'optional_collection':1430,'existing_gardening_identity':339,
+            'generic_pumpkin_stage':4,'source_excluded':83,'operational_item':21,
+            'internal_music':3,'calendar_reference':128})
+        self.assertFalse(current['workbook_reopened'])
+        self.assertFalse(current['full_source_identity_comparison_complete'])
+        self.assertIsNone(current['unresolved_source_rows'])
+        self.assertFalse(current['optional_collections']['villagers']['source_ids_verified'])
+        self.assertEqual(current['rows'],[])
+        self.assertEqual(current['artwork']['currently_assigned']+current['artwork']['reference_only_or_unassigned'],35102)
+        self.assertGreater(current['artwork']['newly_assigned'],0)
+        self.assertFalse(current['artwork']['visual_identity_verified'])
         self.assertEqual(len(report['unassigned_assets']),2590)
         self.assertEqual(report['artwork_assets'],35102)
         self.assertEqual(len(report['unmatched']),3)
@@ -1407,3 +1424,28 @@ class OptionalSupplyTests(unittest.TestCase):
         overlay['records'].append(dict(category='goods',name='fish bait',metadata={'official_name':'fish bait'}))
         with self.assertRaisesRegex(ValueError,'overlaps'):
             supplies.build(overlay,sheet.index())
+
+
+class CurrentCollectionCoverageTests(unittest.TestCase):
+    def test_optional_source_mappings_reject_wrong_keys_and_duplicate_ids(self):
+        from app.verify_installation import expected_catalog
+        from scripts.audit_current_coverage import optional_index
+        _,_,optional=expected_catalog()
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_bytes())
+        ids={i for r in overlay['records'] for i in r['metadata']['workbook_fields']['Unique Entry ID']}
+        indexed,summaries=optional_index(optional,ids)
+        self.assertEqual(len(indexed),1013)
+        self.assertEqual(sum(r['source_rows'] for r in summaries.values()),1430)
+        import copy
+        changed=copy.deepcopy(optional)
+        changed['supplies']['supply-4549']['source_id']=next(iter(ids))
+        with self.assertRaisesRegex(ValueError,'Duplicate current source identity'):
+            optional_index(changed,ids)
+        changed=copy.deepcopy(optional)
+        changed['house_exteriors']['HouseWallNBLogF']['name']='wrong name'
+        with self.assertRaisesRegex(ValueError,'Optional source/key coverage differs'):
+            optional_index(changed,ids)
+        changed=copy.deepcopy(optional)
+        changed['villagers']['brd09']['name']='wrong villager'
+        with self.assertRaisesRegex(ValueError,'Villager filename/name coverage differs'):
+            optional_index(changed,ids)

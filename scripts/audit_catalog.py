@@ -17,6 +17,7 @@ from scripts.audit_remaining_collections import audit_remaining
 from scripts.audit_calendar_source import audit_calendar
 from scripts.audit_artwork_identity import audit_identity
 from scripts.audit_source_coverage import audit_source_coverage
+from scripts.audit_current_coverage import audit_current_coverage
 from scripts.audit_unassigned_artwork import audit_unassigned
 from scripts.audit_legacy_artwork import audit_legacy
 from scripts.audit_artwork_inventory import reconcile_inventory
@@ -139,7 +140,14 @@ def audit(bundle, workbook=None):
         raise ValueError('Special NPC release artwork missing')
     if not {e['asset'] for r in projects.values() for e in r['artwork']} <= packaged:
         raise ValueError('Construction release artwork missing')
+    source_coverage=audit_source_coverage(sheet,art,source_comparison)
+    remaining=audit_remaining(sheet,source_comparison)
+    calendar=audit_calendar(workbook)
+    optional={'villagers':roster,'construction':projects,'special_npcs':npcs,
+              'house_exteriors':exteriors,'materials':gathering,'paradise':requests,'supplies':supply_items}
+    current=audit_current_coverage(sheet,set(records),optional,art,remaining,source_coverage,calendar)
     return dict(revision=revision,items=len(records),categories=len(by_category),
+        current_collection_coverage=current,
         optional_villagers=dict(items=len(roster),artwork_assets=sum(len(r['artwork']) for r in roster.values()),
                                identity_digest=villagers.ROSTER_SHA256,reference_scope_separate=True),
         optional_construction=dict(items=len(projects),artwork_assets=len(projects),
@@ -159,9 +167,9 @@ def audit(bundle, workbook=None):
             distinct_furniture_ids=len({f['internal_id'] for r in requests.values() for f in r['furniture']}),
             workbook_details_compared=workbook is not None,reference_scope_separate=True),
         version3=v3, workbook_comparison=source_comparison,
-        source_coverage=audit_source_coverage(sheet,art,source_comparison),
-        remaining_collections=audit_remaining(sheet, source_comparison),
-        calendar_source=audit_calendar(workbook),
+        source_coverage=source_coverage,
+        remaining_collections=remaining,
+        calendar_source=calendar,
         artwork_identity=identity,
         artwork_inventory=inventory,
         unassigned_artwork=unassigned,
@@ -201,6 +209,12 @@ def main():
         print(f"Remaining source rows: {remaining['source_rows']}; dispositions: {remaining['dispositions']}")
     else:
         print('Remaining source-row review requires the original workbook (--workbook); prior inventory:',remaining['reference_gap_counts'])
+    current=result['current_collection_coverage']
+    print(f"Current collections: {current['runtime_collectible_keys']} permanent keys; "
+          f"{current['direct_collection_source_rows']}/{current['workbook_source_rows']} source rows directly represented; "
+          f"{current['remaining_dispositions']}; status={current['status']}.")
+    print(f"Current spreadsheet artwork assignment: {current['artwork']}; "
+          "historical baseline artwork inventory remains separate.")
     calendar=result['calendar_source']
     print(f"Calendar: {calendar['source_rows']} source rows, {calendar['event_keys']} event keys, {calendar['event_key_days']} verified event-key days (2000–2060, both hemispheres).")
     identity=result['artwork_identity']
