@@ -54,6 +54,8 @@ def verify_installation(root,bundle=BUNDLE_DIR):
                 meta=json.loads(raw)
                 if meta.get('display_name')!=rows[key]['name']:
                     raise ValueError(f'Incorrect optional display name: {category}/{key}')
+                if category=='paradise' and any(meta.get(k)!=v for k,v in paradise.detail_metadata(rows[key]).items()):
+                    raise ValueError(f'Incorrect Paradise request details: {key}')
     for _,_,path in mappings:
         if not (active_path(root,original_id(path)) or (root/'artwork'/path).is_file()):
             raise ValueError('Mapped artwork missing: '+path)

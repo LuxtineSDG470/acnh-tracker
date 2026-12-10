@@ -22,8 +22,13 @@ def display_name(key, metadata):
 
 
 def search_names(key, metadata):
-    return [key, *[str(metadata.get(field) or '') for field in
-                   ('official_name','display_name','full_name','artist','real_name','artist_credit','paradise_request')]]
+    names=[key, *[str(metadata.get(field) or '') for field in
+                   ('official_name','display_name','full_name','artist','real_name','artist_credit','paradise_request',
+                    'paradise_thought','paradise_song')]]
+    furniture=metadata.get('paradise_furniture')
+    if isinstance(furniture,list):
+        names.extend(str(item.get('name') or '') for item in furniture if isinstance(item,dict))
+    return names
 
 
 def alias_index(db, category):

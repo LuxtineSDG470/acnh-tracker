@@ -1,0 +1,2904 @@
+{
+  "workbook_sha256": "d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0",
+  "sheet": "Paradise Planning",
+  "columns": [
+    "Filename",
+    "Thought bubble",
+    "Song",
+    "Furniture List",
+    "Furniture Name List"
+  ],
+  "rows": [
+    [
+      "ant00",
+      "I want my place to feel like a construction job site!",
+      "Agent K.K.",
+      "13746;14621;12602",
+      "stacked bags;unfolded reference sheet;excavator"
+    ],
+    [
+      "ant01",
+      "Is it too much to ask for a simple stronghold?",
+      "Space K.K.",
+      "12999;12996;12994",
+      "simple table;simple chair;simple bed"
+    ],
+    [
+      "ant02",
+      "I want to relax in a hot tub at the ultimate beauty salon!",
+      "K.K. Oasis",
+      "1840;4076;1288",
+      "whirlpool bath;nail-art set;fan palm"
+    ],
+    [
+      "ant03",
+      "I'd love a garden where all my friends can gather...",
+      "K.K. Calypso",
+      "13141;3595",
+      "elegant sofa;park clock"
+    ],
+    [
+      "ant05",
+      "A cute, tropical chalet would be so me, wouldn't it?",
+      "K.K. Slack-Key",
+      "13344;13578;7259",
+      "dreamy shelves;inflatable bird ring;palm-tree lamp"
+    ],
+    [
+      "ant06",
+      "I'd simply adore having my own swim club...",
+      "Aloha K.K.",
+      "3596;1288",
+      "pool;fan palm"
+    ],
+    [
+      "ant08",
+      "I'd love an exclusive and secret supper club...",
+      "King K.K.",
+      "716;13611;12818",
+      "screen;Japanese-style meal;super-premium nigirizushi"
+    ],
+    [
+      "ant09",
+      "I'd like to sleep under a top- tier view of the night sky.",
+      "K.K. Jazz",
+      "1840;3957",
+      "whirlpool bath;antique bed"
+    ],
+    [
+      "bea00",
+      "Seeing a place packed up to move is kind of exciting!",
+      "K.K. March",
+      "3672;13696;14049",
+      "cardboard box;pile of cardboard boxes;truck"
+    ],
+    [
+      "bea01",
+      "I want good luck, so give me a flat inspired by feng shui!",
+      "Imperial K.K.",
+      "3974;4129;997",
+      "imperial low table;monstera;incense burner"
+    ],
+    [
+      "bea02",
+      "I just wanna get away from it all and paint.",
+      "K.K. Blues",
+      "3965;1627;1626",
+      "painting set;iron garden table;iron garden chair"
+    ],
+    [
+      "bea03",
+      "I ain't asking for much—just a humble place to rest my head.",
+      "K.K. Khoomei",
+      "3230;3622",
+      "futon;floor seat"
+    ],
+    [
+      "bea05",
+      "I could see a really cool fort filled with cardboard stuff!",
+      "K.K. Rock",
+      "3672;7159;7160",
+      "cardboard box;cardboard sofa;cardboard table"
+    ],
+    [
+      "bea06",
+      "I wanna relax on a farm that's designed for real farmers!",
+      "K.K. Metal",
+      "13746;12606;13370",
+      "stacked bags;tractor;wheat field"
+    ],
+    [
+      "bea07",
+      "I love shaved ice, so I need someplace SUPER chill...",
+      "K.K. Faire",
+      "667;7233",
+      "shaved-ice maker;windflower fan"
+    ],
+    [
+      "bea08",
+      "I just want to arrange flowers and share my love of them.",
+      "K.K. Flamenco",
+      "12608;7527;12305",
+      "flower display case;flower stand;Casablanca lilies"
+    ],
+    [
+      "bea09",
+      "Gimme a fancy place filled with stuff rich folks like!",
+      "K.K. Casbah",
+      "13633;3065;13622",
+      "throne;gold bars;luxury car"
+    ],
+    [
+      "bea10",
+      "I wanna do karaoke all night with my friends!",
+      "Drivin'",
+      "1009;9503",
+      "karaoke system;mic stand"
+    ],
+    [
+      "bea11",
+      "I want an ice-cream shop that reminds me of bein' a kid.",
+      "K.K. Folk",
+      "12312;667;12358",
+      "wood-plank table;shaved-ice maker;retro ice-cream case"
+    ],
+    [
+      "bea12",
+      "I love to, like, hang out while surrounded by greenery...",
+      "Lucky K.K.",
+      "2605;2560;12675",
+      "wooden simple bed;wooden chest;plant partition"
+    ],
+    [
+      "bea13",
+      "I want to enjoy a proper cup of tea in an English garden...",
+      "Soulful K.K.",
+      "12613;1625;967",
+      "fancy tea set;iron garden bench;flower bed"
+    ],
+    [
+      "bea14",
+      "Sometimes I want to go back to an ancient, classical era...",
+      "K.K. Casbah",
+      "5956;14018",
+      "Aquarius urn;ruined arch"
+    ],
+    [
+      "bea15",
+      "I'd be thrilled with a dreamy style full of pastel colors!",
+      "K.K. Disco",
+      "13344;4002;3998",
+      "dreamy shelves;cute floor lamp;cute sofa"
+    ],
+    [
+      "brd00",
+      "I'm dreaming of a private street for street sports!",
+      "K.K. Hop",
+      "13523;4226;13647",
+      "skateboard;basketball hoop;fence"
+    ],
+    [
+      "brd01",
+      "I want to relax while gazing at beautiful, classical things.",
+      "K.K. Sonata",
+      "3951;3950;794",
+      "antique console table;antique chair;phonograph"
+    ],
+    [
+      "brd02",
+      "If I had tons of hats, would it feel like a hat shop?",
+      "K.K. Country",
+      "12879;12776;1868",
+      "tabletop POP display;counter table;desk mirror"
+    ],
+    [
+      "brd03",
+      "I want a vacation home where I can party with everyone!",
+      "K.K. Parade",
+      "1852;1853;1009",
+      "box sofa;box corner sofa;karaoke system"
+    ],
+    [
+      "brd04",
+      "I need a place to train and dominate in futsal!",
+      "K.K. Samba",
+      "1177;338;2010",
+      "foosball table;lawn mower;ball"
+    ],
+    [
+      "brd05",
+      "I want to relax in a spa where I can hear waves crashing...",
+      "K.K. Mambo",
+      "3978;4054;13985",
+      "shell partition;rattan low table;coconut milk"
+    ],
+    [
+      "brd06",
+      "I want a cool cabin where I can relax on hot days!",
+      "K.K. Rally",
+      "2736;2326;5979",
+      "retro fan;water pump;bamboo noodle slide"
+    ],
+    [
+      "brd08",
+      "I want a home like a salon so I can share the beauty!",
+      "K.K. House",
+      "13140;13584;13591",
+      "elegant console table;makeup pouch;fancy bathroom vanity"
+    ],
+    [
+      "brd09",
+      "I want a place where I can fish to my heart's content.",
+      "To the Edge",
+      "3064;13637;13347",
+      "cooler box;outdoor folding chair;yacht"
+    ],
+    [
+      "brd11",
+      "I need a place where I can invent stuff!",
+      "K.K. Polka",
+      "3943;7525;14621",
+      "ironwood DIY workbench;tool shelf;unfolded reference sheet"
+    ],
+    [
+      "brd15",
+      "I want a wrestling ring so I can host dramatic matches!",
+      "Go K.K. Rider",
+      "1456;7529;7152",
+      "judge's bell;folding chair;neutral corner"
+    ],
+    [
+      "brd16",
+      "I want an exclusive club that only plays my playlists.",
+      "K.K. Disco",
+      "941;1850;12516",
+      "DJ's turntable;laptop;sampler"
+    ],
+    [
+      "brd17",
+      "To me, vacation means being surrounded by the sporty life.",
+      "The K. Funk",
+      "7868;1632;11489",
+      "surfboard;golf bag;sporty shades"
+    ],
+    [
+      "brd18",
+      "I want my own arcade so I can go hard in video games!",
+      "K.K. Song",
+      "13464;8225;12612",
+      "crane game;arcade fighting game;capsule-toy machine"
+    ],
+    [
+      "bul00",
+      "I think a vacation home with a lighthouse would be fun...",
+      "K.K. Island",
+      "13513;2335;665",
+      "fish container;lighthouse;wave breaker"
+    ],
+    [
+      "bul01",
+      "I like magic. Can I learn lots of magic at my place?",
+      "Lucky K.K.",
+      "14216;14604",
+      "suspicious cauldron;glowing-moss jar"
+    ],
+    [
+      "bul03",
+      "I just want my nose to be hugged by the smell of trees.",
+      "K.K. Western",
+      "4036;5970;13266",
+      "log decorative shelves;firewood;owl clock"
+    ],
+    [
+      "bul05",
+      "I want a home that'll set my soul on fire.",
+      "K.K. Flamenco",
+      "4117;5970;4008",
+      "wood-burning stove;firewood;kettle bathtub"
+    ],
+    [
+      "bul07",
+      "You know what'd be fun? Rolling a giant ball around!",
+      "Comrade K.K.",
+      "1598;13624;146",
+      "exercise ball;scoreboard;cone"
+    ],
+    [
+      "bul08",
+      "I need a home base for my various adventures!",
+      "Lucky K.K.",
+      "13362;1266;14017",
+      "double-edged sword;barrel;cave"
+    ],
+    [
+      "cat00",
+      "I want a garden that's, like, IN my house. With flowers.",
+      "Hypno K.K.",
+      "2883;2887;2879",
+      "red tulips;yellow tulips;white tulips"
+    ],
+    [
+      "cat01",
+      "A mountaintop restaurant with Japanese food...yum!",
+      "Spring Blossoms",
+      "14188;14108;12361",
+      "senmaizuke barrel;azumaya gazebo;zen bench"
+    ],
+    [
+      "cat02",
+      "I need a studio suitable for a true pop star.",
+      "Bubblegum K.K.",
+      "4116;3672;7527",
+      "whiteboard;cardboard box;flower stand"
+    ],
+    [
+      "cat03",
+      "I want a bedroom where I can fall into the deepest sleep...",
+      "K.K. Lullaby",
+      "3957;2561",
+      "antique bed;floor lamp"
+    ],
+    [
+      "cat04",
+      "I've always wanted to be the chef at a seafood restaurant.",
+      "K.K. Tango",
+      "12773;12776;12709",
+      "counter chair;counter table;carp on a cutting board"
+    ],
+    [
+      "cat05",
+      "I want a place that's totes FILLED with vivid colors!",
+      "K.K. Polka",
+      "4137;1851;4759",
+      "diner chair;rocket lamp;throwback race-car bed"
+    ],
+    [
+      "cat06",
+      "I want a place so comfy that I know I'm treating myself.",
+      "Aloha K.K.",
+      "896;7136;13696",
+      "cat tower;cat grass;pile of cardboard boxes"
+    ],
+    [
+      "cat07",
+      "My ideal day? Me, cozy under my kotatsu, eating oranges.",
+      "K.K. Song",
+      "1849;7047",
+      "kotatsu;zen cushion"
+    ],
+    [
+      "cat08",
+      "I want a place to work on my mysterious magic act!",
+      "K.K. Bazaar",
+      "13469;13748;4392",
+      "stage lights;cards;magic kit"
+    ],
+    [
+      "cat09",
+      "I want a place like a museum, filled with authentic art.",
+      "K.K. Folk",
+      "689;13192",
+      "paper tiger;samurai suit"
+    ],
+    [
+      "cat10",
+      "I'm a hero, so I need a secret base, right?",
+      "Go K.K. Rider",
+      "1126;4761",
+      "server;throwback rocket"
+    ],
+    [
+      "cat11",
+      "It simply must be full of European elegance.",
+      "Lucky K.K.",
+      "13143;13139;13142",
+      "elegant dresser;elegant bed;elegant lamp"
+    ],
+    [
+      "cat12",
+      "I want to contrast my cute vibe with a scary old hospital!",
+      "K.K. Dirge",
+      "1326;543;534",
+      "skeleton;operating-room cart;hospital bed"
+    ],
+    [
+      "cat13",
+      "I want an indoor wrestling ring so I can play rough!",
+      "Agent K.K.",
+      "7151;7150;7152",
+      "red corner;blue corner;neutral corner"
+    ],
+    [
+      "cat14",
+      "I want to relax in an elegant, outdoor café...but indoors!",
+      "Café K.K.",
+      "12782;954;1866",
+      "bistro table;espresso maker;menu chalkboard"
+    ],
+    [
+      "cat15",
+      "I wanna be able to go totally wild in the boxing ring.",
+      "K.K. Gumbo",
+      "4013;7653",
+      "punching bag;speed bag"
+    ],
+    [
+      "cat16",
+      "I want my own studio where I model for an artist!",
+      "Chillwave",
+      "32;12350;3965",
+      "moving painting;box-shaped seat;painting set"
+    ],
+    [
+      "cat17",
+      "I want a place that's like the set of a talk show...",
+      "K.K. Fugue",
+      "1329;2013;7527",
+      "podium;lecture-hall bench;flower stand"
+    ],
+    [
+      "cat18",
+      "I'd like a place to practice my public speaking.",
+      "Pondering",
+      "4116;2014;1850",
+      "whiteboard;lecture-hall desk;laptop"
+    ],
+    [
+      "cat19",
+      "I enjoy the elegance of the ancient world.",
+      "K.K. Bazaar",
+      "5941;13368",
+      "golden dung beetle;elegant mirror"
+    ],
+    [
+      "cat20",
+      "I want a place where I can be the best at ball sports!",
+      "K.K. D&B",
+      "2010;1181;1177",
+      "ball;tennis table;foosball table"
+    ],
+    [
+      "cat21",
+      "I want my own rockin' amphitheater for music!",
+      "K.K. Rock",
+      "1045;1804;13469",
+      "silver mic;electric bass;stage lights"
+    ],
+    [
+      "cat23",
+      "If my home could feel like a tailor shop, that would rule.",
+      "K.K. Break",
+      "12777;3951;1127",
+      "covered counter;antique console table;old sewing machine"
+    ],
+    [
+      "cbr00",
+      "I need a place where I can prepare sweets and treats!",
+      "K.K. Étude",
+      "4019;14054;12708",
+      "stand mixer;ranch kitchen;cooking tools"
+    ],
+    [
+      "cbr01",
+      "I think a home with lots of plush bears would be so fun.",
+      "Neapolitan",
+      "1499;1500;13080",
+      "Papa bear;Mama bear;ranch wardrobe"
+    ],
+    [
+      "cbr02",
+      "I want a cool home straight out of a western movie!",
+      "K.K. Western",
+      "13268;4140;13273",
+      "covered wagon;retro gas pump;cactus"
+    ],
+    [
+      "cbr03",
+      "I wanna hang out in a fancy place surrounded by riches!",
+      "K.K. Tango",
+      "13666;9814;839",
+      "pile of cash;lucky gold cat;safe"
+    ],
+    [
+      "cbr04",
+      "I want a place to train, and I prefer blue gym equipment!",
+      "DJ K.K.",
+      "4013;1598;4226",
+      "punching bag;exercise ball;basketball hoop"
+    ],
+    [
+      "cbr05",
+      "I want a colorful vacation home that's like a toy box!",
+      "I Love You",
+      "4141;1565;3623",
+      "diner sofa;wooden-block table;toy box"
+    ],
+    [
+      "cbr06",
+      "Don't wanna be found. Need an underground lair.",
+      "K.K. Marathon",
+      "13505;1432;13717",
+      "mining car;lantern;metal pot"
+    ],
+    [
+      "cbr07",
+      "It'd be kinda cool to run a little factory in a small town.",
+      "K.K. Steppe",
+      "13516;13363;2333",
+      "amazing machine;inspection equipment;solar panel"
+    ],
+    [
+      "cbr09",
+      "I want a place where I can make ice cream for everyone!",
+      "K.K. Birthday",
+      "14635;12772;12782",
+      "vanilla cone;ice-cream display;bistro table"
+    ],
+    [
+      "cbr10",
+      "I want a fun home perfect for making great fruit smoothies!",
+      "K.K. Salsa",
+      "975;13369;1050",
+      "fruit basket;milk can;mixer"
+    ],
+    [
+      "cbr13",
+      "I want a place where I can focus on others' health!",
+      "Drivin'",
+      "12677;12679",
+      "medicine chest;reception counter"
+    ],
+    [
+      "cbr14",
+      "I want a relaxing vacation home with Asian resort vibes.",
+      "Imperial K.K.",
+      "3974;4033",
+      "imperial low table;traditional tea set"
+    ],
+    [
+      "cbr15",
+      "I want to be surrounded by bamboo. It makes me sleepy!",
+      "Imperial K.K.",
+      "710;3553",
+      "bamboo bench;bamboo partition"
+    ],
+    [
+      "cbr16",
+      "I want a place with lots of pots for a hot-pot potluck!",
+      "K.K. Dirge",
+      "12705;1849",
+      "stewpot;kotatsu"
+    ],
+    [
+      "cbr17",
+      "I wanna make my own pasta. That way, I'll never run out!",
+      "Neapolitan",
+      "12840;12708;292",
+      "spaghetti napolitan;cooking tools;kitchen stove"
+    ],
+    [
+      "cbr18",
+      "I want a place to eat and then immediately start sweating.",
+      "K.K. Polka",
+      "12258;13683;13369",
+      "Pompompurin pudding;yoga mat;milk can"
+    ],
+    [
+      "cbr19",
+      "I want a place where my singing voice can echo!",
+      "Only Me",
+      "9503;7527;13635",
+      "mic stand;flower stand;PA speaker"
+    ],
+    [
+      "chn00",
+      "I need a place where I can work out when I wake up!",
+      "Mountain Song",
+      "4111;2731",
+      "old-fashioned alarm clock;digital alarm clock"
+    ],
+    [
+      "chn01",
+      "I wanna go on space walks in my own personal outer space.",
+      "My Place",
+      "1443;1444;1054",
+      "satellite;space shuttle;moon"
+    ],
+    [
+      "chn02",
+      "Aren't the shapes of numbers cool? A huh huh huh...",
+      "K.K. Ballad",
+      "1112",
+      "colorful wheel"
+    ],
+    [
+      "chn05",
+      "I'd like a vacation home for offering cooking lessons.",
+      "K.K. Bossa",
+      "998;1043;12822",
+      "kitchen island;microwave;bread"
+    ],
+    [
+      "chn09",
+      "I want a place to practice with the choir group I'm forming.",
+      "Soulful K.K.",
+      "1058;1875;3681",
+      "music stand;grand piano;piano bench"
+    ],
+    [
+      "chn10",
+      "If I could always have that hula rhythm in my life...",
+      "Aloha K.K.",
+      "669;4338;1620",
+      "ukulele;portable record player;hammock"
+    ],
+    [
+      "chn11",
+      "I vow to be an upstanding knight no matter where I am.",
+      "K.K. Adventure",
+      "12611;13362",
+      "plate armor;double-edged sword"
+    ],
+    [
+      "chn12",
+      "Let me stay in that moment of waiting for someone to arrive.",
+      "Steep Hill",
+      "3346;13214",
+      "public bench;steel trash can"
+    ],
+    [
+      "chn13",
+      "I want a home that shows off how cool samurai are!",
+      "K.K. Khoomei",
+      "13192;13191;13190",
+      "samurai suit;bow;sword"
+    ],
+    [
+      "cow00",
+      "I want to grill and chill every single day!",
+      "K.K. Polka",
+      "3618;13340;330",
+      "cutting board;garden table;barbecue"
+    ],
+    [
+      "cow01",
+      "I would enjoy a wide-open space. Perhaps my own ranch.",
+      "K.K. Safari",
+      "13369;338;13269",
+      "milk can;lawn mower;storefront"
+    ],
+    [
+      "cow06",
+      "It'd be dreamy to read quietly in a room filled with plants...",
+      "K.K. Stroll",
+      "13364;5635;967",
+      "titan arum;tiny library;flower bed"
+    ],
+    [
+      "cow07",
+      "I would adore my own sad café, filled with sad art...",
+      "K.K. Aria",
+      "13005;13255;13004",
+      "artsy chair;elaborate display case;artsy table"
+    ],
+    [
+      "crd00",
+      "I want to float high in the sky, surrounded by cake...",
+      "K.K. Slack-Key",
+      "12769;13245;6829",
+      "dessert case;Yule log;crescent-moon chair"
+    ],
+    [
+      "crd01",
+      "I want to relax in a forest surrounded by mushrooms.",
+      "K.K. Milonga",
+      "4708;808;4035",
+      "mush low stool;mush table;log garden lounge"
+    ],
+    [
+      "crd02",
+      "I want a place to do my farm work in peace...",
+      "Marine Song 2001",
+      "7229;13366;12606",
+      "handcart;chainsaw;tractor"
+    ],
+    [
+      "crd04",
+      "I wanna feel like I'm on a grand sea voyage all the time.",
+      "K.K. Dixie",
+      "7148;7259",
+      "life ring;palm-tree lamp"
+    ],
+    [
+      "crd05",
+      "I want a place to study the mysterious stuff I find.",
+      "K.K. Khoomei",
+      "13520;1337;14212",
+      "forbidden altar;ancient statue;glowing-moss pond"
+    ],
+    [
+      "crd06",
+      "I want to play hide-and-seek in a jungle-themed home!",
+      "My Place",
+      "14193;14192",
+      "vine bench;giant vine"
+    ],
+    [
+      "crd07",
+      "I want a place where I can feel the prairie winds...",
+      "K.K. Lovers",
+      "13073;4269;14184",
+      "Nordic chair;green-leaf pile;pergola"
+    ],
+    [
+      "crd08",
+      "If my place is fulla lucky stuff, then nothing bad can happen!",
+      "Two Days Ago",
+      "9814;13631",
+      "lucky gold cat;torii"
+    ],
+    [
+      "der00",
+      "I want to entertain friends with my piano stylings.",
+      "Forest Life",
+      "1875;8465;7527",
+      "grand piano;velvet stool;flower stand"
+    ],
+    [
+      "der01",
+      "I want a place I can cook anything. Particularly rice!",
+      "K.K. Faire",
+      "1229;1888",
+      "bathroom sink;rice cooker"
+    ],
+    [
+      "der02",
+      "I want to feel like I'm staying at a hotel, like, all the time.",
+      "K.K. Cruisin'",
+      "5961;13139",
+      "Taurus bathtub;elegant bed"
+    ],
+    [
+      "der03",
+      "I want a place to play board games with my pals.",
+      "Rockin' K.K.",
+      "7599;13454;14534",
+      "board game;cool dining table;instant noodles"
+    ],
+    [
+      "der04",
+      "I wish I could be somewhere where it's fall all the time...",
+      "K.K. Bossa",
+      "7788;808;6078",
+      "leaf campfire;mush table;tree's bounty lamp"
+    ],
+    [
+      "der05",
+      "It's gotta have that big-city- apartment feel for me...",
+      "K.K. Jazz",
+      "13006;790",
+      "cool low table;hi-fi stereo"
+    ],
+    [
+      "der06",
+      "I want a place that reminds me of when I was a rebel.",
+      "K.K. Rockabilly",
+      "791;863;4014",
+      "jukebox;billiard table;folding floor lamp"
+    ],
+    [
+      "der07",
+      "I wanna picnic inside and outside. Picnic everywhere!",
+      "K.K. Polka",
+      "1082;14182;14791",
+      "picnic basket;pull-apart bread;basket bag"
+    ],
+    [
+      "der08",
+      "I desire a space where I can focus inward and meditate...",
+      "K.K. Synth",
+      "1753;3961;13142",
+      "aroma pot;fortune-telling set;elegant lamp"
+    ],
+    [
+      "der09",
+      "I see myself in a hut on a big mountain with fresh air...",
+      "Mountain Song",
+      "742;4044;5970",
+      "fireplace;log extra-long sofa;firewood"
+    ],
+    [
+      "der10",
+      "I want a wonderful stay in a cute, fairy-tale forest.",
+      "K.K. Ragtime",
+      "13993;1170;3805",
+      "frosted cookies;swinging bench;mush parasol"
+    ],
+    [
+      "der11",
+      "I wanna rock out in front of a Japanese-style backdrop!",
+      "K.K. Folk",
+      "1045;10743;12361",
+      "silver mic;bamboo speaker;zen bench"
+    ],
+    [
+      "dog00",
+      "I could cook up a storm in a fancy kitchen on my days off.",
+      "K.K. Birthday",
+      "14054;13884;1050",
+      "ranch kitchen;ranch cupboard;mixer"
+    ],
+    [
+      "dog01",
+      "I need a place where I can run around unleashed!",
+      "K.K. Chorinho",
+      "13340;12365;5972",
+      "garden table;garden chair;wild log bench"
+    ],
+    [
+      "dog02",
+      "I want to sleep in crumbling old ruins that time forgot!",
+      "K.K. Khoomei",
+      "8825;5607;14018",
+      "golden casket;King Tut mask;ruined arch"
+    ],
+    [
+      "dog03",
+      "It'd be fun to have a picnic in my very own park.",
+      "K.K. Hop",
+      "1631;13637;1082",
+      "garden faucet;outdoor folding chair;picnic basket"
+    ],
+    [
+      "dog04",
+      "I want a place to play just like when I was a little pup.",
+      "I Love You",
+      "13250;1199;3430",
+      "mini circuit;tricycle;playground gym"
+    ],
+    [
+      "dog05",
+      "I require a space in which I can enjoy classical music.",
+      "K.K. Swing",
+      "794;1081;3950",
+      "phonograph;upright piano;antique chair"
+    ],
+    [
+      "dog06",
+      "I want a place that shows off how cool bikes are!",
+      "K.K. Country",
+      "2614",
+      "mountain bike"
+    ],
+    [
+      "dog07",
+      "It'd be great to have a place that Santa wants to visit!",
+      "Stale Cupcakes",
+      "3966;891;4108",
+      "big festive tree;holiday candle;illuminated present"
+    ],
+    [
+      "dog08",
+      "I want a place to serve lunch AND do an a capella concert.",
+      "Bubblegum K.K.",
+      "1009;9503;12830",
+      "karaoke system;mic stand;omurice"
+    ],
+    [
+      "dog09",
+      "I want my own studio to stream my awesomeness!",
+      "Bubblegum K.K.",
+      "1221;7189;13075",
+      "video camera;studio spotlight;Nordic sofa"
+    ],
+    [
+      "dog10",
+      "I want a place to raise and care for my plants...",
+      "I Love You",
+      "12608;13577;967",
+      "flower display case;potted starter plants;flower bed"
+    ],
+    [
+      "dog11",
+      "I want a place to watch sports without any distractions.",
+      "K.K. Rockabilly",
+      "2010;3252",
+      "ball;LCD TV (50 in.)"
+    ],
+    [
+      "dog14",
+      "I want to feel like I'm camping at my own place!",
+      "Surfin' K.K.",
+      "1434;1433;13637",
+      "sleeping bag;campfire cookware;outdoor folding chair"
+    ],
+    [
+      "dog15",
+      "I want a bathroom with a view of a pretty yard.",
+      "K.K. Jongara",
+      "2775;13113;729",
+      "squat toilet;shoji divider;garden rock"
+    ],
+    [
+      "dog16",
+      "I want a rural escape that's as sleepy as I am...",
+      "K.K. Island",
+      "1108;13370;7229",
+      "retro TV;wheat field;handcart"
+    ],
+    [
+      "dog17",
+      "I want a place to host my own fashion shows!",
+      "K.K. House",
+      "1816;13514;12888",
+      "changing room;powder-room booth;hanger rack"
+    ],
+    [
+      "dog18",
+      "I want a place that's got lots and lots of street noise!",
+      "K.K. Cruisin'",
+      "11942;383;1802",
+      "street piano;acoustic guitar;drink machine"
+    ],
+    [
+      "duk00",
+      "I want every day to feel like I'm on a summer vacation!",
+      "K.K. Rally",
+      "12784;667;9584",
+      "melon soda;shaved-ice maker;beach ball"
+    ],
+    [
+      "duk01",
+      "Ever had an iced latte while taking a bath? It's the best!",
+      "Steep Hill",
+      "4053;4046;12788",
+      "rattan armchair;rattan end table;iced caffè latte"
+    ],
+    [
+      "duk02",
+      "I want a place that feels like an old-school internet café!",
+      "K.K. Bashment",
+      "3590;3784",
+      "desktop computer;den chair"
+    ],
+    [
+      "duk03",
+      "I'd adore a boutique to show off my taste in luxury brands.",
+      "K.K. Disco",
+      "12885;12891;12887",
+      "hanging clothing rack;full-length mirror;glass showcase"
+    ],
+    [
+      "duk04",
+      "I want a place that brings me back to my old school gym...",
+      "Only Me",
+      "13188;833;13624",
+      "ball catcher;upright locker;scoreboard"
+    ],
+    [
+      "duk05",
+      "It'd be trés fab to have a yard with a pool for splashing!",
+      "K.K. Samba",
+      "4015;1631;3348",
+      "shower booth;garden faucet;plastic pool"
+    ],
+    [
+      "duk06",
+      "I want a luxury home with its own hot spring. Nothing less.",
+      "Steep Hill",
+      "7153;4048;677",
+      "cypress bathtub;rattan towel basket;deer scare"
+    ],
+    [
+      "duk07",
+      "It'd be so cool to feel like I'm under the sea like a little fish!",
+      "K.K. Dub",
+      "3983;5150;5963",
+      "shell bed;shell speaker;Pisces lamp"
+    ],
+    [
+      "duk08",
+      "I'm dreaming of a place where I'd actually WANT to study.",
+      "To the Edge",
+      "1235;870;13588",
+      "bathroom stall;book stands;tension-pole rack"
+    ],
+    [
+      "duk09",
+      "I want a place where they just keep bringing me bread.",
+      "Neapolitan",
+      "12822;1606;1779",
+      "bread;serving cart;table with cloth"
+    ],
+    [
+      "duk10",
+      "I want a classroom with a pool so I can swim and study!",
+      "Mr. K.K.",
+      "1308;1328;3596",
+      "school chair;school desk;pool"
+    ],
+    [
+      "duk11",
+      "I want a place to play my instruments like a pro.",
+      "K.K. Jazz",
+      "846;1081;1712",
+      "alto saxophone;upright piano;poster stand"
+    ],
+    [
+      "duk12",
+      "I must have a well-equipped gym for a variety of workouts.",
+      "DJ K.K.",
+      "13293;3252;4006",
+      "Ring-Con;LCD TV (50 in.);climbing wall"
+    ],
+    [
+      "duk13",
+      "Dishes made with tomatoes I grew would be SO amazing!",
+      "Bubblegum K.K.",
+      "3251;13988;13696",
+      "gas range;salad-stuffed tomato;pile of cardboard boxes"
+    ],
+    [
+      "duk15",
+      "I want the furniture to be stylish and functional.",
+      "K.K. Synth",
+      "13079;13073;13078",
+      "Nordic table;Nordic chair;Nordic shelves"
+    ],
+    [
+      "duk16",
+      "I've always wanted to run my own publishing house...",
+      "K.K. Soul",
+      "1861;12673;840",
+      "stacked magazines;tall file cabinet;office desk"
+    ],
+    [
+      "duk17",
+      "I want to drop an album, so I need somewhere to record it.",
+      "K.K. D&B",
+      "9503;849;1645",
+      "mic stand;amp;electric guitar"
+    ],
+    [
+      "elp00",
+      "I want to stay at a serene resort with a fragrant aroma.",
+      "K.K. Marathon",
+      "4053;997;14106",
+      "rattan armchair;incense burner;gazebo"
+    ],
+    [
+      "elp01",
+      "I want places to play inside my home and out in my yard.",
+      "My Place",
+      "85;3430;1117",
+      "train set;playground gym;sand castle"
+    ],
+    [
+      "elp02",
+      "I want a place where I can make enough food for a hero.",
+      "K.K. Blues",
+      "4109;3619;1888",
+      "double-door refrigerator;soup kettle;rice cooker"
+    ],
+    [
+      "elp03",
+      "I want a nice, quiet place where I can read in peace.",
+      "K.K. Lullaby",
+      "4125;1759;1103",
+      "wooden bookshelf;stack of books;rocking chair"
+    ],
+    [
+      "elp04",
+      "A shop with tons of fancy clothes would be so dreamy.",
+      "Bubblegum K.K.",
+      "12891;12881;12883",
+      "full-length mirror;dress mannequin;midsized clothing rack"
+    ],
+    [
+      "elp05",
+      "I want a pro-level kitchen so I can really chef it up!",
+      "Two Days Ago",
+      "998;13206;12708",
+      "kitchen island;shopping bag;cooking tools"
+    ],
+    [
+      "elp06",
+      "All I can think about is making really awesome sweets!",
+      "K.K. Birthday",
+      "3993;13957;12708",
+      "analog kitchen scale;mixed-fruits pie;cooking tools"
+    ],
+    [
+      "elp07",
+      "I just want to be surrounded by sweets! Ahh...",
+      "K.K. Soul",
+      "7392;3416;4412",
+      "candy machine;soft-serve lamp;cotton-candy stall"
+    ],
+    [
+      "elp09",
+      "I need a home with the right vibe for studying archaeology.",
+      "K.K. Oasis",
+      "13520;1337;11941",
+      "forbidden altar;ancient statue;stone arch"
+    ],
+    [
+      "elp10",
+      "I want to invite everyone over for a tea party.",
+      "K.K. Fugue",
+      "12775;12613;7236",
+      "afternoon-tea set;fancy tea set;lily record player"
+    ],
+    [
+      "elp11",
+      "I want to be surrounded by cute, fluffy things!",
+      "Café K.K.",
+      "12273;12247",
+      "Cinnamoroll sofa;Cinnamoroll parasol"
+    ],
+    [
+      "elp12",
+      "I gotta show everyone how good I am at playin' games!",
+      "K.K. Robot Synth",
+      "13521;13519;13476",
+      "gaming desk;gaming chair;desktop mic"
+    ],
+    [
+      "flg00",
+      "I want a place good for soul, filled with nature's bounty!",
+      "Stale Cupcakes",
+      "1836;14207;13576",
+      "humidifier;glowing-moss stool;schefflera"
+    ],
+    [
+      "flg01",
+      "I want all kinds of handles I can turn. It's great exercise!",
+      "K.K. Groove",
+      "12612;7392;13621",
+      "capsule-toy machine;candy machine;minicar"
+    ],
+    [
+      "flg02",
+      "I wanna watch things flip and rotate to work on MY flips!",
+      "Pondering",
+      "1112;12684",
+      "colorful wheel;plaza merry-go-round"
+    ],
+    [
+      "flg03",
+      "I want a vacation home where I can be one with nature.",
+      "Forest Life",
+      "1434;1429;5972",
+      "sleeping bag;campfire;wild log bench"
+    ],
+    [
+      "flg04",
+      "Washing away sweat with cold well water sounds refreshing!",
+      "K.K. Bashment",
+      "3689;3776;880",
+      "sauna heater;brick well;wooden bucket"
+    ],
+    [
+      "flg05",
+      "I want a messy but beautiful place filled with bonsai.",
+      "K.K. Jongara",
+      "3802;3974;3580",
+      "pine bonsai tree;imperial low table;bonsai shelf"
+    ],
+    [
+      "flg06",
+      "I want my vacation home to be full of cute, lovely stuff!",
+      "K.K. House",
+      "13079;11942;13075",
+      "Nordic table;street piano;Nordic sofa"
+    ],
+    [
+      "flg07",
+      "It'd be nice if I had a place to nap whenever I feel tired.",
+      "Hypno K.K.",
+      "3439;2554;2713",
+      "wooden table;double sofa;refrigerator"
+    ],
+    [
+      "flg09",
+      "I want to be able to do strength training whenever!",
+      "K.K. March",
+      "4006;12891;7654",
+      "climbing wall;full-length mirror;electric kick scooter"
+    ],
+    [
+      "flg10",
+      "I'm proud of the Chinese food I make, and I want to share it!",
+      "Imperial K.K.",
+      "7796;7797",
+      "imperial dining table;imperial dining chair"
+    ],
+    [
+      "flg11",
+      "I want a place that's exciting and weird for adventures!",
+      "K.K. Bazaar",
+      "13141;3446;14017",
+      "elegant sofa;western-style stone;cave"
+    ],
+    [
+      "flg12",
+      "Know what's cool? Robots that fight monsters! Yay!",
+      "K.K. Adventure",
+      "1509;4722",
+      "robot hero;monster statue"
+    ],
+    [
+      "flg13",
+      "I want to offer makeup classes to everyone!",
+      "K.K. Étude",
+      "1868;13584;4116",
+      "desk mirror;makeup pouch;whiteboard"
+    ],
+    [
+      "flg15",
+      "I could pretend to be a wacky scientist doing experiments.",
+      "K.K. Milonga",
+      "13518;4016;13516",
+      "lab chair;lab-experiments set;amazing machine"
+    ],
+    [
+      "flg16",
+      "I could be stage ready at any time with my own greenroom.",
+      "K.K. Flamenco",
+      "1816;13514;12305",
+      "changing room;powder-room booth;Casablanca lilies"
+    ],
+    [
+      "flg17",
+      "I wanna make the kind of ramen folks stand in line for.",
+      "K.K. Lament",
+      "12793;12705;1608",
+      "hearty ramen;stewpot;vertical banner"
+    ],
+    [
+      "flg18",
+      "My place should be a power spot filled with mystic power!",
+      "K.K. Milonga",
+      "13631;1439;14212",
+      "torii;asteroid;glowing-moss pond"
+    ],
+    [
+      "flg19",
+      "I want to find myself. But also have nice scenery...",
+      "K.K. Moody",
+      "4762;2614;13347",
+      "throwback container;mountain bike;yacht"
+    ],
+    [
+      "goa00",
+      "I vow to protect the assets I've received from everyone!",
+      "Pondering",
+      "5931;13666;839",
+      "jail bars;pile of cash;safe"
+    ],
+    [
+      "goa01",
+      "I want that relaxing, refined hotel-style feeling for myself.",
+      "K.K. Synth",
+      "13139;3951;2561",
+      "elegant bed;antique console table;floor lamp"
+    ],
+    [
+      "goa02",
+      "I want a place to make pottery around the clock!",
+      "Animal City",
+      "1157;7258;4073",
+      "brick oven;modeling clay;classic pitcher"
+    ],
+    [
+      "goa04",
+      "I want a place to film scary movies that are really scary!",
+      "K.K. Dirge",
+      "1221;522;3446",
+      "video camera;creepy skeleton;western-style stone"
+    ],
+    [
+      "goa06",
+      "Having my own schoolhouse is a lifelong dream!",
+      "Mr. K.K.",
+      "2014;3968",
+      "lecture-hall desk;homework set"
+    ],
+    [
+      "goa07",
+      "I'll need the ultimate studio to capture perfect photos.",
+      "Chillwave",
+      "7189;13575",
+      "studio spotlight;SLR camera"
+    ],
+    [
+      "goa08",
+      "I want to share the beauty of flowers through my flower art.",
+      "K.K. Lovers",
+      "12349;12608;3443",
+      "project table;flower display case;sewing project"
+    ],
+    [
+      "goa09",
+      "I think the world needs more fairy-tale theme parks.",
+      "My Place",
+      "4412;12688",
+      "cotton-candy stall;plaza bench"
+    ],
+    [
+      "gor00",
+      "I want a place that's not quite finished yet...",
+      "K.K. Ska",
+      "146;12605;12601",
+      "cone;safety barrier;cement mixer"
+    ],
+    [
+      "gor01",
+      "I want to work out in a gym that caters to elite athletes!",
+      "K.K. D&B",
+      "1452;287",
+      "weight bench;exercise bike"
+    ],
+    [
+      "gor02",
+      "I want to be reminded of the desert where I grew up...",
+      "K.K. Casbah",
+      "13273;13268;3776",
+      "cactus;covered wagon;brick well"
+    ],
+    [
+      "gor04",
+      "I want to work out in nature, like in an actual jungle!",
+      "K.K. Safari",
+      "7535;1266;7154",
+      "kettlebell;barrel;wooden box"
+    ],
+    [
+      "gor05",
+      "I want to work with totally heavy equipment! Safely...",
+      "K.K. Condor",
+      "12602;12600;12603",
+      "excavator;bulldozer;steamroller"
+    ],
+    [
+      "gor07",
+      "I want my place to be like a friendly neighborhood eatery.",
+      "Comrade K.K.",
+      "2713;3615;12714",
+      "refrigerator;open-frame kitchen;modern cash register"
+    ],
+    [
+      "gor08",
+      "My dream is to someday teach gymnastics to kids.",
+      "K.K. Étude",
+      "12701;13188;7845",
+      "school locker;ball catcher;pull-up-bar stand"
+    ],
+    [
+      "gor09",
+      "Heroes need a place to rest! Everyone needs a break.",
+      "K.K. Lullaby",
+      "12338;1620;3333",
+      "retro massage chair;hammock;LCD TV (20 in.)"
+    ],
+    [
+      "gor10",
+      "It'd be great to have a whole ski slope all to myself.",
+      "K.K. House",
+      "2771;7281;1141",
+      "round space heater;sleigh;ski rack"
+    ],
+    [
+      "gor11",
+      "I wanna relax in a cute spot while I make a hit record.",
+      "K.K. Parade",
+      "2596;4134;12271",
+      "juicy-apple TV;apple chair;Hello Kitty bed"
+    ],
+    [
+      "ham00",
+      "I want to spend every day focused on soccer!",
+      "K.K. March",
+      "2358;2010",
+      "stadium light;ball"
+    ],
+    [
+      "ham01",
+      "Wouldn't a home filled with yummy apples be totes cool?",
+      "DJ K.K.",
+      "2596;4134;975",
+      "juicy-apple TV;apple chair;fruit basket"
+    ],
+    [
+      "ham02",
+      "I need a place where I can focus on my career.",
+      "K.K. Break",
+      "832;840;1126",
+      "modern office chair;office desk;server"
+    ],
+    [
+      "ham03",
+      "I want to make movies... Can my place be like a studio?",
+      "K.K. Adventure",
+      "1412;2020",
+      "TV camera;director's chair"
+    ],
+    [
+      "ham04",
+      "I could use a summer home to properly relax in.",
+      "K.K. Slack-Key",
+      "1620;331",
+      "hammock;birdbath"
+    ],
+    [
+      "ham05",
+      "I want air conditioning, and scary stuff is \\\"chilling,\\\" so...",
+      "K.K. Dirge",
+      "2754;14549;522",
+      "simple well;decayed tree;creepy skeleton"
+    ],
+    [
+      "ham06",
+      "I want a place filled with furniture white as snow...",
+      "I Love You",
+      "1145;1792;5337",
+      "snow globe;cushion;three-tiered snowperson"
+    ],
+    [
+      "ham07",
+      "I'd like to relax in a place with a rich, smoky aroma. Mmm!",
+      "Spring Blossoms",
+      "1143;4100",
+      "smoker;fire pit"
+    ],
+    [
+      "ham09",
+      "I wanna pretend I'm one of those big, fancy movie stars.",
+      "K.K. Love Song",
+      "3784;3783;4029",
+      "den chair;den desk;rotary phone"
+    ],
+    [
+      "hip00",
+      "I wanna feel like I'm right on the cusp of danger.",
+      "Surfin' K.K.",
+      "146;12605",
+      "cone;safety barrier"
+    ],
+    [
+      "hip02",
+      "It'd be so fun to model for a seaside photo shoot!",
+      "K.K. Calypso",
+      "12782;4102;665",
+      "bistro table;poolside bed;wave breaker"
+    ],
+    [
+      "hip03",
+      "I want a place filled with all sorts of warm, cozy baskets.",
+      "Wandering",
+      "1082;4048;975",
+      "picnic basket;rattan towel basket;fruit basket"
+    ],
+    [
+      "hip04",
+      "I want a UFO to come build me a bigger, buffer bod.",
+      "K.K. Adventure",
+      "13506;13516;1447",
+      "science pod;amazing machine;flying saucer"
+    ],
+    [
+      "hip05",
+      "I want somewhere to create a high-class fashion magazine.",
+      "K.K. Moody",
+      "3586;13575",
+      "magazine;SLR camera"
+    ],
+    [
+      "hip08",
+      "Gimme a place where I can be as messy as I wanna be!",
+      "K.K. Lament",
+      "13339;13338",
+      "sloppy sofa;sloppy sink"
+    ],
+    [
+      "hip09",
+      "I must have an art studio worthy of my masterpieces.",
+      "K.K. Milonga",
+      "7258;3965;3560",
+      "modeling clay;painting set;iron worktable"
+    ],
+    [
+      "hrs00",
+      "You can't beat a postworkout shower in the locker room.",
+      "K.K. Ragtime",
+      "4015;833;3947",
+      "shower booth;upright locker;outdoor bench"
+    ],
+    [
+      "hrs01",
+      "I want a cute place filled with cute yellow things!",
+      "K.K. Love Song",
+      "13342;4002;7231",
+      "dreamy bed;cute floor lamp;tulip surprise box"
+    ],
+    [
+      "hrs02",
+      "I just want it to remind me of the arid place I grew up...",
+      "K.K. Safari",
+      "4123;13579;13273",
+      "mini-cactus set;baobab;cactus"
+    ],
+    [
+      "hrs03",
+      "I want to display my favorite socks like they do in stores.",
+      "K.K. Mambo",
+      "10005;12890;12768",
+      "no-show socks;merchandise table;checkout counter"
+    ],
+    [
+      "hrs04",
+      "I wanna keep it simple. Make it all either black or white.",
+      "K.K. Rock",
+      "13006;13010",
+      "cool low table;cool sofa"
+    ],
+    [
+      "hrs05",
+      "I want to build a stable that raises super-fast horses!",
+      "K.K. Country",
+      "4379;880;13268",
+      "springy ride-on;wooden bucket;covered wagon"
+    ],
+    [
+      "hrs06",
+      "I want a place to host my friends for dinner parties.",
+      "K.K. Cruisin'",
+      "998;4068;1779",
+      "kitchen island;table setting;table with cloth"
+    ],
+    [
+      "hrs07",
+      "I want the most luxurious, relaxing bathroom ever built.",
+      "Soulful K.K.",
+      "1757;12305;4048",
+      "claw-foot tub;Casablanca lilies;rattan towel basket"
+    ],
+    [
+      "hrs08",
+      "I want a place with a gentle vibe and plenty of roundness.",
+      "Space K.K.",
+      "13084;13083",
+      "Moroccan tray table;Moroccan footrest"
+    ],
+    [
+      "hrs09",
+      "Terraces are wonderful. I simply must have one.",
+      "K.K. Love Song",
+      "3396;2586;13272",
+      "natural garden table;natural garden chair;evergreen ash"
+    ],
+    [
+      "hrs10",
+      "Warming up by a wood- burning stove is calming...",
+      "Farewell",
+      "1103;4117;1032",
+      "rocking chair;wood-burning stove;magazine rack"
+    ],
+    [
+      "hrs11",
+      "I want a place to host VIP tea parties with sweets.",
+      "Café K.K.",
+      "12775;3467;12782",
+      "afternoon-tea set;tea set;bistro table"
+    ],
+    [
+      "hrs12",
+      "I want a wooden home with lots of wooden furniture.",
+      "K.K. Slack-Key",
+      "1103;1606;3439",
+      "rocking chair;serving cart;wooden table"
+    ],
+    [
+      "hrs13",
+      "I want a home that feels like it's floating in the sky...",
+      "K.K. Dub",
+      "1875;6826;6829",
+      "grand piano;nova light;crescent-moon chair"
+    ],
+    [
+      "hrs16",
+      "I want a place to gather my friends for fancy parties!",
+      "K.K. Bashment",
+      "12745;14561;13622",
+      "large covered round table;chafing dish;luxury car"
+    ],
+    [
+      "kal00",
+      "I want to relax deep in a forested jungle...",
+      "K.K. Dub",
+      "1288;13364;12614",
+      "fan palm;titan arum;peacock chair"
+    ],
+    [
+      "kal01",
+      "I want a taste of the refined lifestyle...with antique goods.",
+      "K.K. Aria",
+      "1606;12995;12613",
+      "serving cart;simple sofa;fancy tea set"
+    ],
+    [
+      "kal02",
+      "I want my home to feel like it's in a fairy tale.",
+      "K.K. Birthday",
+      "4708;808;12689",
+      "mush low stool;mush table;plaza arch"
+    ],
+    [
+      "kal03",
+      "I've never worked in an office. I wonder what it's like.",
+      "K.K. Fusion",
+      "1750;3490;12675",
+      "document stack;wooden waste bin;plant partition"
+    ],
+    [
+      "kal04",
+      "I want to camp all fancy-like. They call it glamping!",
+      "K.K. Chorinho",
+      "4039;4040;14055",
+      "log sofa;log dining table;outdoor kitchen"
+    ],
+    [
+      "kal05",
+      "I just think I'd feel safe and cozy in a school's infirmary.",
+      "K.K. Dixie",
+      "546;534;12677",
+      "stadiometer;hospital bed;medicine chest"
+    ],
+    [
+      "kal07",
+      "I could play so many songs if I had a bunch of instruments!",
+      "K.K. Parade",
+      "1206;13470;1906",
+      "trumpet;clarinet;snare drum"
+    ],
+    [
+      "kal08",
+      "I want to serve food from around the world...",
+      "K.K. Bazaar",
+      "14561;12816;12827",
+      "chafing dish;nigirizushi;fried rice"
+    ],
+    [
+      "kal09",
+      "The best way to bulk up these muscles? Lots of veggies!",
+      "K.K. March",
+      "12712;13974;14174",
+      "salad bar;veggie sandwich;pickled veggies"
+    ],
+    [
+      "kal10",
+      "I want a relaxing space where I can talk about myself. A lot.",
+      "K.K. Rock",
+      "1412;7189;13006",
+      "TV camera;studio spotlight;cool low table"
+    ],
+    [
+      "kgr00",
+      "I want all the conveniences. Fill my place with appliances!",
+      "Forest Life",
+      "1227;907",
+      "deluxe washer;vacuum cleaner"
+    ],
+    [
+      "kgr01",
+      "I want my family to stay in harmony with nature.",
+      "K.K. Safari",
+      "1620;1288;12305",
+      "hammock;fan palm;Casablanca lilies"
+    ],
+    [
+      "kgr02",
+      "I want to play with my child in a yard filled with green.",
+      "K.K. Lullaby",
+      "1493;79;967",
+      "stroller;baby bed;flower bed"
+    ],
+    [
+      "kgr05",
+      "I want all my friends to come over for band practice!",
+      "Rockin' K.K.",
+      "1803;1644;1045",
+      "drum set;rock guitar;silver mic"
+    ],
+    [
+      "kgr06",
+      "If only my child and I could enjoy plenty of pool time...",
+      "K.K. Ska",
+      "13288;3348;1631",
+      "high chair;plastic pool;garden faucet"
+    ],
+    [
+      "kgr08",
+      "I wanna sip tea where they film those period dramas.",
+      "K.K. Rally",
+      "716;739;13190",
+      "screen;tea table;sword"
+    ],
+    [
+      "kgr09",
+      "Even if I'm on vacation, I want a boxing gym to get in reps.",
+      "K.K. Western",
+      "4013;7653;1456",
+      "punching bag;speed bag;judge's bell"
+    ],
+    [
+      "kgr10",
+      "I bet my neighbors would appreciate a daycare nearby...",
+      "I Love You",
+      "13252;13288;79",
+      "dollhouse;high chair;baby bed"
+    ],
+    [
+      "lon00",
+      "I wanna play beach sports whenever I want!",
+      "K.K. Reggae",
+      "13624;12340;3345",
+      "scoreboard;volleyball net;lifeguard chair"
+    ],
+    [
+      "lon01",
+      "I just want to establish my own kingdom...",
+      "K.K. Fugue",
+      "13633;13581;13582",
+      "throne;castle gate;castle tower"
+    ],
+    [
+      "lon02",
+      "I wanna climb mountains and take in the pretty scenery.",
+      "Mountain Song",
+      "13623;889;1434",
+      "dormant volcano;camp stove;sleeping bag"
+    ],
+    [
+      "lon04",
+      "I want to be in a place where I can set up camp for a bit...",
+      "Mr. K.K.",
+      "4100;5972;1433",
+      "fire pit;wild log bench;campfire cookware"
+    ],
+    [
+      "lon06",
+      "I want to research the physics of muscle building.",
+      "Pondering",
+      "7525;8464;2012",
+      "tool shelf;Newton's cradle;chalkboard"
+    ],
+    [
+      "lon07",
+      "I grew up near the ocean, so I wanna feel like I'm there!",
+      "K.K. Faire",
+      "664;12782;7868",
+      "beach chair;bistro table;surfboard"
+    ],
+    [
+      "lon08",
+      "You can never have too many toilets when company's over.",
+      "Soulful K.K.",
+      "1217;3683;2776",
+      "standing toilet;plain sink;tankless toilet"
+    ],
+    [
+      "mnk01",
+      "I want a relaxing park where I can eat lunch...",
+      "K.K. Stroll",
+      "1082;12822;12366",
+      "picnic basket;bread;plastic bench"
+    ],
+    [
+      "mnk02",
+      "I want to line all my cool cars up and show them off.",
+      "K.K. Moody",
+      "13621;13622",
+      "minicar;luxury car"
+    ],
+    [
+      "mnk03",
+      "I want a place where I'll never run out of my favorite drink.",
+      "K.K. Break",
+      "1232;954",
+      "water cooler;espresso maker"
+    ],
+    [
+      "mnk04",
+      "I want a place where I can investigate cool mysteries!",
+      "Farewell",
+      "3784;1750;3783",
+      "den chair;document stack;den desk"
+    ],
+    [
+      "mnk05",
+      "I collect stylish glasses, and I wish to show them off.",
+      "K.K. Chorale",
+      "13255;11090",
+      "elaborate display case;oval glasses"
+    ],
+    [
+      "mnk06",
+      "I want a place where folks can relax in a spa.",
+      "Marine Song 2001",
+      "13203;13201;13202",
+      "square bathtub;bath bucket;bath stool"
+    ],
+    [
+      "mnk07",
+      "I want a place to show off always-blooming flowers.",
+      "Steep Hill",
+      "7236;7232;7235",
+      "lily record player;mum cushion;rose bed"
+    ],
+    [
+      "mnk08",
+      "Ya know... I haven't had a good curry in a while.",
+      "K.K. Oasis",
+      "3619;13084",
+      "soup kettle;Moroccan tray table"
+    ],
+    [
+      "mnk09",
+      "I want my own utopia where I can eat peaches all the time!",
+      "Imperial K.K.",
+      "3971;3972;14108",
+      "imperial partition;imperial chest;azumaya gazebo"
+    ],
+    [
+      "mus00",
+      "I want to be self-sufficient with my own home garden.",
+      "K.K. Salsa",
+      "14214;3776;7229",
+      "glowing-moss-jar shelves;brick well;handcart"
+    ],
+    [
+      "mus01",
+      "I think I should make all of the food I want to eat.",
+      "K.K. Reggae",
+      "717;2559;12606",
+      "clay furnace;pot;tractor"
+    ],
+    [
+      "mus02",
+      "It's real important for me to keep up my voice training.",
+      "K.K. Metal",
+      "1045;1836;793",
+      "silver mic;humidifier;high-end stereo"
+    ],
+    [
+      "mus03",
+      "I once dreamt of a home filled with toys...",
+      "Welcome Horizons",
+      "3623;13522;13251",
+      "toy box;dress-up doll;dinosaur toy"
+    ],
+    [
+      "mus04",
+      "I bet lifting hidden treasure would be a great workout!",
+      "K.K. Casbah",
+      "13362;3774;14549",
+      "double-edged sword;Libra scale;decayed tree"
+    ],
+    [
+      "mus05",
+      "Pirates are so cool! I want my own pirate hideaway!",
+      "K.K. Calypso",
+      "1266;2562;13652",
+      "barrel;candle;antique map"
+    ],
+    [
+      "mus08",
+      "I want time to just slip away while I relax with handicrafts!",
+      "K.K. Sonata",
+      "3443;3442;1838",
+      "sewing project;sturdy sewing box;ironing set"
+    ],
+    [
+      "mus09",
+      "I want a secret hideaway that no one else can find.",
+      "K.K. Lament",
+      "3230;724;13479",
+      "futon;kettle;nearly busted radio"
+    ],
+    [
+      "mus10",
+      "I want to have outdoor pizza parties with my friends!",
+      "K.K. Blues",
+      "13496;14466;1157",
+      "stonework kitchen;pizza margherita;brick oven"
+    ],
+    [
+      "mus12",
+      "What's better than bread? The wheat it came from!",
+      "K.K. Fusion",
+      "13370;1157;1120",
+      "wheat field;brick oven;scarecrow"
+    ],
+    [
+      "mus14",
+      "I want a place with a b-ball hoop so I can always play!",
+      "K.K. Gumbo",
+      "13360;4226;2010",
+      "bottled beverage;basketball hoop;ball"
+    ],
+    [
+      "mus15",
+      "I want to make cakes as good as the best cake bakeries do.",
+      "Café K.K.",
+      "12769;12775;13727",
+      "dessert case;afternoon-tea set;dessert carrier"
+    ],
+    [
+      "mus16",
+      "I just want the basics. An inn complete with a hot spring.",
+      "K.K. Song",
+      "725;1111;710",
+      "paper lantern;outdoor bath;bamboo bench"
+    ],
+    [
+      "mus17",
+      "I want to relax in my own happily ever after...",
+      "K.K. Ballad",
+      "13884;3776;14106",
+      "ranch cupboard;brick well;gazebo"
+    ],
+    [
+      "mus18",
+      "Why buy cheese when you can make it yourself?",
+      "K.K. Dixie",
+      "1779;13369;12705",
+      "table with cloth;milk can;stewpot"
+    ],
+    [
+      "mus19",
+      "Sometimes I just need a nice, relaxing teatime...",
+      "Neapolitan",
+      "3467;4053;4054",
+      "tea set;rattan armchair;rattan low table"
+    ],
+    [
+      "ocp00",
+      "I wanna relax by the sea and drink in that nostalgia...",
+      "Surfin' K.K.",
+      "13578;3468;1620",
+      "inflatable bird ring;beach towel;hammock"
+    ],
+    [
+      "ocp01",
+      "There's something wonderful about being beneath the sea.",
+      "Space K.K.",
+      "3980;3979;5956",
+      "shell table;shell stool;Aquarius urn"
+    ],
+    [
+      "ocp02",
+      "I want my own festival where I can hang out with my pals.",
+      "Spring Blossoms",
+      "4412;667;1087",
+      "cotton-candy stall;shaved-ice maker;pinball machine"
+    ],
+    [
+      "ocp04",
+      "I wanna relax in a place that reminds me of back home.",
+      "Surfin' K.K.",
+      "13517;13509;13503",
+      "unknown machine;gear tower;meter and pipes"
+    ],
+    [
+      "ost00",
+      "I've always loved how black contrasts against white.",
+      "K.K. Tango",
+      "9699;13010;12670",
+      "Mama panda;cool sofa;office cabinet"
+    ],
+    [
+      "ost01",
+      "I could stare out at a peaceful Japanese garden all day...",
+      "King K.K.",
+      "725;677;676",
+      "paper lantern;deer scare;tall lantern"
+    ],
+    [
+      "ost02",
+      "I want to give runners a place to rest their wings.",
+      "Wandering",
+      "1232;4015;12339",
+      "water cooler;shower booth;plush massage chair"
+    ],
+    [
+      "ost03",
+      "A factory that makes robots or mechs would be awesome!",
+      "Rockin' K.K.",
+      "13306;13305;13247",
+      "robot arm;conveyor belt;tin robot"
+    ],
+    [
+      "ost04",
+      "Fitness every day! Anytime! That's what I want!",
+      "K.K. Samba",
+      "290;287;13683",
+      "treadmill;exercise bike;yoga mat"
+    ],
+    [
+      "ost05",
+      "I just want somewhere to hum and strum on my guitar.",
+      "Only Me",
+      "383;1058;3449",
+      "acoustic guitar;music stand;wooden stool"
+    ],
+    [
+      "ost06",
+      "I'm drooling thinking about a home filled with rice dishes.",
+      "Welcome Horizons",
+      "739;12829;5978",
+      "tea table;curry with rice;bamboo lunch box"
+    ],
+    [
+      "ost07",
+      "I want a place that feels like I'm floating in outer space.",
+      "K.K. Condor",
+      "6826;1439;1440",
+      "nova light;asteroid;lunar lander"
+    ],
+    [
+      "ost08",
+      "I'd like to be able to make fabulous cloth using a loom.",
+      "Spring Blossoms",
+      "7681;7865",
+      "loom;elaborate kimono stand"
+    ],
+    [
+      "ost09",
+      "If it's in my home, then it better be pink! Oh yeah!",
+      "Only Me",
+      "336;335;3962",
+      "Mrs. Flamingo;Mr. Flamingo;inflatable sofa"
+    ],
+    [
+      "ost10",
+      "My home should match my burning drive! I'm heating up!",
+      "K.K. Metal",
+      "13467;1430;1429",
+      "stage flame machine;bonfire;campfire"
+    ],
+    [
+      "pbr00",
+      "I like to go off the beaten path, to spots no one's seen.",
+      "K.K. Condor",
+      "13662;14887",
+      "ruined decorated pillar;ruined broken pillar"
+    ],
+    [
+      "pbr01",
+      "I want a place where my greenery can get lots of light.",
+      "K.K. Condor",
+      "12675;13576;967",
+      "plant partition;schefflera;flower bed"
+    ],
+    [
+      "pbr02",
+      "I wanna feel the burn but while I'm somewhere fancy!",
+      "K.K. Cruisin'",
+      "1452;14483",
+      "weight bench;golden bathtub"
+    ],
+    [
+      "pbr03",
+      "I want an old-fashioned place where I can enjoy tea.",
+      "King K.K.",
+      "13745;725;13112",
+      "yunomi teacup;paper lantern;zen low table"
+    ],
+    [
+      "pbr05",
+      "Being near lots of rocks might be nice. They're real quiet.",
+      "K.K. Marathon",
+      "730;729;11941",
+      "tall garden rock;garden rock;stone arch"
+    ],
+    [
+      "pbr06",
+      "There's nothing better than being up in the tall heights.",
+      "The K. Funk",
+      "4006;7845",
+      "climbing wall;pull-up-bar stand"
+    ],
+    [
+      "pbr07",
+      "I want my vacation home to have a sci-fi theme!",
+      "K.K. Technopop",
+      "13502;13510;1445",
+      "spaceship control panel;crew member's seat;astronaut suit"
+    ],
+    [
+      "pbr08",
+      "How fabulous would breakfast be if it were by the sea?",
+      "K.K. Island",
+      "13294;12365;13340",
+      "beach chairs with parasol;garden chair;garden table"
+    ],
+    [
+      "pbr09",
+      "I want an elegant room for reading...elegantly.",
+      "K.K. Waltz",
+      "13139;4125;13141",
+      "elegant bed;wooden bookshelf;elegant sofa"
+    ],
+    [
+      "pbr10",
+      "I want a place to express beauty in all its forms.",
+      "K.K. Groove",
+      "13575;7189;9538",
+      "SLR camera;studio spotlight;acid-washed jacket"
+    ],
+    [
+      "pgn00",
+      "I love flower shops and all their pretty flowers...",
+      "Mountain Song",
+      "12608;7527;8419",
+      "flower display case;flower stand;garden wagon"
+    ],
+    [
+      "pgn01",
+      "I want a place that makes me feel like I'm a racer.",
+      "K.K. Country",
+      "4759;3346;1189",
+      "throwback race-car bed;public bench;tire stack"
+    ],
+    [
+      "pgn02",
+      "An eco-friendly factory... That sounds kinda cool.",
+      "K.K. Bashment",
+      "13305;13515;7379",
+      "conveyor belt;tank;wind turbine"
+    ],
+    [
+      "pgn03",
+      "Swimming safety is important, so I'd like to be a lifeguard.",
+      "Go K.K. Rider",
+      "13583;1019",
+      "rescue mannequin;first-aid kit"
+    ],
+    [
+      "pgn04",
+      "A giant projection screen for movies would be amazing...",
+      "K.K. Soul",
+      "3465;13632",
+      "projection screen;popcorn snack set"
+    ],
+    [
+      "pgn05",
+      "I've always wanted to open the hottest salon around...",
+      "Stale Cupcakes",
+      "12994;13630;13514",
+      "simple bed;curtain partition;powder-room booth"
+    ],
+    [
+      "pgn06",
+      "I want a place to enjoy sports and eat ice cream.",
+      "K.K. Metal",
+      "12772;4226;2010",
+      "ice-cream display;basketball hoop;ball"
+    ],
+    [
+      "pgn07",
+      "I want a place where I can smoke and BBQ my food...",
+      "Chillwave",
+      "1143;5970",
+      "smoker;firewood"
+    ],
+    [
+      "pgn09",
+      "I can't sleep without the ticktock sound of a clock...",
+      "K.K. Ballad",
+      "3954;7132",
+      "antique clock;wooden double bed"
+    ],
+    [
+      "pgn10",
+      "I want to sip coffee and admire retro appliances.",
+      "K.K. Chorale",
+      "1127;4070;1870",
+      "old sewing machine;street organ;mug"
+    ],
+    [
+      "pgn11",
+      "I need a place to ice down after super-hot workouts.",
+      "K.K. Synth",
+      "3820;4279;4078",
+      "fan;frozen-treat set;barbell"
+    ],
+    [
+      "pgn12",
+      "I need a studio-style vacation home for band practice.",
+      "K.K. Ballad",
+      "950;849;9503",
+      "effects rack;amp;mic stand"
+    ],
+    [
+      "pgn13",
+      "I need a place that's rockin' for a guitarist like me.",
+      "K.K. Rock",
+      "1644;969;849",
+      "rock guitar;floor monitor;amp"
+    ],
+    [
+      "pgn14",
+      "I'll melt if I'm not surrounded by snow and ice.",
+      "K.K. Sonata",
+      "3501;3504;12610",
+      "frozen sculpture;frozen tree;frozen-drink machine"
+    ],
+    [
+      "pig00",
+      "I want to develop a video game and get rich quick!",
+      "K.K. Technopop",
+      "3590;12543;840",
+      "desktop computer;Nintendo Switch;office desk"
+    ],
+    [
+      "pig01",
+      "I wanna practice my trivia skills in a quiz show!",
+      "K.K. Bashment",
+      "13295;1112;1412",
+      "game-show stand;colorful wheel;TV camera"
+    ],
+    [
+      "pig02",
+      "I want a secret base for me and my pals to horse around.",
+      "K.K. Ska",
+      "833;13666;7453",
+      "upright locker;pile of cash;aluminum briefcase"
+    ],
+    [
+      "pig03",
+      "I just want a place to eat lots, then nap on a futon.",
+      "To the Edge",
+      "3230;14534;12999",
+      "futon;instant noodles;simple table"
+    ],
+    [
+      "pig04",
+      "I want to be surrounded by dolls! I love them so much!",
+      "K.K. Waltz",
+      "1495;13252",
+      "dolly;dollhouse"
+    ],
+    [
+      "pig05",
+      "Reading a good book in an autumn forest sounds great!",
+      "Forest Life",
+      "1558;4708;808",
+      "wooden-block bookshelf;mush low stool;mush table"
+    ],
+    [
+      "pig08",
+      "I need a new lab to conduct my secret research...",
+      "Pondering",
+      "4016;3654",
+      "lab-experiments set;oil lamp"
+    ],
+    [
+      "pig09",
+      "I want my own home studio to kick-start my music career!",
+      "K.K. Technopop",
+      "12516;13635;1045",
+      "sampler;PA speaker;silver mic"
+    ],
+    [
+      "pig10",
+      "I want to grow a lovely garden to create a restorative space.",
+      "K.K. Waltz",
+      "12365;13340;967",
+      "garden chair;garden table;flower bed"
+    ],
+    [
+      "pig11",
+      "Being a food reporter in a supermarket sounds SO fun!",
+      "K.K. Ragtime",
+      "13205;1329;1412",
+      "store shelf;podium;TV camera"
+    ],
+    [
+      "pig13",
+      "I feel like it'd be fun to stay in a bank and protect its assets.",
+      "K.K. Fusion",
+      "12679;14575",
+      "reception counter;ABD"
+    ],
+    [
+      "pig14",
+      "I want to stay in a place designed for winners.",
+      "K.K. Swing",
+      "13666;1103;1757",
+      "pile of cash;rocking chair;claw-foot tub"
+    ],
+    [
+      "pig15",
+      "I want a place where I can visualize piloting a spaceship!",
+      "K.K. D&B",
+      "13504;13502;13510",
+      "strategic meeting table;spaceship control panel;crew member's seat"
+    ],
+    [
+      "pig16",
+      "I want to sleep surrounded by the sweet scent of nature.",
+      "Hypno K.K.",
+      "13139;1753;1836",
+      "elegant bed;aroma pot;humidifier"
+    ],
+    [
+      "pig17",
+      "I want a place that's like a museum with artsy furniture!",
+      "K.K. Fugue",
+      "1712;13255;13302",
+      "poster stand;elaborate display case;decorative pillar"
+    ],
+    [
+      "rbt00",
+      "I want a sewing room for all the cute fabric I've collected!",
+      "K.K. Stroll",
+      "3442;3443;1128",
+      "sturdy sewing box;sewing project;sewing machine"
+    ],
+    [
+      "rbt01",
+      "I want to relax with blooming flowers and a sea of green...",
+      "K.K. Lovers",
+      "12607;13367;13676",
+      "greenhouse box;bunny garden decoration;round topiary"
+    ],
+    [
+      "rbt02",
+      "I think old-time living would suit me well.",
+      "Wandering",
+      "4025;2559",
+      "unglazed dish set;pot"
+    ],
+    [
+      "rbt03",
+      "I need a place to train if I ever wanna be a hot-shot chef!",
+      "K.K. Jongara",
+      "12818;12776;12699",
+      "super-premium nigirizushi;counter table;standing electric sign"
+    ],
+    [
+      "rbt04",
+      "I wanna feel like I'm the doc everyone goes to see.",
+      "K.K. Aria",
+      "12599;1319;538",
+      "office chair;microscope;exam table"
+    ],
+    [
+      "rbt05",
+      "I want a place where I can work on my piano playing.",
+      "K.K. Étude",
+      "1081;1042;3958",
+      "upright piano;metronome;antique mini table"
+    ],
+    [
+      "rbt06",
+      "Convenience stores—I love 'em! They're so convenient!",
+      "K.K. Salsa",
+      "12778;13205;14050",
+      "touchscreen cash register;store shelf;deep fryer"
+    ],
+    [
+      "rbt07",
+      "I want the stylish and elusive celebrity lifestyle...",
+      "K.K. Moody",
+      "1840;13141;5957",
+      "whirlpool bath;elegant sofa;Capricorn ornament"
+    ],
+    [
+      "rbt08",
+      "I just wanna spend all day playing on a go board...",
+      "King K.K.",
+      "3622;981",
+      "floor seat;go board"
+    ],
+    [
+      "rbt09",
+      "I want to admire the beautiful night sky and moon...",
+      "Space K.K.",
+      "1186;1054;1442",
+      "telescope;moon;lunar rover"
+    ],
+    [
+      "rbt10",
+      "I want to display and share my favorite picture books!",
+      "To the Edge",
+      "4125;13246;3305",
+      "wooden bookshelf;pop-up book;baby chair"
+    ],
+    [
+      "rbt11",
+      "Every day would be so much fun if I had a home arcade!",
+      "K.K. Disco",
+      "8225;12207;13464",
+      "arcade fighting game;arcade seat;crane game"
+    ],
+    [
+      "rbt12",
+      "I want a classy place to design outfits for my friend.",
+      "K.K. Love Song",
+      "12885;1128;6676",
+      "hanging clothing rack;sewing machine;Chrissy's photo"
+    ],
+    [
+      "rbt13",
+      "My dream is to walk a runway in clothes made just for me!",
+      "Drivin'",
+      "13469;7527;6675",
+      "stage lights;flower stand;Francine's photo"
+    ],
+    [
+      "rbt14",
+      "I want a place where I can be with all of my balloons.",
+      "K.K. Robot Synth",
+      "12691;7869;13124",
+      "plaza balloon wagon;blue balloon;yellow balloon"
+    ],
+    [
+      "rbt15",
+      "An indoor tropical island would be pretty awesome.",
+      "K.K. Island",
+      "13294;664;7259",
+      "beach chairs with parasol;beach chair;palm-tree lamp"
+    ],
+    [
+      "rbt16",
+      "I want a place to enjoy chocolate while on vacation.",
+      "K.K. Reggae",
+      "3592;12769;1277",
+      "birthday cake;dessert case;cacao tree"
+    ],
+    [
+      "rbt17",
+      "I only want the very best house in the entire area!",
+      "K.K. Reggae",
+      "14192;12685;14213",
+      "giant vine;inflatable plaza toy;glowing-moss statue"
+    ],
+    [
+      "rbt18",
+      "I want my home and yard to have island resort vibes.",
+      "Aloha K.K.",
+      "4053;13985;13294",
+      "rattan armchair;coconut milk;beach chairs with parasol"
+    ],
+    [
+      "rbt19",
+      "I want a futuristic place. But not, like, TOO futuristic.",
+      "K.K. Robot Synth",
+      "13504;13508;13510",
+      "strategic meeting table;cold sleep pod;crew member's seat"
+    ],
+    [
+      "rbt20",
+      "I just wanna sit in a hallway and gaze at my yard.",
+      "King K.K.",
+      "12249;12254",
+      "Kerokerokeroppi hallway;Kerokerokeroppi lantern"
+    ],
+    [
+      "rbt21",
+      "I want a place that reminds me of the moon.",
+      "K.K. Robot Synth",
+      "1054;1439",
+      "moon;asteroid"
+    ],
+    [
+      "rhn00",
+      "I want to invite friends to my place to play tabletop games!",
+      "K.K. Groove",
+      "864;13643;7599",
+      "bingo wheel;die;board game"
+    ],
+    [
+      "rhn01",
+      "I want a relaxing home so all my dreams are pleasant ones.",
+      "K.K. Lullaby",
+      "1753;1836;13221",
+      "aroma pot;humidifier;Luna's bed"
+    ],
+    [
+      "rhn02",
+      "I want a slice of that stylish, big-city life.",
+      "K.K. Steppe",
+      "4015;13010;13523",
+      "shower booth;cool sofa;skateboard"
+    ],
+    [
+      "rhn04",
+      "I want to feel like I could take off into the sky at any time...",
+      "Animal City",
+      "13296;1606",
+      "vehicle cabin seat;serving cart"
+    ],
+    [
+      "rhn05",
+      "I think green furniture is what I need to feel refreshed.",
+      "K.K. Groove",
+      "1263;1627;1626",
+      "pear wardrobe;iron garden table;iron garden chair"
+    ],
+    [
+      "rhn07",
+      "I want a place to invent delicious everyday desserts!",
+      "Animal City",
+      "13205;13950;12708",
+      "store shelf;mixed-fruits tart;cooking tools"
+    ],
+    [
+      "rhn08",
+      "I miss the time I spent hanging out in empty lots...",
+      "Agent K.K.",
+      "9619;12311;13647",
+      "utility pole;cruiser bike;fence"
+    ],
+    [
+      "shp00",
+      "I want to create a warm family space with its own fireplace.",
+      "Two Days Ago",
+      "742;1103;1127",
+      "fireplace;rocking chair;old sewing machine"
+    ],
+    [
+      "shp01",
+      "I'd like to dance gracefully in a home built like a stage.",
+      "K.K. Aria",
+      "7189;13469",
+      "studio spotlight;stage lights"
+    ],
+    [
+      "shp02",
+      "I want a home that's toasty warm even in the winter.",
+      "Space K.K.",
+      "4117;12705;3443",
+      "wood-burning stove;stewpot;sewing project"
+    ],
+    [
+      "shp03",
+      "I love the color pink... I want it all around me!",
+      "K.K. Waltz",
+      "12614;7236;967",
+      "peacock chair;lily record player;flower bed"
+    ],
+    [
+      "shp04",
+      "It'd be awesome to hang out on my own private beach.",
+      "K.K. Mambo",
+      "13294;9584;1117",
+      "beach chairs with parasol;beach ball;sand castle"
+    ],
+    [
+      "shp07",
+      "I want a home that's nice and calm as I relax with my coffee.",
+      "Chillwave",
+      "954;918;3958",
+      "espresso maker;coffee cup;antique mini table"
+    ],
+    [
+      "shp08",
+      "I want to stay where it's like it's always Toy Day!",
+      "K.K. Sonata",
+      "3966;891;4066",
+      "big festive tree;holiday candle;illuminated tree"
+    ],
+    [
+      "shp09",
+      "I wanna get my pals around the kotatsu for a party!",
+      "K.K. Folk",
+      "1849;13111;109",
+      "kotatsu;Japanese dresser;moss ball"
+    ],
+    [
+      "shp10",
+      "I want a place filled with stars so I can make lots of wishes...",
+      "K.K. Soul",
+      "6826;1186;6829",
+      "nova light;telescope;crescent-moon chair"
+    ],
+    [
+      "shp11",
+      "I'd like somewhere I can get fast food with my buds.",
+      "K.K. Mariachi",
+      "12774;12819;12880",
+      "busing station;diced-salad sandwich set;standing shop sign"
+    ],
+    [
+      "shp12",
+      "I'd like to spend my time in a gorgeous, old manor.",
+      "K.K. Fugue",
+      "3954;3958;12693",
+      "antique clock;antique mini table;street lamp with banners"
+    ],
+    [
+      "shp13",
+      "I want to share my world of dreams with everyone.",
+      "K.K. Mariachi",
+      "12691;12683;12690",
+      "plaza balloon wagon;plaza ferris wheel;plaza game stand"
+    ],
+    [
+      "shp14",
+      "I want a home exclusively for working on handicrafts.",
+      "Two Days Ago",
+      "1128;3995;3442",
+      "sewing machine;cute DIY table;sturdy sewing box"
+    ],
+    [
+      "shp15",
+      "I want a place packed full of electronic gizmos.",
+      "Farewell",
+      "13510;14486;7526",
+      "crew member's seat;golden gear tower;outdoor generator"
+    ],
+    [
+      "squ00",
+      "Gimme a fun life with stuff that reminds me of America!",
+      "K.K. Gumbo",
+      "4143;791;13937",
+      "diner neon sign;jukebox;cherry pie"
+    ],
+    [
+      "squ01",
+      "Lemme stay at a place that's full of juicy, fresh fruit.",
+      "K.K. Dub",
+      "9502;3672",
+      "clothes closet;cardboard box"
+    ],
+    [
+      "squ02",
+      "I could get more practice if I lived with cool vehicle stuff.",
+      "K.K. Stroll",
+      "1444;13296;13621",
+      "space shuttle;vehicle cabin seat;minicar"
+    ],
+    [
+      "squ03",
+      "I want to relax with chic, high-quality furniture.",
+      "K.K. Swing",
+      "13116;13118;13576",
+      "vintage sofa;vintage dresser;schefflera"
+    ],
+    [
+      "squ04",
+      "Could a room ever motivate me to study? I don't know.",
+      "Mr. K.K.",
+      "3701;3702;1411",
+      "study desk;study chair;globe"
+    ],
+    [
+      "squ05",
+      "Heroes train! It's what they do, even on vacation!",
+      "Go K.K. Rider",
+      "7653;4015;4078",
+      "speed bag;shower booth;barbell"
+    ],
+    [
+      "squ06",
+      "I think I'd have a lovely time in a ranch-style home.",
+      "Wandering",
+      "2606;2575;3959",
+      "ranch bed;ranch chair;antique wardrobe"
+    ],
+    [
+      "squ07",
+      "I want to feel the breath of spring as I nap in a field...",
+      "Stale Cupcakes",
+      "7237;7235;6032",
+      "pansy table;rose bed;cherry-blossom-petal pile"
+    ],
+    [
+      "squ08",
+      "I want to experience thrills at home, like an adventurer.",
+      "K.K. Mariachi",
+      "13505;13511;13472",
+      "mining car;gear apparatus;windmill"
+    ],
+    [
+      "squ09",
+      "To me, joy is the colorful ice cream you see at a shoppe.",
+      "K.K. Bossa",
+      "12772;3416",
+      "ice-cream display;soft-serve lamp"
+    ],
+    [
+      "squ10",
+      "I want a place where I can learn about being a doctor!",
+      "K.K. Blues",
+      "538;1326;4116",
+      "exam table;skeleton;whiteboard"
+    ],
+    [
+      "squ11",
+      "I need plenty of space inside and out for hanging laundry.",
+      "K.K. Calypso",
+      "1227;7789;1778",
+      "deluxe washer;drying rack;clothesline pole"
+    ],
+    [
+      "squ13",
+      "My home should have plenty of orange, just like my eyes.",
+      "Drivin'",
+      "13010;3975",
+      "cool sofa;orange end table"
+    ],
+    [
+      "squ14",
+      "Oh, I'd love a home for cooking with fresh veggies.",
+      "K.K. Hop",
+      "14054;3618;12708",
+      "ranch kitchen;cutting board;cooking tools"
+    ],
+    [
+      "squ15",
+      "I'd like to spend more time with my pets and plushies...",
+      "Welcome Horizons",
+      "865;1348;13243",
+      "birdcage;hamster cage;puppy plushie"
+    ],
+    [
+      "squ16",
+      "I want a place where I can teach everyone traffic safety.",
+      "Drivin'",
+      "13621;4196;12882",
+      "minicar;crosswalk signal;small mannequin"
+    ],
+    [
+      "squ17",
+      "Can anything beat a good cup at the café? The answer is no.",
+      "K.K. Swing",
+      "918;920;12699",
+      "coffee cup;coffee grinder;standing electric sign"
+    ],
+    [
+      "squ18",
+      "I want the perfect place to work on drawing cartoons...",
+      "K.K. Disco",
+      "4122;4034;3490",
+      "cartoonist's set;scattered papers;wooden waste bin"
+    ],
+    [
+      "squ21",
+      "I want an upscale place where I can pretend I'm a diva.",
+      "Hypno K.K.",
+      "5955;13139;1345",
+      "Virgo harp;elegant bed;valiant statue"
+    ],
+    [
+      "tig00",
+      "I wanna spend as much time outside as possible.",
+      "Wandering",
+      "1429;1434;1433",
+      "campfire;sleeping bag;campfire cookware"
+    ],
+    [
+      "tig01",
+      "I want to run a shop filled with shiny golden things!",
+      "K.K. Oasis",
+      "9814;12713",
+      "lucky gold cat;antique cash register"
+    ],
+    [
+      "tig02",
+      "I want a place to enshrine a sweet bat collection!",
+      "K.K. Parade",
+      "12344",
+      "baseball set"
+    ],
+    [
+      "tig03",
+      "A shop all full of animal stuff would be the best!",
+      "DJ K.K.",
+      "8302;12778",
+      "leopard tee;touchscreen cash register"
+    ],
+    [
+      "tig04",
+      "I want a place for a field-day superstar like me!",
+      "K.K. Chorinho",
+      "12340;13624;13635",
+      "volleyball net;scoreboard;PA speaker"
+    ],
+    [
+      "tig05",
+      "I think the best part about going to a café is the music.",
+      "K.K. Jazz",
+      "794;920;12699",
+      "phonograph;coffee grinder;standing electric sign"
+    ],
+    [
+      "tig06",
+      "I grew up around snow, so I want a snowy vacation home!",
+      "K.K. Steppe",
+      "1141;5337;3501",
+      "ski rack;three-tiered snowperson;frozen sculpture"
+    ],
+    [
+      "wol00",
+      "I want a garage space for enjoying hobbies with friends.",
+      "The K. Funk",
+      "7525;13361;7528",
+      "tool shelf;paint cans;tool cart"
+    ],
+    [
+      "wol01",
+      "I could see surrounding myself with cool retro stuff.",
+      "Comrade K.K.",
+      "12338;2736;1108",
+      "retro massage chair;retro fan;retro TV"
+    ],
+    [
+      "wol02",
+      "I want an awesome space that screams rock and roll!",
+      "Rockin' K.K.",
+      "1644;849;13469",
+      "rock guitar;amp;stage lights"
+    ],
+    [
+      "wol03",
+      "Well, what I'd love is to make everyone pretty with makeup.",
+      "K.K. Lovers",
+      "13584;4076",
+      "makeup pouch;nail-art set"
+    ],
+    [
+      "wol04",
+      "Maybe a trip to a hot spring will clear my writer's block!",
+      "Marine Song 2001",
+      "13113;7153;4110",
+      "shoji divider;cypress bathtub;essay set"
+    ],
+    [
+      "wol05",
+      "I want to make authentic food in a pro-level kitchen.",
+      "Animal City",
+      "292;2604;12708",
+      "kitchen stove;kitchen counter;cooking tools"
+    ],
+    [
+      "wol06",
+      "I'm sure I ain't the only one that loves a good chair shop!",
+      "K.K. Chorinho",
+      "3950;12614;12778",
+      "antique chair;peacock chair;touchscreen cash register"
+    ],
+    [
+      "wol08",
+      "I need a place to work out to the rhythm of music.",
+      "K.K. Rockabilly",
+      "287;793;4048",
+      "exercise bike;high-end stereo;rattan towel basket"
+    ],
+    [
+      "wol09",
+      "I'd love a place to host painting classes for families.",
+      "K.K. Chorale",
+      "20;3965;3449",
+      "perfect painting;painting set;wooden stool"
+    ],
+    [
+      "wol10",
+      "I want a place to show off my exquisite lighting collection.",
+      "Chillwave",
+      "1851;791;1840",
+      "rocket lamp;jukebox;whirlpool bath"
+    ],
+    [
+      "wol12",
+      "I want a place where I can always be the DJ!",
+      "K.K. Robot Synth",
+      "941;8096;969",
+      "DJ's turntable;record box;floor monitor"
+    ]
+  ]
+}

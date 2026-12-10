@@ -119,6 +119,9 @@ def audit(bundle, workbook=None):
     exteriors = house_exteriors.build(sheet,art,bundle)
     gathering = materials.build(sheet,art,bundle)
     requests = paradise.build(sheet,art,bundle)
+    if workbook is not None:
+        from scripts.audit_paradise_details import compare
+        compare(workbook,bundle)
     paradise_assets={e['asset'] for r in requests.values() for e in r['artwork']}
     if not paradise_assets <= packaged:
         raise ValueError('Paradise Planning release artwork missing')
@@ -144,7 +147,11 @@ def audit(bundle, workbook=None):
         optional_materials=dict(items=len(gathering),artwork_assets=len(gathering_assets),
             identity_digest=materials.SOURCE_SHA256,reference_scope_separate=True),
         optional_paradise=dict(items=len(requests),artwork_assets=len(paradise_assets),
-            identity_digest=paradise.SOURCE_SHA256,reference_scope_separate=True),
+            identity_digest=paradise.SOURCE_SHA256,details_digest=paradise.DETAILS_SHA256,
+            detailed_requests=len(requests),songs=len({r['song'] for r in requests.values()}),
+            furniture_references=sum(len(r['furniture']) for r in requests.values()),
+            distinct_furniture_ids=len({f['internal_id'] for r in requests.values() for f in r['furniture']}),
+            workbook_details_compared=workbook is not None,reference_scope_separate=True),
         version3=v3, workbook_comparison=source_comparison,
         source_coverage=audit_source_coverage(sheet,art,source_comparison),
         remaining_collections=audit_remaining(sheet, source_comparison),

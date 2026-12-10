@@ -1348,3 +1348,27 @@ class OptionalParadiseTests(unittest.TestCase):
         overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_bytes())
         with self.assertRaises(ValueError):
             paradise.build(dict(overlay,workbook_sha256='changed'),sheet.index())
+
+
+    def test_exact_detail_coverage_and_source_furniture_pairs(self):
+        from app import paradise
+        requests=paradise.requests()
+        ace=requests['brd09']
+        self.assertEqual(ace['thought'],"I want a place where I can fish to my heart's content.")
+        self.assertEqual(ace['song'],'To the Edge')
+        self.assertEqual(ace['furniture'],[
+            dict(internal_id='3064',name='cooler box'),
+            dict(internal_id='13637',name='outdoor folding chair'),
+            dict(internal_id='13347',name='yacht')])
+        self.assertTrue(all(r['thought'] and r['song'] and r['furniture'] for r in requests.values()))
+        self.assertEqual(len({r['song'] for r in requests.values()}),107)
+        self.assertEqual(sum(len(r['furniture']) for r in requests.values()),1159)
+        self.assertEqual(len({f['internal_id'] for r in requests.values() for f in r['furniture']}),691)
+        self.assertEqual(len(requests['dog06']['furniture']),1)
+        with tempfile.TemporaryDirectory() as folder:
+            bundle=Path(folder)
+            data=json.loads((sheet.BUNDLE/'paradise-details.json').read_bytes())
+            data['rows'][0][1]='Changed thought bubble'
+            (bundle/'paradise-details.json').write_text(json.dumps(data),encoding='utf-8')
+            with self.assertRaisesRegex(ValueError,'source reconciliation'):
+                paradise.detail_rows(bundle)

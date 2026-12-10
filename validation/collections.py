@@ -245,12 +245,18 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(page.status_code,200)
         self.assertEqual(page.data.count(b'data-item-category="paradise"'),413)
         self.assertIn(b'Mark complete',page.data)
-        result=self.client.get('/collections/paradise?q=Fishin&status=all&view=all')
+        result=self.client.get('/collections/paradise?q=Fishin%27%20Hole&status=all&view=all')
         self.assertEqual(result.data.count(b'data-item-category="paradise"'),1)
         detail=self.client.get('/collectible/paradise/Ace')
         self.assertEqual(detail.status_code,200)
         self.assertIn(b"Fishin",detail.data)
         self.assertIn(b'/collectible/villagers/brd09',detail.data)
+        for value in (b'Thought bubble:',b"heart",b'To the Edge',b'cooler box',b'outdoor folding chair',b'yacht'):
+            self.assertIn(value,detail.data)
+        furniture_results=self.client.get('/collections/paradise?q=yacht&status=all&view=all')
+        self.assertEqual(furniture_results.data.count(b'data-item-category="paradise"'),2)
+        song_results=self.client.get('/collections/paradise?q=To%20the%20Edge&status=all&view=all')
+        self.assertEqual(song_results.data.count(b'data-item-category="paradise"'),4)
         self.assertEqual(self.client.get('/collectible/paradise/squ19').status_code,404)
         result=self.client.post('/collection/set',data={'_csrf':'test-csrf-token','category':'paradise','name':'brd09','have':'1'},headers={'Accept':'application/json'})
         self.assertEqual(result.status_code,200)
@@ -260,6 +266,26 @@ class AuthenticatedPagesTests(unittest.TestCase):
         self.assertEqual(progress['villagers'],[])
         self.assertEqual(progress['photos'],[])
         self.assertEqual(progress['posters'],[])
+        # Simulate a database installed with the original request checklist.
+        # Preserve unrelated metadata and the complete ownership/history row.
+        db_path=self.app.config['DATABASE']
+        with sqlite3.connect(db_path) as db:
+            raw=db.execute("SELECT metadata FROM catalog_items WHERE category='paradise' AND name='brd09'").fetchone()[0]
+            old=json.loads(raw)
+            for field in ('paradise_thought','paradise_song','paradise_furniture'):
+                old.pop(field)
+            old['custom_metadata']='retained'
+            db.execute("UPDATE catalog_items SET metadata=? WHERE category='paradise' AND name='brd09'",(json.dumps(old),))
+            owned_before=db.execute("SELECT * FROM owned_items WHERE category='paradise'").fetchall()
+            history_before=db.execute("SELECT * FROM collection_history WHERE category='paradise'").fetchall()
+        self.assertEqual(paradise.install(db_path),0)
+        with sqlite3.connect(db_path) as db:
+            updated=json.loads(db.execute("SELECT metadata FROM catalog_items WHERE category='paradise' AND name='brd09'").fetchone()[0])
+            self.assertEqual(updated['custom_metadata'],'retained')
+            self.assertEqual(updated['paradise_song'],'To the Edge')
+            self.assertEqual(updated['collectible_id'],old['collectible_id'])
+            self.assertEqual(db.execute("SELECT * FROM owned_items WHERE category='paradise'").fetchall(),owned_before)
+            self.assertEqual(db.execute("SELECT * FROM collection_history WHERE category='paradise'").fetchall(),history_before)
         self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace','file':(io.BytesIO(json.dumps({'collections':{'villagers':['brd09']}}).encode()),'old.json')})
         self.assertEqual(paradise.install(self.app.config['DATABASE']),0)
         progress=self.client.get('/data/export').json['collections']

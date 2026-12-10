@@ -81,7 +81,17 @@
   {% endif %}
   {% if category == 'paradise' %}
     <div class="item-sources"><strong>Request:</strong> {{ item.meta.get('paradise_request') }}</div>
-    {% if detail %}<p class="small-copy">Client: <a href="{{ url_for('collectible_detail',category='villagers',name=item.name) }}">{{ shown }}</a> · <a href="https://tinyurl.com/acnh-sheet">Request source</a></p>{% endif %}
+    {% if detail %}
+      {% if item.meta.get('paradise_thought') %}<p class="small-copy"><strong>Thought bubble:</strong> {{ item.meta.paradise_thought }}</p>{% endif %}
+      {% if item.meta.get('paradise_song') %}<div class="item-sources"><strong>Song:</strong> {{ item.meta.paradise_song }}</div>{% endif %}
+      {% if item.meta.get('paradise_furniture') %}
+        <div class="item-sources"><strong>Requested furniture:</strong><ul>
+          {% for furniture in item.meta.paradise_furniture %}<li>{{ furniture.name }}</li>{% endfor %}
+        </ul></div>
+        <p class="muted small-copy">These are the workbook's requested items, not separate ownership requirements or checkmarks.</p>
+      {% endif %}
+      <p class="small-copy">Client: <a href="{{ url_for('collectible_detail',category='villagers',name=item.name) }}">{{ shown }}</a> · <a href="https://tinyurl.com/acnh-sheet">Request source</a></p>
+    {% endif %}
   {% endif %}
   {% if category == 'materials' %}
     <div class="item-sources"><strong>Sell:</strong> {{ '{:,}'.format(item.meta.material_sell) }} Bells · <strong>Stack:</strong> {{ item.meta.material_stack }}</div>
