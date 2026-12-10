@@ -1,15 +1,12 @@
 """Optional house customization checklist; stable source filenames, not display names."""
 from collections import Counter
 from functools import lru_cache
-import hashlib
 import json
-from pathlib import Path
 
 from .identity import permanent_id
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset
 from .optional_catalog_write import insert_catalog_rows
 
-BUNDLE=Path(__file__).resolve().parent.parent/'bundle'
-WORKBOOK_SHA256='d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0'
 SOURCE_SHA256='268fc102b3dbe0fcc12741c00f27e6cb05ed8194ac39682a1f550d9ab7e9c1c4'
 EXPECTED={'Mailbox':33,'Roof':32,'Door':123,'Siding':214}
 # Append new groups without shifting previously installed catalog positions.
@@ -18,20 +15,15 @@ STYLES=('item',)
 
 
 def build(overlay,art,bundle=BUNDLE):
-    data=json.loads((bundle/'house-exteriors.json').read_bytes())
-    rows=data['rows']
-    digest=hashlib.sha256(json.dumps(sorted(rows),ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
-    if (data['workbook_sha256']!=WORKBOOK_SHA256 or overlay.get('workbook_sha256')!=WORKBOOK_SHA256
-            or data['sheet']!='Construction' or digest!=SOURCE_SHA256
-            or Counter(r[2] for r in rows)!=EXPECTED
+    data,rows=load_ledger(bundle,'house-exteriors.json','Construction',SOURCE_SHA256,
+                          'House exterior source requires reconciliation',overlay=overlay)
+    if (Counter(r[2] for r in rows)!=EXPECTED
             or len({r[0] for r in rows})!=len(rows)
             or len({r[6] for r in rows})!=len(rows)):
         raise ValueError('House exterior source requires reconciliation')
     result={}
     for key,name,kind,price,unlock,version,source_id,url in rows:
-        asset=hashlib.sha256(url.encode()).hexdigest()
-        if art['urls'].get(asset)!=url:
-            raise ValueError('Missing house exterior source artwork: '+key)
+        asset=artwork_asset(art,url,'Missing house exterior source artwork: '+key)
         result[key]=dict(name=name,kind=kind,price=price,unlock=unlock,
                          version=version,source_id=source_id,
                          artwork=[dict(style='item',asset=asset)])

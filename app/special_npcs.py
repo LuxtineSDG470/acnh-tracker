@@ -1,30 +1,24 @@
 """Optional Special NPC meeting checklist, with exact workbook lineage."""
 from collections import defaultdict
 from functools import lru_cache
-import hashlib
 import json
-from pathlib import Path
 
 from .identity import permanent_id
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset, HOST
 from .optional_catalog_write import insert_catalog_rows
 from .visitors import DAISY, KK, WEEKDAY, OTHER, CELESTE, DAILY
 
-BUNDLE=Path(__file__).resolve().parent.parent/'bundle'
-WORKBOOK_SHA256='d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0'
 SOURCE_SHA256='bcfef4d91278c4564f6dc03394cd123abeef48217359a5a88ce9e4258cb120f6'
 STYLES=('icon','portrait')
-HOST='https://nh-cdn.catalogue.ac/'
 # Only reuse existing visitor reference notes; never infer actual attendance.
 VISITORS={r['name']:r for r in [DAISY,KK,*WEEKDAY,*OTHER,CELESTE,*DAILY]}
 VISITORS.update({'K.K.':KK,"Kapp'n":DAILY[0],'Resetti':next(r for r in OTHER if r['key']=='resetti')})
 
 
 def build(overlay,art,bundle=BUNDLE):
-    data=json.loads((bundle/'special-npcs.json').read_bytes())
-    rows=data['rows']
-    digest=hashlib.sha256(json.dumps(sorted(rows,key=lambda r:r[1]),ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
-    if (data['workbook_sha256']!=WORKBOOK_SHA256 or overlay.get('workbook_sha256')!=WORKBOOK_SHA256
-            or data['sheet']!='Special NPCs' or digest!=SOURCE_SHA256 or len(rows)!=74
+    data,rows=load_ledger(bundle,'special-npcs.json','Special NPCs',SOURCE_SHA256,
+                          'Special NPC source requires reconciliation',overlay=overlay,key=lambda r:r[1])
+    if (len(rows)!=74
             or len({r[1] for r in rows})!=74 or len({r[2] for r in rows})!=74):
         raise ValueError('Special NPC source requires reconciliation')
     groups=defaultdict(list)
@@ -35,9 +29,7 @@ def build(overlay,art,bundle=BUNDLE):
             if not stem:
                 continue
             url=HOST+folder+'/'+stem+'.png'
-            asset=hashlib.sha256(url.encode()).hexdigest()
-            if art['urls'].get(asset)!=url:
-                raise ValueError('Missing Special NPC source artwork: '+key)
+            asset=artwork_asset(art,url,'Missing Special NPC source artwork: '+key)
             all_assets.add(asset)
             # Shared portrait is preserved in source ledger, not used as Tommy's preview.
             if key=='rct' and style=='portrait':

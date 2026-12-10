@@ -1,32 +1,27 @@
 """Optional supply acquisition checklist, independent of stock and learned recipes."""
 from collections import Counter
 from functools import lru_cache
-import hashlib
 import json
 
 from . import materials
 from .identity import permanent_id
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, inventory_artwork, retained_item_names
 from .optional_catalog_write import insert_catalog_rows
 
-BUNDLE=materials.BUNDLE
-WORKBOOK_SHA256=materials.WORKBOOK_SHA256
 STYLES=materials.STYLES
 SOURCE_SHA256='e50449a408bad81fcb3f488f20addc4fe6874727905f1bc33f9ea2e6a5870ce3'
 GROUPS={'Food supplies':8,'Utility supplies':8,'Exchange items':6,'Wrapping supplies':20,'Phone cases':2}
 
 
 def build(overlay,art,bundle=BUNDLE):
-    data=json.loads((bundle/'misc-supplies.json').read_bytes())
-    rows=data['rows']
-    digest=hashlib.sha256(json.dumps(sorted(rows),ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
-    if (data['workbook_sha256']!=WORKBOOK_SHA256 or overlay.get('workbook_sha256')!=WORKBOOK_SHA256
-            or data['sheet']!='Other' or data['shared_fields']!={'Tag':'Etc','Shop Image':'NA'}
-            or digest!=SOURCE_SHA256 or Counter(r[14] for r in rows)!=GROUPS
+    data,rows=load_ledger(bundle,'misc-supplies.json','Other',SOURCE_SHA256,
+                          'Miscellaneous supply source requires reconciliation',overlay=overlay)
+    if (data['shared_fields']!={'Tag':'Etc','Shop Image':'NA'}
+            or Counter(r[14] for r in rows)!=GROUPS
             or len({r[0] for r in rows})!=44 or len({r[2] for r in rows})!=44
             or len({r[1].casefold() for r in rows})!=44):
         raise ValueError('Miscellaneous supply source requires reconciliation')
-    retained={r['metadata'].get('official_name',r['name']).casefold()
-              for r in overlay['records'] if r['category']!='diy'}
+    retained=retained_item_names(overlay)
     gathering=materials.build(overlay,art,bundle)
     retained.update(r['name'].casefold() for r in gathering.values())
     existing_ids={r['source_id'] for r in gathering.values()}
@@ -34,13 +29,7 @@ def build(overlay,art,bundle=BUNDLE):
     for internal,name,source_id,icon,storage,buy,sell,stack,exchange,currency,source,notes,season,version,kind in rows:
         if name.casefold() in retained or source_id in existing_ids or 'material-'+internal in gathering:
             raise ValueError('Supply overlaps an existing item: '+name)
-        entries=[]
-        for style,folder,stem in [('inventory','MenuIcon',icon),('storage','FtrIcon',storage)]:
-            url=materials.HOST+folder+'/'+stem+'.png'
-            asset=hashlib.sha256(url.encode()).hexdigest()
-            if art['urls'].get(asset)!=url:
-                raise ValueError('Missing supply source artwork: '+name)
-            entries.append(dict(style=style,asset=asset))
+        entries=inventory_artwork(art,icon,storage,'Missing supply source artwork: '+name)
         if bool(exchange)!=bool(currency) or currency not in ('','Bells','Nook Miles','Poki'):
             raise ValueError('Invalid exchange currency: '+name)
         result['supply-'+internal]=dict(name=name,kind=kind,source_id=source_id,

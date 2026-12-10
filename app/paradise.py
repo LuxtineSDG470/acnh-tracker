@@ -3,14 +3,12 @@ from contextlib import closing
 from functools import lru_cache
 import hashlib
 import json
-from pathlib import Path
 import sqlite3
 
 from . import villagers
 from .identity import permanent_id
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger
 
-BUNDLE=Path(__file__).resolve().parent.parent/'bundle'
-WORKBOOK_SHA256=villagers.WORKBOOK_SHA256
 SOURCE_SHA256='8b448c2aeb67a5d89960072861d4074c280606dbc17d8abd373de1e965b2c5a4'
 ROSTER_SHA256='452817e75c2f5419876bc50439df35a908c38269b6c9f601e6dec96700bc339f'
 EXCLUDED={'squ19':'Cece','squ20':'Viché','der12':'Mineru','brd20':'Tulin'}
@@ -21,11 +19,9 @@ DETAIL_COLUMNS=['Filename','Thought bubble','Song','Furniture List','Furniture N
 
 def detail_rows(bundle=BUNDLE):
     """Validate the exact workbook projection before exposing any request metadata."""
-    data=json.loads((bundle/'paradise-details.json').read_bytes())
-    rows=data['rows']
-    digest=hashlib.sha256(json.dumps(sorted(rows),ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
-    if (data['workbook_sha256']!=WORKBOOK_SHA256 or data['sheet']!='Paradise Planning'
-            or data['columns']!=DETAIL_COLUMNS or digest!=DETAILS_SHA256
+    data,rows=load_ledger(bundle,'paradise-details.json','Paradise Planning',DETAILS_SHA256,
+                          'Paradise request details require source reconciliation')
+    if (data['columns']!=DETAIL_COLUMNS
             or len(rows)!=413 or len({r[0] for r in rows})!=413
             or any(len(r)!=5 or not all(isinstance(v,str) and v for v in r) for r in rows)):
         raise ValueError('Paradise request details require source reconciliation')
@@ -61,12 +57,10 @@ def detail_metadata(row):
 
 
 def build(overlay,art,bundle=BUNDLE):
-    data=json.loads((bundle/'paradise-requests.json').read_bytes())
-    rows=data['rows']
-    digest=hashlib.sha256(json.dumps(sorted(rows),ensure_ascii=False,separators=(',',':')).encode()).hexdigest()
-    if (data['workbook_sha256']!=WORKBOOK_SHA256 or overlay.get('workbook_sha256')!=WORKBOOK_SHA256
-            or data['sheet']!='Paradise Planning' or data['columns']!=['Filename','Request','Unique Entry ID']
-            or digest!=SOURCE_SHA256 or len(rows)!=413 or len({r[0] for r in rows})!=413
+    data,rows=load_ledger(bundle,'paradise-requests.json','Paradise Planning',SOURCE_SHA256,
+                          'Paradise Planning source requires reconciliation',overlay=overlay)
+    if (data['columns']!=['Filename','Request','Unique Entry ID']
+            or len(rows)!=413 or len({r[0] for r in rows})!=413
             or len({r[2] for r in rows})!=413 or any(not all(r) for r in rows)):
         raise ValueError('Paradise Planning source requires reconciliation')
     roster=villagers.build(overlay,art)

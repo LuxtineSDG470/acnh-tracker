@@ -143,7 +143,7 @@ class CollectionModernizationTests(unittest.TestCase):
                       for entry in entries}
             self.assertTrue(set(options) <= actual, category)
         self.assertEqual(sheet.preferences('{"garden":"item"}')['garden'], 'inventory')
-        self.assertEqual(set(sheet.collection_artwork('villagers')),set(sheet.villagers.roster()))
+        self.assertEqual(set(sheet.collection_artwork('villagers')),set(sheet.optional_collections.records('villagers')))
         self.assertEqual(sheet.preferences('{"villagers":"portrait"}')['villagers'],'portrait')
 
     def test_missing_preferred_asset_uses_original_or_local_fallback(self):
@@ -1478,3 +1478,42 @@ class OptionalCollectionRegistryTests(unittest.TestCase):
             self.assertEqual(optional_collections.install(db_path),0)
             with sqlite3.connect(db_path) as db:
                 self.assertEqual(db.execute('SELECT * FROM catalog_items ORDER BY category,name').fetchall(),before)
+
+
+class OptionalSourceValidationTests(unittest.TestCase):
+    def test_pinned_ledger_rejects_changed_sheet_fingerprint_and_rows(self):
+        from app.optional_source import load_ledger, digest, WORKBOOK_SHA256
+        from pathlib import Path
+        import tempfile
+        rows=[['b','Second'],['a','First']]
+        source=dict(workbook_sha256=WORKBOOK_SHA256,sheet='Example',rows=rows)
+        overlay=dict(workbook_sha256=WORKBOOK_SHA256)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            path=root/'example.json'
+            def load(data, overlay=overlay):
+                path.write_text(json.dumps(data),encoding='utf-8')
+                return load_ledger(root,'example.json','Example',digest(rows),'source reconciliation',overlay=overlay)
+            self.assertEqual(load(source),(source,rows))
+            self.assertEqual(load(dict(source,rows=list(reversed(rows))))[1],list(reversed(rows)))
+            for changed in (dict(source,sheet='Wrong'),dict(source,workbook_sha256='wrong'),
+                            dict(source,rows=[['b','Changed'],['a','First']])):
+                with self.assertRaisesRegex(ValueError,'source reconciliation'):
+                    load(changed)
+            with self.assertRaisesRegex(ValueError,'source reconciliation'):
+                load(source,dict(workbook_sha256='wrong'))
+
+    def test_artwork_and_inventory_validation_remain_exact(self):
+        from app.optional_source import HOST, artwork_asset, inventory_artwork, retained_item_names
+        import hashlib
+        urls=[HOST+'MenuIcon/Test.png',HOST+'FtrIcon/Test.png']
+        assets=[hashlib.sha256(u.encode()).hexdigest() for u in urls]
+        art={'urls':dict(zip(assets,urls))}
+        self.assertEqual(inventory_artwork(art,'Test','Test','missing source'),
+                         [dict(style='inventory',asset=assets[0]),dict(style='storage',asset=assets[1])])
+        art['urls'][assets[1]]='wrong'
+        with self.assertRaisesRegex(ValueError,'missing source'):
+            artwork_asset(art,urls[1],'missing source')
+        self.assertEqual(retained_item_names({'records':[
+            dict(category='diy',name='recipe',metadata={'official_name':'Example'}),
+            dict(category='goods',name='key',metadata={'official_name':'Item'})]}),{'item'})

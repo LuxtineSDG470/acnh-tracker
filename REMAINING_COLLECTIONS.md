@@ -202,3 +202,8 @@ Run: python scripts/audit_catalog.py --workbook "Editors' Copy - Data Spreadshee
 ## Reconciliation checksum correction and shared runtime registry
 
 CI run 48590672886 failed in two tests and the catalog audit because the workbook projection used floating-point formatting for numeric Internal IDs. Reopened the original matching workbook and recomputed integer-form source keys for all 64 materials and 44 supplies. Both corrected digests independently match the previously committed source ledgers; no runtime key, data, or source record changed. The shared optional provider registry now drives startup, restore, visibility handling, artwork preferences/lookup, and audit/installation verification. Six insert-only providers use the same write helper; Paradise retains its distinct in-place metadata upgrade. Provider ordering and permanent identities remain unchanged. Added regression tests for registry coverage and repeat installation. Full CI and live deployment remain pending.
+
+
+## Shared source validation (simplification phase 2)
+
+CI run 48593745479 confirmed corrected current-coverage checksums and clean container validation. One test failed because it still accessed spreadsheet.villagers after the registry refactor; updated it to the shared provider lookup. Centralized pinned workbook fingerprint, ledger checksum verification, exact artwork URL identity checks, inventory/storage artwork assembly and retained non-recipe name lookup. All individual row counts, source digests, category constraints, distinct identity checks and NPC preview exceptions remain in place. No source ledgers, runtime keys or user records changed. Added negative validation tests. Latest CI and full private-workbook comparison remain pending.

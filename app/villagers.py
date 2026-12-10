@@ -6,14 +6,12 @@ Reuse existing release asset IDs without moving archives or changing source maps
 from functools import lru_cache
 import hashlib
 import json
-from pathlib import Path
 import re
 
 from .identity import permanent_id
+from .optional_source import BUNDLE, WORKBOOK_SHA256, HOST, artwork_asset
 from .optional_catalog_write import insert_catalog_rows
 
-BUNDLE = Path(__file__).resolve().parent.parent/'bundle'
-WORKBOOK_SHA256 = 'd9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0'
 ROSTER_SHA256 = 'faf83ae79576246ba9286b990aece2fd5db4f76937f068bfb6743e6ffaf0cee7'
 SPECIES = dict(ant='Anteater',bea='Bear',brd='Bird',bul='Bull',cat='Cat',
                cbr='Bear cub',chn='Chicken',cow='Cow',crd='Alligator',der='Deer',
@@ -25,7 +23,6 @@ SPECIES = dict(ant='Anteater',bea='Bear',brd='Bird',bul='Bull',cat='Cat',
 # Sanrio poster names are franchise names, not possessive villager names.
 SANRIO = dict(rbt20='Toby',der10='Chelsea',shp14='Étoile',elp11='Chai',
               cbr18='Marty',gor11='Rilla')
-HOST = 'https://nh-cdn.catalogue.ac/'
 POSTER = re.compile(re.escape(HOST)+r'FtrIcon/PosterNpcNml([A-Za-z0-9]+)\.png')
 STYLES = ('icon','portrait','house')
 
@@ -58,9 +55,7 @@ def build(overlay,art):
         sources = [HOST+'NpcIcon/'+filename+'.png',
                    HOST+'NpcBromide/NpcNml'+filename.capitalize()+'.png',
                    HOST+'houses/'+filename+'.png']
-        assets = [hashlib.sha256(url.encode()).hexdigest() for url in sources]
-        if any(urls.get(a)!=u for a,u in zip(assets,sources)):
-            raise ValueError('Missing exact villager artwork source: '+filename)
+        assets = [artwork_asset(art,url,'Missing exact villager artwork source: '+filename) for url in sources]
         evidence.append([filename,name,*assets])
         roster[filename] = dict(name=name,species=species,
                                artwork=[dict(style=s,asset=a) for s,a in zip(STYLES,assets)])
