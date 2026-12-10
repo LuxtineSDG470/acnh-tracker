@@ -96,6 +96,29 @@ class CompleteRestoreTests(unittest.TestCase):
         with test_db(current) as con:
             self.assertEqual(con.execute('SELECT username FROM users').fetchone()[0],'Restored')
 
+    def test_restore_finalization_failure_rolls_back_database_and_artwork(self):
+        data=self.root/'data';data.mkdir()
+        current=data/'tracker.sqlite3';sample_db(current,'Current','Anchovy')
+        (data/'artwork'/'fish').mkdir(parents=True)
+        (data/'artwork'/'fish'/'Anchovy.png').write_bytes(b'old image')
+        def fail_after_migration():
+            with test_db(current) as con:
+                self.assertEqual(con.execute('SELECT username FROM users').fetchone()[0],'Restored')
+                con.execute("UPDATE users SET display_name='Partially migrated'")
+            self.assertEqual((data/'artwork'/'fish'/'Anchovy.png').read_bytes(),PNG)
+            (data/'artwork'/'fish'/'new.png').write_bytes(PNG)
+            raise ValueError('simulated catalog upgrade failure')
+        with self.assertRaisesRegex(ValueError,'simulated catalog upgrade failure'):
+            restore_complete_backup(inspect_complete_backup(self.blob),str(current),str(data),
+                                    finalize=fail_after_migration)
+        with test_db(current) as con:
+            self.assertEqual(tuple(con.execute('SELECT username,display_name FROM users').fetchone()),('Current','Current'))
+            self.assertEqual(con.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
+        self.assertEqual((data/'artwork'/'fish'/'Anchovy.png').read_bytes(),b'old image')
+        self.assertFalse((data/'artwork'/'fish'/'new.png').exists())
+        self.assertTrue((data/'backups'/'pre-restore.sqlite3').is_file())
+        self.assertTrue((data/'backups'/'pre-restore-artwork.zip').is_file())
+
     def test_malicious_paths_and_missing_image_rejected_before_restore(self):
         old=self.root/'old.sqlite3'
         for candidate in ['artwork/../outside.png','artwork/fish/nope.png']:
@@ -334,6 +357,20 @@ class FlaskFeatureTests(unittest.TestCase):
         self.assertEqual(preview.status_code,302)
         with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],0)
+        old_secret=self.app.config['SECRET_KEY']
+        secret_path=Path(self.app.config['DATA_DIR'])/'.flask-secret'
+        secret_bytes=secret_path.read_bytes()
+        with patch('app.web.initialize_installation',side_effect=ValueError('simulated upgrade failure')):
+            failed=self.client.post('/data/restore-complete-backup', data={
+                '_csrf':'v14-csrf','password':self.password,'mode':'restore','confirm':'RESTORE',
+                'file':(io.BytesIO(payload),'backup.zip')}, content_type='multipart/form-data')
+        self.assertEqual(failed.status_code,302)
+        self.assertEqual(self.app.config['SECRET_KEY'],old_secret)
+        self.assertEqual(secret_path.read_bytes(),secret_bytes)
+        self.assertFalse(secret_path.with_name('.flask-secret.new').exists())
+        with test_db(self.app.config['DATABASE']) as db:
+            self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],0)
+        self.assertEqual(self.client.get('/collections/fish').status_code,200)
         applied = self.client.post('/data/restore-complete-backup', data={
             '_csrf':'v14-csrf','password':self.password,'mode':'restore','confirm':'RESTORE',
             'file':(io.BytesIO(payload),'backup.zip')}, content_type='multipart/form-data')
@@ -343,6 +380,28 @@ class FlaskFeatureTests(unittest.TestCase):
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
         self.assertTrue((Path(self.app.config['DATA_DIR'])/'backups'/'pre-restore.sqlite3').exists())
         self.assertEqual(self.client.get('/collections/fish').status_code,302)
+
+
+class SharedInitializationTests(unittest.TestCase):
+    def test_setup_runs_in_required_order_and_stops_on_failure(self):
+        from app import initialization
+        from unittest.mock import Mock
+        calls=Mock()
+        calls.seed.return_value={'catalog_added':1}
+        with patch.object(initialization,'init_db',calls.schema), \
+             patch.object(initialization,'install_bundled_data',calls.seed), \
+             patch.object(initialization.spreadsheet,'install',calls.spreadsheet), \
+             patch.object(initialization.optional_collections,'install',calls.optional), \
+             patch.object(initialization,'reconcile_rewards',calls.rewards):
+            self.assertEqual(initialization.initialize_installation('db','data'),{'catalog_added':1})
+            from unittest.mock import call
+            self.assertEqual(calls.mock_calls,[call.schema('db'),call.seed('db','data'),
+                call.spreadsheet('db'),call.optional('db'),call.rewards('db')])
+            calls.reset_mock()
+            calls.spreadsheet.side_effect=ValueError('bad catalog')
+            with self.assertRaisesRegex(ValueError,'bad catalog'):
+                initialization.initialize_installation('db','data')
+            self.assertEqual(calls.mock_calls,[call.schema('db'),call.seed('db','data'),call.spreadsheet('db')])
 
 
 if __name__ == "__main__":

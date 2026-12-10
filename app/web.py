@@ -32,8 +32,9 @@ from .collection_history import HISTORY_SORTS, history_sort, history_label, set_
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches, CATALOG_EVENT_TAGS, catalog_event_matches
 from .visitors import visitor_calendar, visitor_rows
 from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress, visibility_modes, collection_visibility
-from .database import close_db, get_db, init_db, make_backup, reconcile_rewards
-from .seed import install_bundled_data, BUNDLE_DIR
+from .database import close_db, get_db, make_backup
+from .seed import BUNDLE_DIR
+from .initialization import initialize_installation
 from .artwork_sync import active_path
 from .artwork_archives import original_id, local_manifest
 from .timezone_utils import timezone_name, local_date, valid_timezone
@@ -92,12 +93,8 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
-    init_db(app.config['DATABASE'])
-    seed_result = install_bundled_data(app.config['DATABASE'], app.config['DATA_DIR'])
+    seed_result = initialize_installation(app.config['DATABASE'], app.config['DATA_DIR'])
     app.logger.info('Bundled collection initialization: %s', seed_result)
-    sheet.install(app.config['DATABASE'])
-    optional_collections.install(app.config['DATABASE'])
-    reconcile_rewards(app.config['DATABASE'])
     app.teardown_appcontext(close_db)
 
     def device_timezone():
@@ -1091,15 +1088,14 @@ def create_app(test_config=None):
                 pending.write_text(new_secret)
                 pending.chmod(0o600)
                 try:
-                    rollback = apply_complete_backup(plan, app.config['DATABASE'], app.config['DATA_DIR'])
-                    # A v0.1.14 backup has no per-user timezone/reset columns.
-                    # Upgrade it before allowing any restored account to log in.
-                    init_db(app.config['DATABASE'])
-                    install_bundled_data(app.config['DATABASE'], app.config['DATA_DIR'])
-                    sheet.install(app.config['DATABASE'])
-                    optional_collections.install(app.config['DATABASE'])
-                    reconcile_rewards(app.config['DATABASE'])
-                    os.replace(pending, secret_file)
+                    def finalize_restore():
+                        # Upgrade older backups and rotate the secret before
+                        # releasing the database/artwork rollback window.
+                        initialize_installation(app.config['DATABASE'], app.config['DATA_DIR'])
+                        os.replace(pending, secret_file)
+
+                    rollback = apply_complete_backup(plan, app.config['DATABASE'], app.config['DATA_DIR'],
+                                                     finalize=finalize_restore)
                 finally:
                     pending.unlink(missing_ok=True)
                 app.config['SECRET_KEY'] = new_secret
@@ -1111,7 +1107,7 @@ def create_app(test_config=None):
                 return redirect(url_for('login'))
             finally:
                 _restore_lock.release()
-        except (ValueError, OSError, sqlite3.DatabaseError) as exc:
+        except (ValueError, OSError, sqlite3.DatabaseError, RuntimeError) as exc:
             app.logger.warning('Backup restoration was rejected or failed: %s', exc)
             flash('Backup not restored: ' + str(exc), 'error')
             return redirect(url_for('data_page'))

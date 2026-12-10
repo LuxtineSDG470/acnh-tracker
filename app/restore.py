@@ -207,10 +207,12 @@ def inspect_complete_backup(blob: bytes) -> dict:
         raise ValueError('Uploaded backup is not a valid ZIP file') from exc
 
 
-def restore_complete_backup(plan: dict, db_path: str, data_dir: str) -> Path:
+def restore_complete_backup(plan: dict, db_path: str, data_dir: str, *, finalize=None) -> Path:
     """Restore a validated backup, retaining a rollback SQLite snapshot.
 
     On failure, restore the artwork directory and (if needed) the DB snapshot.
+    The optional finalize callback runs before discarding rollback artwork,
+    allowing schema/catalog upgrades to participate in the same rollback.
     No backup may put files outside the persistent data directory.
     """
     data_root = Path(data_dir)
@@ -263,9 +265,11 @@ def restore_complete_backup(plan: dict, db_path: str, data_dir: str) -> Path:
                 with closing(sqlite3.connect(uploaded_db)) as source, closing(sqlite3.connect(current_db, timeout=30)) as dest:
                     dest.execute('PRAGMA busy_timeout=30000')
                     source.backup(dest, pages=100, sleep=0.1)
+                if finalize is not None:
+                    finalize()
             except Exception:
-                # SQLite backup is transactional, but explicitly restore the
-                # known-good snapshot if the backup API reports a failure.
+                # Recover the previous database if either the backup API or
+                # post-restore initialization fails.
                 with closing(sqlite3.connect(rollback_db)) as source, closing(sqlite3.connect(current_db, timeout=30)) as dest:
                     source.backup(dest)
                 raise
