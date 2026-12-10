@@ -231,11 +231,42 @@ class AuthenticatedPagesTests(unittest.TestCase):
                                   "VALUES ('tester','unused','Tester',1,'north')")
             self.uid = cursor.lastrowid
             self.first_fish = conn.execute("SELECT name FROM catalog_items WHERE category='fish' LIMIT 1").fetchone()[0]
-            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+402+64+413)
+            self.assertEqual(conn.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0], ITEM_COUNT+5609+417+16+65+402+64+413+44)
         self.client = self.app.test_client()
         with self.client.session_transaction() as sess:
             sess['uid'] = self.uid
             sess['csrf'] = 'test-csrf-token'
+
+    def test_supply_collection_preserves_prices_currencies_and_independent_history(self):
+        import io
+        from app import supplies
+        self.assertFalse(self.client.get('/api/today').json['visibility']['supplies'])
+        page=self.client.get('/collections/supplies?status=all&view=all')
+        self.assertEqual(page.status_code,200)
+        self.assertEqual(page.data.count(b'data-item-category="supplies"'),44)
+        for kind,count in supplies.GROUPS.items():
+            from urllib.parse import quote
+            response=self.client.get('/collections/supplies?kind='+quote(kind)+'&status=all&view=all')
+            self.assertEqual(response.data.count(b'data-item-category="supplies"'),count)
+        ticket=self.client.get('/collectible/supplies/supply-5851')
+        self.assertEqual(ticket.status_code,200)
+        self.assertIn(b'2,000 Nook Miles',ticket.data)
+        case=self.client.get('/collectible/supplies/supply-14820')
+        self.assertIn(b'2,200 Poki',case.data)
+        turnips=self.client.get('/collectible/supplies/supply-7734')
+        self.assertIn(b'90-110',turnips.data)
+        self.assertIn(b'9-660',turnips.data)
+        key='supply-4549'
+        result=self.client.post('/collection/set',data={'_csrf':'test-csrf-token','category':'supplies','name':key,'have':'1'},headers={'Accept':'application/json'})
+        self.assertEqual(result.status_code,200)
+        self.assertTrue(result.json['owned'])
+        progress=self.client.get('/data/export').json['collections']
+        self.assertEqual(progress['supplies'],[key])
+        self.assertEqual(progress['materials'],[])
+        self.assertEqual(progress['diy'],[])
+        self.client.post('/data/import-progress',data={'_csrf':'test-csrf-token','mode':'replace','file':(io.BytesIO(json.dumps({'collections':{'fish':[]}}).encode()),'old.json')})
+        self.assertEqual(supplies.install(self.app.config['DATABASE']),0)
+        self.assertEqual(self.client.get('/data/export').json['collections']['supplies'],[key])
 
     def test_paradise_requests_are_independent_of_villager_meetings(self):
         import io

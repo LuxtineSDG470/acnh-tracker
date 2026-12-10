@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.catalog import CATEGORIES, read_open_catalog
-from app import villagers, construction, special_npcs, house_exteriors, materials, paradise
+from app import villagers, construction, special_npcs, house_exteriors, materials, paradise, supplies
 from app.catalog_reconcile import version, validate_records, merge_metadata, present, complete_schedule
 from app.artwork_archives import local_manifest
 from scripts.audit_version3 import audit_version3, compare_workbook
@@ -119,6 +119,10 @@ def audit(bundle, workbook=None):
     exteriors = house_exteriors.build(sheet,art,bundle)
     gathering = materials.build(sheet,art,bundle)
     requests = paradise.build(sheet,art,bundle)
+    supply_items = supplies.build(sheet,art,bundle)
+    supply_assets={e['asset'] for r in supply_items.values() for e in r['artwork']}
+    if not supply_assets <= packaged:
+        raise ValueError('Miscellaneous supply release artwork missing')
     if workbook is not None:
         from scripts.audit_paradise_details import compare
         compare(workbook,bundle)
@@ -146,6 +150,8 @@ def audit(bundle, workbook=None):
             identity_digest=house_exteriors.SOURCE_SHA256,reference_scope_separate=True),
         optional_materials=dict(items=len(gathering),artwork_assets=len(gathering_assets),
             identity_digest=materials.SOURCE_SHA256,reference_scope_separate=True),
+        optional_supplies=dict(items=len(supply_items),artwork_assets=len(supply_assets),
+            identity_digest=supplies.SOURCE_SHA256,reference_scope_separate=True),
         optional_paradise=dict(items=len(requests),artwork_assets=len(paradise_assets),
             identity_digest=paradise.SOURCE_SHA256,details_digest=paradise.DETAILS_SHA256,
             detailed_requests=len(requests),songs=len({r['song'] for r in requests.values()}),

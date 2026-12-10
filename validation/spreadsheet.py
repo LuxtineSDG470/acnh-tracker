@@ -1193,7 +1193,8 @@ class InstallationIdentityValidationTests(unittest.TestCase):
     def test_expected_runtime_keys_include_all_optional_villagers(self):
         from app.verify_installation import expected_catalog, verify_keys
         keys,mappings,optional=expected_catalog()
-        self.assertEqual(len(keys),8557)
+        self.assertEqual(len(keys),8601)
+        self.assertEqual(len(optional['supplies']),44)
         self.assertEqual(len(optional['paradise']),413)
         self.assertEqual(len(optional['materials']),64)
         self.assertEqual(len(optional['house_exteriors']),402)
@@ -1372,3 +1373,37 @@ class OptionalParadiseTests(unittest.TestCase):
             (bundle/'paradise-details.json').write_text(json.dumps(data),encoding='utf-8')
             with self.assertRaisesRegex(ValueError,'source reconciliation'):
                 paradise.detail_rows(bundle)
+
+
+class OptionalSupplyTests(unittest.TestCase):
+    def test_source_inventory_prices_and_artwork(self):
+        from app import supplies, materials
+        from app.artwork_archives import local_manifest
+        from collections import Counter
+        items=supplies.items()
+        self.assertEqual(len(items),44)
+        self.assertEqual(Counter(r['kind'] for r in items.values()),supplies.GROUPS)
+        self.assertEqual(len({r['source_id'] for r in items.values()}),44)
+        self.assertFalse({r['name'].casefold() for r in items.values()} &
+                         {r['name'].casefold() for r in materials.items().values()})
+        self.assertEqual(items['supply-7698']['buy'],160)
+        self.assertEqual(items['supply-7698']['sell'],40)
+        self.assertEqual(items['supply-5851']['exchange'],2000)
+        self.assertEqual(items['supply-5851']['currency'],'Nook Miles')
+        self.assertEqual(items['supply-14820']['exchange'],2200)
+        self.assertEqual(items['supply-14820']['currency'],'Poki')
+        self.assertIsNone(items['supply-7734']['buy'])
+        self.assertIsNone(items['supply-7734']['sell'])
+        self.assertEqual(items['supply-7734']['stack'],1000)
+        assets={e['asset'] for r in items.values() for e in r['artwork']}
+        self.assertEqual(len(assets),88)
+        release=local_manifest(sheet.BUNDLE)
+        self.assertTrue(assets <= {a for d in release['archives'].values() for a in d['assets']})
+        self.assertEqual(sheet.variants('supplies','supply-7698'),items['supply-7698']['artwork'])
+        self.assertEqual(set(sheet.collection_artwork('supplies')),set(items))
+        overlay=json.loads((sheet.BUNDLE/'spreadsheet-catalog.json').read_bytes())
+        with self.assertRaises(ValueError):
+            supplies.build(dict(overlay,workbook_sha256='changed'),sheet.index())
+        overlay['records'].append(dict(category='goods',name='fish bait',metadata={'official_name':'fish bait'}))
+        with self.assertRaisesRegex(ValueError,'overlaps'):
+            supplies.build(overlay,sheet.index())

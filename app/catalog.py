@@ -14,13 +14,13 @@ CATEGORIES = {
     'reactions':'Reactions','photos':'Photos','posters':'Posters','wallpaper':'Wallpaper',
     'flooring':'Flooring','rugs':'Rugs','fencing':'Fencing','cards':'Message cards',
     'furniture':'Furniture','clothing':'Clothing','goods':'Tools & goods',
-    'villagers':'Villagers', 'construction':'Bridges & inclines', 'special_npcs':'Special NPCs', 'house_exteriors':'House exteriors', 'materials':'Gathering & materials', 'paradise':'Happy Home Paradise',
+    'villagers':'Villagers', 'construction':'Bridges & inclines', 'special_npcs':'Special NPCs', 'house_exteriors':'House exteriors', 'materials':'Gathering & materials', 'paradise':'Happy Home Paradise', 'supplies':'Miscellaneous supplies',
 }
 
 # Shared navigation order; categories keep their existing database keys.
 COLLECTION_GROUPS = (
     ('Museum', ('fish', 'bugs', 'deepsea', 'fossil', 'art')),
-    ('Island', ('garden', 'diy', 'gyroid', 'fencing', 'goods', 'construction', 'house_exteriors', 'materials')),
+    ('Island', ('garden', 'diy', 'gyroid', 'fencing', 'goods', 'construction', 'house_exteriors', 'materials', 'supplies')),
     ('Achievements', ('miles', 'reactions')),
     ('Memorabilia', ('music', 'photos', 'posters', 'cards')),
     ('Home', ('furniture', 'wallpaper', 'flooring', 'rugs')),
@@ -29,7 +29,7 @@ COLLECTION_GROUPS = (
     ('Happy Home Paradise', ('paradise',)),
 )
 
-EXPANDED = frozenset(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods','villagers','construction','special_npcs','house_exteriors','materials','paradise'))
+EXPANDED = frozenset(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods','villagers','construction','special_npcs','house_exteriors','materials','paradise','supplies'))
 
 def read_open_catalog(blob: bytes) -> list[tuple]:
     """Validate normalized bundled records, returning SQLite insert tuples."""

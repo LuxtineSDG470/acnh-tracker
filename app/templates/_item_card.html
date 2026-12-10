@@ -24,7 +24,7 @@
       {% if badges.get('new') %}<span class="availability-tag tag-new" title="Season starts in selected month">✨ New</span>{% endif %}
       {% if badges.get('leaving') %}<span class="availability-tag tag-leaving" title="Season ends after selected month">🍂 Leaving</span>{% endif %}
   </div>
-  <div class="price price-slot">{% if item.price is not none %}💰 {{ '{:,}'.format(item.price) }} <span>Bells</span>{% endif %}</div>
+  <div class="price price-slot">{% if item.price is not none %}{% if category == 'supplies' %}Buy: {% endif %}💰 {{ '{:,}'.format(item.price) }} <span>Bells</span>{% endif %}</div>
   <div class="item-metadata">
     {% if category == 'fish' %}
       {% set keys = [('location','Where','📍'),('time','Hours','🕒'),('size','Shadow','🐟'),('rarity','Rarity','⭐')] %}
@@ -93,8 +93,9 @@
       <p class="small-copy">Client: <a href="{{ url_for('collectible_detail',category='villagers',name=item.name) }}">{{ shown }}</a> · <a href="https://tinyurl.com/acnh-sheet">Request source</a></p>
     {% endif %}
   {% endif %}
-  {% if category == 'materials' %}
-    <div class="item-sources"><strong>Sell:</strong> {{ '{:,}'.format(item.meta.material_sell) }} Bells · <strong>Stack:</strong> {{ item.meta.material_stack }}</div>
+  {% if category in ('materials','supplies') %}
+    <div class="item-sources">{% if item.meta.get('material_sell') is not none %}<strong>Sell:</strong> {{ '{:,}'.format(item.meta.material_sell) }} Bells · {% endif %}<strong>Stack:</strong> {{ item.meta.material_stack }}</div>
+    {% if category == 'supplies' and item.meta.get('exchange_price') is not none %}<div class="item-sources"><strong>Exchange:</strong> {{ '{:,}'.format(item.meta.exchange_price) }} {{ item.meta.exchange_currency }}</div>{% endif %}
     <div class="item-sources"><strong>Source:</strong> {{ item.meta.get('sources',[])|join(' · ') }}</div>
     {% if item.meta.get('material_notes') %}<div class="item-sources">{{ item.meta.material_notes }}</div>{% endif %}
     {% if item.meta.get('season_event') %}<div class="item-sources"><strong>Season / event:</strong> {{ item.meta.season_event }}</div>{% endif %}

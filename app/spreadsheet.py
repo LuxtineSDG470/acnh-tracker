@@ -9,10 +9,10 @@ from .catalog_reconcile import version as catalog_version, validate_records, mer
 from .sqlite_backup import make_backup
 from .artwork_paths import existing_png
 from .artwork_sync import active_path
-from . import villagers, construction, special_npcs, house_exteriors, materials, paradise
+from . import villagers, construction, special_npcs, house_exteriors, materials, paradise, supplies
 
 BUNDLE = Path(__file__).resolve().parent.parent / 'bundle'
-STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'), 'villagers':villagers.STYLES, 'construction':construction.STYLES, 'special_npcs':special_npcs.STYLES, 'house_exteriors':house_exteriors.STYLES, 'materials':materials.STYLES, 'paradise':paradise.STYLES,
+STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'), 'villagers':villagers.STYLES, 'construction':construction.STYLES, 'special_npcs':special_npcs.STYLES, 'house_exteriors':house_exteriors.STYLES, 'materials':materials.STYLES, 'paradise':paradise.STYLES, 'supplies':supplies.STYLES,
     **dict.fromkeys(('fossil','diy','gyroid','reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','goods'), ('item',))}
 STYLE_LABELS = {'item':'In-game item','critterpedia':'Critterpedia','inventory':'Inventory','furniture':'Placed furniture','album':'Album cover','framed':'Framed album','wardrobe':'Wardrobe','storage':'Storage / 3D','texture':'High-resolution artwork','icon':'Character icon','portrait':'Character portrait','house':'House exterior'}
 
@@ -82,6 +82,8 @@ def collection_artwork(category):
         return {key: row['artwork'] for key,row in materials.items().items()}
     if category == 'paradise':
         return {key: row['artwork'] for key,row in paradise.requests().items()}
+    if category == 'supplies':
+        return {key: row['artwork'] for key,row in supplies.items().items()}
     return index()['items'].get(category,{})
 
 
@@ -98,6 +100,8 @@ def variants(category,name):
         return materials.items().get(name,{}).get('artwork',[])
     if category == 'paradise':
         return paradise.requests().get(name,{}).get('artwork',[])
+    if category == 'supplies':
+        return supplies.items().get(name,{}).get('artwork',[])
     return collection_artwork(category).get(name,[])
 
 def local_variants(root,category,name):
