@@ -1,13 +1,12 @@
 """Optional supply acquisition checklist, independent of stock and learned recipes."""
 from collections import Counter
-from contextlib import closing
 from functools import lru_cache
 import hashlib
 import json
-import sqlite3
 
 from . import materials
 from .identity import permanent_id
+from .optional_catalog_write import insert_catalog_rows
 
 BUNDLE=materials.BUNDLE
 WORKBOOK_SHA256=materials.WORKBOOK_SHA256
@@ -68,7 +67,4 @@ def install(db_path):
                   material_sell=row['sell'],material_stack=row['stack'],material_notes=row['notes'],
                   season_event=row['season'],exchange_price=row['exchange'],exchange_currency=row['currency'])
         values.append(('supplies',key,pos,row['buy'],json.dumps(meta,ensure_ascii=False)))
-    with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
-        before=db.total_changes
-        db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
-        return db.total_changes-before
+    return insert_catalog_rows(db_path, values)

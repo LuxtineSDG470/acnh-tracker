@@ -9,7 +9,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0,str(ROOT))
 from app.catalog import CATEGORIES, read_open_catalog
-from app import villagers, construction, special_npcs, house_exteriors, materials, paradise, supplies
+from app import villagers, construction, special_npcs, house_exteriors, materials, paradise, supplies, optional_collections
 from app.catalog_reconcile import version, validate_records, merge_metadata, present, complete_schedule
 from app.artwork_archives import local_manifest
 from scripts.audit_version3 import audit_version3, compare_workbook
@@ -114,13 +114,9 @@ def audit(bundle, workbook=None):
         remaining_assets=sorted(pending-reviewed))
     unassigned['legacy_review_pending'] = sum(
         r['state']=='unresolved' and r['origin']=='original' for r in inventory['records'])
-    roster = villagers.build(sheet,art)
-    projects = construction.build(sheet,art,bundle)
-    npcs = special_npcs.build(sheet,art,bundle)
-    exteriors = house_exteriors.build(sheet,art,bundle)
-    gathering = materials.build(sheet,art,bundle)
-    requests = paradise.build(sheet,art,bundle)
-    supply_items = supplies.build(sheet,art,bundle)
+    optional=optional_collections.build(sheet,art,bundle)
+    roster,projects,npcs,exteriors,gathering,requests,supply_items=(
+        optional[c] for c in ('villagers','construction','special_npcs','house_exteriors','materials','paradise','supplies'))
     supply_assets={e['asset'] for r in supply_items.values() for e in r['artwork']}
     if not supply_assets <= packaged:
         raise ValueError('Miscellaneous supply release artwork missing')
@@ -143,8 +139,6 @@ def audit(bundle, workbook=None):
     source_coverage=audit_source_coverage(sheet,art,source_comparison)
     remaining=audit_remaining(sheet,source_comparison)
     calendar=audit_calendar(workbook)
-    optional={'villagers':roster,'construction':projects,'special_npcs':npcs,
-              'house_exteriors':exteriors,'materials':gathering,'paradise':requests,'supplies':supply_items}
     current=audit_current_coverage(sheet,set(records),optional,art,remaining,source_coverage,calendar)
     return dict(revision=revision,items=len(records),categories=len(by_category),
         current_collection_coverage=current,

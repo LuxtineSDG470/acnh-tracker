@@ -3,15 +3,14 @@
 The internal NPC filename is the permanent key; the display name is metadata.
 Reuse existing release asset IDs without moving archives or changing source maps.
 """
-from contextlib import closing
 from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
 import re
-import sqlite3
 
 from .identity import permanent_id
+from .optional_catalog_write import insert_catalog_rows
 
 BUNDLE = Path(__file__).resolve().parent.parent/'bundle'
 WORKBOOK_SHA256 = 'd9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0'
@@ -89,7 +88,4 @@ def install(db_path):
                     npc_filename=filename,collectible_id=permanent_id('villagers',filename),
                     roster_revision=ROSTER_SHA256)
         values.append(('villagers',filename,pos,None,json.dumps(meta,ensure_ascii=False)))
-    with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
-        before = db.total_changes
-        db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
-        return db.total_changes-before
+    return insert_catalog_rows(db_path, values)

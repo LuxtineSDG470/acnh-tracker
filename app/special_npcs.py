@@ -1,13 +1,12 @@
 """Optional Special NPC meeting checklist, with exact workbook lineage."""
 from collections import defaultdict
-from contextlib import closing
 from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
 
 from .identity import permanent_id
+from .optional_catalog_write import insert_catalog_rows
 from .visitors import DAISY, KK, WEEKDAY, OTHER, CELESTE, DAILY
 
 BUNDLE=Path(__file__).resolve().parent.parent/'bundle'
@@ -85,7 +84,4 @@ def install(db_path):
             meta['npc_visitor_note']=row['visitor']['description']
             meta['npc_visit_hours']=row['visitor']['visit_hours']
         values.append(('special_npcs',key,pos,None,json.dumps(meta,ensure_ascii=False)))
-    with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
-        before=db.total_changes
-        db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
-        return db.total_changes-before
+    return insert_catalog_rows(db_path, values)

@@ -1449,3 +1449,32 @@ class CurrentCollectionCoverageTests(unittest.TestCase):
         changed['villagers']['brd09']['name']='wrong villager'
         with self.assertRaisesRegex(ValueError,'Villager filename/name coverage differs'):
             optional_index(changed,ids)
+
+
+class OptionalCollectionRegistryTests(unittest.TestCase):
+    def test_registry_artwork_and_build_match_all_runtime_categories(self):
+        from app import optional_collections
+        from app.verify_installation import expected_catalog
+        _,_,optional=expected_catalog()
+        self.assertEqual(set(optional_collections.PROVIDERS),set(optional))
+        self.assertEqual(set(optional_collections.ICONS),set(optional))
+        self.assertEqual(set(optional_collections.STYLES),set(optional))
+        for category,items in optional.items():
+            self.assertEqual(optional_collections.records(category),items)
+            self.assertEqual(sheet.STYLE_OPTIONS[category],optional_collections.STYLES[category])
+            self.assertEqual(sheet.collection_artwork(category),{k:r['artwork'] for k,r in items.items()})
+            self.assertEqual(sheet.variants(category,'missing-test-key'),[])
+        self.assertIsNone(optional_collections.records('fish'))
+
+    def test_registry_insert_preserves_existing_catalog_and_is_idempotent(self):
+        from app import optional_collections
+        with tempfile.TemporaryDirectory() as folder:
+            db_path=Path(folder)/'test.sqlite3'
+            with sqlite3.connect(db_path) as db:
+                db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT,position INTEGER,price INTEGER,metadata TEXT,PRIMARY KEY(category,name))')
+            self.assertEqual(optional_collections.install(db_path),1421)
+            with sqlite3.connect(db_path) as db:
+                before=db.execute('SELECT * FROM catalog_items ORDER BY category,name').fetchall()
+            self.assertEqual(optional_collections.install(db_path),0)
+            with sqlite3.connect(db_path) as db:
+                self.assertEqual(db.execute('SELECT * FROM catalog_items ORDER BY category,name').fetchall(),before)

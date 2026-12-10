@@ -14,14 +14,15 @@ from scripts.audit_calendar_source import SOURCE_KEYS
 
 # Independently projected from the fingerprinted workbook:
 # source row count, permanent key count, sorted [source ID, name, key] digest.
+# Numeric workbook Internal IDs use integer-form strings, never Excel float suffixes.
 REFERENCE={
     'villagers':(417,417,'1132f5a29e10b6a857a019110c6e58075c01ec576460acb99431798b0d7d038f'),
     'special_npcs':(74,65,'321db251b2c9e3ce0716cc77b006bd4ebdeeda545cbb36b3b62b4bc08df4774b'),
     'construction':(16,16,'a47828063091c69cfa5a59061b5714a59976257daa444a4f7c77b2ce9b67d047'),
     'house_exteriors':(402,402,'83b4522e9ecd024f15046a10378300d16650868aff9d88a279819d5843c5f266'),
     'paradise':(413,413,'91e477f8c2575daf39e4bf08acb4705b2bd58c0234b80ac0aaa0c3c9c1d5cb5e'),
-    'materials':(64,64,'363a4a797a1d681e2a857b77437eaa2fb9777a4d648208862fcf3257d8ea4e8f'),
-    'supplies':(44,44,'5ee50da4c38be7011b13a74865c22ef18b24b729601078eab53f57110e4413af'),
+    'materials':(64,64,'70e3be0fa0b7e1d0f052561cdbd7cc5256016dd6175365e01d608766861a38a5'),
+    'supplies':(44,44,'6fc7237d517136654d455ad5e5c7bf40246593fa333e9bca0185c3abb23b3c2f'),
 }
 VILLAGER_NAME_DIGEST='380f904d9fd0ecde4ac36db90179e3438dc8a9ffcc8bccebf41b5c0c8dc996cb'
 SHEETS={'villagers':'Villagers','special_npcs':'Special NPCs','construction':'Construction',
@@ -67,7 +68,7 @@ def optional_index(optional, baseline_ids):
                     rows.append([source_id,row['name'],key])
             actual=digest(rows)
             if len(rows)!=expected_rows or actual!=expected_digest:
-                raise ValueError('Optional source/key coverage differs: '+category)
+                raise ValueError(f'Optional source/key coverage differs: {category}; rows={len(rows)}/{expected_rows}, digest={actual}, expected={expected_digest}')
         summaries[category]=dict(keys=expected_keys,source_rows=expected_rows,
             verified_digest=actual,source_ids_verified=category!='villagers')
     return by_id,summaries

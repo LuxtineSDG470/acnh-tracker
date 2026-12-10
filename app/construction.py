@@ -1,13 +1,12 @@
 """Source-verified island construction designs, separate from placed structures."""
 from collections import Counter
-from contextlib import closing
 from functools import lru_cache
 import hashlib
 import json
 from pathlib import Path
-import sqlite3
 
 from .identity import permanent_id
+from .optional_catalog_write import insert_catalog_rows
 
 BUNDLE=Path(__file__).resolve().parent.parent/'bundle'
 WORKBOOK_SHA256='d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0'
@@ -50,7 +49,4 @@ def install(db_path):
                   spreadsheet_id=row['source_id'],collectible_id=permanent_id('construction',key),
                   sources=['Resident Services Upgrade'],game_version='1.0.0')
         values.append(('construction',key,pos,row['price'],json.dumps(meta,ensure_ascii=False)))
-    with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
-        before=db.total_changes
-        db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
-        return db.total_changes-before
+    return insert_catalog_rows(db_path, values)
