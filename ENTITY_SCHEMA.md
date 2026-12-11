@@ -363,3 +363,18 @@ Container verification compares complete display and dashboard results to the
 raw path for every creature and counts accepted fields; fixtures test exact
 values, aliases, unknowns, corruption and old versions. No stored metadata or
 identities are removed and no performance or storage savings are asserted.
+
+## Runtime indexed subtype and additional display fields (phase 18)
+
+All eight collectible subtype profiles use the same cached decoded entity
+as creature fields; verified subtype labels are reused in presentation and
+configured kind-group ordering. Collection, detail and event-recipe queries
+retrieve payloads only for relevant categories. One guarded display-field
+extractor also supports recipe unlock counts, villager species, art forgery,
+and material/supply integers without changing their original types. Unknown,
+stale, custom and legacy values retain the original behavior. Container
+verification compares indexed and original presentation for every catalog row
+and counts exact subtype/field projections. Tests cover all subtype labels,
+configured grouping, false versus unknown, zero versus missing and fallback.
+Raw metadata is still authoritative; this is not yet a database-size or
+performance improvement. No identity, ownership or artwork changes.

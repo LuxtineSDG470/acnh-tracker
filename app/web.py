@@ -39,6 +39,7 @@ from .artwork_sync import active_path
 from .artwork_archives import original_id, local_manifest
 from .timezone_utils import timezone_name, local_date, valid_timezone
 from .display import display_metadata, prepare_card_availability, configure_presentation
+from .entity_schema import INDEXED_DISPLAY_CATEGORIES
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -384,7 +385,7 @@ def create_app(test_config=None):
         reset_filters_url = url_for('collection', category=category, **reset_params)
         if request.args.get('reset') == '1':
             return redirect(reset_filters_url)
-        indexed=category in CRITTERS
+        indexed=category in INDEXED_DISPLAY_CATEGORIES
         items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']),
                     payload=r['entity_payload'] if indexed else None)}
                  for r in collection_rows(get_db(), g.user['id'], category,encoded=indexed)]
@@ -671,11 +672,11 @@ def create_app(test_config=None):
             abort(404)
         items = []
         materials = {}
-        for r in collection_rows(get_db(), g.user['id'], 'diy'):
+        for r in collection_rows(get_db(), g.user['id'], 'diy',encoded=True):
             m = json.loads(r['metadata'])
             if not event['recipe'] or not recipe_matches(m,event['recipe']):
                 continue
-            item = dict(r) | {'meta':display_metadata('diy',m)}
+            item = dict(r) | {'meta':display_metadata('diy',m,payload=r['entity_payload'])}
             item['history_label'] = history_label(item, user_timezone())
             items.append(item)
             for entry in m.get('materials') or []:
@@ -740,7 +741,7 @@ def create_app(test_config=None):
         if category not in CATEGORIES: abort(404)
         name=resolve(get_db(),category,name)
         if name is None: abort(404)
-        row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in CRITTERS).fetchone()
+        row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in INDEXED_DISPLAY_CATEGORIES).fetchone()
         if row is None: abort(404)
         item=dict(row)
         item['meta']=display_metadata(category,json.loads(row['metadata']),payload=item.get('entity_payload'))

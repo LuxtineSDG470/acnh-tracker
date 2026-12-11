@@ -91,6 +91,7 @@ SUBTYPES = {
     'calendar_event':('group',('island','season','shopping','calendar','bloom','zodiac')),
     'visitor_activity':('kind',('scheduled','possible','daily')),
 }
+INDEXED_DISPLAY_CATEGORIES = frozenset(CATEGORIES) & (frozenset(SUBTYPES) | frozenset(CRITTERS) | {'art','villagers'})
 # Source boolean values are aggregate facts only if every recorded value
 # agrees. Mixed, absent and non-boolean source values remain unknown.
 SOURCE_FLAGS = ('DIY','Body Customize','Pattern Customize','Outdoor','Surface',

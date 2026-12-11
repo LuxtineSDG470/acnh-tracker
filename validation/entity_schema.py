@@ -232,6 +232,49 @@ class EntitySchemaTests(unittest.TestCase):
             self.assertNotIn('catches',indexed_critter_fields('fish',changed,blob))
         self.assertEqual(indexed_critter_fields('fish',meta,blob)['catches'],(0,0))
 
+    def test_indexed_subtypes_preserve_all_labels_and_group_order(self):
+        from app.display import display_metadata,indexed_subtype
+        from app.collection_view import kind_groups
+        for category,(key,choices) in s.SUBTYPES.items():
+            if category not in s.CATEGORIES:
+                continue
+            items=[]
+            for label in reversed(choices):
+                meta={key:label}
+                payload=c.compact_code(c.encode(category,meta))
+                self.assertEqual(indexed_subtype(category,meta,payload),label)
+                self.assertEqual(display_metadata(category,meta,payload=payload),display_metadata(category,meta))
+                for stale in ({key:'custom'},{}, {key:None}):
+                    self.assertIsNone(indexed_subtype(category,stale,payload))
+                    self.assertEqual(display_metadata(category,stale,payload=payload),display_metadata(category,stale))
+                for bad in (None,b'bad',c.compact_code(c.encode(category,meta,1))):
+                    self.assertIsNone(indexed_subtype(category,meta,bad))
+                items.append(dict(name=label,meta=meta,entity_payload=payload))
+            if category in s.KIND_GROUPS:
+                expected=[(title,[kind]) for kind,title in s.KIND_GROUPS[category]]
+                self.assertEqual([(title,[r['name'] for r in rows]) for title,rows in kind_groups(category,items)],expected)
+                fallback=[dict(item,entity_payload=None) for item in items]
+                self.assertEqual([(title,[r['name'] for r in rows]) for title,rows in kind_groups(category,fallback)],expected)
+
+    def test_indexed_noncritter_display_fields_preserve_raw_types(self):
+        from app.display import display_metadata,indexed_display_fields
+        for category,meta,expected in (
+            ('art',{'forgery':False},{'forgery':(0,False)}),
+            ('art',{'forgery':True},{'forgery':(1,True)}),
+            ('villagers',{'kind':'Wolf'},{'species':(35,'Wolf')}),
+            ('diy',{'type':'tool','recipes_to_unlock':0},{'recipes_to_unlock':(0,0)}),
+            ('materials',{'material_stack':30,'material_sell':200},{'material_stack':(30,30),'material_sell':(200,200)}),
+            ('supplies',{'exchange_price':500},{'exchange_price':(500,500)})):
+            payload=c.compact_code(c.encode(category,meta))
+            self.assertEqual(indexed_display_fields(category,meta,payload),expected)
+            self.assertEqual(display_metadata(category,meta,payload=payload),display_metadata(category,meta))
+            self.assertEqual(indexed_display_fields(category,{},payload),{})
+        for category,meta in (('art',{'forgery':0}),('diy',{'recipes_to_unlock':'0'}),
+                              ('materials',{'material_stack':True}),('villagers',{'kind':'Custom'})):
+            payload=c.compact_code(c.encode(category,meta))
+            self.assertEqual(indexed_display_fields(category,meta,payload),{})
+            self.assertEqual(display_metadata(category,meta,payload=payload),display_metadata(category,meta))
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))

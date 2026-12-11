@@ -5,7 +5,7 @@ from . import variations
 from .collection_history import HISTORY_SORTS, history_sort
 from .identity import display_name, search_terms
 from .entity_schema import KIND_GROUPS, FACETS, FILTER_KEYS
-from .display import item_availability_mask, matches_season
+from .display import item_availability_mask, matches_season, indexed_subtype
 
 FACET_FIELDS=tuple(FACETS)
 
@@ -101,7 +101,7 @@ def kind_groups(category,items):
     definitions=KIND_GROUPS.get(category,())
     buckets={kind:[] for kind,_ in definitions}
     for item in items:
-        kind=item['meta'].get('kind')
+        kind=indexed_subtype(category,item['meta'],item.get('entity_payload')) or item['meta'].get('kind')
         if isinstance(kind,str) and kind in buckets:
             buckets[kind].append(item)
     return [(title,buckets[kind]) for kind,title in definitions if buckets[kind]]

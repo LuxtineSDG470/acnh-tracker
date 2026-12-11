@@ -39,13 +39,13 @@ def month_string(mask):
 
 
 @lru_cache(maxsize=512)
-def _indexed_values(payload, category):
+def _indexed_entity(payload, category):
     # Local import: the encoder also uses the raw availability projection.
     from .entity_codec import decode_compact
     try:
         decoded=decode_compact(payload)
         if decoded['category']==category and decoded['version']==schema.VERSION:
-            return decoded['values']
+            return decoded
     except (ValueError,KeyError,TypeError):
         pass
     return None
@@ -53,30 +53,43 @@ def _indexed_values(payload, category):
 
 @lru_cache(maxsize=512)
 def encoded_months(payload, category):
-    values=_indexed_values(payload,category)
-    if values is not None and all(key in values for key in schema.MONTHS):
+    entity=_indexed_entity(payload,category)
+    values=entity['values'] if entity is not None else {}
+    if all(key in values for key in schema.MONTHS):
         return tuple((values[key],month_string(values[key])) for key in schema.MONTHS)
     return None
 
 
 # Only fields with a lossless display projection participate. Habitat bits
 # are not a substitute for arbitrary location text or island requirements.
-_CRITTER_FIELDS=('habitat','weather','movement','rarity','shadow','catches')
+_DISPLAY_FIELDS=frozenset(('habitat','weather','movement','rarity','shadow','catches',
+                          'species','forgery','recipes_to_unlock','material_stack','material_sell','exchange_price'))
 _CRITTER_LABELS={'habitat':{value:label for label,value in schema.HABITATS.items()},
                  'shadow':dict(enumerate(FISH_SHADOW_NAMES.values(),1))}
 
 
-def indexed_critter_fields(category, metadata, payload):
+def indexed_subtype(category, metadata, payload):
+    """Return a verified original subtype label, or None for fallback."""
+    if not isinstance(payload,bytes) or category not in schema.SUBTYPES:
+        return None
+    entity=_indexed_entity(payload,category)
+    if not entity or not entity['subtype']:
+        return None
+    key,choices=schema.SUBTYPES[category]
+    label=choices[entity['subtype']-1]
+    return label if metadata.get(key)==label else None
+
+
+def indexed_display_fields(category, metadata, payload):
     """Accepted field -> (encoded value, display value), never infer unknowns."""
-    if not isinstance(payload,bytes) or category not in schema.CRITTERS:
+    if not isinstance(payload,bytes) or category not in schema.INDEXED_DISPLAY_CATEGORIES:
         return {}
-    values=_indexed_values(payload,category)
-    if values is None:
+    entity=_indexed_entity(payload,category)
+    if entity is None:
         return {}
     accepted={}
-    for field in _CRITTER_FIELDS:
-        value=values.get(field)
-        if value is None:
+    for field,value in entity['values'].items():
+        if value is None or field not in _DISPLAY_FIELDS:
             continue
         method,key,arg=schema.EXTRACTORS[field]
         raw=metadata.get(key)
@@ -88,6 +101,10 @@ def indexed_critter_fields(category, metadata, payload):
             label=arg[value-1]
             if not isinstance(raw,str) or raw!=label:
                 continue
+        elif method=='boolean':
+            if type(raw) is not bool or int(raw)!=value:
+                continue
+            label=bool(value)
         else:
             # Preserve formatted strings, booleans and other legacy values.
             if type(raw) is not int or raw!=value:
@@ -95,6 +112,10 @@ def indexed_critter_fields(category, metadata, payload):
             label=value
         accepted[field]=(value,label)
     return accepted
+
+
+def indexed_critter_fields(category, metadata, payload):
+    return indexed_display_fields(category,metadata,payload) if category in schema.CRITTERS else {}
 
 
 def availability_mask(metadata, hemisphere, *, payload=None, category=None):
@@ -228,7 +249,10 @@ def display_metadata(category: str, original: dict[str, Any], *, payload=None,
     """Prepare readable labels without mutating catalog records."""
     metadata = dict(original)
     if indexed is None:
-        indexed=indexed_critter_fields(category,original,payload)
+        indexed=indexed_display_fields(category,original,payload)
+    subtype=indexed_subtype(category,original,payload)
+    if subtype is not None:
+        metadata[schema.SUBTYPES[category][0]]=subtype
     for field,(_,label) in indexed.items():
         metadata[schema.EXTRACTORS[field][1]]=label
     if category == 'fish' and 'shadow' not in indexed:
