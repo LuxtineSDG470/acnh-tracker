@@ -63,7 +63,7 @@ def collection_rows(db, uid, category, *, name=None, encoded=False):
     """Fetch catalog, checkmarks and artwork; optionally use the exact item key."""
     predicate='c.category=?' if name is None else 'c.category=? AND c.name=?'
     params=(uid,uid,category) if name is None else (uid,uid,category,name)
-    fields=', e.payload AS entity_payload' if encoded else ''
+    fields=', e.payload AS entity_payload, e.source_stamp AS entity_stamp' if encoded else ''
     join='LEFT JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name' if encoded else ''
     return db.execute(f"""SELECT c.*, {_ACCOUNT_FIELDS}, h.changed_at, COALESCE(h.legacy,0) AS legacy{fields}
         {_ACCOUNT_ROWS}

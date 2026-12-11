@@ -5,6 +5,7 @@ restores, in a single transaction. No triggers or user-table writes. Runtime
 seasonal consumers guard the projection against authoritative month text.
 """
 from contextlib import closing
+import hashlib
 import json
 import sqlite3
 
@@ -15,8 +16,19 @@ SCHEMA = """CREATE TABLE IF NOT EXISTS catalog_entity_index (
     category TEXT NOT NULL,
     name TEXT NOT NULL,
     payload BLOB NOT NULL CHECK(typeof(payload)='blob'),
+    source_stamp BLOB,
     PRIMARY KEY(category,name)
 ) WITHOUT ROWID"""
+
+
+def source_stamp(raw, payload):
+    """Bind exact authoritative JSON to a particular encoded payload."""
+    return hashlib.sha256(raw.encode('utf-8')+b'\x00'+payload).digest()
+
+
+def source_matches(raw, payload, stamp):
+    return (isinstance(raw,str) and isinstance(payload,bytes) and
+            isinstance(stamp,bytes) and stamp==source_stamp(raw,payload))
 
 
 def projected_rows(db):
@@ -28,20 +40,22 @@ def projected_rows(db):
             payload=compact_code(encode(category,json.loads(raw)))
         except (ValueError,TypeError,OverflowError) as exc:
             raise ValueError(f'Invalid entity metadata: {category}/{name}') from exc
-        yield category,name,payload
+        yield category,name,payload,source_stamp(raw,payload)
 
 
 def refresh(db):
     """Caller owns the write transaction. Recompute to detect stale/corrupt data."""
     db.execute(SCHEMA)
+    if 'source_stamp' not in {row[1] for row in db.execute('PRAGMA table_info(catalog_entity_index)')}:
+        db.execute('ALTER TABLE catalog_entity_index ADD COLUMN source_stamp BLOB')
     expected=list(projected_rows(db))
-    keys={(category,name) for category,name,_ in expected}
-    existing={(category,name):payload for category,name,payload in
-              db.execute('SELECT category,name,payload FROM catalog_entity_index')}
-    changed=[row for row in expected if existing.get(row[:2])!=row[2]]
+    keys={row[:2] for row in expected}
+    existing={row[:2]:row[2:] for row in db.execute(
+        'SELECT category,name,payload,source_stamp FROM catalog_entity_index')}
+    changed=[row for row in expected if existing.get(row[:2])!=row[2:]]
     retired=set(existing)-keys
-    db.executemany('''INSERT INTO catalog_entity_index(category,name,payload) VALUES(?,?,?)
-        ON CONFLICT(category,name) DO UPDATE SET payload=excluded.payload''',changed)
+    db.executemany('''INSERT INTO catalog_entity_index(category,name,payload,source_stamp) VALUES(?,?,?,?)
+        ON CONFLICT(category,name) DO UPDATE SET payload=excluded.payload,source_stamp=excluded.source_stamp''',changed)
     db.executemany('DELETE FROM catalog_entity_index WHERE category=? AND name=?',retired)
     return dict(rows=len(expected),updated=len(changed),removed=len(retired),
                 payload_bytes=sum(len(row[2]) for row in expected))
@@ -54,9 +68,10 @@ def refresh_index(path):
 
 
 def verify_index(db):
-    expected={(category,name):payload for category,name,payload in projected_rows(db)}
-    actual={(category,name):payload for category,name,payload in
-            db.execute('SELECT category,name,payload FROM catalog_entity_index')}
+    expected={row[:2]:row[2:] for row in projected_rows(db)}
+    actual={row[:2]:row[2:] for row in db.execute(
+        'SELECT category,name,payload,source_stamp FROM catalog_entity_index')}
     if actual!=expected:
         raise ValueError('Stored entity index differs from authoritative catalog')
-    return dict(rows=len(actual),payload_bytes=sum(map(len,actual.values())))
+    return dict(rows=len(actual),payload_bytes=sum(len(row[0]) for row in actual.values()),
+                stamp_bytes=sum(len(row[1]) for row in actual.values()))

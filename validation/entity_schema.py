@@ -158,6 +158,42 @@ class EntitySchemaTests(unittest.TestCase):
                 refresh(db)
             self.assertEqual(db.execute('SELECT * FROM catalog_entity_index').fetchall(),saved)
 
+    def test_source_stamp_migration_and_verified_month_authority(self):
+        import json
+        import sqlite3
+        from contextlib import closing
+        from app.entity_index import refresh, source_matches, verify_index
+        from app.display import availability_mask
+        meta={'months':{'north':'100000000001','south':'000000000000'}}
+        raw=json.dumps(meta)
+        payload=c.compact_code(c.encode('fish',meta))
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.executescript("""CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT,PRIMARY KEY(category,name));
+                CREATE TABLE catalog_entity_index(category TEXT,name TEXT,payload BLOB,PRIMARY KEY(category,name)) WITHOUT ROWID;""")
+            db.execute('INSERT INTO catalog_items VALUES(?,?,?)',('fish','A',raw))
+            db.execute('INSERT INTO catalog_entity_index VALUES(?,?,?)',('fish','A',payload))
+            with db:
+                self.assertEqual(refresh(db)['updated'],1)
+            blob,stamp=db.execute('SELECT payload,source_stamp FROM catalog_entity_index').fetchone()
+            self.assertTrue(source_matches(raw,blob,stamp))
+            self.assertEqual(verify_index(db)['stamp_bytes'],32)
+            self.assertEqual(availability_mask(meta,'north',payload=blob,category='fish',verified=source_matches(raw,blob,stamp)),2049)
+            # Valid but stale payloads, changed source or damaged stamps are not trusted.
+            changed={'months':{'north':'111111111111'}}
+            for candidate,source,proof in ((blob,json.dumps(changed),stamp),
+                    (c.compact_code(c.encode('fish',changed)),raw,stamp),
+                    (blob,raw,b'bad'),(None,raw,stamp)):
+                self.assertFalse(source_matches(source,candidate,proof))
+                parsed=json.loads(source)
+                self.assertEqual(availability_mask(parsed,'north',payload=candidate,category='fish',
+                    verified=source_matches(source,candidate,proof)),availability_mask(parsed,'north'))
+            with db:
+                db.execute("UPDATE catalog_entity_index SET source_stamp=X'00'")
+                self.assertEqual(refresh(db)['updated'],1)
+            self.assertEqual(verify_index(db)['rows'],1)
+            with db:
+                self.assertEqual(refresh(db)['updated'],0)
+
     def test_encoded_seasons_prefer_valid_index_and_preserve_fallback(self):
         from unittest.mock import patch
         from app.display import availability_mask, encoded_months

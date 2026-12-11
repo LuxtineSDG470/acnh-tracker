@@ -40,6 +40,7 @@ from .artwork_archives import original_id, local_manifest
 from .timezone_utils import timezone_name, local_date, valid_timezone
 from .display import display_metadata, prepare_card_availability, configure_presentation
 from .entity_schema import INDEXED_DISPLAY_CATEGORIES
+from .entity_index import source_matches
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -297,7 +298,7 @@ def create_app(test_config=None):
                                 note=event['description'], hours=event['hours'],
                                 recipe_url=url_for('event_recipes', event_key=event['key']) if event['recipe'] else None))
         critters = []
-        for row in get_db().execute('''SELECT c.category,c.name,c.metadata,e.payload AS entity_payload,
+        for row in get_db().execute('''SELECT c.category,c.name,c.metadata,e.payload AS entity_payload,e.source_stamp AS entity_stamp,
                 EXISTS(SELECT 1 FROM catalog_images i WHERE i.category=c.category AND i.name=c.name) AS has_image
                 FROM catalog_items c
                 LEFT JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name
@@ -305,7 +306,8 @@ def create_app(test_config=None):
                 (SELECT 1 FROM owned_items o WHERE o.user_id=? AND o.category=c.category AND o.name=c.name)
                 ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):
             meta=json.loads(row['metadata'])
-            item = critter_entry(row['category'], display_name(row['name'],meta), meta, hemi,payload=row['entity_payload'])
+            item = critter_entry(row['category'], display_name(row['name'],meta), meta, hemi,payload=row['entity_payload'],
+                verified=source_matches(row['metadata'],row['entity_payload'],row['entity_stamp']))
             item.update(icon=ICONS[row['category']], note=CATEGORIES[row['category']],
                         image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] or image_asset(row['category'],row['name']) else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
@@ -374,6 +376,15 @@ def create_app(test_config=None):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
+    def collection_item(row, metadata=None):
+        item=dict(row)
+        category=item['category']
+        payload=item.get('entity_payload')
+        if category in CRITTERS:
+            item['entity_verified']=source_matches(item['metadata'],payload,item.get('entity_stamp'))
+        item['meta']=display_metadata(category,json.loads(item['metadata']) if metadata is None else metadata,payload=payload)
+        return item
+
     @app.get('/collections/<category>')
     @requires_login
     def collection(category):
@@ -385,10 +396,8 @@ def create_app(test_config=None):
         reset_filters_url = url_for('collection', category=category, **reset_params)
         if request.args.get('reset') == '1':
             return redirect(reset_filters_url)
-        indexed=category in INDEXED_DISPLAY_CATEGORIES
-        items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']),
-                    payload=r['entity_payload'] if indexed else None)}
-                 for r in collection_rows(get_db(), g.user['id'], category,encoded=indexed)]
+        items = [collection_item(r) for r in collection_rows(get_db(),g.user['id'],category,
+                    encoded=category in INDEXED_DISPLAY_CATEGORIES)]
         skeletons = fossil_progress(items) if category == 'fossil' else []
         variant_progress = variations.progress(get_db(),g.user['id'],category) if g.user['track_variations'] else {}
         variant_totals = variations.totals(variant_progress)
@@ -676,7 +685,7 @@ def create_app(test_config=None):
             m = json.loads(r['metadata'])
             if not event['recipe'] or not recipe_matches(m,event['recipe']):
                 continue
-            item = dict(r) | {'meta':display_metadata('diy',m,payload=r['entity_payload'])}
+            item = collection_item(r,m)
             item['history_label'] = history_label(item, user_timezone())
             items.append(item)
             for entry in m.get('materials') or []:
@@ -743,8 +752,7 @@ def create_app(test_config=None):
         if name is None: abort(404)
         row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in INDEXED_DISPLAY_CATEGORIES).fetchone()
         if row is None: abort(404)
-        item=dict(row)
-        item['meta']=display_metadata(category,json.loads(row['metadata']),payload=item.get('entity_payload'))
+        item=collection_item(row)
         item['image']=card_image(category,name,item['image'],item['image_path'])
         item['artwork_variants'],item['hidden_artwork_previews']=variations.gallery(app.config['DATA_DIR'],category,name)
         item['history_label']=history_label(item,user_timezone())

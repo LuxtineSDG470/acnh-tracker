@@ -248,6 +248,9 @@ class CollectionQueryTests(unittest.TestCase):
             self.assertEqual([(r['name'],r['owned'],r['image']) for r in indexed],[('A',0,1),('B',1,0)])
             self.assertEqual(decode(expand_code(indexed[0]['entity_payload']))['category'],'fish')
             self.assertIsNone(indexed[1]['entity_payload'])
+            from app.entity_index import source_matches
+            self.assertTrue(source_matches(indexed[0]['metadata'],indexed[0]['entity_payload'],indexed[0]['entity_stamp']))
+            self.assertFalse(source_matches(indexed[1]['metadata'],indexed[1]['entity_payload'],indexed[1]['entity_stamp']))
 
 
     def test_unified_search_preserves_matches_order_and_account_scope(self):

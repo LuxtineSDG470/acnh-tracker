@@ -118,22 +118,26 @@ def indexed_critter_fields(category, metadata, payload):
     return indexed_display_fields(category,metadata,payload) if category in schema.CRITTERS else {}
 
 
-def availability_mask(metadata, hemisphere, *, payload=None, category=None):
-    months=metadata.get('months')
-    raw=months.get(hemisphere) if isinstance(months,dict) else None
+def availability_mask(metadata, hemisphere, *, payload=None, category=None, verified=False):
+    # Only callers that checked the source stamp may bypass the raw value.
     if isinstance(payload,bytes) and category in schema.CRITTERS and hemisphere in ('north','south'):
         encoded=encoded_months(payload,category)
-        if encoded is not None:
-            mask,canonical=encoded[hemisphere=='south']
-            if raw==canonical:
-                return mask
-    # Missing, stale, invalid or older index records never change results.
+        if encoded is not None and verified:
+            return encoded[hemisphere=='south'][0]
+    else:
+        encoded=None
+    months=metadata.get('months')
+    raw=months.get(hemisphere) if isinstance(months,dict) else None
+    if encoded is not None:
+        mask,canonical=encoded[hemisphere=='south']
+        if raw==canonical:
+            return mask
     return month_mask(raw)
 
 
 def item_availability_mask(item, hemisphere):
     return availability_mask(item['meta'],hemisphere,payload=item.get('entity_payload'),
-                             category=item.get('category'))
+                             category=item.get('category'),verified=item.get('entity_verified',False))
 
 
 def available_months(metadata: dict[str, Any], hemisphere: str) -> str | None:

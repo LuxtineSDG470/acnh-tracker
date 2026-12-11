@@ -12,7 +12,7 @@ import sqlite3
 
 from . import spreadsheet, optional_collections, paradise
 from .entity_codec import audit_rows
-from .entity_index import verify_index
+from .entity_index import verify_index, source_matches
 from .display import availability_mask, display_metadata, indexed_critter_fields, indexed_display_fields, indexed_subtype
 from .dashboard import critter_entry
 from .entity_schema import CRITTERS
@@ -55,9 +55,12 @@ def verify_installation(root,bundle=BUNDLE_DIR):
         if index['rows']!=len(keys) or index['payload_bytes']!=classification['compact_payload_bytes']:
             raise ValueError('Incomplete compact entity index coverage')
         print(f"Persistent entity index: {index['rows']} rows, {index['payload_bytes']} binary payload bytes",flush=True)
+        print(f"Index source integrity stamps: {index['stamp_bytes']} bytes",flush=True)
         checked=physical=subtypes=other_fields=0
-        for category,raw,payload in db.execute('''SELECT c.category,c.metadata,e.payload FROM catalog_items c
+        for category,raw,payload,stamp in db.execute('''SELECT c.category,c.metadata,e.payload,e.source_stamp FROM catalog_items c
                 JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name'''):
+            if not source_matches(raw,payload,stamp):
+                raise ValueError('Encoded source stamp differs: '+category)
             meta=json.loads(raw)
             if display_metadata(category,meta,payload=payload)!=display_metadata(category,meta):
                 raise ValueError('Encoded display metadata differs: '+category)
@@ -67,9 +70,9 @@ def verify_installation(root,bundle=BUNDLE_DIR):
                 continue
             physical+=len(indexed_critter_fields(category,meta,payload))
             for hemi in ('north','south'):
-                if critter_entry(category,'audit',meta,hemi,payload=payload)!=critter_entry(category,'audit',meta,hemi):
+                if critter_entry(category,'audit',meta,hemi,payload=payload,verified=True)!=critter_entry(category,'audit',meta,hemi):
                     raise ValueError('Encoded creature dashboard projection differs')
-                if availability_mask(meta,hemi,payload=payload,category=category)!=availability_mask(meta,hemi):
+                if availability_mask(meta,hemi,payload=payload,category=category,verified=True)!=availability_mask(meta,hemi):
                     raise ValueError('Encoded seasonal availability differs')
                 checked+=1
         print(f'Encoded seasonal availability: {checked} hemisphere projections verified',flush=True)

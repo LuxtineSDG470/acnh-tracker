@@ -91,7 +91,7 @@ def overview_totals(stats):
     return dict(owned=owned, total=total, percent=round(100 * owned / total) if total else 0)
 
 
-def critter_entry(category, name, metadata, hemisphere, *, payload=None):
+def critter_entry(category, name, metadata, hemisphere, *, payload=None, verified=False):
     indexed=indexed_critter_fields(category,metadata,payload)
     meta = display_metadata(category, metadata,indexed=indexed)
     if category == 'deepsea' and not meta.get('location'):
@@ -99,7 +99,7 @@ def critter_entry(category, name, metadata, hemisphere, *, payload=None):
     details = [dict(label=label, value=meta[key]) for key,label in DASHBOARD_FIELDS.get(category,())
                if isinstance(meta.get(key), str)
                and meta[key].strip().casefold() not in ('', 'unknown', 'n/a')]
-    mask = availability_mask(metadata, hemisphere,payload=payload,category=category)
+    mask = availability_mask(metadata, hemisphere,payload=payload,category=category,verified=verified)
     leaving = season_edges(mask or 0)[1]
     rarity = meta.get('rarity', 'Unknown')
     rank=indexed['rarity'][0] if 'rarity' in indexed else RARITY_RANK.get(rarity,0)

@@ -378,3 +378,22 @@ and counts exact subtype/field projections. Tests cover all subtype labels,
 configured grouping, false versus unknown, zero versus missing and fallback.
 Raw metadata is still authoritative; this is not yet a database-size or
 performance improvement. No identity, ownership or artwork changes.
+
+## Source-bound seasonal authority and shared item hydration (phase 19)
+
+A derived source stamp binds each exact metadata JSON string and canonical
+binary payload using SHA-256. Existing index tables receive one additive
+column and are refreshed in the existing transaction. Startup verifies and
+repairs missing or changed stamps; no original metadata is rewritten. Collection
+and dashboard creature readers validate the stamp once per row; a validated,
+current-version payload is authoritative for seasonal masks without comparing
+the raw month text on every use. Missing, changed or corrupt records retain
+the guarded compatibility path. This is consistency protection, not a security
+signature or a defense against a writer who can change both payload and stamp.
+All collection, detail and event-recipe item hydration now shares one helper;
+kind grouping uses the already normalized metadata rather than decoding a
+second time. Container tests verify source stamps and trusted seasonal results
+against original metadata. Migration/idempotence and stale/corrupt fallback
+are independently covered. The stamp adds 32 bytes per indexed record; actual
+SQLite space and request timings are not yet measured. Other attributes remain
+guarded by exact field comparisons; no destructive metadata migration is made.
