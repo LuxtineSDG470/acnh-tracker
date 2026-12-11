@@ -1,8 +1,8 @@
 """Rebuildable compact catalog projection; never an ownership identity.
 
 Raw catalog metadata remains authoritative. Refresh after all installers and
-restores, in a single transaction. No triggers, user-table writes or runtime
-dependency on the projection until equivalence checks have been completed.
+restores, in a single transaction. No triggers or user-table writes. Runtime
+seasonal consumers guard the projection against authoritative month text.
 """
 from contextlib import closing
 import json

@@ -329,3 +329,19 @@ updates, removal, corrupt payload repair, rollback and untouched ownership.
 No runtime filters read this derived table yet; no raw metadata is removed.
 The index increases total database size until replacement of redundant fields
 is separately validated. Full linked workbook conversion is still outstanding.
+
+## Runtime indexed seasonal availability (phase 16)
+
+Creature collection lists and details join the compact index by permanent key;
+the Island Today model joins it in the same catalog query. The shared month
+projection decodes validated current-version payloads through a bounded cache,
+checks category and compares the canonical month text with authoritative
+metadata before using the encoded mask. Missing rows, stale valid payloads,
+malformed blobs, unknown fields and old versions fall back without changing
+seasonal results. Non-creature collections keep the original route; all-month
+filters avoid an unnecessary availability lookup. The index is not exposed
+in the dashboard JSON. Tests cover the indexed path, missing/corrupt/stale
+records, zero versus unknown, both hemispheres, filtering, badges, schedules,
+and query/account preservation; container verification compares every creature
+hemisphere projection. Raw data remains authoritative, and no speedup or disk
+reduction is claimed without measurements. No ownership or artwork changes.

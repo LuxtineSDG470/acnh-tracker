@@ -90,14 +90,14 @@ def overview_totals(stats):
     return dict(owned=owned, total=total, percent=round(100 * owned / total) if total else 0)
 
 
-def critter_entry(category, name, metadata, hemisphere):
+def critter_entry(category, name, metadata, hemisphere, *, payload=None):
     meta = display_metadata(category, metadata)
     if category == 'deepsea' and not meta.get('location'):
         meta['location'] = 'Sea (diving)'
     details = [dict(label=label, value=meta[key]) for key,label in DASHBOARD_FIELDS.get(category,())
                if isinstance(meta.get(key), str)
                and meta[key].strip().casefold() not in ('', 'unknown', 'n/a')]
-    mask = availability_mask(metadata, hemisphere)
+    mask = availability_mask(metadata, hemisphere,payload=payload,category=category)
     leaving = season_edges(mask or 0)[1]
     rarity = meta.get('rarity', 'Unknown')
     hours=hours_by_month(metadata,hemisphere)

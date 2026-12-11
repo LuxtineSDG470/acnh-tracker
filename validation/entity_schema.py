@@ -158,6 +158,48 @@ class EntitySchemaTests(unittest.TestCase):
                 refresh(db)
             self.assertEqual(db.execute('SELECT * FROM catalog_entity_index').fetchall(),saved)
 
+    def test_encoded_seasons_prefer_valid_index_and_preserve_fallback(self):
+        from unittest.mock import patch
+        from app.display import availability_mask, encoded_months
+        meta={'months':{'north':'100000000001','south':'000000000000'}}
+        blob=c.compact_code(c.encode('fish',meta))
+        # Warm the decoder cache independently of the raw month parser.
+        self.assertIsNotNone(encoded_months(blob,'fish'))
+        with patch('app.display.month_mask',side_effect=AssertionError('raw fallback')):
+            self.assertEqual(availability_mask(meta,'north',payload=blob,category='fish'),2049)
+            self.assertEqual(availability_mask(meta,'south',payload=blob,category='fish'),0)
+        for candidate in (None,b'bad',c.compact_code(c.encode('bugs',meta)),
+                          c.compact_code(c.encode('fish',meta,1)),
+                          c.compact_code(c.encode('fish',{'months':{'north':'111111111111'}}))):
+            self.assertEqual(availability_mask(meta,'north',payload=candidate,category='fish'),2049)
+        for raw in (None,'bad','000000000000','111111111111'):
+            changed={'months':{'north':raw}}
+            self.assertEqual(availability_mask(changed,'north',payload=blob,category='fish'),
+                             availability_mask(changed,'north'))
+
+    def test_indexed_seasonal_cards_filters_and_dashboard_agree(self):
+        from datetime import datetime
+        from app.display import prepare_card_availability
+        from app.dashboard import critter_entry
+        from app.collection_view import filter_items
+        for category in s.CRITTERS:
+            for raw in (None,'000000000000','100000000001','111111111111'):
+                meta={'months':{'north':raw,'south':'010000000000'},'time':'All day'}
+                blob=c.compact_code(c.encode(category,meta))
+                for hemi in ('north','south'):
+                    plain=dict(category=category,name='Example',owned=False,meta=meta)
+                    indexed=dict(plain,entity_payload=blob)
+                    for month in ('all','1','2','12'):
+                        for season in ('all','new','leaving'):
+                            args=dict(q='',status='all',month=month,season=season,hemi=hemi,
+                                      variant_progress={},variant_filter='all')
+                            self.assertEqual(bool(filter_items([plain],**args)),bool(filter_items([indexed],**args)))
+                    for item in (plain,indexed):
+                        prepare_card_availability(item,category,hemi,datetime(2026,12,1,12),1)
+                    self.assertEqual({k:v for k,v in indexed.items() if k!='entity_payload'},plain)
+                    self.assertEqual(critter_entry(category,'Example',meta,hemi,payload=blob),
+                                     critter_entry(category,'Example',meta,hemi))
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))

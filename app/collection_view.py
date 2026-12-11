@@ -5,7 +5,7 @@ from . import variations
 from .collection_history import HISTORY_SORTS, history_sort
 from .identity import display_name, search_terms
 from .entity_schema import KIND_GROUPS, FACETS, FILTER_KEYS
-from .display import availability_mask, matches_season
+from .display import item_availability_mask, matches_season
 
 FACET_FIELDS=tuple(FACETS)
 
@@ -68,7 +68,8 @@ def filter_items(items, *, q,status,facet_mask=None,month,season,hemi,variant_pr
             return False
         if not variations.matches(variant_progress.get(item['name']),variant_filter):
             return False
-        if not matches_season(availability_mask(item['meta'],hemi),selected_month,season):
+        mask=item_availability_mask(item,hemi) if selected_month is not None else None
+        if not matches_season(mask,selected_month,season):
             return False
         return matches_query(item,q)
     return [item for item in facet_candidates(items,facet_mask) if include(item)]

@@ -237,6 +237,17 @@ class CollectionQueryTests(unittest.TestCase):
             self.assertIsNone(collection_rows(db,1,'fish',name='absent').fetchone())
             self.assertEqual(collection_rows(db,2,'fish',name='A').fetchone()['owned'],1)
             self.assertEqual(collection_rows(db,1,'fish',name='A').fetchone()['owned'],0)
+            from app.entity_index import refresh
+            from app.entity_codec import expand_code,decode
+            with db:
+                refresh(db)
+                db.execute("DELETE FROM catalog_entity_index WHERE category='fish' AND name='B'")
+            statements.clear()
+            indexed=list(collection_rows(db,1,'fish',encoded=True))
+            self.assertEqual(len(statements),1)
+            self.assertEqual([(r['name'],r['owned'],r['image']) for r in indexed],[('A',0,1),('B',1,0)])
+            self.assertEqual(decode(expand_code(indexed[0]['entity_payload']))['category'],'fish')
+            self.assertIsNone(indexed[1]['entity_payload'])
 
 
     def test_unified_search_preserves_matches_order_and_account_scope(self):

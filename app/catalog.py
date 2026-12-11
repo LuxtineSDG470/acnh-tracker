@@ -59,14 +59,16 @@ _ACCOUNT_ROWS = """FROM catalog_items c
 _ACCOUNT_FIELDS = "o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, i.path AS image_path"
 
 
-def collection_rows(db, uid, category, *, name=None):
+def collection_rows(db, uid, category, *, name=None, encoded=False):
     """Fetch catalog, checkmarks and artwork; optionally use the exact item key."""
     predicate='c.category=?' if name is None else 'c.category=? AND c.name=?'
     params=(uid,uid,category) if name is None else (uid,uid,category,name)
-    return db.execute(f"""SELECT c.*, {_ACCOUNT_FIELDS}, h.changed_at, COALESCE(h.legacy,0) AS legacy
+    fields=', e.payload AS entity_payload' if encoded else ''
+    join='LEFT JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name' if encoded else ''
+    return db.execute(f"""SELECT c.*, {_ACCOUNT_FIELDS}, h.changed_at, COALESCE(h.legacy,0) AS legacy{fields}
         {_ACCOUNT_ROWS}
         LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name
-        WHERE {predicate} ORDER BY c.position,c.name""", params)
+        {join} WHERE {predicate} ORDER BY c.position,c.name""", params)
 
 
 def search_catalog(db,uid,query):

@@ -13,6 +13,8 @@ import sqlite3
 from . import spreadsheet, optional_collections, paradise
 from .entity_codec import audit_rows
 from .entity_index import verify_index
+from .display import availability_mask
+from .entity_schema import CRITTERS
 from .artwork_archives import original_id
 from .artwork_sync import active_path
 from .seed import BUNDLE_DIR, inspect_bundled_data
@@ -52,6 +54,17 @@ def verify_installation(root,bundle=BUNDLE_DIR):
         if index['rows']!=len(keys) or index['payload_bytes']!=classification['compact_payload_bytes']:
             raise ValueError('Incomplete compact entity index coverage')
         print(f"Persistent entity index: {index['rows']} rows, {index['payload_bytes']} binary payload bytes",flush=True)
+        checked=0
+        for category,raw,payload in db.execute('''SELECT c.category,c.metadata,e.payload FROM catalog_items c
+                JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name'''):
+            if category not in CRITTERS:
+                continue
+            meta=json.loads(raw)
+            for hemi in ('north','south'):
+                if availability_mask(meta,hemi,payload=payload,category=category)!=availability_mask(meta,hemi):
+                    raise ValueError('Encoded seasonal availability differs')
+                checked+=1
+        print(f'Encoded seasonal availability: {checked} hemisphere projections verified',flush=True)
         if classification['rows']!=len(keys):
             raise ValueError('Incomplete entity classification coverage')
         print(f"Entity schema v{classification['version']}: {classification['rows']} catalog round-trips across {len(classification['categories'])} categories",flush=True)

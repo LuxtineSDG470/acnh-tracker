@@ -38,9 +38,36 @@ def month_string(mask):
     return f'{mask:012b}'[::-1]
 
 
-def availability_mask(metadata, hemisphere):
+@lru_cache(maxsize=512)
+def encoded_months(payload, category):
+    # Local import: the encoder also uses the raw availability projection.
+    from .entity_codec import decode, expand_code
+    try:
+        decoded=decode(expand_code(payload))
+        if decoded['category']!=category or decoded['version']!=schema.VERSION:
+            return None
+        values=decoded['values']
+        return tuple((values[key],month_string(values[key])) for key in schema.MONTHS)
+    except (ValueError,KeyError,TypeError):
+        return None
+
+
+def availability_mask(metadata, hemisphere, *, payload=None, category=None):
     months=metadata.get('months')
-    return month_mask(months.get(hemisphere) if isinstance(months,dict) else None)
+    raw=months.get(hemisphere) if isinstance(months,dict) else None
+    if isinstance(payload,bytes) and category in schema.CRITTERS and hemisphere in ('north','south'):
+        encoded=encoded_months(payload,category)
+        if encoded is not None:
+            mask,canonical=encoded[hemisphere=='south']
+            if raw==canonical:
+                return mask
+    # Missing, stale, invalid or older index records never change results.
+    return month_mask(raw)
+
+
+def item_availability_mask(item, hemisphere):
+    return availability_mask(item['meta'],hemisphere,payload=item.get('entity_payload'),
+                             category=item.get('category'))
 
 
 def available_months(metadata: dict[str, Any], hemisphere: str) -> str | None:
@@ -143,7 +170,7 @@ def currently_catchable(metadata: dict[str, Any], hemisphere: str, now: datetime
 
 def prepare_card_availability(item, category, hemisphere, moment, selected_month):
     """Selected calendar badges and current real-time catch status are independent."""
-    mask=availability_mask(item['meta'],hemisphere)
+    mask=item_availability_mask(item,hemisphere)
     item['badges']=season_badges(mask,selected_month)
     if category in schema.CRITTERS:
         schedule=schedule_for_mask(mask,hours_by_month(item['meta'],hemisphere))

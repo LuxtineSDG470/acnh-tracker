@@ -296,14 +296,15 @@ def create_app(test_config=None):
                                 note=event['description'], hours=event['hours'],
                                 recipe_url=url_for('event_recipes', event_key=event['key']) if event['recipe'] else None))
         critters = []
-        for row in get_db().execute('''SELECT c.category,c.name,c.metadata,
+        for row in get_db().execute('''SELECT c.category,c.name,c.metadata,e.payload AS entity_payload,
                 EXISTS(SELECT 1 FROM catalog_images i WHERE i.category=c.category AND i.name=c.name) AS has_image
                 FROM catalog_items c
+                LEFT JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name
                 WHERE c.category IN ('fish','bugs','deepsea') AND NOT EXISTS
                 (SELECT 1 FROM owned_items o WHERE o.user_id=? AND o.category=c.category AND o.name=c.name)
                 ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):
             meta=json.loads(row['metadata'])
-            item = critter_entry(row['category'], display_name(row['name'],meta), meta, hemi)
+            item = critter_entry(row['category'], display_name(row['name'],meta), meta, hemi,payload=row['entity_payload'])
             item.update(icon=ICONS[row['category']], note=CATEGORIES[row['category']],
                         image_url=url_for('item_artwork', category=row['category'], name=row['name']) if row['has_image'] or image_asset(row['category'],row['name']) else None,
                         url=url_for('collection', category=row['category'], q=row['name'], month='all', status='missing'))
@@ -384,7 +385,7 @@ def create_app(test_config=None):
         if request.args.get('reset') == '1':
             return redirect(reset_filters_url)
         items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']))}
-                 for r in collection_rows(get_db(), g.user['id'], category)]
+                 for r in collection_rows(get_db(), g.user['id'], category,encoded=category in CRITTERS)]
         skeletons = fossil_progress(items) if category == 'fossil' else []
         variant_progress = variations.progress(get_db(),g.user['id'],category) if g.user['track_variations'] else {}
         variant_totals = variations.totals(variant_progress)
@@ -737,7 +738,7 @@ def create_app(test_config=None):
         if category not in CATEGORIES: abort(404)
         name=resolve(get_db(),category,name)
         if name is None: abort(404)
-        row=collection_rows(get_db(),g.user['id'],category,name=name).fetchone()
+        row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in CRITTERS).fetchone()
         if row is None: abort(404)
         item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
         item['image']=card_image(category,name,item['image'],item['image_path'])
