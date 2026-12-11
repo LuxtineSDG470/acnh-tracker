@@ -2,8 +2,8 @@
 from datetime import timedelta
 import json
 from pathlib import Path
-from .display import (catch_schedule, display_metadata, availability_mask, month_string,
-                      month_mask, remaining_months, season_edges, window_active)
+from .display import (display_metadata, availability_mask, month_string, hours_by_month,
+                      month_mask, remaining_months, season_edges, window_active, schedule_for_mask)
 from .entity_schema import RARITIES, DASHBOARD_FIELDS
 from .events import occurrences
 from .catalog import CATEGORIES, EXPANDED, CRITTERS
@@ -100,10 +100,11 @@ def critter_entry(category, name, metadata, hemisphere):
     mask = availability_mask(metadata, hemisphere)
     leaving = season_edges(mask or 0)[1]
     rarity = meta.get('rarity', 'Unknown')
-    return dict(category=category, name=name, details=details, schedule=catch_schedule(metadata, hemisphere),
+    hours=hours_by_month(metadata,hemisphere)
+    return dict(category=category, name=name, details=details, schedule=schedule_for_mask(mask,hours),
                 months=month_string(mask), rarity=rarity, rarity_rank=RARITY_RANK.get(rarity, 0),
                 season_remaining=[remaining_months(mask,i) for i in range(12)],
-                hours_by_month=[metadata.get('time_by_month', {}).get(hemisphere, {}).get(str(m), metadata.get('time', '')) for m in range(1,13)],
+                hours_by_month=hours,
                 leaving=[bool(leaving&(1<<i)) for i in range(12)])
 
 

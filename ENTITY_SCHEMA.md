@@ -272,3 +272,15 @@ its display name and derives expanded source categories from the shared registry
 Collection pagination evaluates its category predicate once. No permanent IDs,
 wire formats, database or stored progress changes. Full workbook audit remains
 unexecuted; CI and live performance must be verified independently.
+
+## Unified recipe types and monthly hours (phase 13)
+
+The eleven DIY subtype ordinals, display labels and icons derive from one
+ordered registry, preserving both published code versions and every historical
+label/icon association. Card and dashboard schedule projections share the
+month-specific hours and mask calculation; each resolves the availability mask
+once and dashboard hours are no longer assembled separately from its schedule.
+Tests independently verify all historical recipe ordinals and labels, both
+hemispheres, off-season overrides, missing hours and live catch status. No
+ownership keys, raw metadata, database fields, artwork or browser data changed.
+This pass consolidates definitions rather than introducing a persisted index.

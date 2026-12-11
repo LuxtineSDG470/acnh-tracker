@@ -67,6 +67,17 @@ REFERENCES = {
 CLASSIFICATIONS = CATEGORIES | REFERENCES
 BY_CODE = {value:key for key,value in CLASSIFICATIONS.items()}
 
+DIY_TYPES = {
+    'tool':('Tool','🧰'), 'houseware':('Houseware','🏠'),
+    'misc':('Miscellaneous','📦'), 'wallMounted':('Wall-mounted','🧱'),
+    'wallpaperFlooringRug':('Wallpaper / Flooring / Rug','🧵'),
+    'Ceiling Decor':('Ceiling decor','💡'), 'equipment':('Equipment','👕'),
+    'other':('Other','🪵'), 'savory':('Savory cooking','🍲'),
+    'sweet':('Sweet cooking','🍰'), 'cooking':('Cooking','🍳'),
+}
+DIY_TYPE_NAMES = {key:label for key,(label,_) in DIY_TYPES.items()}
+RECIPE_ICONS = dict(DIY_TYPES.values())
+
 # Explicit one-based subtype ordinals. Values not recognized stay zero;
 # keep original metadata and never invent a mapping from a substring.
 SUBTYPES = {
@@ -76,7 +87,7 @@ SUBTYPES = {
     'house_exteriors':('kind',('Mailbox','Roof','Door','Siding')),
     'materials':('kind',('Other materials','Seasonal materials','Mushrooms')),
     'supplies':('kind',('Food supplies','Utility supplies','Exchange items','Wrapping supplies','Phone cases')),
-    'diy':('type',('tool','houseware','misc','wallMounted','wallpaperFlooringRug','Ceiling Decor','equipment','other','savory','sweet','cooking')),
+    'diy':('type',tuple(DIY_TYPES)),
     'calendar_event':('group',('island','season','shopping','calendar','bloom','zodiac')),
     'visitor_activity':('kind',('scheduled','possible','daily')),
 }
@@ -225,7 +236,3 @@ CARD_ACTIONS = {
 # Preserve the historical generic-box placeholder for expanded collections.
 CARD_PLACEHOLDERS = {category:ICONS[category] for category in CATEGORIES
                      if category not in EXPANDED}
-RECIPE_ICONS = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦',
-                'Wall-mounted':'🧱','Ceiling decor':'💡','Wallpaper / Flooring / Rug':'🧵',
-                'Equipment':'👕','Other':'🪵','Savory cooking':'🍲',
-                'Sweet cooking':'🍰','Cooking':'🍳'}

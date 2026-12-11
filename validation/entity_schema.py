@@ -42,6 +42,39 @@ class EntitySchemaTests(unittest.TestCase):
         self.assertEqual(display_metadata('fish',{'size':'unknown'})['size'],'unknown')
         self.assertIsNone(c.decode(c.encode('fish',{'size':'unknown'}))['values']['shadow'])
 
+    def test_diy_subtype_label_and_icon_equivalence(self):
+        from app.display import display_metadata
+        expected=(('tool','Tool','🧰'),('houseware','Houseware','🏠'),
+                  ('misc','Miscellaneous','📦'),('wallMounted','Wall-mounted','🧱'),
+                  ('wallpaperFlooringRug','Wallpaper / Flooring / Rug','🧵'),
+                  ('Ceiling Decor','Ceiling decor','💡'),('equipment','Equipment','👕'),
+                  ('other','Other','🪵'),('savory','Savory cooking','🍲'),
+                  ('sweet','Sweet cooking','🍰'),('cooking','Cooking','🍳'))
+        for i,(raw,label,icon) in enumerate(expected,1):
+            for version in (1,2):
+                self.assertEqual(c.decode(c.encode('diy',{'type':raw},version))['subtype'],i)
+            self.assertEqual(display_metadata('diy',{'type':raw})['type'],label)
+            self.assertEqual(s.RECIPE_ICONS[label],icon)
+        self.assertEqual(c.decode(c.encode('diy',{'type':'unknown'}))['subtype'],0)
+        self.assertEqual(display_metadata('diy',{'type':'unknown'})['type'],'unknown')
+
+    def test_schedule_projection_uses_same_monthly_hours(self):
+        from datetime import datetime
+        from app.display import catch_schedule, prepare_card_availability
+        from app.dashboard import critter_entry
+        meta={'months':{'north':'100000000001','south':'000000000000'},
+              'time':'9 PM - 4 AM','time_by_month':{'north':{'12':'All day','2':'8 AM - 5 PM'}}}
+        for hemisphere in ('north','south'):
+            item={'meta':meta}
+            prepare_card_availability(item,'fish',hemisphere,datetime(2026,12,1,12),1)
+            dashboard=critter_entry('fish','Example',meta,hemisphere)
+            self.assertEqual(item['catch_schedule'],catch_schedule(meta,hemisphere))
+            self.assertEqual(item['catch_schedule'],dashboard['schedule'])
+            self.assertEqual(item['available_now'],hemisphere=='north')
+            self.assertEqual(dashboard['hours_by_month'][11],'All day' if hemisphere=='north' else '9 PM - 4 AM')
+            self.assertEqual(dashboard['schedule'][1],[])
+        self.assertEqual(critter_entry('fish','Unknown',{},'north')['hours_by_month'],['']*12)
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))

@@ -13,12 +13,8 @@ from . import entity_schema as schema
 
 FISH_SHADOW_NAMES = schema.FISH_SHADOW_NAMES
 
+DIY_TYPE_NAMES = schema.DIY_TYPE_NAMES
 # The imported calendar is a 12-character January-to-December bitset.
-DIY_TYPE_NAMES = {
-    'tool': 'Tool', 'houseware': 'Houseware', 'misc': 'Miscellaneous',
-    'wallMounted': 'Wall-mounted', 'wallpaperFlooringRug': 'Wallpaper / Flooring / Rug',
-    'Ceiling Decor': 'Ceiling decor', 'equipment': 'Equipment', 'other': 'Other', 'savory': 'Savory cooking', 'sweet': 'Sweet cooking', 'cooking': 'Cooking',
-}
 YEAR_ROUND = '1' * 12
 ALL_MONTHS = 0xFFF
 TIME_SPAN = re.compile(r'(\d{1,2})\s*(AM|PM)\s*[-\u2013\u2014]\s*(\d{1,2})\s*(AM|PM)', re.IGNORECASE)
@@ -119,12 +115,19 @@ def daily_windows(raw: Any) -> list[list[int]]:
     return result
 
 
+def hours_by_month(metadata, hemisphere):
+    overrides=metadata.get('time_by_month', {}).get(hemisphere, {})
+    return [overrides.get(str(m),metadata.get('time','')) for m in range(1,13)]
+
+
+def schedule_for_mask(mask, hours):
+    return [daily_windows(raw) if mask is not None and mask & (1<<i) else []
+            for i,raw in enumerate(hours)]
+
+
 def catch_schedule(metadata: dict[str, Any], hemisphere: str) -> list[list[list[int]]]:
     """Twelve month-specific daily schedules shared by server and browser."""
-    mask = availability_mask(metadata, hemisphere)
-    overrides = metadata.get('time_by_month', {}).get(hemisphere, {})
-    return [daily_windows(overrides.get(str(i + 1), metadata.get('time')))
-            if mask is not None and mask & (1<<i) else [] for i in range(12)]
+    return schedule_for_mask(availability_mask(metadata,hemisphere),hours_by_month(metadata,hemisphere))
 
 
 def window_active(windows, minute):
@@ -140,9 +143,10 @@ def currently_catchable(metadata: dict[str, Any], hemisphere: str, now: datetime
 
 def prepare_card_availability(item, category, hemisphere, moment, selected_month):
     """Selected calendar badges and current real-time catch status are independent."""
-    item['badges']=calendar_badges(item['meta'],hemisphere,selected_month)
+    mask=availability_mask(item['meta'],hemisphere)
+    item['badges']=season_badges(mask,selected_month)
     if category in schema.CRITTERS:
-        schedule=catch_schedule(item['meta'],hemisphere)
+        schedule=schedule_for_mask(mask,hours_by_month(item['meta'],hemisphere))
         item.update(catch_schedule=schedule,available_now=window_active(
             schedule[moment.month-1],moment.hour*60+moment.minute))
 
