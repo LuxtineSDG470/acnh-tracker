@@ -154,8 +154,8 @@ def compact_code(code):
     return bytes.fromhex(code+'0' if len(code)%2 else code)
 
 
-def expand_code(blob):
-    """Recover the exact published hex code; reject padding and length errors."""
+def _compact_text(blob):
+    """Recover the exact wire length before canonical validation."""
     if not isinstance(blob,bytes) or len(blob)<4:
         raise ValueError('Invalid compact entity code')
     raw=blob.hex().upper()
@@ -165,7 +165,17 @@ def expand_code(blob):
     length=5+schema.PRESENCE_WIDTH[version]+sum(schema.FIELDS[field][0] for field in fields)
     if len(raw)!=length+length%2 or raw[length:] not in ('','0'):
         raise ValueError('Invalid compact entity length or padding')
-    code=raw[:length]
+    return raw[:length]
+
+
+def decode_compact(blob):
+    """Decode a compact payload once, retaining all canonical checks."""
+    return decode(_compact_text(blob))
+
+
+def expand_code(blob):
+    """Recover the exact published hex code; reject padding and length errors."""
+    code=_compact_text(blob)
     decode(code)
     return code
 

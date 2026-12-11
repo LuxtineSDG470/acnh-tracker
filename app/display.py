@@ -39,17 +39,62 @@ def month_string(mask):
 
 
 @lru_cache(maxsize=512)
-def encoded_months(payload, category):
+def _indexed_values(payload, category):
     # Local import: the encoder also uses the raw availability projection.
-    from .entity_codec import decode, expand_code
+    from .entity_codec import decode_compact
     try:
-        decoded=decode(expand_code(payload))
-        if decoded['category']!=category or decoded['version']!=schema.VERSION:
-            return None
-        values=decoded['values']
-        return tuple((values[key],month_string(values[key])) for key in schema.MONTHS)
+        decoded=decode_compact(payload)
+        if decoded['category']==category and decoded['version']==schema.VERSION:
+            return decoded['values']
     except (ValueError,KeyError,TypeError):
-        return None
+        pass
+    return None
+
+
+@lru_cache(maxsize=512)
+def encoded_months(payload, category):
+    values=_indexed_values(payload,category)
+    if values is not None and all(key in values for key in schema.MONTHS):
+        return tuple((values[key],month_string(values[key])) for key in schema.MONTHS)
+    return None
+
+
+# Only fields with a lossless display projection participate. Habitat bits
+# are not a substitute for arbitrary location text or island requirements.
+_CRITTER_FIELDS=('habitat','weather','movement','rarity','shadow','catches')
+_CRITTER_LABELS={'habitat':{value:label for label,value in schema.HABITATS.items()},
+                 'shadow':dict(enumerate(FISH_SHADOW_NAMES.values(),1))}
+
+
+def indexed_critter_fields(category, metadata, payload):
+    """Accepted field -> (encoded value, display value), never infer unknowns."""
+    if not isinstance(payload,bytes) or category not in schema.CRITTERS:
+        return {}
+    values=_indexed_values(payload,category)
+    if values is None:
+        return {}
+    accepted={}
+    for field in _CRITTER_FIELDS:
+        value=values.get(field)
+        if value is None:
+            continue
+        method,key,arg=schema.EXTRACTORS[field]
+        raw=metadata.get(key)
+        if method=='mapping':
+            if not isinstance(raw,str) or arg.get(raw)!=value:
+                continue
+            label=_CRITTER_LABELS[field][value]
+        elif method=='enum':
+            label=arg[value-1]
+            if not isinstance(raw,str) or raw!=label:
+                continue
+        else:
+            # Preserve formatted strings, booleans and other legacy values.
+            if type(raw) is not int or raw!=value:
+                continue
+            label=value
+        accepted[field]=(value,label)
+    return accepted
 
 
 def availability_mask(metadata, hemisphere, *, payload=None, category=None):
@@ -178,10 +223,15 @@ def prepare_card_availability(item, category, hemisphere, moment, selected_month
             schedule[moment.month-1],moment.hour*60+moment.minute))
 
 
-def display_metadata(category: str, original: dict[str, Any]) -> dict[str, Any]:
+def display_metadata(category: str, original: dict[str, Any], *, payload=None,
+                     indexed=None) -> dict[str, Any]:
     """Prepare readable labels without mutating catalog records."""
     metadata = dict(original)
-    if category == 'fish':
+    if indexed is None:
+        indexed=indexed_critter_fields(category,original,payload)
+    for field,(_,label) in indexed.items():
+        metadata[schema.EXTRACTORS[field][1]]=label
+    if category == 'fish' and 'shadow' not in indexed:
         value = metadata.get('size')
         if isinstance(value, str):
             metadata['size'] = FISH_SHADOW_NAMES.get(value, value)

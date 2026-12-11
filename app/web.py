@@ -384,8 +384,10 @@ def create_app(test_config=None):
         reset_filters_url = url_for('collection', category=category, **reset_params)
         if request.args.get('reset') == '1':
             return redirect(reset_filters_url)
-        items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']))}
-                 for r in collection_rows(get_db(), g.user['id'], category,encoded=category in CRITTERS)]
+        indexed=category in CRITTERS
+        items = [dict(r) | {'meta': display_metadata(category, json.loads(r['metadata']),
+                    payload=r['entity_payload'] if indexed else None)}
+                 for r in collection_rows(get_db(), g.user['id'], category,encoded=indexed)]
         skeletons = fossil_progress(items) if category == 'fossil' else []
         variant_progress = variations.progress(get_db(),g.user['id'],category) if g.user['track_variations'] else {}
         variant_totals = variations.totals(variant_progress)
@@ -740,7 +742,8 @@ def create_app(test_config=None):
         if name is None: abort(404)
         row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in CRITTERS).fetchone()
         if row is None: abort(404)
-        item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
+        item=dict(row)
+        item['meta']=display_metadata(category,json.loads(row['metadata']),payload=item.get('entity_payload'))
         item['image']=card_image(category,name,item['image'],item['image_path'])
         item['artwork_variants'],item['hidden_artwork_previews']=variations.gallery(app.config['DATA_DIR'],category,name)
         item['history_label']=history_label(item,user_timezone())

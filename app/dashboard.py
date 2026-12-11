@@ -3,7 +3,8 @@ from datetime import timedelta
 import json
 from pathlib import Path
 from .display import (display_metadata, availability_mask, month_string, hours_by_month,
-                      month_mask, remaining_months, season_edges, window_active, schedule_for_mask)
+                      month_mask, remaining_months, season_edges, window_active, schedule_for_mask,
+                      indexed_critter_fields)
 from .entity_schema import RARITIES, DASHBOARD_FIELDS
 from .events import occurrences
 from .catalog import CATEGORIES, EXPANDED, CRITTERS
@@ -91,7 +92,8 @@ def overview_totals(stats):
 
 
 def critter_entry(category, name, metadata, hemisphere, *, payload=None):
-    meta = display_metadata(category, metadata)
+    indexed=indexed_critter_fields(category,metadata,payload)
+    meta = display_metadata(category, metadata,indexed=indexed)
     if category == 'deepsea' and not meta.get('location'):
         meta['location'] = 'Sea (diving)'
     details = [dict(label=label, value=meta[key]) for key,label in DASHBOARD_FIELDS.get(category,())
@@ -100,9 +102,10 @@ def critter_entry(category, name, metadata, hemisphere, *, payload=None):
     mask = availability_mask(metadata, hemisphere,payload=payload,category=category)
     leaving = season_edges(mask or 0)[1]
     rarity = meta.get('rarity', 'Unknown')
+    rank=indexed['rarity'][0] if 'rarity' in indexed else RARITY_RANK.get(rarity,0)
     hours=hours_by_month(metadata,hemisphere)
     return dict(category=category, name=name, details=details, schedule=schedule_for_mask(mask,hours),
-                months=month_string(mask), rarity=rarity, rarity_rank=RARITY_RANK.get(rarity, 0),
+                months=month_string(mask), rarity=rarity, rarity_rank=rank,
                 season_remaining=[remaining_months(mask,i) for i in range(12)],
                 hours_by_month=hours,
                 leaving=[bool(leaving&(1<<i)) for i in range(12)])

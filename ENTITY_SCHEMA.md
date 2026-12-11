@@ -345,3 +345,21 @@ records, zero versus unknown, both hemispheres, filtering, badges, schedules,
 and query/account preservation; container verification compares every creature
 hemisphere projection. Raw data remains authoritative, and no speedup or disk
 reduction is claimed without measurements. No ownership or artwork changes.
+
+## Runtime indexed creature attributes (phase 17)
+
+The compact decoder now validates and decodes a binary payload in one pass.
+Seasonal availability and physical attribute consumers share a bounded cached
+current-version projection. For supported creature profiles, habitat, weather,
+movement, rarity, shadow and catch-count fields use encoded values only when
+they agree with authoritative metadata. Fish shadow aliases resolve to the
+historical display label; exact enum and habitat labels remain unchanged;
+catch counts are accepted only when the original is an integer (zero is valid).
+Formatted numeric strings, unknown labels, unrepresented fields, stale values
+and invalid or historical payloads retain the original presentation. Island
+Today uses the verified encoded rarity ordinal for recommendation ranking.
+Collection and detail views share the same guarded metadata projection.
+Container verification compares complete display and dashboard results to the
+raw path for every creature and counts accepted fields; fixtures test exact
+values, aliases, unknowns, corruption and old versions. No stored metadata or
+identities are removed and no performance or storage savings are asserted.

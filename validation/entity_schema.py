@@ -200,6 +200,38 @@ class EntitySchemaTests(unittest.TestCase):
                     self.assertEqual(critter_entry(category,'Example',meta,hemi,payload=blob),
                                      critter_entry(category,'Example',meta,hemi))
 
+    def test_indexed_creature_attributes_use_exact_fields_without_label_loss(self):
+        from app.display import display_metadata,indexed_critter_fields
+        from app.dashboard import critter_entry
+        fixtures=(
+            ('fish',{'location':'Pier','size':'4 (Fin)','rarity':'Rare','catches':0},
+             {'habitat':(3,'Pier'),'shadow':(7,'Large (Fin)'),'rarity':(5,'Rare'),'catches':(0,0)}),
+            ('bugs',{'weather':'Rain only','rarity':'Common','catches':25},
+             {'weather':(3,'Rain only'),'rarity':(1,'Common'),'catches':(25,25)}),
+            ('deepsea',{'movement':'Very fast','rarity':'Very Rare','catches':100},
+             {'movement':(6,'Very fast'),'rarity':(6,'Very Rare'),'catches':(100,100)}),
+        )
+        for category,meta,expected in fixtures:
+            blob=c.compact_code(c.encode(category,meta))
+            self.assertEqual(c.decode_compact(blob),c.decode(c.expand_code(blob)))
+            self.assertEqual(indexed_critter_fields(category,meta,blob),expected)
+            self.assertEqual(display_metadata(category,meta,payload=blob),display_metadata(category,meta))
+            for hemi in ('north','south'):
+                self.assertEqual(critter_entry(category,'Test',meta,hemi,payload=blob),
+                                 critter_entry(category,'Test',meta,hemi))
+            for bad in (None,b'bad',c.compact_code(c.encode(category,meta,1)),
+                        c.compact_code(c.encode('art',{}))):
+                self.assertEqual(indexed_critter_fields(category,meta,bad),{})
+                self.assertEqual(display_metadata(category,meta,payload=bad),display_metadata(category,meta))
+        meta={'size':'4 (Fin)','location':'Pier','rarity':'Rare','catches':0}
+        blob=c.compact_code(c.encode('fish',meta))
+        for changed in ({'size':'6','location':'Custom location','rarity':'Unknown','catches':'0'},
+                        {'size':'Large (Fin)','location':'Pier','rarity':'Rare','catches':False},
+                        {'size':'Unknown','catches':None}):
+            self.assertEqual(display_metadata('fish',changed,payload=blob),display_metadata('fish',changed))
+            self.assertNotIn('catches',indexed_critter_fields('fish',changed,blob))
+        self.assertEqual(indexed_critter_fields('fish',meta,blob)['catches'],(0,0))
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))
