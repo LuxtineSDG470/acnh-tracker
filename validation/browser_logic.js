@@ -198,6 +198,72 @@ async function offline() {
     assert.equal(requests[0].have,'0'); assert.deepEqual(JSON.parse(records[key]),{});
     assert.equal(alerts.length,0);
   }
+  // Base-item controls retain the special action labels and shared ARIA state.
+  {
+    const labels = {
+      fish:['+ Mark collected','✓ Collected'], miles:['○ Incomplete','✓ Complete'],
+      villagers:['+ Mark met','✓ Met'], special_npcs:['+ Mark met','✓ Met'],
+      construction:['+ Mark built','✓ Built'], house_exteriors:['+ Mark used','✓ Used'],
+      paradise:['+ Mark complete','✓ Complete']
+    };
+    const records={}, cards=[], inputs=[], buttons=[];
+    const prefix='acnh-tracker:offline:install:1:';
+    const pending={};
+    for (const [category,pair] of Object.entries(labels)) {
+      for (const owned of [false,true]) {
+        const name=category+String(owned), input={value:''}, attrs={};
+        const button={classList:{toggle(cls,value){attrs[cls]=value;}},setAttribute(k,v){attrs[k]=v;},textContent:'',attrs};
+        const card={dataset:{itemCategory:category,itemName:name,itemOwned:'0'},classList:{toggle(){}},
+          querySelector(s){return s.includes('input')?input:button;}};
+        cards.push(card); inputs.push(input); buttons.push(button);
+        pending[category+'\u0000'+name]={category,name,owned,changed_at:1};
+      }
+    }
+    records[prefix+'pending']=JSON.stringify(pending);
+    const doc={body:{dataset:{user:'1',install:'install'}},addEventListener(type,fn){if(type==='DOMContentLoaded')this.start=fn;},
+      querySelector(){return null;},querySelectorAll(s){return s.startsWith('.item-card')?cards:[];}};
+    vm.runInNewContext(script,{document:doc,window:{addEventListener(){}},navigator:{onLine:false},
+      localStorage:{getItem:k=>records[k]||null,setItem(k,v){records[k]=v;}},setInterval(){},setTimeout(){}});
+    doc.start();
+    let index=0;
+    for (const pair of Object.values(labels)) {
+      for (const owned of [false,true]) {
+        assert.equal(buttons[index].textContent,pair[Number(owned)]);
+        assert.equal(buttons[index].attrs['aria-pressed'],String(owned));
+        assert.equal(buttons[index].attrs.collected,owned);
+        assert.equal(inputs[index].value,owned?'0':'1');
+        index++;
+      }
+    }
+  }
+  // Failed live filtering restores the cached category once, not per card.
+  {
+    const prefix='acnh-tracker:offline:install:1:', key=prefix+'diy';
+    const records={}, reads=[], listeners={};
+    const cards=Array.from({length:924},(_,i)=>({dataset:{itemCategory:'diy',itemName:'Recipe '+i,itemOwned:'0'},
+      classList:{toggle(){}},querySelector(){return null;}}));
+    const filters={action:'/collections/diy',addEventListener(type,fn){listeners['filter-'+type]=fn;}};
+    const results={setAttribute(){}};
+    const document={body:{dataset:{user:'1',install:'install'}},addEventListener(type,fn){listeners[type]=fn;},
+      querySelector(s){return s.startsWith('#filters[')?filters:s==='#collection-results'?results:null;},
+      querySelectorAll(s){return s.startsWith('.item-card')?cards:[];}};
+    vm.runInNewContext(script,{document,window:{addEventListener(){}},navigator:{onLine:false},
+      location:{origin:'http://tracker.test',pathname:'/collections/diy'}, URL,
+      localStorage:{getItem(k){reads.push(k);return records[k]||null;},setItem(k,v){records[k]=v;}},
+      setInterval(){},setTimeout(){},clearTimeout(){},AbortController,
+      FormData:class {entries(){return [];}},
+      console:{warn(){}},fetch:async()=>{throw new Error('offline');}});
+    listeners.DOMContentLoaded();
+    records[key]=JSON.stringify({'Recipe 0':true,'Recipe 923':true});
+    reads.length=0;
+    listeners['filter-submit']({preventDefault(){}});
+    // Await the rejected fetch and its catch/finally microtasks.
+    await Promise.resolve(); await Promise.resolve(); await Promise.resolve();
+    assert.equal(reads.filter(k=>k===key).length,1);
+    assert.equal(cards[0].dataset.itemOwned,'1');
+    assert.equal(cards[923].dataset.itemOwned,'1');
+    assert.equal(cards[1].dataset.itemOwned,'0');
+  }
   // The startup snapshot should serialize a category only once, not once per card.
   {
     const cards = Array.from({length:924},(_,i)=>({dataset:{itemCategory:'diy',itemName:'Recipe '+i,itemOwned:i%2?'1':'0'}}));

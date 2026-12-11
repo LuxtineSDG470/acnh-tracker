@@ -56,6 +56,24 @@ document.addEventListener('DOMContentLoaded', () => {
     if (offlineStatus) offlineStatus.hidden = true;
   }
   function cardSnapshotKey(category) { return offlinePrefix ? `${offlinePrefix}${category}` : null; }
+  const cardLabels = {
+    miles: ['○ Incomplete', '✓ Complete'],
+    villagers: ['+ Mark met', '✓ Met'],
+    special_npcs: ['+ Mark met', '✓ Met'],
+    construction: ['+ Mark built', '✓ Built'],
+    house_exteriors: ['+ Mark used', '✓ Used'],
+    paradise: ['+ Mark complete', '✓ Complete']
+  };
+  function updateCollectControl(root, owned, label) {
+    const input = root.querySelector('input[name="have"]');
+    const button = root.querySelector('.collect-button');
+    if (input) input.value = owned ? '0' : '1';
+    if (button) {
+      button.classList.toggle('collected', owned);
+      button.setAttribute('aria-pressed', String(owned));
+      button.textContent = label;
+    }
+  }
   function changeCard(card, owned, stamp, label) {
     if (!card) return;
     const previousOwned = card.dataset.itemOwned === '1';
@@ -80,24 +98,8 @@ document.addEventListener('DOMContentLoaded', () => {
         date.hidden = !date.textContent;
       }
     }
-    const input = card.querySelector('input[name="have"]');
-    const button = card.querySelector('.collect-button');
-    if (input) input.value = owned ? '0' : '1';
-    if (button) {
-      button.classList.toggle('collected', owned);
-      button.setAttribute('aria-pressed', owned ? 'true' : 'false');
-      button.textContent = card.dataset.itemCategory === 'miles'
-        ? (owned ? '✓ Complete' : '○ Incomplete')
-        : ['villagers','special_npcs'].includes(card.dataset.itemCategory)
-          ? (owned ? '✓ Met' : '+ Mark met')
-          : card.dataset.itemCategory === 'construction'
-            ? (owned ? '✓ Built' : '+ Mark built')
-            : card.dataset.itemCategory === 'house_exteriors'
-              ? (owned ? '✓ Used' : '+ Mark used')
-              : card.dataset.itemCategory === 'paradise'
-                ? (owned ? '✓ Complete' : '+ Mark complete')
-            : (owned ? '✓ Collected' : '+ Mark collected');
-    }
+    const labels = cardLabels[card.dataset.itemCategory] || ['+ Mark collected', '✓ Collected'];
+    updateCollectControl(card, owned, labels[Number(owned)]);
   }
   function localChangeLabel(owned, stamp) {
     const zone = globalThis.acnhClock?.activeZone(document.body.dataset);
@@ -125,7 +127,7 @@ document.addEventListener('DOMContentLoaded', () => {
   undoButton?.addEventListener('click', async () => {
     const action = lastChange;
     if (!action) return;
-    const card = [...document.querySelectorAll('.item-card[data-item-name]')].find(c =>
+    const card = [...visibleCards()].find(c =>
       c.dataset.itemCategory === action.category && c.dataset.itemName === action.name);
     const pending = getStored(pendingKey)[queuedId(action.category, action.name)];
     // A newer pending action must not be reversed by an older notification.
@@ -148,27 +150,30 @@ document.addEventListener('DOMContentLoaded', () => {
     milestoneTimer = setTimeout(() => {milestonePanel.hidden = true;}, 10000);
   }
   document.querySelector('#milestone-dismiss')?.addEventListener('click', () => {milestonePanel.hidden = true; clearTimeout(milestoneTimer);});
-  function saveCardSnapshot(card) {
-    if (!card || !offlinePrefix) return;
-    const {itemCategory: category, itemName: name} = card.dataset;
-    if (!category || !name) return;
-    const key = cardSnapshotKey(category);
-    const records = getStored(key);
-    records[name] = card.dataset.itemOwned === '1';
-    setStored(key, records);
+  function visibleCards() {
+    return document.querySelectorAll('.item-card[data-item-name]');
   }
-  function cacheVisibleCards() {
-    if (!offlinePrefix) return;
+  function forCardSnapshots(cards, visit) {
     const batches = new Map();
-    for (const card of document.querySelectorAll('.item-card[data-item-name]')) {
-      const {itemCategory: category, itemName: name, itemOwned} = card.dataset;
+    if (!offlinePrefix) return batches;
+    for (const card of cards) {
+      if (!card) continue;
+      const {itemCategory: category, itemName: name} = card.dataset;
       if (!category || !name) continue;
       const key = cardSnapshotKey(category);
       if (!batches.has(key)) batches.set(key, getStored(key));
-      batches.get(key)[name] = itemOwned === '1';
+      visit(card, batches.get(key), name);
     }
+    return batches;
+  }
+  function cacheCards(cards) {
+    const batches = forCardSnapshots(cards, (card, records, name) => {
+      records[name] = card.dataset.itemOwned === '1';
+    });
     for (const [key, records] of batches) setStored(key, records);
   }
+  function saveCardSnapshot(card) { cacheCards([card]); }
+  function cacheVisibleCards() { cacheCards(visibleCards()); }
   function queuedId(category, name, variant) { return `${category}\u0000${name}` + (variant ? `\u0000${variant}` : ''); }
   function variationForms() {
     return [...document.querySelectorAll('form.variation-option[data-variant-id]')].filter(form => form.dataset.variantId);
@@ -179,14 +184,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function changeVariation(form, owned, stamp) {
     form.dataset.variantOwned = owned ? '1' : '0';
     if (stamp !== undefined) form.dataset.changedAt = stamp == null ? '' : String(stamp);
-    const input = form.querySelector('input[name="have"]');
-    const button = form.querySelector('.collect-button');
-    if (input) input.value = owned ? '0' : '1';
-    if (button) {
-      button.classList.toggle('collected', owned);
-      button.setAttribute('aria-pressed', String(owned));
-      button.textContent = (owned ? '✓ ' : '+ ') + form.dataset.variantLabel;
-    }
+    updateCollectControl(form, owned, (owned ? '✓ ' : '+ ') + form.dataset.variantLabel);
     const forms = variationForms();
     const count = forms.filter(f => f.dataset.variantOwned === '1').length;
     const label = document.querySelector('[data-variation-count]');
@@ -196,7 +194,7 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   function applyOfflineQueueToCards() {
     const queued = getStored(pendingKey);
-    document.querySelectorAll('.item-card[data-item-name]').forEach(card => {
+    visibleCards().forEach(card => {
       const {itemCategory: category, itemName: name} = card.dataset;
       const entry = queued[queuedId(category, name)];
       if (entry && typeof entry.owned === 'boolean') changeCard(card, entry.owned, entry.changed_at);
@@ -224,12 +222,17 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
   function restoreCachedCheckmarks() {
-    document.querySelectorAll('.item-card[data-item-name]').forEach(card => {
-      const {itemCategory: category, itemName: name} = card.dataset;
-      const cached = getStored(cardSnapshotKey(category));
+    forCardSnapshots(visibleCards(), (card, cached, name) => {
       if (typeof cached[name] === 'boolean') changeCard(card, cached[name]);
     });
     applyOfflineQueueToCards();
+  }
+  function postCheckmark(url, body, timeout) {
+    return fetch(url, {
+      method:'POST', body, credentials:'same-origin',
+      headers:{'Accept':'application/json'},
+      signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(timeout) : undefined
+    });
   }
   async function syncOfflineQueue() {
     if (syncing || !pendingKey || !navigator.onLine) return;
@@ -254,11 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
         if (entry.expected_changed_at) form.append('expected_changed_at', String(entry.expected_changed_at));
         let response;
         try {
-          response = await fetch(entry.variant_id ? '/collection/variation' : '/collection/set', {
-            method:'POST', body:form, credentials:'same-origin',
-            headers:{'Accept':'application/json'},
-            signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(10000) : undefined
-          });
+          response = await postCheckmark(entry.variant_id ? '/collection/variation' : '/collection/set', form, 10000);
         } catch (_) { break; }
         if (!response.ok) {
           // Keep unrecognized/invalid variation actions for review; do not
@@ -286,11 +285,10 @@ document.addEventListener('DOMContentLoaded', () => {
               if (queuedId(ref.category,ref.name,ref.variant_id) === id) changeVariation(form, Boolean(result.owned), result.changed_at);
             }
           } else {
-            for (const card of document.querySelectorAll('.item-card[data-item-name]')) {
-              if (card.dataset.itemCategory === entry.category && card.dataset.itemName === entry.name) {
-                changeCard(card, Boolean(result.owned), result.changed_at, result.history_label); saveCardSnapshot(card);
-              }
-            }
+            const matched = [...visibleCards()].filter(card =>
+              card.dataset.itemCategory === entry.category && card.dataset.itemName === entry.name);
+            for (const card of matched) changeCard(card, Boolean(result.owned), result.changed_at, result.history_label);
+            cacheCards(matched);
           }
           delete latest[id];
           if (setStored(pendingKey, latest)) completed += 1;
@@ -556,11 +554,7 @@ document.addEventListener('DOMContentLoaded', () => {
       }
       const payload = new FormData(form);
       if (itemValue) payload.set?.('changed_at', String(stamp));
-      const response = await fetch(form.action, {
-        method:'POST', body:payload,
-        headers:{'Accept':'application/json'}, credentials:'same-origin',
-        signal:typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(12000) : undefined
-      });
+      const response = await postCheckmark(form.action, payload, 12000);
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const data = await response.json();
       if (!data.ok) throw new Error('The update was not saved');
