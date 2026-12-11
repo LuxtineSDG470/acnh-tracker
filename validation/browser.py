@@ -115,6 +115,8 @@ CHROMIUM_PATH to a system executable). Renders the actual collection template.
     STATIC = ROOT / 'app' / 'static'
     ENV = Environment(loader=FileSystemLoader(ROOT / 'app' / 'templates'),
                       autoescape=True, undefined=StrictUndefined)
+    from app.display import configure_presentation
+    configure_presentation(ENV)
     ENV.globals.update(url_for=lambda endpoint, **kw: (
         '/static/' + kw['filename'] if endpoint == 'static' else '/collection?month=all'),
         get_flashed_messages=lambda **kw: [])

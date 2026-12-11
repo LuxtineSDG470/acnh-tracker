@@ -228,3 +228,19 @@ remain independent; when no month is selected the seasonal flag is explicitly
 false as well. Special seasonal-hours notes retain their previous collection
 behavior. Added server-to-browser label and calendar preparation regressions.
 No wire format, database schema, source bundles or permanent IDs changed.
+
+## Superseded runtime definitions (phase 10, first pass)
+
+The collection template now uses the registered creature category tuple for all
+three conditional branches. The standalone Chromium drawer fixture installs
+those same schema globals. Search, collection and detail routes share one
+card-image eligibility rule, retaining the legacy Miles icon exclusion and
+preferred-artwork lookup. Grouped collection eligibility is calculated once.
+Seasonal metadata now converts its month string once per availability lookup;
+the original text helper retains the same canonical output and unknown state.
+The entity audit packs the already projected attributes instead of projecting
+them twice; version 1 profiles are built directly and copied once for version 2.
+Added regression coverage for known zero, missing and malformed month values.
+No compatibility keys, source records, database tables, artwork or offline
+queues are changed. This is a targeted first cleanup pass, not an exhaustive
+dead-code audit or full-workbook conversion.

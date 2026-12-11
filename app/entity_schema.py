@@ -105,13 +105,12 @@ FIELDS = {
 }
 BASE = ('source_known','source_flags')
 MONTHS = ('north_months','south_months')
-PROFILES = {category:BASE for category in CLASSIFICATIONS}
-PROFILES.update(fish=BASE+MONTHS+('habitat',),bugs=BASE+MONTHS+('weather',),
+V1_PROFILES = {category:BASE for category in CLASSIFICATIONS}
+V1_PROFILES.update(fish=BASE+MONTHS+('habitat',),bugs=BASE+MONTHS+('weather',),
                 deepsea=BASE+MONTHS+('movement',),villagers=BASE+('species',),
                 art=BASE+('forgery',))
 # Preserve the published v1 profile layout. Version 2 adds fields without
 # changing any existing classification/subtype or field-value assignments.
-V1_PROFILES = PROFILES.copy()
 RARITIES = ('Common','Fairly Common','Uncommon','Scarce','Rare','Very Rare')
 SHADOWS = {'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'4 (Fin)':7,'6 (Fin)':8,'Narrow':9,
            'Tiny':1,'Small':2,'Medium':3,'Large':4,'Huge':5,'Massive':6,
@@ -150,7 +149,7 @@ FIELDS.update(rarity=(1,len(RARITIES)),shadow=(1,9),catches=(4,0xFFFF),
 NONZERO_FIELDS = frozenset(name for name,(kind,_,_) in EXTRACTORS.items()
                            if kind in ('enum','mapping'))
 # Exact applicability by profile. An absent field is not equivalent to zero.
-V2_PROFILES = {key:fields for key,fields in V1_PROFILES.items()}
+V2_PROFILES = V1_PROFILES.copy()
 for key in CRITTERS:
     V2_PROFILES[key] += ('rarity','catches')
 V2_PROFILES['fish'] += ('shadow',)

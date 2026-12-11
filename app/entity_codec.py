@@ -154,7 +154,7 @@ def audit_rows(rows):
     source_known=Counter()
     for category,name,metadata in rows:
         subtype,values=project(category,metadata)
-        code=encode(category,metadata)
+        code=pack(category,subtype,values)
         decoded=decode(code)
         if decoded!=dict(category=category,subtype=subtype,version=schema.VERSION,values=values):
             raise ValueError(f'Entity round-trip mismatch: {category}/{name}')

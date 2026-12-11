@@ -139,6 +139,9 @@ def create_app(test_config=None):
         pref=sheet.preferences(g.user['artwork_preferences']).get(category,'original') if g.user else 'original'
         return sheet.preferred(app.config['DATA_DIR'],category,name,pref,original)
 
+    def card_image(category,name,image,path):
+        return bool(image or image_asset(category,name)) and not legacy_miles_icon(category,path)
+
     @app.context_processor
     def context():
         shown = visible_collections()
@@ -440,7 +443,7 @@ def create_app(test_config=None):
                 override = item['meta'].get('time_by_month', {}).get(hemi, {})
                 if override:
                     item['meta']['seasonal_hours_note'] = '; '.join(f'{calendar.month_abbr[int(m)]}: {hours}' for m,hours in override.items())
-            item['image'] = bool(item['image'] or image_asset(category,item['name'])) and not legacy_miles_icon(category, item['image_path'])
+            item['image'] = card_image(category,item['name'],item['image'],item['image_path'])
             item['history_label'] = history_label(item, zone)
             item['variation_progress'] = variant_progress.get(item['name'])
             if category == 'art':
@@ -457,12 +460,13 @@ def create_app(test_config=None):
         if category == 'art' and order not in HISTORY_SORTS:
             for item in items:
                 (sculptures if item['meta'].get('kind') == 'Sculpture' else paintings).append(item)
+        grouped_by_kind=category in KIND_GROUPS and order=='catalog'
         return render_template('collection.html', category=category, items=items,
             current_collection_url=url_for('collection', category=category),
             available_now_items=seasonal_items, always_available_items=year_round_items,
             paintings=paintings, sculptures=sculptures, current_month_name=selected_month_name,
-            grouped_by_kind=category in KIND_GROUPS and order=='catalog',
-            kind_group_rows=kind_groups(category,items) if category in KIND_GROUPS and order=='catalog' else [],
+            grouped_by_kind=grouped_by_kind,
+            kind_group_rows=kind_groups(category,items) if grouped_by_kind else [],
             facets=facets, q=request.args.get('q','')[:100], month=month, month_choice=month_choice, status=status,
             selected=selected, season=season, sort=order, total_filtered=total_filtered,
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
@@ -721,7 +725,7 @@ def create_app(test_config=None):
             key=result.pop('catalog_key',None)
             if key:
                 category,name=key
-                result.update(image=bool(result['image'] or image_asset(category,name)) and not legacy_miles_icon(category,result.pop('image_path')),
+                result.update(image=card_image(category,name,result['image'],result.pop('image_path')),
                               url=url_for('collectible_detail',category=category,name=name),
                               artwork=url_for('item_artwork',category=category,name=name))
         return render_template('journal.html', mode='search', query=q, found=found, total=total)
@@ -735,7 +739,7 @@ def create_app(test_config=None):
         row=collection_rows(get_db(),g.user['id'],category,name=name).fetchone()
         if row is None: abort(404)
         item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
-        item['image']=bool(item['image'] or image_asset(category,name)) and not legacy_miles_icon(category,item['image_path'])
+        item['image']=card_image(category,name,item['image'],item['image_path'])
         item['artwork_variants'],item['hidden_artwork_previews']=variations.gallery(app.config['DATA_DIR'],category,name)
         item['history_label']=history_label(item,user_timezone())
         item['variation_options'] = variations.rows(get_db(),g.user['id'],category,name,app.config['DATA_DIR']) if g.user['track_variations'] else []

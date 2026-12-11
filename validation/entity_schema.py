@@ -8,6 +8,17 @@ from app import visitors, journal
 
 
 class EntitySchemaTests(unittest.TestCase):
+    def test_month_projection_preserves_legacy_text_and_unknown_values(self):
+        from app.display import available_months, availability_mask
+        for raw in ('000000000000','100000000001','111111111111',None,'bad',123,[], '11111111111x'):
+            with self.subTest(raw=raw):
+                metadata={'months':{'north':raw}}
+                expected=raw if isinstance(raw,str) and len(raw)==12 and set(raw)<={'0','1'} else None
+                self.assertEqual(available_months(metadata,'north'),expected)
+                self.assertEqual(availability_mask(metadata,'north'),int(expected[::-1],2) if expected is not None else None)
+                self.assertIsNone(availability_mask(metadata,'south'))
+        self.assertIsNone(availability_mask({'months':None},'north'))
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))

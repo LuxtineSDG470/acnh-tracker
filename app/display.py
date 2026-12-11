@@ -46,14 +46,13 @@ def month_string(mask):
     return f'{mask:012b}'[::-1]
 
 
-def available_months(metadata: dict[str, Any], hemisphere: str) -> str | None:
-    months=metadata.get('months')
-    value=months.get(hemisphere) if isinstance(months,dict) else None
-    return value if month_mask(value) is not None else None
-
-
 def availability_mask(metadata, hemisphere):
-    return month_mask(available_months(metadata,hemisphere))
+    months=metadata.get('months')
+    return month_mask(months.get(hemisphere) if isinstance(months,dict) else None)
+
+
+def available_months(metadata: dict[str, Any], hemisphere: str) -> str | None:
+    return month_string(availability_mask(metadata,hemisphere))
 
 
 def season_edges(mask):
