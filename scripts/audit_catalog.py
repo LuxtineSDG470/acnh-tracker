@@ -19,6 +19,7 @@ from scripts.audit_artwork_identity import audit_identity
 from scripts.audit_source_coverage import audit_source_coverage
 from scripts.audit_current_coverage import audit_current_coverage
 from scripts.entity_source import audit_source_entities
+from scripts.audit_encoding_inventory import audit_encoding_inventory
 from scripts.audit_unassigned_artwork import audit_unassigned
 from scripts.audit_legacy_artwork import audit_legacy
 from scripts.audit_artwork_inventory import reconcile_inventory
@@ -154,6 +155,7 @@ def audit(bundle, workbook=None):
     return dict(revision=revision,items=len(records),categories=len(by_category),
         current_collection_coverage=current,
         source_entity_projection=source_entities,
+        encoding_inventory=audit_encoding_inventory(workbook),
         entity_classification=dict(baseline=classification,optional=optional_classification,
                                    workbook_sheet_routes=WORKBOOK_SHEETS,projection_only=True),
         optional_villagers=dict(items=len(roster),artwork_assets=sum(len(r['artwork']) for r in roster.values()),
@@ -223,6 +225,10 @@ def main():
           f"{current['remaining_dispositions']}; status={current['status']}.")
     print(f"Current spreadsheet artwork assignment: {current['artwork']}; "
           "historical baseline artwork inventory remains separate.")
+    inventory=result['encoding_inventory']
+    print(f"Complete encoding source inventory: {inventory['source']['counts'] if inventory['workbook_reopened'] else 'workbook not supplied; source-cell audit pending'}.")
+    presentation=inventory['presentation']
+    print(f"Presentation inventory: {presentation['template_count']} templates, {presentation['static_asset_count']} static assets, {presentation['registry_count']} registries; not yet encoded.")
     projection=result['source_entity_projection']
     print(f"Source entity projection: {projection['verified_links']}/{projection['source_rows']} verified links; "
           f"{projection['source_codes']} individual row codes; workbook reopened={projection['workbook_reopened']}.")

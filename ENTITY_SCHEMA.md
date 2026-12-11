@@ -397,3 +397,34 @@ against original metadata. Migration/idempotence and stale/corrupt fallback
 are independently covered. The stamp adds 32 bytes per indexed record; actual
 SQLite space and request timings are not yet measured. Other attributes remain
 guarded by exact field comparisons; no destructive metadata migration is made.
+
+## Complete source and presentation inventory (phase 20)
+
+The approved target is a single lossless typed encoding for every game entity,
+source field, variation, asset reference, relationship and presentation rule.
+The original workbook was reopened: 40 data sheets, 28,606 named rows,
+352 distinct field labels across 1,325 column positions, 1,051,368 explicit
+cells, 1,029,904 value/formula-bearing cells, and 35,422 formula cells including
+180 shared-formula followers. The source fingerprint matches the pinned file.
+The source-cell audit bypasses the selective legacy importer, records field
+coverage, lexical types, formula presence and attributes, and hashes source
+coordinates, cell values and style references. No actual source values or
+workbook are published. Counts fail closed on the exact reference workbook.
+
+Presentation inventory records template AST node counts, macros, blocks,
+source hashes, static JS/CSS/JSON/SVG hashes and 12 current schema registries.
+This is a migration census, not a conversion of all template semantics or
+executable behavior. The existing card renderer and catalog remain unchanged.
+Catalog audits include both inventories and explicitly distinguish absent
+workbook from verified source coverage. Independently run the source audit with:
+
+```sh
+python -m scripts.audit_encoding_inventory --source-only --workbook /path/to/workbook.xlsx --output /path/to/inventory.json
+```
+
+Next: versioned typed values and append-only field/string dictionaries; then
+lossless complete-row conversion (including formulas and original source labels),
+relationships, assets and declarative presentation instructions. Preserve
+existing permanent identities and account progress; do not drop original fields
+until complete equality and runtime verification pass. Raw spreadsheet styles
+and shared-formula resolution need explicit preservation during conversion.

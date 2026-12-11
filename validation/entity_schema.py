@@ -8,6 +8,56 @@ from app import visitors, journal
 
 
 class EntitySchemaTests(unittest.TestCase):
+    def test_full_source_inventory_covers_unselected_fields_and_shared_formulas(self):
+        import tempfile
+        import zipfile
+        from pathlib import Path
+        from scripts.audit_encoding_inventory import source_inventory
+        workbook='<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Fish" r:id="rId1"/></sheets></workbook>'
+        rels='<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Target="worksheets/sheet1.xml"/></Relationships>'
+        sheet='<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData><row r="1"><c r="A1" t="inlineStr"><is><t>Name</t></is></c><c r="B1" t="inlineStr"><is><t>Future field</t></is></c><c r="C1" t="inlineStr"><is><t>Image</t></is></c></row><row r="2"><c r="A2" t="inlineStr"><is><t>Test</t></is></c><c r="B2"><v>0</v></c><c r="C2" t="str"><f t="shared" si="1" ref="C2:C3">IMAGE("example")</f><v>cached</v></c></row><row r="3"><c r="A3" t="inlineStr"><is><t>Other</t></is></c><c r="B3"/><c r="C3" t="str"><f t="shared" si="1"/></c></row></sheetData></worksheet>'
+        with tempfile.TemporaryDirectory() as tmp:
+            path=Path(tmp)/'source.xlsx'
+            def write(xml):
+                with zipfile.ZipFile(path,'w') as book:
+                    book.writestr('xl/workbook.xml',workbook)
+                    book.writestr('xl/_rels/workbook.xml.rels',rels)
+                    book.writestr('xl/worksheets/sheet1.xml',xml)
+            write(sheet)
+            report=source_inventory(path)
+            self.assertEqual(report['counts']['named_rows'],2)
+            self.assertEqual(report['counts']['distinct_fields'],3)
+            self.assertEqual(report['counts']['explicit_cells'],6)
+            self.assertEqual(report['counts']['populated_cells'],5)
+            self.assertEqual(report['counts']['formula_cells'],2)
+            self.assertEqual(report['counts']['shared_formula_followers'],1)
+            self.assertEqual(report['fields']['Future field']['type:n'],1)
+            self.assertEqual(report['fields']['Image']['shared_formula_followers'],1)
+            self.assertFalse(report['encoded'])
+            write(sheet.replace('<v>0</v>','<v>1</v>'))
+            self.assertNotEqual(source_inventory(path)['cell_inventory_sha256'],report['cell_inventory_sha256'])
+            write(sheet.replace('Future field','Name'))
+            with self.assertRaisesRegex(ValueError,'Duplicate source header'):
+                source_inventory(path)
+            write(sheet.replace('r="B2"','r="D2"'))
+            with self.assertRaisesRegex(ValueError,'Unlabeled cell'):
+                source_inventory(path)
+
+    def test_presentation_inventory_covers_card_rules_without_claiming_conversion(self):
+        from scripts.audit_encoding_inventory import audit_encoding_inventory
+        report=audit_encoding_inventory()
+        self.assertFalse(report['workbook_reopened'])
+        self.assertIsNone(report['source'])
+        self.assertFalse(report['full_encoding_complete'])
+        presentation=report['presentation']
+        card=presentation['templates']['app/templates/_item_card.html']
+        self.assertIn('item_card',card['macros'])
+        self.assertGreater(card['nodes']['If'],0)
+        self.assertGreater(card['nodes']['For'],0)
+        self.assertEqual(presentation['registries']['CARD_FIELDS'],s.CARD_FIELDS)
+        self.assertEqual(presentation['registries']['FILTER_SCHEMA'],s.FILTER_SCHEMA)
+        self.assertFalse(presentation['semantic_rule_conversion_complete'])
+
     def test_month_projection_preserves_legacy_text_and_unknown_values(self):
         from app.display import available_months, availability_mask
         for raw in ('000000000000','100000000001','111111111111',None,'bad',123,[], '11111111111x'):
