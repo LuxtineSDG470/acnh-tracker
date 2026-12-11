@@ -186,3 +186,44 @@ SEARCH_FIELDS = ('official_name','display_name','full_name','artist','real_name'
                  'artist_credit','paradise_request','paradise_thought','paradise_song')
 SEARCH_LIST_FIELDS = (('paradise_furniture','name'),)
 GLOBAL_SEARCH_ALIASES = {('diy','Golden rod'):'golden fishing rod'}
+
+# Card slots preserve the existing visual order and empty-slot alignment.
+WHERE = ('location','Where','📍')
+HOURS = ('time','Hours','🕒')
+RARITY = ('rarity','Rarity','⭐')
+CARD_FIELDS = {
+    'fish':(WHERE,HOURS,('size','Shadow','🐟'),RARITY),
+    'bugs':(WHERE,HOURS,RARITY),
+    'deepsea':(('size','Shadow','📏'),('movement','Movement','💨'),HOURS,RARITY,
+               ('catches','Unlock catches','🎣')),
+    'fossil':(('type','Type','🦴'),),
+    'art':(('artist','Artist','🎨'),('real_name','Original','🖼️')),
+    'garden':(('type','Variety','🌱'),),
+    'diy':(('type','Type','🏷️'),('size','Size','📏')),
+}
+# Dashboard uses a smaller ordered projection, not the entire card.
+_CRITTER_SUMMARY_ORDER = ('location','size','rarity','movement')
+_CRITTER_LABELS = {field:label for category in CRITTERS
+                   for field,label,_ in CARD_FIELDS[category]}
+DASHBOARD_FIELDS = {
+    category:tuple((field,_CRITTER_LABELS[field]) for field in _CRITTER_SUMMARY_ORDER
+                   if field in {key for key,_,_ in CARD_FIELDS[category]}
+                   or (category=='deepsea' and field=='location'))
+    for category in CRITTERS
+}
+DEFAULT_CARD_ACTION = ('+ Mark collected','✓ Collected')
+_MET_ACTION = ('+ Mark met','✓ Met')
+CARD_ACTIONS = {
+    'miles':('○ Incomplete','✓ Complete'),
+    'villagers':_MET_ACTION,'special_npcs':_MET_ACTION,
+    'construction':('+ Mark built','✓ Built'),
+    'house_exteriors':('+ Mark used','✓ Used'),
+    'paradise':('+ Mark complete','✓ Complete'),
+}
+# Preserve the historical generic-box placeholder for expanded collections.
+CARD_PLACEHOLDERS = {category:ICONS[category] for category in CATEGORIES
+                     if category not in EXPANDED}
+RECIPE_ICONS = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦',
+                'Wall-mounted':'🧱','Ceiling decor':'💡','Wallpaper / Flooring / Rug':'🧵',
+                'Equipment':'👕','Other':'🪵','Savory cooking':'🍲',
+                'Sweet cooking':'🍰','Cooking':'🍳'}

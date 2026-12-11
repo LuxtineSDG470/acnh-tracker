@@ -7,12 +7,11 @@
     <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ item.meta.get('display_name') or item.name }}" loading="lazy" decoding="async">
     {% if category == 'art' %}</a>{% endif %}
   {% else %}
-    {% if category == 'miles' %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}.get(category,'📦') }}</span><small>Artwork unavailable</small></div>{% endif %}
+    {% if category == 'miles' %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ card_placeholders.get(category,'📦') }}</span><small>Artwork unavailable</small></div>{% endif %}
   {% endif %}
   </div>
   {% if category == 'diy' %}
     {% set recipe_kind = item.meta.get('type', '') %}
-    {% set recipe_icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦','Wall-mounted':'🧱','Ceiling decor':'💡','Wallpaper / Flooring / Rug':'🧵','Equipment':'👕','Other':'🪵','Savory cooking':'🍲','Sweet cooking':'🍰','Cooking':'🍳'} %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
   {% set shown = item.meta.get('display_name') or item.name %}
@@ -20,30 +19,13 @@
   {% if category == 'house_exteriors' and item.meta.get('design_reference') %}<div class="muted small-copy">Design: {{ item.meta.design_reference }}</div>{% endif %}
   {% set badges = item.get('badges', {}) %}
   <div class="availability-tags" aria-label="Availability status">
-      {% if category in ['fish','bugs','deepsea'] %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}
+      {% if category in critter_categories %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}
       {% if badges.get('new') %}<span class="availability-tag tag-new" title="Season starts in selected month">✨ New</span>{% endif %}
       {% if badges.get('leaving') %}<span class="availability-tag tag-leaving" title="Season ends after selected month">🍂 Leaving</span>{% endif %}
   </div>
   <div class="price price-slot">{% if item.price is not none %}{% if category == 'supplies' %}Buy: {% endif %}💰 {{ '{:,}'.format(item.price) }} <span>Bells</span>{% endif %}</div>
   <div class="item-metadata">
-    {% if category == 'fish' %}
-      {% set keys = [('location','Where','📍'),('time','Hours','🕒'),('size','Shadow','🐟'),('rarity','Rarity','⭐')] %}
-    {% elif category == 'bugs' %}
-      {% set keys = [('location','Where','📍'),('time','Hours','🕒'),('rarity','Rarity','⭐')] %}
-    {% elif category == 'deepsea' %}
-      {% set keys = [('size','Shadow','📏'),('movement','Movement','💨'),('time','Hours','🕒'),('rarity','Rarity','⭐'),('catches','Unlock catches','🎣')] %}
-    {% elif category == 'fossil' %}
-      {% set keys = [('type','Type','🦴')] %}
-    {% elif category == 'art' %}
-      {% set keys = [('artist','Artist','🎨'),('real_name','Original','🖼️')] %}
-    {% elif category == 'garden' %}
-      {% set keys = [('type','Variety','🌱')] %}
-    {% elif category == 'diy' %}
-      {% set keys = [('type','Type','🏷️'),('size','Size','📏')] %}
-    {% else %}
-      {% set keys = [] %}
-    {% endif %}
-    {% for key,label,emoji in keys %}
+    {% for key,label,emoji in card_fields.get(category, ()) %}
       {% set value = item.meta.get(key) %}
       <div class="item-detail{{ ' is-empty' if value is none or value == '' else '' }}"{% if value is none or value == '' %} aria-hidden="true"{% endif %}>{% if value is not none and value != '' %}<span>{{ emoji }} {{ label }}</span><strong>{{ value }}</strong>{% endif %}</div>
     {% endfor %}
@@ -55,7 +37,7 @@
     <a class="small-copy" href="{{ url_for('collectible_detail',category=category,name=item.name) }}#variations">{{ item.variation_progress.owned }} / {{ item.variation_progress.total }} variations{% if item.variation_progress.owned == item.variation_progress.total %} · Complete{% endif %}</a>
   {% endif %}
   <div class="item-extras">
-  {% if category in ['fish','bugs','deepsea'] %}
+  {% if category in critter_categories %}
     {% if category != 'deepsea' and item.meta.get('catches') is not none %}<div class="item-sources">🎣 Unlock: {{ item.meta.catches }} total {{ 'fish' if category == 'fish' else 'bugs' }} caught</div>{% endif %}
     {% if item.meta.get('weather') and item.meta.weather != 'Any weather' %}<div class="item-sources">🌦️ {{ item.meta.weather }}</div>{% endif %}
     {% if item.meta.get('seasonal_hours_note') %}<div class="item-sources">🕒 {{ item.meta.seasonal_hours_note }} (other active months: {{ item.meta.time }})</div>{% endif %}
@@ -156,7 +138,7 @@
     <input type="hidden" name="have" value="{{ '0' if item.owned else '1' }}">
     {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
-    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{% if category == 'miles' %}{{ '✓ Complete' if item.owned else '○ Incomplete' }}{% elif category in ('villagers','special_npcs') %}{{ '✓ Met' if item.owned else '+ Mark met' }}{% elif category == 'construction' %}{{ '✓ Built' if item.owned else '+ Mark built' }}{% elif category == 'house_exteriors' %}{{ '✓ Used' if item.owned else '+ Mark used' }}{% elif category == 'paradise' %}{{ '✓ Complete' if item.owned else '+ Mark complete' }}{% else %}{{ '✓ Collected' if item.owned else '+ Mark collected' }}{% endif %}</button>
+    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{{ card_actions.get(category,default_card_action)[1 if item.owned else 0] }}</button>
   </form>
 </article>
 {% endmacro %}

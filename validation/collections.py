@@ -8,7 +8,7 @@ import sqlite3
 import tempfile
 import unittest
 from app.catalog import collection_rows
-from app.display import calendar_badges, currently_catchable, display_metadata
+from app.display import calendar_badges, currently_catchable, display_metadata, configure_presentation
 from datetime import datetime
 from html import unescape
 from html.parser import HTMLParser
@@ -55,6 +55,7 @@ class AlignedCardTests(unittest.TestCase):
     def setUpClass(cls):
         env = Environment(loader=FileSystemLoader(str(ROOT / 'app' / 'templates')),
                           undefined=StrictUndefined, autoescape=True)
+        configure_presentation(env)
         env.globals['url_for'] = lambda endpoint, **kwargs: '/' + endpoint
         cls.macro = env.get_template('_item_card.html').module.item_card
 
@@ -94,6 +95,26 @@ class AlignedCardTests(unittest.TestCase):
             self.assertIn('price-slot', ' '.join(' '.join(c) for _, c in slots.slots))
             self.assertIn('item-months', ' '.join(' '.join(c) for _, c in slots.slots))
 
+    def test_schema_actions_and_fallbacks_preserve_all_collection_cards(self):
+        from app.entity_schema import CATEGORIES, CARD_FIELDS, DASHBOARD_FIELDS
+        actions={'miles':('○ Incomplete','✓ Complete'),
+                 'villagers':('+ Mark met','✓ Met'),'special_npcs':('+ Mark met','✓ Met'),
+                 'construction':('+ Mark built','✓ Built'),'house_exteriors':('+ Mark used','✓ Used'),
+                 'paradise':('+ Mark complete','✓ Complete')}
+        for category in CATEGORIES:
+            for owned in (False,True):
+                item=dict(name='Example',position=1,price=None,owned=owned,image=False,
+                          meta={'requirement':'Example','material_stack':1})
+                html=str(self.macro(item,category,'csrf','north'))
+                expected=actions.get(category,('+ Mark collected','✓ Collected'))[int(owned)]
+                self.assertIn('>'+expected+'</button>',html)
+                self.assertIn('Full postcard unavailable' if category=='miles' else 'Artwork unavailable',html)
+                slots=CardSlots();slots.feed(html)
+                self.assertEqual(slots.detail_count,len(CARD_FIELDS.get(category,()))+(category=='art'))
+        self.assertEqual(DASHBOARD_FIELDS['fish'],(('location','Where'),('size','Shadow'),('rarity','Rarity')))
+        self.assertEqual(DASHBOARD_FIELDS['bugs'],(('location','Where'),('rarity','Rarity')))
+        self.assertEqual(DASHBOARD_FIELDS['deepsea'],(('location','Where'),('size','Shadow'),('rarity','Rarity'),('movement','Movement')))
+
     def test_css_uses_synchronized_grid_and_per_category_track_counts(self):
         css = (ROOT / 'app' / 'static' / 'style.css').read_text()
         self.assertIn('grid-template-rows:subgrid', css)
@@ -110,6 +131,7 @@ class ArtGalleryTests(unittest.TestCase):
     def setUpClass(cls):
         env = Environment(loader=FileSystemLoader(str(ROOT / 'app' / 'templates')),
                           autoescape=True, undefined=StrictUndefined)
+        configure_presentation(env)
         env.globals['url_for'] = lambda endpoint, **kwargs: '/' + endpoint
         cls.item_card = env.get_template('_item_card.html').module.item_card
         cls.card_group = env.get_template('_item_card.html').module.card_group
@@ -967,6 +989,7 @@ class ItemCardTemplateTests(unittest.TestCase):
     def setUpClass(cls):
         cls.env = Environment(loader=FileSystemLoader(str(TEMPLATES)),
                               autoescape=True, undefined=StrictUndefined)
+        configure_presentation(cls.env)
         cls.env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
         cls.macro = cls.env.get_template('_item_card.html').module.item_card
 
@@ -1061,6 +1084,7 @@ class DisplayTests(unittest.TestCase):
 class CardTemplateTests(unittest.TestCase):
     def test_missing_images_have_visible_fallback(self):
         env = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
+        configure_presentation(env)
         env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
         item = {'name':'Unillustrated recipe', 'position':4, 'price':100,
                 'meta': {'type':'Housewares', 'sources':['Villager'],
@@ -1074,6 +1098,7 @@ class CardTemplateTests(unittest.TestCase):
 
     def test_art_forgery_hint_is_visible_without_a_dropdown(self):
         env = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
+        configure_presentation(env)
         env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
         item = {'name':'Example painting', 'position':1, 'price':None,
                 'meta':{'kind':'Painting','forgery':True, 'clues':['Check the eyes']},

@@ -78,7 +78,7 @@ def search_catalog(db,uid,query):
         SELECT c.category,c.name,c.metadata,{_ACCOUNT_FIELDS}
         {_ACCOUNT_ROWS}
         JOIN categories ON categories.category=c.category
-        ORDER BY categories.rank,c.position,c.name""", (*CATEGORIES,uid,uid))
+        ORDER BY categories.rank,c.position,c.name""", (*CATEGORIES,uid))
     for row in rows:
         category,name=row['category'],row['name']
         meta=json.loads(row['metadata'])

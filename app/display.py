@@ -9,6 +9,7 @@ import re
 from datetime import datetime
 from typing import Any
 from functools import lru_cache
+from . import entity_schema as schema
 
 FISH_SHADOW_NAMES = {
     '1': 'Tiny', '2': 'Small', '3': 'Medium', '4': 'Large',
@@ -163,3 +164,13 @@ def display_metadata(category: str, original: dict[str, Any]) -> dict[str, Any]:
             else:
                 metadata.pop('size', None)
     return metadata
+
+
+def configure_presentation(env):
+    """Register the same schema for Flask and standalone template rendering."""
+    env.globals.update(card_fields=schema.CARD_FIELDS,
+                       card_actions=schema.CARD_ACTIONS,
+                       default_card_action=schema.DEFAULT_CARD_ACTION,
+                       card_placeholders=schema.CARD_PLACEHOLDERS,
+                       recipe_icons=schema.RECIPE_ICONS,
+                       critter_categories=schema.CRITTERS)

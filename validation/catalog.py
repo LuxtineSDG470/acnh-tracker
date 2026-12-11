@@ -580,6 +580,8 @@ class GardeningValidation(unittest.TestCase):
         from jinja2 import Environment, FileSystemLoader, StrictUndefined
         from .support import TEMPLATES
         env=Environment(loader=FileSystemLoader(str(TEMPLATES)),undefined=StrictUndefined,autoescape=True)
+        from app.display import configure_presentation
+        configure_presentation(env)
         env.globals['url_for']=lambda endpoint,**kwargs:'/'+endpoint
         card=env.get_template('_item_card.html').module.item_card
         for plant in (i for i in MANIFEST['items'] if i['category']=='garden'):

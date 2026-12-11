@@ -38,7 +38,7 @@ from .initialization import initialize_installation
 from .artwork_sync import active_path
 from .artwork_archives import original_id, local_manifest
 from .timezone_utils import timezone_name, local_date, valid_timezone
-from .display import (display_metadata, calendar_badges, catch_schedule, window_active)
+from .display import (display_metadata, calendar_badges, catch_schedule, window_active, configure_presentation)
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -65,6 +65,7 @@ def legacy_miles_icon(category, path):
 
 def create_app(test_config=None):
     app = Flask(__name__)
+    configure_presentation(app.jinja_env)
     data_dir = Path(os.environ.get('DATA_DIR', '/data'))
     data_dir.mkdir(parents=True, exist_ok=True)
     secret_path = data_dir / '.flask-secret'

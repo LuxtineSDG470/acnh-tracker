@@ -197,3 +197,18 @@ unchanged. This is not a persisted search index: global search still parses each
 catalog row once. No schema migration, cached account data or wire format change.
 Regression tests compare exact historical match sets and order, casefolded
 Unicode, aliases, fuzzy collection behavior, live updates and two accounts.
+
+## Schema-driven card presentation (phase 8)
+
+Fixed the phase 7 search regression: the CTE has one account placeholder
+and 28 category placeholders, so search binds exactly 29 parameters.
+Collection history joins still bind two account IDs in collection queries.
+Card field slots, icon fallbacks, recipe icons and collection actions now
+come from the entity schema registered in the Jinja environment. Dashboard
+summary labels derive from the same card field descriptors; its field order
+and diving fallback remain unchanged. Empty metadata slots and per-category
+CSS track counts are preserved. Special authenticity, achievement, acquisition,
+schedule, detail and variation behavior remains explicit. The offline browser
+button-label map is retained for now; no browser storage changes. Regression
+coverage renders all 28 categories in both ownership states and checks exact
+slot counts and action labels. No database, source or wire format changes.

@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from .display import (catch_schedule, display_metadata, availability_mask, month_string,
                       month_mask, remaining_months, season_edges, window_active)
-from .entity_schema import RARITIES
+from .entity_schema import RARITIES, DASHBOARD_FIELDS
 from .events import occurrences
 from .catalog import CATEGORIES, EXPANDED, CRITTERS
 
@@ -92,13 +92,10 @@ def overview_totals(stats):
 
 def critter_entry(category, name, metadata, hemisphere):
     meta = display_metadata(category, metadata)
-    fields = [('location', 'Where'), ('size', 'Shadow'), ('rarity', 'Rarity'), ('movement', 'Movement')]
     if category == 'deepsea' and not meta.get('location'):
         meta['location'] = 'Sea (diving)'
-    allowed = {'fish': {'location', 'size', 'rarity'}, 'bugs': {'location', 'rarity'},
-               'deepsea': {'location', 'size', 'rarity', 'movement'}}.get(category, set())
-    details = [dict(label=label, value=meta[key]) for key, label in fields
-               if key in allowed and isinstance(meta.get(key), str)
+    details = [dict(label=label, value=meta[key]) for key,label in DASHBOARD_FIELDS.get(category,())
+               if isinstance(meta.get(key), str)
                and meta[key].strip().casefold() not in ('', 'unknown', 'n/a')]
     mask = availability_mask(metadata, hemisphere)
     leaving = season_edges(mask or 0)[1]
