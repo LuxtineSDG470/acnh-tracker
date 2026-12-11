@@ -428,3 +428,31 @@ relationships, assets and declarative presentation instructions. Preserve
 existing permanent identities and account progress; do not drop original fields
 until complete equality and runtime verification pass. Raw spreadsheet styles
 and shared-formula resolution need explicit preservation during conversion.
+
+## Universal typed value wire format (phase 21)
+
+The ACV version 1 format is independent of the existing V1/V2 classification
+wire. Header bytes are ACV followed by 01. Every value starts with a type byte.
+00 null; 01 boolean (one byte); 02 unsigned and 03 negative magnitude
+canonical base-128 varints; 04 finite exact decimal as length-prefixed text;
+05 UTF-8 literal text; 0A counted list; 0B counted ordered object with UTF-8
+keys; 0C ISO date; 0E length-prefixed binary; 0F extended (01 tuple,
+02 finite IEEE-754 binary64). Lengths/counts use the same unsigned varint.
+06–09 and 0D remain reserved for enumerations, bitmasks, entity/asset
+references and intervals; dictionaries and typed reference registries follow.
+Original source text, lexical numbers, formula attributes, lists and nulls can
+all be represented losslessly without requiring any field allowlist. Absence
+is represented by absence of an object key, not by null. Object order and
+exact decimal scale, signed floating zero, Unicode, and tuple/list distinctions
+are preserved. Reject unsupported types, malformed and noncanonical wire,
+duplicate keys, invalid UTF-8, trailing data, excessive depth/size and nonfinite
+numbers. Current integer range is signed magnitude up to 64 bits; larger
+source lexical numbers remain exact strings. No runtime evaluation is involved.
+
+Fresh-install verification round-trips every complete catalog row (including
+all metadata, name, category, position and price). Presentation census also
+round-trips all 12 existing registries through this format. Neither test
+changes storage or renders from the new encoding. Raw workbook conversion,
+shared dictionaries, semantic references and presentation rule conversion are
+still separate tasks; no complete source coverage claim is made. Original
+metadata, artwork, permanent IDs and user progress remain untouched.

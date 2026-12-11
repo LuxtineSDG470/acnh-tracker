@@ -145,6 +145,7 @@ def presentation_inventory(root=ROOT):
     """Census existing rendering code; not a claim it has become encoded."""
     from jinja2 import Environment,nodes
     from app import entity_schema as schema
+    from app.typed_codec import checked_payload, VERSION
     env=Environment(extensions=['jinja2.ext.do','jinja2.ext.loopcontrols'])
     templates={}
     for path in sorted((root/'app/templates').rglob('*.html')):
@@ -169,7 +170,10 @@ def presentation_inventory(root=ROOT):
     # A tuple-keyed alias map needs an explicit JSON-safe representation.
     registries['GLOBAL_SEARCH_ALIASES']=[
         [list(key),value] for key,value in registries['GLOBAL_SEARCH_ALIASES'].items()]
+    typed=checked_payload(registries)
     return dict(templates=templates,static_assets=assets,registries=registries,
+                registry_wire_version=VERSION,registry_roundtrip_bytes=len(typed),
+                registry_roundtrip_sha256=hashlib.sha256(typed).hexdigest(),
                 template_count=len(templates),static_asset_count=len(assets),
                 registry_count=len(registries),encoded=False,
                 semantic_rule_conversion_complete=False)
