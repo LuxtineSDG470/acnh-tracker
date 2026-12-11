@@ -508,3 +508,27 @@ workbook editing UI, rich-text run formatting, non-data sheets and unrelated
 OOXML package parts are outside scope; formulas are preserved, not executed.
 Source IDs remain separate from runtime collectible identities. No application
 read path, ownership, artwork or original metadata is migrated yet.
+
+## Typed entity relationships and variation identities (phase 24)
+
+ACV tag 08 encodes a reference namespace byte and stable ID: 01 collectible
+(existing acnh- hash, stored as 32 digest bytes), 02 variation (existing anchor
+hash, stored as 32 digest bytes), 03 exact workbook source ID, 04 event key,
+05 legacy reward name, 06 named set/series group (length-prefixed UTF-8).
+These tags are append-only; previous payloads remain readable. Relationships
+use numeric relation codes 01–0D, typed endpoints and original evidence.
+The retained installed catalog projects exact source links and variation
+registry rows including historical source IDs, anchors, current labels and
+aliases; recipe ingredients/output, Paradise requests, seasonal associations,
+curated event rewards and named set/series membership reuse existing catalog
+rules. Name-based matches require one normalized exact eligible candidate;
+ambiguous/missing targets are explicitly null, with candidates/evidence kept.
+Source identities cannot silently move between collectible identities. CI
+installation verification encodes/decodes all projected edges and reports
+relation counts, unresolved links and ambiguous matches. This is an audit
+projection, not persistent graph storage or a conversion of every private
+workbook row relationship. It does not infer variant-level membership from
+aggregated fields, create new ownership records, or change saved progress.
+Phase 23 application and AMD64 container validation succeeded; its publishing
+job failed on a registry authorization deadline, so publication is retried by
+this new main commit rather than changing credentials or bypassing CI.

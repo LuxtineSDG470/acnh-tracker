@@ -5,6 +5,8 @@ instruction stream. V1/V2 classification codes remain unchanged. Tag bytes
 are append-only; dictionary references use a distinct versioned envelope.
 """
 from datetime import date
+from dataclasses import dataclass
+import re
 from decimal import Decimal, InvalidOperation
 import math
 import struct
@@ -25,6 +27,24 @@ MAX_UINT=(1<<64)-1
 NULL,BOOL,UINT,NEGATIVE,DECIMAL,TEXT=range(6)
 ARRAY,OBJECT,DATE,BINARY,EXTENDED=0x0A,0x0B,0x0C,0x0E,0x0F
 TUPLE,FLOAT,STRING_REF=1,2,3
+ENTITY_REF=0x08
+
+
+@dataclass(frozen=True)
+class EntityRef:
+    """Stable reference namespaces: collectible, variation, source, event,
+    legacy reward, named group. Hash-based IDs retain their published spelling.
+    """
+    namespace: int
+    key: str
+
+    def __post_init__(self):
+        if type(self.namespace) is not int or not 1<=self.namespace<=6 or type(self.key) is not str or not self.key:
+            raise ValueError('Invalid entity reference')
+        if self.namespace in (1,2):
+            pattern=r'acnh-[0-9a-f]{64}' if self.namespace==1 else r'[0-9a-f]{64}'
+            if not re.fullmatch(pattern,self.key):
+                raise ValueError('Invalid permanent entity reference')
 
 
 def _varuint(value):
@@ -195,6 +215,12 @@ class _Writer:
             else:
                 self.tag(TEXT)
                 self.text(value)
+        elif kind is EntityRef:
+            self.tag(ENTITY_REF,value.namespace)
+            if value.namespace in (1,2):
+                self.put(bytes.fromhex(value.key.removeprefix('acnh-')))
+            else:
+                self.text(value.key)
         elif kind is bytes:
             self.tag(BINARY)
             self.blob(value)
@@ -330,6 +356,15 @@ class _Reader:
             return value
         if tag==TEXT:
             return self.text()
+        if tag==ENTITY_REF:
+            namespace=self.byte()
+            if namespace in (1,2):
+                key=('acnh-' if namespace==1 else '')+self.take(32).hex()
+            elif namespace in (3,4,5,6):
+                key=self.text()
+            else:
+                raise ValueError('Unknown entity reference namespace')
+            return EntityRef(namespace,key)
         if tag==BINARY:
             return self.blob()
         if tag==DATE:

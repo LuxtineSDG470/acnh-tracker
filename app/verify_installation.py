@@ -13,6 +13,8 @@ import sqlite3
 from . import spreadsheet, optional_collections, paradise
 from .entity_codec import audit_rows
 from .typed_codec import checked_payload, build_dictionary
+from .entity_relationships import audit_graph
+from . import variation_identity
 from .entity_index import verify_index, source_matches
 from .display import availability_mask, display_metadata, indexed_critter_fields, indexed_display_fields, indexed_subtype
 from .dashboard import critter_entry
@@ -71,6 +73,8 @@ def verify_installation(root,bundle=BUNDLE_DIR):
             raise ValueError('Incomplete typed catalog coverage')
         print(f'Full typed catalog values: {typed_rows} rows, {typed_bytes} wire bytes verified (not stored)',flush=True)
         print(f'Catalog dictionary: {len(dictionary.fields)} field IDs, {len(dictionary.strings)} string IDs; {dictionary_bytes} record bytes + {manifest_bytes} manifest bytes (not database size)',flush=True)
+        relationships=audit_graph(db,variation_identity.load(bundle))
+        print(f"Typed entity relationships: {relationships['edges']} edges; {relationships['relations']}; unresolved={relationships['unresolved']}; ambiguous={relationships['ambiguous']}",flush=True)
         checked=physical=subtypes=other_fields=0
         for category,raw,payload,stamp in db.execute('''SELECT c.category,c.metadata,e.payload,e.source_stamp FROM catalog_items c
                 JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name'''):
