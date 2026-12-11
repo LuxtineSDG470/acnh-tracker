@@ -17,7 +17,7 @@ from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pathlib import Path
 from unittest.mock import patch
 from zoneinfo import ZoneInfo
-from .support import test_db, ROOT, TEMPLATES, create_app
+from .support import test_db, ROOT, TEMPLATES, create_app, card_template_environment
 
 
 # Complete restore
@@ -276,8 +276,7 @@ class ReliabilityTests(unittest.TestCase):
 
 class TemplateFeatureTests(unittest.TestCase):
     def test_diy_icons_are_category_specific(self):
-        env = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
-        env.globals['url_for'] = lambda endpoint, **kw: '/' + endpoint
+        env = card_template_environment(autoescape=False)
         icons = {'Tool':'🧰','Houseware':'🏠','Miscellaneous':'📦',
                  'Wall-mounted':'🧱','Wallpaper / Flooring / Rug':'🧵',
                  'Equipment':'👕','Other':'🪵'}

@@ -577,12 +577,8 @@ class GardeningValidation(unittest.TestCase):
                 self.assertEqual(record_milestones(db,2,milestone_groups(db,2,'garden',plants[-1]),True),[])
 
     def test_gardening_cards_render_in_both_hemispheres(self):
-        from jinja2 import Environment, FileSystemLoader, StrictUndefined
-        from .support import TEMPLATES
-        env=Environment(loader=FileSystemLoader(str(TEMPLATES)),undefined=StrictUndefined,autoescape=True)
-        from app.display import configure_presentation
-        configure_presentation(env)
-        env.globals['url_for']=lambda endpoint,**kwargs:'/'+endpoint
+        from .support import card_template_environment
+        env=card_template_environment()
         card=env.get_template('_item_card.html').module.item_card
         for plant in (i for i in MANIFEST['items'] if i['category']=='garden'):
             item=dict(plant,meta=plant['metadata'],owned=False,image=False)

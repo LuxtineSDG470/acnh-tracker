@@ -220,7 +220,7 @@ async function offline() {
       }
     }
     records[prefix+'pending']=JSON.stringify(pending);
-    const doc={body:{dataset:{user:'1',install:'install'}},addEventListener(type,fn){if(type==='DOMContentLoaded')this.start=fn;},
+    const doc={body:{dataset:{user:'1',install:'install',cardActions:JSON.stringify(labels)}},addEventListener(type,fn){if(type==='DOMContentLoaded')this.start=fn;},
       querySelector(){return null;},querySelectorAll(s){return s.startsWith('.item-card')?cards:[];}};
     vm.runInNewContext(script,{document:doc,window:{addEventListener(){}},navigator:{onLine:false},
       localStorage:{getItem:k=>records[k]||null,setItem(k,v){records[k]=v;}},setInterval(){},setTimeout(){}});

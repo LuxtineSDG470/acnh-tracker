@@ -212,3 +212,19 @@ schedule, detail and variation behavior remains explicit. The offline browser
 button-label map is retained for now; no browser storage changes. Regression
 coverage renders all 28 categories in both ownership states and checks exact
 slot counts and action labels. No database, source or wire format changes.
+
+## Shared card runtime and browser presentation (phase 9)
+
+Fixed the eight standalone Jinja test errors from phase 8 by using one test
+fixture for all eight card-rendering environments, including the DIY and fossil
+checks. The browser now consumes the same action-label map as server cards
+through an escaped body data attribute, instead of maintaining its own category
+map. Generic fallback labels remain for older markup without the attribute;
+refresh a stale pre-update page if its special-category labels differ. Offline
+queues, timestamps and ownership transitions are unchanged. Collection and
+detail routes reuse a single availability preparation function, and visible
+card decoration uses one loop. Selected-month badges and live catch windows
+remain independent; when no month is selected the seasonal flag is explicitly
+false as well. Special seasonal-hours notes retain their previous collection
+behavior. Added server-to-browser label and calendar preparation regressions.
+No wire format, database schema, source bundles or permanent IDs changed.

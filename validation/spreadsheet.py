@@ -120,10 +120,8 @@ class SpreadsheetTests(unittest.TestCase):
                 self.assertTrue(sheet.variants('fossil','Pachysaurus skull'))
 
     def test_fossil_card_displays_both_names_with_original_form_key(self):
-        from jinja2 import Environment, FileSystemLoader
-        from .support import TEMPLATES
-        env=Environment(loader=FileSystemLoader(str(TEMPLATES)),autoescape=True)
-        env.globals['url_for']=lambda endpoint,**kw: '/'+endpoint
+        from .support import card_template_environment
+        env=card_template_environment(strict=False)
         card=env.get_template('_item_card.html').module.item_card
         html=card({'name':'Pachysaurus skull','position':1,'owned':True,'price':4000,'image':True,'meta':{'display_name':'Pachy skull','full_name':'Pachycephalosaurus','fossil_group':'Pachycephalosaurus'}},'fossil','csrf','north')
         self.assertIn('Pachy skull',html)

@@ -143,6 +143,15 @@ def currently_catchable(metadata: dict[str, Any], hemisphere: str, now: datetime
     return window_active(catch_schedule(metadata, hemisphere)[now.month-1], minute)
 
 
+def prepare_card_availability(item, category, hemisphere, moment, selected_month):
+    """Selected calendar badges and current real-time catch status are independent."""
+    item['badges']=calendar_badges(item['meta'],hemisphere,selected_month)
+    if category in schema.CRITTERS:
+        schedule=catch_schedule(item['meta'],hemisphere)
+        item.update(catch_schedule=schedule,available_now=window_active(
+            schedule[moment.month-1],moment.hour*60+moment.minute))
+
+
 def display_metadata(category: str, original: dict[str, Any]) -> dict[str, Any]:
     """Prepare readable labels without mutating catalog records."""
     metadata = dict(original)
@@ -169,7 +178,7 @@ def display_metadata(category: str, original: dict[str, Any]) -> dict[str, Any]:
 def configure_presentation(env):
     """Register the same schema for Flask and standalone template rendering."""
     env.globals.update(card_fields=schema.CARD_FIELDS,
-                       card_actions=schema.CARD_ACTIONS,
+                       card_actions={'':schema.DEFAULT_CARD_ACTION,**schema.CARD_ACTIONS},
                        default_card_action=schema.DEFAULT_CARD_ACTION,
                        card_placeholders=schema.CARD_PLACEHOLDERS,
                        recipe_icons=schema.RECIPE_ICONS,

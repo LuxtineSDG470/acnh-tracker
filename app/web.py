@@ -38,7 +38,7 @@ from .initialization import initialize_installation
 from .artwork_sync import active_path
 from .artwork_archives import original_id, local_manifest
 from .timezone_utils import timezone_name, local_date, valid_timezone
-from .display import (display_metadata, calendar_badges, catch_schedule, window_active, configure_presentation)
+from .display import display_metadata, prepare_card_availability, configure_presentation
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -432,20 +432,14 @@ def create_app(test_config=None):
                 diy_more_url = url_for('collection', category=category,
                                        limit=min(limit + 60, total_filtered), **page_params)
                 diy_all_url = url_for('collection', category=category, view='all', **page_params)
-        # Separate current real-time availability from the selected calendar month.
-        minute = this_moment.hour * 60 + this_moment.minute
+        # Prepare only cards surviving filters and pagination.
+        zone = user_timezone()
         for item in items:
-            item['badges'] = (calendar_badges(item['meta'], hemi, selected_month)
-                if month != 'all' else {'year_round': False, 'new': False, 'leaving': False})
+            prepare_card_availability(item,category,hemi,this_moment,selected_month if month!='all' else None)
             if category in CRITTERS:
-                item['catch_schedule'] = catch_schedule(item['meta'], hemi)
-                item['available_now'] = window_active(item['catch_schedule'][this_moment.month-1], minute)
                 override = item['meta'].get('time_by_month', {}).get(hemi, {})
                 if override:
                     item['meta']['seasonal_hours_note'] = '; '.join(f'{calendar.month_abbr[int(m)]}: {hours}' for m,hours in override.items())
-        # Resolve local files and format history only for the cards being rendered.
-        zone = user_timezone()
-        for item in items:
             item['image'] = bool(item['image'] or image_asset(category,item['name'])) and not legacy_miles_icon(category, item['image_path'])
             item['history_label'] = history_label(item, zone)
             item['variation_progress'] = variant_progress.get(item['name'])
@@ -749,9 +743,7 @@ def create_app(test_config=None):
         hemi=g.user['hemisphere']
         if category in CRITTERS:
             moment=datetime.now(ZoneInfo(user_timezone()))
-            item['catch_schedule']=catch_schedule(item['meta'],hemi)
-            item['available_now']=window_active(item['catch_schedule'][moment.month-1],moment.hour*60+moment.minute)
-            item['badges']=calendar_badges(item['meta'],hemi,moment.month)
+            prepare_card_availability(item,category,hemi,moment,moment.month)
         return render_template('journal.html',mode='detail',item=item,category=category,hemisphere=hemi)
 
     @app.post('/collection/variation')

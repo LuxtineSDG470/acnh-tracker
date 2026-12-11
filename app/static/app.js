@@ -56,14 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (offlineStatus) offlineStatus.hidden = true;
   }
   function cardSnapshotKey(category) { return offlinePrefix ? `${offlinePrefix}${category}` : null; }
-  const cardLabels = {
-    miles: ['○ Incomplete', '✓ Complete'],
-    villagers: ['+ Mark met', '✓ Met'],
-    special_npcs: ['+ Mark met', '✓ Met'],
-    construction: ['+ Mark built', '✓ Built'],
-    house_exteriors: ['+ Mark used', '✓ Used'],
-    paradise: ['+ Mark complete', '✓ Complete']
-  };
+  const cardLabels = JSON.parse(document.body.dataset.cardActions || '{}');
   function updateCollectControl(root, owned, label) {
     const input = root.querySelector('input[name="have"]');
     const button = root.querySelector('.collect-button');
@@ -98,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
         date.hidden = !date.textContent;
       }
     }
-    const labels = cardLabels[card.dataset.itemCategory] || ['+ Mark collected', '✓ Collected'];
+    const labels = cardLabels[card.dataset.itemCategory] || cardLabels[''] || ['+ Mark collected', '✓ Collected'];
     updateCollectControl(card, owned, labels[Number(owned)]);
   }
   function localChangeLabel(owned, stamp) {

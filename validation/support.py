@@ -45,3 +45,14 @@ def fresh_database(filename: Path):
             CREATE TABLE owned_items (
             user_id INTEGER NOT NULL, category TEXT NOT NULL, name TEXT NOT NULL,
             PRIMARY KEY(user_id,category,name));''')
+
+
+def card_template_environment(*,autoescape=True,strict=True):
+    """Real card presentation globals, with deterministic test-only URLs."""
+    from jinja2 import Environment, FileSystemLoader, StrictUndefined, Undefined
+    from app.display import configure_presentation
+    env=Environment(loader=FileSystemLoader(str(TEMPLATES)),autoescape=autoescape,
+                    undefined=StrictUndefined if strict else Undefined)
+    configure_presentation(env)
+    env.globals['url_for']=lambda endpoint,**kwargs:'/'+endpoint
+    return env

@@ -8,14 +8,13 @@ import sqlite3
 import tempfile
 import unittest
 from app.catalog import collection_rows
-from app.display import calendar_badges, currently_catchable, display_metadata, configure_presentation
+from app.display import calendar_badges, currently_catchable, display_metadata, prepare_card_availability
 from datetime import datetime
 from html import unescape
 from html.parser import HTMLParser
-from jinja2 import Environment, FileSystemLoader, StrictUndefined
 from pathlib import Path
 from unittest.mock import patch
-from .support import test_db, DIY_COUNT, ITEM_COUNT, ROOT, TEMPLATES, create_app
+from .support import test_db, DIY_COUNT, ITEM_COUNT, ROOT, TEMPLATES, create_app, card_template_environment
 
 
 # Aligned cards
@@ -53,10 +52,7 @@ class CardSlots(HTMLParser):
 class AlignedCardTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        env = Environment(loader=FileSystemLoader(str(ROOT / 'app' / 'templates')),
-                          undefined=StrictUndefined, autoescape=True)
-        configure_presentation(env)
-        env.globals['url_for'] = lambda endpoint, **kwargs: '/' + endpoint
+        env = card_template_environment()
         cls.macro = env.get_template('_item_card.html').module.item_card
 
     def test_every_category_has_stable_row_slots_when_metadata_is_missing(self):
@@ -129,10 +125,7 @@ class AlignedCardTests(unittest.TestCase):
 class ArtGalleryTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        env = Environment(loader=FileSystemLoader(str(ROOT / 'app' / 'templates')),
-                          autoescape=True, undefined=StrictUndefined)
-        configure_presentation(env)
-        env.globals['url_for'] = lambda endpoint, **kwargs: '/' + endpoint
+        env = card_template_environment()
         cls.item_card = env.get_template('_item_card.html').module.item_card
         cls.card_group = env.get_template('_item_card.html').module.card_group
 
@@ -623,6 +616,14 @@ class AuthenticatedPagesTests(unittest.TestCase):
                 self.assertIn(first,owned)
                 self.assertNotIn(second,owned)
 
+    def test_browser_receives_authoritative_card_action_labels(self):
+        from app.entity_schema import CARD_ACTIONS, DEFAULT_CARD_ACTION
+        html=self.client.get('/collections/fish').get_data(as_text=True)
+        match=re.search(r'data-card-actions="([^"]*)"',html)
+        self.assertIsNotNone(match)
+        self.assertEqual(json.loads(unescape(match.group(1))),
+                         {key:list(pair) for key,pair in {'':DEFAULT_CARD_ACTION,**CARD_ACTIONS}.items()})
+
     def test_legacy_miles_icons_stay_hidden_in_detail_and_search(self):
         from urllib.parse import quote
         from html import escape
@@ -987,10 +988,7 @@ class AuthenticatedPagesTests(unittest.TestCase):
 class ItemCardTemplateTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.env = Environment(loader=FileSystemLoader(str(TEMPLATES)),
-                              autoescape=True, undefined=StrictUndefined)
-        configure_presentation(cls.env)
-        cls.env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
+        cls.env = card_template_environment()
         cls.macro = cls.env.get_template('_item_card.html').module.item_card
 
     def test_months_render_for_both_hemispheres_without_page_context(self):
@@ -1051,6 +1049,21 @@ class DisplayTests(unittest.TestCase):
         self.assertTrue(jan['leaving'])
         self.assertFalse(calendar_badges(meta, 'south', 12)['seasonal'])
 
+    def test_shared_card_preparation_keeps_selected_month_separate_from_live_clock(self):
+        item={'meta':{'months':{'north':'100000000001','south':'000000000000'},'time':'All day'}}
+        moment=datetime(2026,12,22,12)
+        prepare_card_availability(item,'fish','north',moment,1)
+        self.assertTrue(item['badges']['leaving'])
+        self.assertTrue(item['available_now'])
+        prepare_card_availability(item,'fish','north',moment,None)
+        self.assertFalse(any(item['badges'].values()))
+        self.assertTrue(item['available_now'])
+        prepare_card_availability(item,'fish','south',moment,12)
+        self.assertFalse(item['available_now'])
+        other={'meta':{}}
+        prepare_card_availability(other,'furniture','north',moment,None)
+        self.assertNotIn('catch_schedule',other)
+
     def test_year_round_classification(self):
         meta = {'months': {'north': '111111111111'}}
         for month in (1, 7, 12):
@@ -1083,9 +1096,7 @@ class DisplayTests(unittest.TestCase):
 
 class CardTemplateTests(unittest.TestCase):
     def test_missing_images_have_visible_fallback(self):
-        env = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
-        configure_presentation(env)
-        env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
+        env = card_template_environment(autoescape=False)
         item = {'name':'Unillustrated recipe', 'position':4, 'price':100,
                 'meta': {'type':'Housewares', 'sources':['Villager'],
                          'materials':[{'name':'Wood', 'quantity':3}]},
@@ -1097,9 +1108,7 @@ class CardTemplateTests(unittest.TestCase):
         self.assertIn('Wood', html)
 
     def test_art_forgery_hint_is_visible_without_a_dropdown(self):
-        env = Environment(loader=FileSystemLoader(str(TEMPLATES)), undefined=StrictUndefined)
-        configure_presentation(env)
-        env.globals['url_for'] = lambda endpoint, **kw: '/'+endpoint
+        env = card_template_environment(autoescape=False)
         item = {'name':'Example painting', 'position':1, 'price':None,
                 'meta':{'kind':'Painting','forgery':True, 'clues':['Check the eyes']},
                 'owned':False, 'image':False}
