@@ -106,6 +106,58 @@ class EntitySchemaTests(unittest.TestCase):
         self.assertEqual(report['hex_payload_bytes'],sum(map(len,codes)))
         self.assertEqual(report['compact_payload_bytes'],sum((len(code)+1)//2 for code in codes))
 
+    def test_persistent_entity_index_refresh_is_idempotent_and_repairs_changes(self):
+        import json
+        import sqlite3
+        from contextlib import closing
+        from app.entity_index import refresh, verify_index
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT,PRIMARY KEY(category,name))')
+            db.execute('CREATE TABLE owned_items(user_id INTEGER,category TEXT,name TEXT)')
+            db.execute("INSERT INTO owned_items VALUES(1,'fish','A')")
+            original={'months':{'north':'000000000000'},'location':'Pier'}
+            db.executemany('INSERT INTO catalog_items VALUES(?,?,?)',[
+                ('fish','A',json.dumps(original)),('art','B','{"forgery":false}'),
+                ('custom','C','{}')])
+            db.commit()
+            with db:
+                first=refresh(db)
+            self.assertEqual((first['rows'],first['updated'],first['removed']),(2,2,0))
+            with db:
+                self.assertEqual(refresh(db)['updated'],0)
+            self.assertEqual(verify_index(db)['rows'],2)
+            blob=db.execute("SELECT payload FROM catalog_entity_index WHERE name='A'").fetchone()[0]
+            self.assertEqual(c.decode(c.expand_code(blob))['values']['north_months'],0)
+            with db:
+                db.execute("UPDATE catalog_entity_index SET payload=X'00' WHERE name='A'")
+                db.execute("DELETE FROM catalog_items WHERE name='B'")
+                db.execute("INSERT INTO catalog_items VALUES('bugs','D','{}')")
+                db.execute("UPDATE catalog_items SET metadata='{}' WHERE name='A'")
+            with self.assertRaises(ValueError):
+                verify_index(db)
+            with db:
+                second=refresh(db)
+            self.assertEqual((second['rows'],second['updated'],second['removed']),(2,2,1))
+            self.assertEqual(verify_index(db)['rows'],2)
+            self.assertEqual(db.execute('SELECT * FROM owned_items').fetchall(),[(1,'fish','A')])
+            self.assertEqual(db.execute("SELECT metadata FROM catalog_items WHERE name='A'").fetchone()[0],'{}')
+
+    def test_entity_index_refresh_rolls_back_on_invalid_metadata(self):
+        import sqlite3
+        from contextlib import closing
+        from app.entity_index import refresh
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT,PRIMARY KEY(category,name))')
+            db.execute("INSERT INTO catalog_items VALUES('fish','A','{}')")
+            with db:
+                refresh(db)
+            saved=db.execute('SELECT * FROM catalog_entity_index').fetchall()
+            with db:
+                db.execute("UPDATE catalog_items SET metadata='[]' WHERE name='A'")
+            with self.assertRaises(ValueError), db:
+                refresh(db)
+            self.assertEqual(db.execute('SELECT * FROM catalog_entity_index').fetchall(),saved)
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))

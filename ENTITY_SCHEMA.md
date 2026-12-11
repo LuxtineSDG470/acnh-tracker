@@ -313,3 +313,19 @@ python scripts/audit_catalog.py --workbook /path/to/workbook.xlsx --output /path
 Raw metadata, catalog identities, artwork, saved progress and offline queues
 are unchanged. Persistent encoded storage remains pending until this audit
 and runtime equivalence are verified.
+
+## Persistent compact catalog projection (phase 15)
+
+Startup and full restore refresh a derived SQLite catalog_entity_index after
+all catalog installers and reward reconciliation complete. The original
+(category,name) remains the primary key; payload is a canonical binary code.
+Every supported catalog row is reprojected from authoritative JSON, but only
+changed or missing payloads are written and obsolete keys removed. This avoids
+trusting stale restored payloads and is idempotent. Unknown custom categories
+are not indexed. Invalid supported metadata fails the refresh atomically.
+The container verification now compares every persisted payload with a fresh
+projection and checks exact row and byte totals. Tests cover idempotence,
+updates, removal, corrupt payload repair, rollback and untouched ownership.
+No runtime filters read this derived table yet; no raw metadata is removed.
+The index increases total database size until replacement of redundant fields
+is separately validated. Full linked workbook conversion is still outstanding.

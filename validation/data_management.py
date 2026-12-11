@@ -391,11 +391,12 @@ class SharedInitializationTests(unittest.TestCase):
              patch.object(initialization,'install_bundled_data',calls.seed), \
              patch.object(initialization.spreadsheet,'install',calls.spreadsheet), \
              patch.object(initialization.optional_collections,'install',calls.optional), \
-             patch.object(initialization,'reconcile_rewards',calls.rewards):
+             patch.object(initialization,'reconcile_rewards',calls.rewards), \
+             patch.object(initialization,'refresh_index',calls.index):
             self.assertEqual(initialization.initialize_installation('db','data'),{'catalog_added':1})
             from unittest.mock import call
             self.assertEqual(calls.mock_calls,[call.schema('db'),call.seed('db','data'),
-                call.spreadsheet('db'),call.optional('db'),call.rewards('db')])
+                call.spreadsheet('db'),call.optional('db'),call.rewards('db'),call.index('db')])
             calls.reset_mock()
             calls.spreadsheet.side_effect=ValueError('bad catalog')
             with self.assertRaisesRegex(ValueError,'bad catalog'):

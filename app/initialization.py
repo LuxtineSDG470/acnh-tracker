@@ -1,6 +1,7 @@
 """Shared database and catalog initialization for startup and full restoration."""
 from .database import init_db, reconcile_rewards
 from .seed import install_bundled_data
+from .entity_index import refresh_index
 from . import spreadsheet, optional_collections
 
 
@@ -15,4 +16,5 @@ def initialize_installation(db_path, data_dir):
     spreadsheet.install(db_path)
     optional_collections.install(db_path)
     reconcile_rewards(db_path)
+    refresh_index(db_path)
     return result
