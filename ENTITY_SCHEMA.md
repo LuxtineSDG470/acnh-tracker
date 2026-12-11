@@ -142,3 +142,24 @@ required to certify all row links and codes. Raw labels outside V2 profiles
 remain in the source; no source record or permanent key is deleted. No new
 runtime database or storage changes. The next phase is a reusable runtime
 projection and equivalence-tested filtering.
+
+## Runtime seasonal bitmasks (phase 5)
+
+The first runtime cutover shares the exact 12-bit month representation with
+both versions of the entity codec. The display module supplies bounded cached
+month conversion, rotating season-edge masks and consecutive-month counts.
+Collection filtering, badges, daily schedule selection and dashboard rankings
+use those primitives instead of independent string-position checks. January is
+bit zero, December bit eleven. Unknown/invalid schedules remain distinct from
+known zero and cannot be marked new or leaving; ordinary filters retain unknown
+records. Previously malformed twelve-character strings could be interpreted as
+valid by the collection filter even though badges rejected them. The dashboard
+rarity ranks derive from the same schema enumeration. Card schedule and badge
+preparation now occurs after filtering and pagination, not for rejected rows.
+Exact minute windows and month-specific overrides remain unchanged, and the
+browser receives its existing model. Exhaustive tests compare 4,096 annual
+masks at all 12 positions to an independent string oracle, plus codec/runtime
+and unknown-value integration tests. The reusable projection caches only the
+bounded availability patterns, not whole catalog metadata or account state;
+no persisted full encoded catalog or new database fields yet. No user data,
+source ledgers, release artwork, permanent IDs or wire format changed.

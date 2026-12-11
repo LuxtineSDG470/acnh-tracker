@@ -187,6 +187,63 @@ class EntitySchemaTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'name/sheet mismatch'):
             project_rows([('Housewares',[dict(sheets[0][1][0],Name='Wrong')])],links,optional)
 
+    def test_all_month_masks_preserve_calendar_filter_and_dashboard_semantics(self):
+        from app.display import season_badges, matches_season, remaining_months, month_mask, month_string
+        # Exhaustive independent string oracle for every possible annual schedule.
+        for mask in range(4096):
+            months=''.join('1' if mask & (1<<i) else '0' for i in range(12))
+            self.assertEqual(month_mask(months),mask)
+            self.assertEqual(month_string(mask),months)
+            for i in range(12):
+                active=months[i]=='1'
+                year=months=='1'*12
+                new=active and months[(i-1)%12]=='0'
+                leaving=active and months[(i+1)%12]=='0'
+                self.assertEqual(season_badges(mask,i+1),
+                                 dict(year_round=year,seasonal=active and not year,new=new,leaving=leaving))
+                self.assertEqual(matches_season(mask,i+1,'all'),active)
+                self.assertEqual(matches_season(mask,i+1,'new'),new)
+                self.assertEqual(matches_season(mask,i+1,'leaving'),leaving)
+                remaining=12 if year else 0
+                while remaining<11 and months[(i+remaining+1)%12]=='1':
+                    remaining+=1
+                self.assertEqual(remaining_months(mask,i),remaining)
+        for invalid in (None,{},'1'*11,'x'+'1'*11,0,True):
+            self.assertIsNone(month_mask(invalid))
+        for mask in (None,0,1,4095):
+            self.assertTrue(matches_season(mask,None,'all'))
+            self.assertFalse(matches_season(mask,None,'new'))
+            self.assertFalse(matches_season(mask,None,'leaving'))
+        self.assertTrue(matches_season(None,1,'all'))
+        self.assertFalse(matches_season(None,1,'new'))
+        self.assertFalse(matches_season(0,1,'all'))
+
+    def test_runtime_month_projection_matches_encoded_values(self):
+        from app.display import availability_mask, catch_schedule
+        from app.dashboard import critter_entry, RARITY_RANK
+        from app.collection_view import filter_items
+        meta={'months':{'north':'100000000001','south':'000001100000'},
+              'time':'9 PM - 4 AM','time_by_month':{'north':{'12':'All day'}},'rarity':'Rare'}
+        values=c.decode(c.encode('fish',meta))['values']
+        for hemi in ('north','south'):
+            self.assertEqual(availability_mask(meta,hemi),values[hemi+'_months'])
+            dashboard=critter_entry('fish','Test',meta,hemi)
+            self.assertEqual(dashboard['schedule'],catch_schedule(meta,hemi))
+            self.assertEqual(dashboard['rarity_rank'],values['rarity'])
+        self.assertEqual(catch_schedule(meta,'north')[11],[[0,1440]])
+        self.assertEqual(catch_schedule(meta,'north')[0],[[1260,1440],[0,240]])
+        self.assertEqual(RARITY_RANK['Unknown'],0)
+        items=[dict(name='Known',owned=False,meta=meta),
+               dict(name='Missing',owned=False,meta={}),
+               dict(name='Invalid',owned=False,meta={'months':{'north':'x'+'1'*11}})]
+        def filtered(month,season):
+            return [r['name'] for r in filter_items(items,q='',status='all',selected={},month=month,
+                    season=season,hemi='north',variant_progress={},variant_filter='all')]
+        self.assertEqual(filtered('12','new'),['Known'])
+        self.assertEqual(filtered('1','leaving'),['Known'])
+        self.assertEqual(filtered('2','all'),['Missing','Invalid'])
+        self.assertEqual(filtered('all','all'),['Known','Missing','Invalid'])
+
     def test_existing_event_and_visitor_reference_profiles(self):
         rows=[('calendar_event',key,meta) for key,meta in INFO.items()]
         roster=[visitors.DAISY,visitors.KK,visitors.CELESTE,*visitors.WEEKDAY,*visitors.OTHER,*visitors.DAILY]

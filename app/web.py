@@ -411,17 +411,6 @@ def create_app(test_config=None):
         if hemi not in ('north','south'):
             hemi = g.user['hemisphere']
         selected_month = int(month) if month != 'all' else this_moment.month
-        # Separate current real-time availability from the selected calendar month.
-        minute = this_moment.hour * 60 + this_moment.minute
-        for item in items:
-            item['badges'] = (calendar_badges(item['meta'], hemi, selected_month)
-                if month != 'all' else {'year_round': False, 'new': False, 'leaving': False})
-            if category in CRITTERS:
-                item['catch_schedule'] = catch_schedule(item['meta'], hemi)
-                item['available_now'] = window_active(item['catch_schedule'][this_moment.month-1], minute)
-                override = item['meta'].get('time_by_month', {}).get(hemi, {})
-                if override:
-                    item['meta']['seasonal_hours_note'] = '; '.join(f'{calendar.month_abbr[int(m)]}: {hours}' for m,hours in override.items())
         items = filter_items(items,q=q,status=status,selected=selected,month=month,season=season,
                              hemi=hemi,variant_progress=variant_progress,variant_filter=variant_filter)
         items = sort_items(items,order)
@@ -442,6 +431,17 @@ def create_app(test_config=None):
                 diy_more_url = url_for('collection', category=category,
                                        limit=min(limit + 60, total_filtered), **page_params)
                 diy_all_url = url_for('collection', category=category, view='all', **page_params)
+        # Separate current real-time availability from the selected calendar month.
+        minute = this_moment.hour * 60 + this_moment.minute
+        for item in items:
+            item['badges'] = (calendar_badges(item['meta'], hemi, selected_month)
+                if month != 'all' else {'year_round': False, 'new': False, 'leaving': False})
+            if category in CRITTERS:
+                item['catch_schedule'] = catch_schedule(item['meta'], hemi)
+                item['available_now'] = window_active(item['catch_schedule'][this_moment.month-1], minute)
+                override = item['meta'].get('time_by_month', {}).get(hemi, {})
+                if override:
+                    item['meta']['seasonal_hours_note'] = '; '.join(f'{calendar.month_abbr[int(m)]}: {hours}' for m,hours in override.items())
         # Resolve local files and format history only for the cards being rendered.
         zone = user_timezone()
         for item in items:

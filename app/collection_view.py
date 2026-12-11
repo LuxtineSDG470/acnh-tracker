@@ -5,6 +5,7 @@ from . import variations
 from .collection_history import HISTORY_SORTS, history_sort
 from .identity import display_name, search_names
 from .entity_schema import KIND_GROUPS
+from .display import availability_mask, matches_season
 
 FACET_FIELDS=('location','rarity','size','movement','type','kind','sources')
 FILTER_KEYS=('q','month','status','season','sort','hemisphere','variation',*FACET_FIELDS)
@@ -38,6 +39,7 @@ def matches_query(item,q):
 def filter_items(items, *, q,status,selected,month,season,hemi,variant_progress,variant_filter):
     """Evaluate inexpensive filters before fuzzy title/metadata matching."""
     active_facets={field:set(chosen) for field,chosen in selected.items() if chosen}
+    selected_month=None if month=='all' else int(month)
     def include(item):
         if status=='missing' and item['owned'] or status=='owned' and not item['owned']:
             return False
@@ -45,14 +47,7 @@ def filter_items(items, *, q,status,selected,month,season,hemi,variant_progress,
             return False
         if any(not chosen.intersection(facet_values(item,field)) for field,chosen in active_facets.items()):
             return False
-        m=item['meta']
-        months=m.get('months',{}).get(hemi) if isinstance(m.get('months'),dict) else None
-        if month!='all' and isinstance(months,str) and len(months)==12:
-            n=int(month)-1
-            if months[n]!='1': return False
-            if season=='new' and months[(n-1)%12]=='1': return False
-            if season=='leaving' and months[(n+1)%12]=='1': return False
-        elif season in ('new','leaving'):
+        if not matches_season(availability_mask(item['meta'],hemi),selected_month,season):
             return False
         return matches_query(item,q)
     return [item for item in items if include(item)]

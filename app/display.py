@@ -8,6 +8,7 @@ from __future__ import annotations
 import re
 from datetime import datetime
 from typing import Any
+from functools import lru_cache
 
 FISH_SHADOW_NAMES = {
     '1': 'Tiny', '2': 'Small', '3': 'Medium', '4': 'Large',
@@ -22,30 +23,77 @@ DIY_TYPE_NAMES = {
     'Ceiling Decor': 'Ceiling decor', 'equipment': 'Equipment', 'other': 'Other', 'savory': 'Savory cooking', 'sweet': 'Sweet cooking', 'cooking': 'Cooking',
 }
 YEAR_ROUND = '1' * 12
+ALL_MONTHS = 0xFFF
 TIME_SPAN = re.compile(r'(\d{1,2})\s*(AM|PM)\s*[-\u2013\u2014]\s*(\d{1,2})\s*(AM|PM)', re.IGNORECASE)
 
 
+@lru_cache(maxsize=4096)
+def _month_mask(value):
+    return int(value[::-1],2) if set(value)<= {'0','1'} else None
+
+
+def month_mask(value):
+    """January is bit 0; missing/invalid data is distinct from zero."""
+    return _month_mask(value) if isinstance(value,str) and len(value)==12 else None
+
+
+def month_string(mask):
+    if mask is None:
+        return None
+    if type(mask) is not int or not 0<=mask<=ALL_MONTHS:
+        raise ValueError('Invalid month mask')
+    return f'{mask:012b}'[::-1]
+
+
 def available_months(metadata: dict[str, Any], hemisphere: str) -> str | None:
-    all_months = metadata.get('months')
-    months = all_months.get(hemisphere) if isinstance(all_months, dict) else None
-    if isinstance(months, str) and len(months) == 12 and set(months) <= {'0', '1'}:
-        return months
-    return None
+    months=metadata.get('months')
+    value=months.get(hemisphere) if isinstance(months,dict) else None
+    return value if month_mask(value) is not None else None
+
+
+def availability_mask(metadata, hemisphere):
+    return month_mask(available_months(metadata,hemisphere))
+
+
+def season_edges(mask):
+    """Rotating 12-bit neighbors identify season starts and ends."""
+    return (mask & ~((mask<<1)|(mask>>11)),
+            mask & ~((mask>>1)|(mask<<11)))
+
+
+def season_badges(mask, month):
+    if mask is None or month not in range(1,13):
+        return dict(year_round=False,new=False,leaving=False,seasonal=False)
+    bit=1<<(month-1)
+    new,leaving=season_edges(mask)
+    return dict(year_round=mask==ALL_MONTHS,seasonal=bool(mask&bit) and mask!=ALL_MONTHS,
+                new=bool(new&bit),leaving=bool(leaving&bit))
 
 
 def calendar_badges(metadata: dict[str, Any], hemisphere: str, selected_month: int) -> dict[str, bool]:
-    """Compute all-year/new/leaving labels for a user-selected month (1-12)."""
-    months = available_months(metadata, hemisphere)
-    if months is None or selected_month not in range(1, 13):
-        return {'year_round': False, 'new': False, 'leaving': False, 'seasonal': False}
-    idx = selected_month - 1
-    active = months[idx] == '1'
-    return {
-        'year_round': months == YEAR_ROUND,
-        'seasonal': active and months != YEAR_ROUND,
-        'new': active and months[(idx - 1) % 12] == '0',
-        'leaving': active and months[(idx + 1) % 12] == '0',
-    }
+    return season_badges(availability_mask(metadata,hemisphere),selected_month)
+
+
+def matches_season(mask,month,season):
+    """Unknown data stays visible in ordinary filters, not new/leaving."""
+    if mask is None or month is None:
+        return season not in ('new','leaving')
+    bit=1<<(month-1)
+    if season in ('new','leaving'):
+        return bool(season_edges(mask)[season=='leaving']&bit)
+    return bool(mask&bit)
+
+
+def remaining_months(mask,month_index):
+    """Number of consecutive future months; year-round retains sentinel 12."""
+    if mask is None:
+        return 0
+    if mask==ALL_MONTHS:
+        return 12
+    shift=month_index+1
+    future=((mask>>shift)|(mask<<(12-shift)))&ALL_MONTHS
+    # Adding one flips exactly the consecutive low-order ones and the next zero.
+    return (future^(future+1)).bit_length()-1
 
 
 def _clock(hour: str, meridiem: str) -> int | None:
@@ -77,10 +125,10 @@ def daily_windows(raw: Any) -> list[list[int]]:
 
 def catch_schedule(metadata: dict[str, Any], hemisphere: str) -> list[list[list[int]]]:
     """Twelve month-specific daily schedules shared by server and browser."""
-    months = available_months(metadata, hemisphere)
+    mask = availability_mask(metadata, hemisphere)
     overrides = metadata.get('time_by_month', {}).get(hemisphere, {})
     return [daily_windows(overrides.get(str(i + 1), metadata.get('time')))
-            if months and months[i] == '1' else [] for i in range(12)]
+            if mask is not None and mask & (1<<i) else [] for i in range(12)]
 
 
 def window_active(windows, minute):

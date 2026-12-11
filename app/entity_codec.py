@@ -3,27 +3,13 @@ from collections import Counter
 import re
 
 from . import entity_schema as schema
-from .display import available_months
+from .display import availability_mask, month_mask, month_string
 
 HEX = re.compile(r'[0-9A-F]+\Z')
 
 
 def ordinal(value, choices):
     return choices.index(value)+1 if value in choices else None
-
-
-def month_mask(value):
-    if not isinstance(value,str) or len(value)!=12 or set(value)-{'0','1'}:
-        return None
-    return sum(1<<i for i,bit in enumerate(value) if bit=='1')
-
-
-def month_string(mask):
-    if mask is None:
-        return None
-    if type(mask) is not int or not 0<=mask<=0xFFF:
-        raise ValueError('Invalid month mask')
-    return ''.join('1' if mask & (1<<i) else '0' for i in range(12))
 
 
 def source_flags(metadata):
@@ -62,7 +48,7 @@ def extract(metadata,field):
     method,key,arg=schema.EXTRACTORS[field]
     value=metadata.get(key)
     if method=='months':
-        return month_mask(available_months(metadata,key))
+        return availability_mask(metadata,key)
     if method=='mapping':
         return arg.get(value) if isinstance(value,str) else None
     if method=='enum':

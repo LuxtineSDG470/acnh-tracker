@@ -2,7 +2,9 @@
 from datetime import timedelta
 import json
 from pathlib import Path
-from .display import catch_schedule, calendar_badges, display_metadata, available_months, YEAR_ROUND, window_active
+from .display import (catch_schedule, display_metadata, availability_mask, month_string,
+                      month_mask, remaining_months, season_edges, window_active)
+from .entity_schema import RARITIES
 from .events import occurrences
 from .catalog import CATEGORIES, EXPANDED, CRITTERS
 
@@ -64,18 +66,11 @@ def event_windows(day, hemisphere):
 
 # Legacy names can still occur in imported/restored catalogs. Keep this single
 # compatibility mapping; the current bundled catalog uses three tiers.
-RARITY_RANK = {name: i for i, name in enumerate(('Unknown', 'Common', 'Fairly Common', 'Uncommon', 'Scarce', 'Rare', 'Very Rare'))}
+RARITY_RANK = {name:i for i,name in enumerate(('Unknown',*RARITIES))}
 
 
-def season_remaining(months, month):
-    """Consecutive future months in this season; 12 represents year-round."""
-    if months == YEAR_ROUND:
-        return 12
-    remaining = 0
-    if months:
-        while remaining < 11 and months[(month + remaining + 1) % 12] == '1':
-            remaining += 1
-    return remaining
+def season_remaining(months,month):
+    return remaining_months(month_mask(months),month)
 
 
 def collection_progress(db, uid):
@@ -105,13 +100,14 @@ def critter_entry(category, name, metadata, hemisphere):
     details = [dict(label=label, value=meta[key]) for key, label in fields
                if key in allowed and isinstance(meta.get(key), str)
                and meta[key].strip().casefold() not in ('', 'unknown', 'n/a')]
-    months = available_months(metadata, hemisphere)
+    mask = availability_mask(metadata, hemisphere)
+    leaving = season_edges(mask or 0)[1]
     rarity = meta.get('rarity', 'Unknown')
     return dict(category=category, name=name, details=details, schedule=catch_schedule(metadata, hemisphere),
-                months=months, rarity=rarity, rarity_rank=RARITY_RANK.get(rarity, 0),
-                season_remaining=[season_remaining(months, i) for i in range(12)],
+                months=month_string(mask), rarity=rarity, rarity_rank=RARITY_RANK.get(rarity, 0),
+                season_remaining=[remaining_months(mask,i) for i in range(12)],
                 hours_by_month=[metadata.get('time_by_month', {}).get(hemisphere, {}).get(str(m), metadata.get('time', '')) for m in range(1,13)],
-                leaving=[calendar_badges(metadata, hemisphere, m)['leaving'] for m in range(1,13)])
+                leaving=[bool(leaving&(1<<i)) for i in range(12)])
 
 
 def section_rows(model, day):
