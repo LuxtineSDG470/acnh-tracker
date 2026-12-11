@@ -181,3 +181,19 @@ rod alias. The full global search still reads every category; persistent search
 indexing remains a later phase. Tests compare masks to independent row predicates
 for 137 rows with mixed sources, invalid labels and zero results. No live Pi
 benchmark yet.
+
+## Shared catalog search (phase 7)
+
+The entity registry supplies searchable scalar and list-valued fields plus the
+historical global-only Golden rod alias. Collection fuzzy matching and global
+substring matching share case-folded field extraction, preserving their
+intentionally different matching modes. A single ordered SQL query replaces
+28 category-specific global search queries and omits the history join; common
+account/artwork joins are reused by both search and collection queries. The
+category registry order, position and name preserve historical stable sort ties.
+The query ignores unknown categories, retains live ownership, and sees metadata
+changes immediately. Event reward lookup and the 100-result display cap are
+unchanged. This is not a persisted search index: global search still parses each
+catalog row once. No schema migration, cached account data or wire format change.
+Regression tests compare exact historical match sets and order, casefolded
+Unicode, aliases, fuzzy collection behavior, live updates and two accounts.

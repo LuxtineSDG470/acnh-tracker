@@ -224,6 +224,66 @@ class CollectionQueryTests(unittest.TestCase):
             self.assertEqual(collection_rows(db,1,'fish',name='A').fetchone()['owned'],0)
 
 
+    def test_unified_search_preserves_matches_order_and_account_scope(self):
+        from app.catalog import CATEGORIES, search_catalog
+        from app.identity import search_names
+        from app.collection_view import matches_query
+        with test_db(':memory:') as db:
+            db.row_factory=sqlite3.Row
+            db.executescript("""
+                CREATE TABLE catalog_items(category TEXT,name TEXT,position INT,price INT,metadata TEXT,PRIMARY KEY(category,name));
+                CREATE TABLE owned_items(user_id INT,category TEXT,name TEXT,PRIMARY KEY(user_id,category,name));
+                CREATE TABLE catalog_images(category TEXT,name TEXT,path TEXT,PRIMARY KEY(category,name));
+                CREATE TABLE collection_history(user_id INT,category TEXT,name TEXT,changed_at INT,legacy INT);
+                INSERT INTO owned_items VALUES (1,'fish','Shared'),(2,'diy','Shared'),(1,'fish','orphan');
+                INSERT INTO catalog_images VALUES ('fish','Shared','fish.png'),('diy','Shared','diy.png');
+            """)
+            entries=[
+                ('diy','Shared',2,{'display_name':'Shared','description':'Not a search field'}),
+                ('fish','Shared',4,{'display_name':'Shared','official_name':'River fish'}),
+                ('diy','Golden rod',1,{}),
+                ('art','Painting',1,{'artist_credit':'Édouard Manet','real_name':'A Bar'}),
+                ('paradise','Request',1,{'paradise_furniture':[{'name':'Straße lamp'},None],
+                                        'paradise_request':'A café'}),
+                ('fossil','Old key',1,{'full_name':'Pachycephalosaurus'}),
+                ('miles','Achievement',1,{'display_name':'Shared'}),
+                ('unknown','Shared',1,{}),
+            ]
+            db.executemany('INSERT INTO catalog_items VALUES (?,?,?,NULL,?)',
+                           [(cat,key,pos,json.dumps(meta)) for cat,key,pos,meta in entries])
+            for uid in (1,2):
+                for query in ('shared','river fish','golden fishing rod','édouard','strasse lamp',
+                              'café','pachycephalosaurus','not a search field','not found','a'):
+                    # Independent historical catalog traversal and joined field predicate.
+                    expected=[]
+                    for category in CATEGORIES:
+                        for row in collection_rows(db,uid,category):
+                            key=row['name'];meta=json.loads(row['metadata'])
+                            haystack=' '.join(search_names(key,meta)+[
+                                'golden fishing rod' if (category,key)==('diy','Golden rod') else '']).casefold()
+                            if query in haystack:
+                                expected.append(((category,key),row['owned'],row['image_path']))
+                    statements=[]
+                    db.set_trace_callback(statements.append)
+                    actual=list(search_catalog(db,uid,query))
+                    db.set_trace_callback(None)
+                    self.assertEqual([(x['catalog_key'],x['owned'],x['image_path']) for x in actual],expected)
+                    self.assertEqual(len(statements),1)
+                    self.assertNotIn('collection_history',statements[0])
+            self.assertEqual([x['catalog_key'] for x in search_catalog(db,1,'shared')],
+                             [('fish','Shared'),('diy','Shared'),('miles','Achievement')])
+            self.assertTrue(matches_query(dict(name='Old key',meta={'full_name':'Pachycephalosaurus'}),
+                                          'pachycephalosaur'))
+            self.assertTrue(matches_query(dict(name='Chair',meta={}), 'chiar'))
+            self.assertFalse(matches_query(dict(name='Golden rod',meta={}), 'golden fishing rod'))
+            # Changes are observed without rebuilding a stale application cache.
+            db.execute("UPDATE catalog_items SET metadata=? WHERE category='fish' AND name='Shared'",
+                       (json.dumps({'official_name':'New label'}),))
+            self.assertEqual([x['catalog_key'] for x in search_catalog(db,1,'new label')],[('fish','Shared')])
+            self.assertEqual(list(search_catalog(db,1,'river fish')),[])
+            self.assertEqual(list(search_catalog(db,1,'')),[])
+
+
 # Collection routes
 
 @unittest.skipIf(create_app is None, 'Flask is unavailable outside the CI/runtime environment')

@@ -20,10 +20,10 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, ICONS, collection_rows
+from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, ICONS, collection_rows, search_catalog
 from . import spreadsheet as sheet
 from . import variations, optional_collections
-from .identity import display_name, search_names, resolve, alias_index, fossil_progress
+from .identity import display_name, resolve, alias_index, fossil_progress
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows, catalog_event_rows, reconcile_reward_history,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
 from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, selling_window
@@ -714,14 +714,7 @@ def create_app(test_config=None):
         found = []
         if q:
             db = get_db()
-            for category in CATEGORIES:
-                for row in collection_rows(db,g.user['id'],category):
-                    name = row['name']; meta=json.loads(row['metadata'])
-                    if query in ' '.join(search_names(name,meta)+['golden fishing rod' if name=='Golden rod' and category=='diy' else '']).casefold():
-                        found.append(dict(name=display_name(name,meta),full_name=meta.get('full_name'),
-                                          category=CATEGORIES[category],owned=row['owned'],
-                                          catalog_key=(category,name),image=row['image'],image_path=row['image_path'],
-                                          is_achievement=category=='miles'))
+            found.extend(search_catalog(db,g.user['id'],query))
             for name,keys in REWARD_EVENTS.items():
                 if query in name.casefold() and reward_identity(db,name)[0]=='reward':
                     owned=db.execute("SELECT 1 FROM owned_items WHERE user_id=? AND category='reward' AND name=?",(g.user['id'],name)).fetchone()

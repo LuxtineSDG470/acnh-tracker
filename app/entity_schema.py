@@ -180,3 +180,9 @@ KIND_GROUPS = {key:tuple((kind,_GROUP_PLURALS.get(kind,kind)) for kind in SUBTYP
 # A multi-value facet accepts both a legacy string and a list of labels.
 FACETS = {'location':False,'rarity':False,'size':False,'movement':False,
           'type':False,'kind':False,'sources':True}
+
+# Searchable textual attributes are shared independently of identity and flags.
+SEARCH_FIELDS = ('official_name','display_name','full_name','artist','real_name',
+                 'artist_credit','paradise_request','paradise_thought','paradise_song')
+SEARCH_LIST_FIELDS = (('paradise_furniture','name'),)
+GLOBAL_SEARCH_ALIASES = {('diy','Golden rod'):'golden fishing rod'}

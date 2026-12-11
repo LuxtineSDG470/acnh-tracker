@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 
 from .entity_schema import LABELS as CATEGORIES, EXPANDED, CRITTERS, ICONS
+from .identity import display_name, search_text
 
 # Shared navigation order; categories keep their existing database keys.
 COLLECTION_GROUPS = (
@@ -51,13 +52,38 @@ def read_open_catalog(blob: bytes) -> list[tuple]:
     return records
 
 
+# Shared account-scoped joins. Search does not need collection history.
+_ACCOUNT_ROWS = """FROM catalog_items c
+    LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
+    LEFT JOIN catalog_images i ON i.category=c.category AND i.name=c.name"""
+_ACCOUNT_FIELDS = "o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, i.path AS image_path"
+
+
 def collection_rows(db, uid, category, *, name=None):
     """Fetch catalog, checkmarks and artwork; optionally use the exact item key."""
     predicate='c.category=?' if name is None else 'c.category=? AND c.name=?'
     params=(uid,uid,category) if name is None else (uid,uid,category,name)
-    return db.execute(f"""SELECT c.*, o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, i.path AS image_path, h.changed_at, COALESCE(h.legacy,0) AS legacy
-        FROM catalog_items c
-        LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
-        LEFT JOIN catalog_images i ON i.category=c.category AND i.name=c.name
+    return db.execute(f"""SELECT c.*, {_ACCOUNT_FIELDS}, h.changed_at, COALESCE(h.legacy,0) AS legacy
+        {_ACCOUNT_ROWS}
         LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name
         WHERE {predicate} ORDER BY c.position,c.name""", params)
+
+
+def search_catalog(db,uid,query):
+    """One account-scoped catalog scan; retain the previous stable tie order."""
+    if not query:
+        return
+    categories=', '.join(f'(?,{rank})' for rank in range(len(CATEGORIES)))
+    rows=db.execute(f"""WITH categories(category,rank) AS (VALUES {categories})
+        SELECT c.category,c.name,c.metadata,{_ACCOUNT_FIELDS}
+        {_ACCOUNT_ROWS}
+        JOIN categories ON categories.category=c.category
+        ORDER BY categories.rank,c.position,c.name""", (*CATEGORIES,uid,uid))
+    for row in rows:
+        category,name=row['category'],row['name']
+        meta=json.loads(row['metadata'])
+        if query in search_text(category,name,meta):
+            yield dict(name=display_name(name,meta),full_name=meta.get('full_name'),
+                       category=CATEGORIES[category],owned=row['owned'],
+                       catalog_key=(category,name),image=row['image'],image_path=row['image_path'],
+                       is_achievement=category=='miles')

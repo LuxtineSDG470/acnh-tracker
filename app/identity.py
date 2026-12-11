@@ -7,6 +7,7 @@ changes, artwork paths and exports without rewriting any user-owned table.
 import hashlib
 import json
 import unicodedata
+from .entity_schema import SEARCH_FIELDS, SEARCH_LIST_FIELDS, GLOBAL_SEARCH_ALIASES
 
 
 def permanent_id(category, key):
@@ -22,13 +23,23 @@ def display_name(key, metadata):
 
 
 def search_names(key, metadata):
-    names=[key, *[str(metadata.get(field) or '') for field in
-                   ('official_name','display_name','full_name','artist','real_name','artist_credit','paradise_request',
-                    'paradise_thought','paradise_song')]]
-    furniture=metadata.get('paradise_furniture')
-    if isinstance(furniture,list):
-        names.extend(str(item.get('name') or '') for item in furniture if isinstance(item,dict))
+    names=[key, *(str(metadata.get(field) or '') for field in SEARCH_FIELDS)]
+    for field,label in SEARCH_LIST_FIELDS:
+        values=metadata.get(field)
+        if isinstance(values,list):
+            names.extend(str(item.get(label) or '') for item in values if isinstance(item,dict))
     return names
+
+
+def search_terms(key,metadata):
+    return tuple(value.casefold() for value in search_names(key,metadata))
+
+
+def search_text(category,key,metadata):
+    # Preserve historical joined-field substring matching, including empty
+    # fields and the global-only Golden rod alias.
+    return ' '.join((*search_terms(key,metadata),
+                     GLOBAL_SEARCH_ALIASES.get((category,key),'').casefold()))
 
 
 def alias_index(db, category):

@@ -3,7 +3,7 @@ from difflib import SequenceMatcher
 
 from . import variations
 from .collection_history import HISTORY_SORTS, history_sort
-from .identity import display_name, search_names
+from .identity import display_name, search_terms
 from .entity_schema import KIND_GROUPS, FACETS
 from .display import availability_mask, matches_season
 
@@ -54,7 +54,7 @@ def facet_candidates(items,mask):
 def matches_query(item,q):
     if not q:
         return True
-    clean=[value.casefold() for value in search_names(item['name'],item['meta']) if value]
+    clean=[value for value in search_terms(item['name'],item['meta']) if value]
     if any(q in value for value in clean):
         return True
     return len(q)>=4 and any(SequenceMatcher(None,q,value).ratio()>=.78
