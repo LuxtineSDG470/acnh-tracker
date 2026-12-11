@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - 'scripts/prepare_miles_artwork.py'
+      - 'scripts/artwork_staging.py'
+      - 'scripts/maintenance_source.py'
       - 'bundle/miles-postcard-source.json'
       - '.github/workflows/prepare-miles-artwork.yml'
 permissions:

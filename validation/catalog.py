@@ -40,6 +40,44 @@ class CatalogTests(unittest.TestCase):
         self.assertEqual(len(expected), 143)
         self.assertEqual(actual, expected)
 
+    def test_shared_artwork_staging_rejects_collisions_and_invalid_output(self):
+        from scripts.artwork_staging import load_manifest, write_artwork_bundle, exact_name_index
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            base=root/'base';base.mkdir()
+            output=root/'output'
+            item=next(i for i in MANIFEST['items'] if i['category']=='fish' and i['name']=='Anchovy')
+            manifest={'format_version':1,'items':[item],
+                      'image_mappings':[['fish','Anchovy','fish/Anchovy.png']]}
+            (base/'catalog.json').write_text(json.dumps(manifest))
+            with original_images(BUNDLE_DIR) as source:
+                png=source.read('fish/Anchovy.png')
+            with zipfile.ZipFile(base/IMAGE_PACK,'w') as pack:
+                pack.writestr('fish/Anchovy.png',png)
+            original=(base/IMAGE_PACK).read_bytes()
+            with self.assertRaisesRegex(ValueError,'separate from input'):
+                load_manifest(base,base)
+            with self.assertRaisesRegex(ValueError,'separate from input'):
+                write_artwork_bundle(base,base,manifest,{})
+            with self.assertRaisesRegex(ValueError,'Duplicate artwork path'):
+                write_artwork_bundle(base,output,manifest,{'fish/Anchovy.png':png})
+            self.assertFalse((output/'catalog.json').exists())
+            self.assertFalse((output/IMAGE_PACK).exists())
+            write_artwork_bundle(base,output,manifest,{})
+            prior=((output/'catalog.json').read_bytes(),(output/IMAGE_PACK).read_bytes())
+            broken=dict(manifest,image_mappings=[['fish','Anchovy','fish/missing.png']])
+            with self.assertRaisesRegex(ValueError,'missing from artwork pack'):
+                write_artwork_bundle(base,output,broken,{})
+            self.assertEqual(((output/'catalog.json').read_bytes(),(output/IMAGE_PACK).read_bytes()),prior)
+            self.assertEqual((base/IMAGE_PACK).read_bytes(),original)
+            self.assertEqual(list(output.glob('.artwork-stage-*')),[])
+            with zipfile.ZipFile(output/IMAGE_PACK) as pack:
+                self.assertEqual(pack.read('fish/Anchovy.png'),png)
+            rows=[{'name':'Example'},{'name':'EXAMPLE'}]
+            self.assertEqual(exact_name_index({'garden':rows})[('garden','example')],rows)
+            with self.assertRaisesRegex(ValueError,'Invalid source catalog'):
+                exact_name_index({'garden':{}})
+
     def test_new_artwork_preparation_uses_exact_matches(self):
         from scripts.prepare_collection_artwork import BREWSTOID_ICON, prepare
         with tempfile.TemporaryDirectory() as tmp:

@@ -11,7 +11,8 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from app.seed import original_images, IMAGE_PACK, inspect_bundled_data
+from app.seed import IMAGE_PACK, inspect_bundled_data
+from scripts.artwork_staging import load_manifest, write_artwork_bundle, write_json
 from scripts.maintenance_source import key, get_artwork
 
 AC_MILES = 'https://acmiles.com/'
@@ -145,9 +146,7 @@ def capture_card(page, candidate):
 
 
 def prepare(bundle, output, cards, fetch_card, fetch_icon=None):
-    if bundle.resolve() == output.resolve():
-        raise ValueError('Output must be separate from input bundle')
-    manifest = json.loads((bundle/'catalog.json').read_text())
+    manifest = load_manifest(bundle,output)
     items = [i for i in manifest['items'] if i['category'] == 'miles']
     if not items or len({art_key(i['name']) for i in items}) != len(items):
         raise ValueError('Missing or ambiguous achievement catalog')
@@ -193,14 +192,7 @@ def prepare(bundle, output, cards, fetch_card, fetch_icon=None):
         added[path] = data
         manifest['image_mappings'].append(['miles', name, path])
         matched[name] = {'kind': kind, 'source': source, 'asset': source, 'path': path}
-    output.mkdir(parents=True, exist_ok=True)
-    with original_images(bundle) as old, zipfile.ZipFile(output/IMAGE_PACK,'w',zipfile.ZIP_DEFLATED) as new:
-        for entry in old.infolist():
-            new.writestr(entry, old.read(entry.filename))
-        for path, data in added.items():
-            new.writestr(path, data)
-    (output/'catalog.json').write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + '\n')
-    inspect_bundled_data(output)
+    write_artwork_bundle(bundle,output,manifest,added)
     report = {
         'total': len(items),
         'new_images': len(added),
@@ -212,7 +204,7 @@ def prepare(bundle, output, cards, fetch_card, fetch_icon=None):
         'missing_full_postcards': [item['name'] for item in items if matched.get(item['name'],{}).get('kind') != 'completed_card'],
         'attribution': {'AC Miles': AC_MILES, 'Nookipedia': 'https://nookipedia.com/wiki/Nook_Miles'},
     }
-    (output/'miles-artwork-audit.json').write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n')
+    write_json(output/'miles-artwork-audit.json',report)
     from PIL import Image, ImageDraw
     columns, cell_w, cell_h = 4, 220, 190
     sheet = Image.new('RGB', (columns * cell_w, ((len(items) + columns - 1) // columns) * cell_h), '#eee9df')
