@@ -85,3 +85,16 @@ records and row-level source coverage; version and benchmark the derived
 index; move filtering to shared predicates only after equivalence testing.
 Then consolidate rendering and storage. Keep explicit raw source values,
 exact schedule intervals, game-specific rules and all existing identities.
+
+## Registry adoption (phase 2)
+
+The ordered COLLECTIONS registry now supplies numeric category codes, visible
+labels, icons, artwork style options, source sheet routes and bitwise category
+capabilities. HIDDEN=1, VARIANTS=2 and OPTIONAL=4 are independent flags;
+creature categories derive from family 2. Existing catalog order, preference
+order, optional install order, subtype numbers, navigation grouping and workbook
+import order are retained. Grouped collection labels derive from the same subtype
+definitions. This removes duplicated declarations without changing the v1 wire
+format. Optional provider-specific art validation remains independent. Runtime
+attribute filtering, source-row conversion and encoding persistence are still
+future work.

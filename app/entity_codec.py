@@ -49,7 +49,7 @@ def project(category,metadata):
     subtype=ordinal(metadata.get(field),choices) or 0
     known,flags=source_flags(metadata)
     values=dict(source_known=known,source_flags=flags)
-    if category in ('fish','bugs','deepsea'):
+    if category in schema.CRITTERS:
         values.update(north_months=month_mask(available_months(metadata,'north')),
                       south_months=month_mask(available_months(metadata,'south')))
     if category=='fish':

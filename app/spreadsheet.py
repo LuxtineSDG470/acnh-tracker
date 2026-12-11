@@ -12,8 +12,8 @@ from .artwork_sync import active_path
 from . import optional_collections
 
 BUNDLE = Path(__file__).resolve().parent.parent / 'bundle'
-STYLE_OPTIONS = {**dict.fromkeys(('fish','bugs','deepsea'), ('critterpedia','inventory','furniture')), 'music':('album','framed'), 'clothing':('wardrobe','storage'), 'garden':('inventory','storage'), 'art':('item','texture'), **optional_collections.STYLES,
-    **dict.fromkeys(('fossil','diy','gyroid','reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','goods'), ('item',))}
+from .entity_schema import ARTWORK_STYLES as STYLE_OPTIONS
+
 STYLE_LABELS = {'item':'In-game item','critterpedia':'Critterpedia','inventory':'Inventory','furniture':'Placed furniture','album':'Album cover','framed':'Framed album','wardrobe':'Wardrobe','storage':'Storage / 3D','texture':'High-resolution artwork','icon':'Character icon','portrait':'Character portrait','house':'House exterior'}
 
 def preferences(raw):

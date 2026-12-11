@@ -20,7 +20,7 @@ from flask import (Flask, abort, flash, g, jsonify, redirect, render_template,
                    request, send_file, session, url_for)
 from werkzeug.security import check_password_hash, generate_password_hash
 
-from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, collection_rows
+from .catalog import CATEGORIES, COLLECTION_GROUPS, EXPANDED, ICONS, collection_rows
 from . import spreadsheet as sheet
 from . import variations, optional_collections
 from .identity import display_name, search_names, resolve, alias_index, fossil_progress
@@ -53,9 +53,6 @@ TASKS = [
     ('islandVisitors', 'Island visitors', '🏝️'), ('treeFurniture', 'Shake trees for furniture', '🌳'),
 ]
 TASK_KEYS = {k for k, _, _ in TASKS}
-ICONS = {'fish':'🐟','bugs':'🦋','deepsea':'🐙','fossil':'🦴','art':'🖼️','diy':'🛠️','garden':'🌱','gyroid':'🎵','music':'🎸','miles':'🏅'}
-ICONS.update(dict(zip(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods'),('💬','📷','🖼️','🏠','🪵','🧶','🪚','✉️','🪑','👕','🧰'))))
-ICONS.update(optional_collections.ICONS)
 MONTHS = list(enumerate(calendar.month_abbr))[1:]
 _lock = threading.Lock()
 _restore_lock = threading.Lock()

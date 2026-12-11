@@ -7,15 +7,7 @@ from __future__ import annotations
 
 import json
 
-CATEGORIES = {
-    'fish': 'Fish', 'bugs': 'Bugs', 'deepsea': 'Sea Creatures',
-    'fossil': 'Fossils', 'art': 'Art', 'diy': 'DIY Recipes', 'garden': 'Gardening',
-    'gyroid': 'Gyroids', 'music': 'Music', 'miles': 'Nook Miles',
-    'reactions':'Reactions','photos':'Photos','posters':'Posters','wallpaper':'Wallpaper',
-    'flooring':'Flooring','rugs':'Rugs','fencing':'Fencing','cards':'Message cards',
-    'furniture':'Furniture','clothing':'Clothing','goods':'Tools & goods',
-    'villagers':'Villagers', 'construction':'Bridges & inclines', 'special_npcs':'Special NPCs', 'house_exteriors':'House exteriors', 'materials':'Gathering & materials', 'paradise':'Happy Home Paradise', 'supplies':'Miscellaneous supplies',
-}
+from .entity_schema import LABELS as CATEGORIES, EXPANDED, CRITTERS, ICONS
 
 # Shared navigation order; categories keep their existing database keys.
 COLLECTION_GROUPS = (
@@ -28,8 +20,6 @@ COLLECTION_GROUPS = (
     ('Characters', ('villagers','special_npcs')),
     ('Happy Home Paradise', ('paradise',)),
 )
-
-EXPANDED = frozenset(('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods','villagers','construction','special_npcs','house_exteriors','materials','paradise','supplies'))
 
 def read_open_catalog(blob: bytes) -> list[tuple]:
     """Validate normalized bundled records, returning SQLite insert tuples."""

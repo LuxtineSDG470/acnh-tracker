@@ -4,11 +4,10 @@ import json
 from pathlib import Path
 from .display import catch_schedule, calendar_badges, display_metadata, available_months, YEAR_ROUND, window_active
 from .events import occurrences
-from .catalog import CATEGORIES, EXPANDED
+from .catalog import CATEGORIES, EXPANDED, CRITTERS
 
 # Shared section definitions for server rendering and browser customization.
 SECTIONS = tuple(map(tuple, json.loads((Path(__file__).parent / 'static/dashboard-sections.json').read_text(encoding='utf-8'))))
-CRITTERS = ('fish', 'bugs', 'deepsea')
 
 
 SECTION_IDS = tuple(key for key, _, _ in SECTIONS)

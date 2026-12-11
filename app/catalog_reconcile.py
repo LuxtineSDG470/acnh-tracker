@@ -3,14 +3,13 @@ import hashlib
 import json
 from pathlib import Path
 
-from .catalog import CATEGORIES
+from .catalog import CATEGORIES, CRITTERS
 from .display import available_months, catch_schedule
 from .identity import permanent_id
 
 POLICY_VERSION = '0.2'
 SOURCE_FILES = ('catalog.json', 'spreadsheet-catalog.json', 'catalog-corrections.json',
                 'diy-corrections.json', 'rarity-corrections.json')
-CRITTERS = frozenset(('fish', 'bugs', 'deepsea'))
 # Source-owned fields are distinct from curated display/acquisition metadata.
 SOURCE_FIELDS = frozenset(('catches','spreadsheet_id','game_id','description',
     'achievement_criteria','achievement_tiers','achievement_description','spawn_rates',

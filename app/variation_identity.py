@@ -8,7 +8,7 @@ from functools import lru_cache
 import json
 from pathlib import Path
 
-CATEGORIES = frozenset(('gyroid','photos','fencing','furniture','clothing','goods'))
+from .entity_schema import VARIATION_CATEGORIES as CATEGORIES
 BUNDLE = Path(__file__).resolve().parent.parent / 'bundle'
 DIRECTORY = 'variation-identities'
 

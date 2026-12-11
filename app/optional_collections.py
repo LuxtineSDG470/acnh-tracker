@@ -1,16 +1,17 @@
 """Single registry of optional catalog providers, in historical installation order."""
 from . import villagers, construction, special_npcs, house_exteriors, materials, paradise, supplies
+from .entity_schema import ARTWORK_STYLES, ICONS as ENTITY_ICONS
 
 PROVIDERS = {
-    'villagers': (villagers, villagers.roster, '🏡'),
-    'construction': (construction, construction.projects, '🌉'),
-    'special_npcs': (special_npcs, special_npcs.roster, '👤'),
-    'house_exteriors': (house_exteriors, house_exteriors.designs, '🏠'),
-    'materials': (materials, materials.items, '🪵'),
-    'paradise': (paradise, paradise.requests, '🏖️'),
-    'supplies': (supplies, supplies.items, '🎁'),
+    'villagers': (villagers, villagers.roster, ENTITY_ICONS['villagers']),
+    'construction': (construction, construction.projects, ENTITY_ICONS['construction']),
+    'special_npcs': (special_npcs, special_npcs.roster, ENTITY_ICONS['special_npcs']),
+    'house_exteriors': (house_exteriors, house_exteriors.designs, ENTITY_ICONS['house_exteriors']),
+    'materials': (materials, materials.items, ENTITY_ICONS['materials']),
+    'paradise': (paradise, paradise.requests, ENTITY_ICONS['paradise']),
+    'supplies': (supplies, supplies.items, ENTITY_ICONS['supplies']),
 }
-STYLES = {category: module.STYLES for category, (module, _, _) in PROVIDERS.items()}
+STYLES = {category: ARTWORK_STYLES[category] for category in PROVIDERS}
 ICONS = {category: icon for category, (_, _, icon) in PROVIDERS.items()}
 
 

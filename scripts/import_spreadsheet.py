@@ -12,10 +12,9 @@ if __package__:
 else:
     from name_spreadsheet_artwork import prepare_library, save_json
 from app import variation_identity
+from app.entity_schema import BASE_SHEETS as BASE, NEW_SHEETS as NEW, CRITTERS
 
 NS = {'m':'http://schemas.openxmlformats.org/spreadsheetml/2006/main'}
-BASE = {'fish':'Fish','bugs':'Insects','deepsea':'Sea Creatures','fossil':'Fossils','art':'Artwork','diy':'Recipes','garden':'Plants','gyroid':'Gyroids','music':'Music','miles':'Achievements'}
-NEW = {'reactions':['Reactions'],'photos':['Photos'],'posters':['Posters'],'wallpaper':['Wallpaper'],'flooring':['Floors'],'rugs':['Rugs'],'fencing':['Fencing'],'cards':['Message Cards'],'furniture':['Housewares','Miscellaneous','Wall-mounted','Ceiling Decor','Interior Structures'],'clothing':['Tops','Bottoms','Dress-Up','Headwear','Accessories','Socks','Shoes','Bags','Umbrellas','Clothing Other'],'goods':['ToolsGoods']}
 IMAGE = re.compile(r'(?i)(?:_xlfn\.)?image\("([^"\s]+)"')
 HOSTS = {'nh-cdn.catalogue.ac','acnhcdn.com','www.acnhcdn.com'}
 STYLES = {'Image':'item','Icon Image':'inventory','Inventory Image':'inventory','Critterpedia Image':'critterpedia','Furniture Image':'furniture','Storage Image':'storage','Closet Image':'wardrobe','Framed Image':'framed','Album Image':'album','High-Res Texture':'texture','Image SH':'southern','Shop Image':'shop','Photo Image':'photo','House Image':'house'}
@@ -115,7 +114,7 @@ def build(workbook,baseline,variation_sources=None):
             meta['game_version'] = primary['Version']
         for col,key in [('Unique Entry ID','spreadsheet_id'),('Internal ID','game_id'),('Description','description'),('Version Added','game_version'),('Source Notes','spreadsheet_source_notes'),('Season/Event','season_event'),('Spawn Rates','spawn_rates'),('Catch Difficulty','catch_difficulty'),('Vision','vision')]:
             if good(primary.get(col)): meta[key]=primary[col]
-        if category in ('fish','bugs','deepsea'):
+        if category in CRITTERS:
             for col,key in [('Where/How','location'),('Shadow','size'),('Movement Speed','movement'),('Weather','weather'),('Total Catches to Unlock','catches')]:
                 if good(primary.get(col)): meta[key]=number(primary[col]) if key=='catches' else primary[col]
             months={}; hours={}; all_times=[]

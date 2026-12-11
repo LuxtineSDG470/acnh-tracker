@@ -10,17 +10,55 @@ FAMILIES = {
     5:'Construction', 6:'Recipes', 7:'Events and activities', 8:'Achievements',
     9:'Music', 10:'Reactions', 11:'Fossils', 12:'Artwork', 13:'Reference records',
 }
-# family/subcategory byte: never derive from navigation order or item names.
-CATEGORIES = {
-    'furniture':0x11,'clothing':0x12,'goods':0x13,'supplies':0x14,
-    'photos':0x15,'posters':0x16,'wallpaper':0x17,'flooring':0x18,
-    'rugs':0x19,'fencing':0x1A,'cards':0x1B,'gyroid':0x1C,'materials':0x1D,
-    'fish':0x21,'bugs':0x22,'deepsea':0x23,
-    'villagers':0x31,'special_npcs':0x32,'garden':0x41,
-    'construction':0x51,'house_exteriors':0x52,'diy':0x61,
-    'paradise':0x74,'miles':0x81,'music':0x91,'reactions':0xA1,
-    'fossil':0xB1,'art':0xC1,
+# One ordered registry: code, label, icon, artwork styles, source sheets,
+# capability bits. Keep historical UI/import order independent of hex order.
+HIDDEN, VARIANTS, OPTIONAL = 1, 2, 4
+ITEM = ('item',)
+CRITTER_ART = ('critterpedia','inventory','furniture')
+INVENTORY_ART = ('inventory','storage')
+PORTRAIT_ART = ('icon','portrait')
+COLLECTIONS = {
+    'fish':(0x21,'Fish','🐟',CRITTER_ART,('Fish',),0),
+    'bugs':(0x22,'Bugs','🦋',CRITTER_ART,('Insects',),0),
+    'deepsea':(0x23,'Sea Creatures','🐙',CRITTER_ART,('Sea Creatures',),0),
+    'fossil':(0xB1,'Fossils','🦴',ITEM,('Fossils',),0),
+    'art':(0xC1,'Art','🖼️',('item','texture'),('Artwork',),0),
+    'diy':(0x61,'DIY Recipes','🛠️',ITEM,('Recipes',),0),
+    'garden':(0x41,'Gardening','🌱',INVENTORY_ART,('Plants',),0),
+    'gyroid':(0x1C,'Gyroids','🎵',ITEM,('Gyroids',),VARIANTS),
+    'music':(0x91,'Music','🎸',('album','framed'),('Music',),0),
+    'miles':(0x81,'Nook Miles','🏅',ITEM,('Achievements',),0),
+    'reactions':(0xA1,'Reactions','💬',ITEM,('Reactions',),HIDDEN),
+    'photos':(0x15,'Photos','📷',ITEM,('Photos',),HIDDEN|VARIANTS),
+    'posters':(0x16,'Posters','🖼️',ITEM,('Posters',),HIDDEN),
+    'wallpaper':(0x17,'Wallpaper','🏠',ITEM,('Wallpaper',),HIDDEN),
+    'flooring':(0x18,'Flooring','🪵',ITEM,('Floors',),HIDDEN),
+    'rugs':(0x19,'Rugs','🧶',ITEM,('Rugs',),HIDDEN),
+    'fencing':(0x1A,'Fencing','🪚',ITEM,('Fencing',),HIDDEN|VARIANTS),
+    'cards':(0x1B,'Message cards','✉️',ITEM,('Message Cards',),HIDDEN),
+    'furniture':(0x11,'Furniture','🪑',ITEM,('Housewares','Miscellaneous','Wall-mounted','Ceiling Decor','Interior Structures'),HIDDEN|VARIANTS),
+    'clothing':(0x12,'Clothing','👕',('wardrobe','storage'),('Tops','Bottoms','Dress-Up','Headwear','Accessories','Socks','Shoes','Bags','Umbrellas','Clothing Other'),HIDDEN|VARIANTS),
+    'goods':(0x13,'Tools & goods','🧰',ITEM,('ToolsGoods',),HIDDEN|VARIANTS),
+    'villagers':(0x31,'Villagers','🏡',PORTRAIT_ART+('house',),('Villagers',),HIDDEN|OPTIONAL),
+    'construction':(0x51,'Bridges & inclines','🌉',ITEM,('Construction',),HIDDEN|OPTIONAL),
+    'special_npcs':(0x32,'Special NPCs','👤',PORTRAIT_ART,('Special NPCs',),HIDDEN|OPTIONAL),
+    'house_exteriors':(0x52,'House exteriors','🏠',ITEM,(),HIDDEN|OPTIONAL),
+    'materials':(0x1D,'Gathering & materials','🪵',INVENTORY_ART,(),HIDDEN|OPTIONAL),
+    'paradise':(0x74,'Happy Home Paradise','🏖️',PORTRAIT_ART,('Paradise Planning',),HIDDEN|OPTIONAL),
+    'supplies':(0x14,'Miscellaneous supplies','🎁',INVENTORY_ART,(),HIDDEN|OPTIONAL),
 }
+CATEGORIES = {key:row[0] for key,row in COLLECTIONS.items()}
+LABELS = {key:row[1] for key,row in COLLECTIONS.items()}
+ICONS = {key:row[2] for key,row in COLLECTIONS.items()}
+EXPANDED = frozenset(key for key,row in COLLECTIONS.items() if row[5]&HIDDEN)
+VARIATION_CATEGORIES = frozenset(key for key,row in COLLECTIONS.items() if row[5]&VARIANTS)
+OPTIONAL_CATEGORIES = tuple(key for key,row in COLLECTIONS.items() if row[5]&OPTIONAL)
+CRITTERS = tuple(key for key,code in CATEGORIES.items() if code>>4==2)
+# Preserve existing artwork preference and workbook import order.
+_STYLE_FIRST = (*CRITTERS,'music','clothing','garden','art',*OPTIONAL_CATEGORIES)
+ARTWORK_STYLES = {key:COLLECTIONS[key][3] for key in dict.fromkeys((*_STYLE_FIRST,*COLLECTIONS))}
+BASE_SHEETS = {key:row[4][0] for key,row in COLLECTIONS.items() if not row[5]&HIDDEN}
+NEW_SHEETS = {key:list(row[4]) for key,row in COLLECTIONS.items() if row[5]&HIDDEN and not row[5]&OPTIONAL}
 REFERENCES = {
     'calendar_event':0x71,'visitor_activity':0x72,'daily_activity':0x73,
     'golden_tool_goal':0x82,'workbook_other':0xD1,'reward_reference':0xD2,
@@ -32,8 +70,7 @@ BY_CODE = {value:key for key,value in CLASSIFICATIONS.items()}
 # Explicit one-based subtype ordinals. Values not recognized stay zero;
 # keep original metadata and never invent a mapping from a substring.
 SUBTYPES = {
-    'furniture':('kind',('Housewares','Miscellaneous','Wall-mounted','Ceiling Decor','Interior Structures')),
-    'clothing':('kind',('Tops','Bottoms','Dress-Up','Headwear','Accessories','Socks','Shoes','Bags','Umbrellas','Clothing Other')),
+    **{key:('kind',COLLECTIONS[key][4]) for key in ('furniture','clothing')},
     'garden':('kind',('Flowers','Shrubs','Fruit trees','Other trees','Crops','Other vegetation')),
     'construction':('kind',('Bridge','Incline')),
     'house_exteriors':('kind',('Mailbox','Roof','Door','Siding')),
@@ -73,17 +110,11 @@ PROFILES.update(fish=BASE+MONTHS+('habitat',),bugs=BASE+MONTHS+('weather',),
                 deepsea=BASE+MONTHS+('movement',),villagers=BASE+('species',),
                 art=BASE+('forgery',))
 # Reference-only sheet routing is not a claim that all rows share a subtype.
-WORKBOOK_SHEETS = {
-    'Housewares':'furniture','Miscellaneous':'furniture','Wall-mounted':'furniture',
-    'Ceiling Decor':'furniture','Interior Structures':'furniture','Wallpaper':'wallpaper',
-    'Floors':'flooring','Rugs':'rugs','Photos':'photos','Posters':'posters',
-    'ToolsGoods':'goods','Fencing':'fencing','Tops':'clothing','Bottoms':'clothing',
-    'Dress-Up':'clothing','Headwear':'clothing','Accessories':'clothing','Socks':'clothing',
-    'Shoes':'clothing','Bags':'clothing','Umbrellas':'clothing','Clothing Other':'clothing',
-    'Music':'music','Insects':'bugs','Fish':'fish','Sea Creatures':'deepsea',
-    'Fossils':'fossil','Artwork':'art','Gyroids':'gyroid','Plants':'garden',
-    'Other':'workbook_other','Construction':'construction','Recipes':'diy',
-    'Achievements':'miles','Villagers':'villagers','Special NPCs':'special_npcs',
-    'Reactions':'reactions','Message Cards':'cards','Seasons and Events':'calendar_event',
-    'Paradise Planning':'paradise',
-}
+WORKBOOK_SHEETS = {sheet:key for key,row in COLLECTIONS.items() for sheet in row[4]}
+WORKBOOK_SHEETS.update({'Other':'workbook_other','Seasons and Events':'calendar_event'})
+
+# Grouped catalog presentation uses the same exact subtype definitions.
+_GROUP_PLURALS = {'Mailbox':'Mailboxes','Roof':'Roofs','Door':'Doors',
+                  'Bridge':'Bridges','Incline':'Inclines'}
+KIND_GROUPS = {key:tuple((kind,_GROUP_PLURALS.get(kind,kind)) for kind in SUBTYPES[key][1])
+               for key in ('supplies','materials','house_exteriors','construction','garden')}

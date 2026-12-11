@@ -4,16 +4,10 @@ from difflib import SequenceMatcher
 from . import variations
 from .collection_history import HISTORY_SORTS, history_sort
 from .identity import display_name, search_names
+from .entity_schema import KIND_GROUPS
 
 FACET_FIELDS=('location','rarity','size','movement','type','kind','sources')
 FILTER_KEYS=('q','month','status','season','sort','hemisphere','variation',*FACET_FIELDS)
-KIND_GROUPS={
-    'supplies':tuple((name,name) for name in ('Food supplies','Utility supplies','Exchange items','Wrapping supplies','Phone cases')),
-    'materials':tuple((name,name) for name in ('Other materials','Seasonal materials','Mushrooms')),
-    'house_exteriors':(('Mailbox','Mailboxes'),('Roof','Roofs'),('Door','Doors'),('Siding','Siding')),
-    'construction':(('Bridge','Bridges'),('Incline','Inclines')),
-    'garden':tuple((name,name) for name in ('Flowers','Shrubs','Fruit trees','Other trees','Crops','Other vegetation')),
-}
 
 
 def facet_values(item,field):

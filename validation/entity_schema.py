@@ -21,6 +21,35 @@ class EntitySchemaTests(unittest.TestCase):
             self.assertTrue(encoded.startswith(f'{code:02X}0'))
             self.assertEqual(c.decode(encoded)['category'],category)
 
+    def test_runtime_registry_preserves_historical_orders_and_capabilities(self):
+        from app import catalog, spreadsheet, optional_collections, variation_identity
+        from app.collection_view import KIND_GROUPS
+        from app.dashboard import CRITTERS
+        from scripts.import_spreadsheet import BASE, NEW
+        original=('fish','bugs','deepsea','fossil','art','diy','garden','gyroid','music','miles')
+        expanded=('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods')
+        optional=('villagers','construction','special_npcs','house_exteriors','materials','paradise','supplies')
+        self.assertEqual(tuple(catalog.CATEGORIES),original+expanded+optional)
+        self.assertEqual(tuple(BASE),original)
+        self.assertEqual(tuple(NEW),expanded)
+        self.assertEqual(tuple(optional_collections.PROVIDERS),optional)
+        self.assertEqual(catalog.EXPANDED,frozenset(expanded+optional))
+        self.assertEqual(CRITTERS,original[:3])
+        self.assertEqual(variation_identity.CATEGORIES,
+                         frozenset(('gyroid','photos','fencing','furniture','clothing','goods')))
+        self.assertEqual(tuple(spreadsheet.STYLE_OPTIONS),
+                         original[:3]+('music','clothing','garden','art')+optional+
+                         ('fossil','diy','gyroid','reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','goods'))
+        self.assertEqual(set(catalog.ICONS),set(catalog.CATEGORIES))
+        self.assertEqual(KIND_GROUPS['house_exteriors'],
+                         (('Mailbox','Mailboxes'),('Roof','Roofs'),('Door','Doors'),('Siding','Siding')))
+        for category,(module,_,icon) in optional_collections.PROVIDERS.items():
+            self.assertEqual(module.STYLES,spreadsheet.STYLE_OPTIONS[category])
+            self.assertEqual(icon,catalog.ICONS[category])
+        self.assertEqual(NEW['furniture'],list(s.SUBTYPES['furniture'][1]))
+        self.assertEqual(NEW['clothing'],list(s.SUBTYPES['clothing'][1]))
+        self.assertEqual(len(s.WORKBOOK_SHEETS),40)
+
     def test_fish_flags_and_months_keep_unknown_distinct_from_zero(self):
         meta={'location':'Pier','months':{'north':'100000000001','south':'000000000000'},
               'workbook_fields':{'Surface':['Yes'],'DIY':['No'],'Outdoor':['Yes','No']}}
