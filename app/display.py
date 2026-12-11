@@ -11,11 +11,7 @@ from typing import Any
 from functools import lru_cache
 from . import entity_schema as schema
 
-FISH_SHADOW_NAMES = {
-    '1': 'Tiny', '2': 'Small', '3': 'Medium', '4': 'Large',
-    '5': 'Huge', '6': 'Massive', '4 (Fin)': 'Large (Fin)',
-    '6 (Fin)': 'Massive (Fin)', 'Narrow': 'Narrow',
-}
+FISH_SHADOW_NAMES = schema.FISH_SHADOW_NAMES
 
 # The imported calendar is a 12-character January-to-December bitset.
 DIY_TYPE_NAMES = {
@@ -182,4 +178,5 @@ def configure_presentation(env):
                        card_placeholders=schema.CARD_PLACEHOLDERS,
                        recipe_icons=schema.RECIPE_ICONS,
                        critter_categories=schema.CRITTERS,
-                       filter_schema=schema.FILTER_SCHEMA)
+                       filter_schema=schema.FILTER_SCHEMA,
+                       expanded_source_categories=schema.NEW_SHEETS)

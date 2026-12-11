@@ -135,9 +135,6 @@ class TimezoneAndTemplateUnitTests(unittest.TestCase):
         self.assertIn('detect-timezone', settings)
         self.assertIn('daily_reset_mode', settings)
         script = (templates.parent/'static'/'app.js').read_text()
-        preferences = (templates.parent/'static'/'collection-preferences.js').read_text()
-        self.assertIn('filterFields.has(key)', preferences)
-        self.assertIn('collection-preferences.js', page)
         self.assertIn('data-reset-mode="automatic"', script)
 
 
@@ -158,6 +155,31 @@ class ApplicationBehaviorTests(unittest.TestCase):
 
     def post(self, url, **fields):
         return self.client.post(url, data={'_csrf':'test-token', **fields})
+
+    def test_rendered_filter_schema_and_script_timing(self):
+        from html.parser import HTMLParser
+        from app.entity_schema import FILTER_SCHEMA
+        class Scripts(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.filters=[]
+            def handle_starttag(self,tag,attrs):
+                attrs=dict(attrs)
+                if tag=='script' and attrs.get('src','').endswith('/collection-preferences.js'):
+                    self.filters.append(attrs)
+        for path,category in (('/settings',None),('/collections/fish','fish')):
+            with self.subTest(path=path):
+                response=self.client.get(path)
+                self.assertEqual(response.status_code,200)
+                parser=Scripts()
+                parser.feed(response.get_data(as_text=True))
+                self.assertEqual(len(parser.filters),1)
+                script=parser.filters[0]
+                self.assertEqual(json.loads(script['data-filter-schema']),
+                                 json.loads(json.dumps(FILTER_SCHEMA)))
+                self.assertEqual(script.get('data-filter-category'),category)
+                self.assertEqual('defer' in script,category is None)
+                self.assertEqual(script['data-filter-user'],str(self.uid))
 
     def test_diy_progressive_browsing_and_all_match_filters(self):
         initial = self.client.get('/collections/diy?sort=name')

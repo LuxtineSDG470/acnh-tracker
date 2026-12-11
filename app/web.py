@@ -428,7 +428,8 @@ def create_app(test_config=None):
         if order in HISTORY_SORTS:
             page_params.update(status=[status], month=['all'], season=['all'])
         diy_more_url = diy_all_url = None
-        if category == 'diy' or category in EXPANDED:
+        paginated = category == 'diy' or category in EXPANDED
+        if paginated:
             limit = page_limit(request.args,total_filtered)
             items = items[:limit]
             if len(items) < total_filtered:
@@ -448,7 +449,7 @@ def create_app(test_config=None):
             item['variation_progress'] = variant_progress.get(item['name'])
             if category == 'art':
                 item['artwork_variants'] = sheet.local_variants(app.config['DATA_DIR'],category,item['name'])
-        diy_displayed = len(items) if category == 'diy' or category in EXPANDED else None
+        diy_displayed = len(items) if paginated else None
         missing_params = dict(page_params)
         missing_params['status'] = ['all' if status == 'missing' else 'missing']
         show_missing_url = url_for('collection', category=category, **missing_params)

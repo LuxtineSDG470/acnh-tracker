@@ -1,10 +1,11 @@
 {% macro item_card(item, category, csrf, hemisphere, detail=false) %}
+  {% set shown = item.meta.get('display_name') or item.name %}
 <article class="item-card item-card-{{ category }} {{ 'is-owned' if item.owned else '' }}" data-item-name="{{ item.name }}" data-item-category="{{ category }}" data-item-owned="{{ '1' if item.owned else '0' }}" data-changed-at="{{ item.get('changed_at') or '' }}"{% if item.meta.get('fossil_group') %} data-fossil-group="{{ item.meta.fossil_group }}"{% endif %}>
   <div class="item-top"><span class="item-category">{{ item.meta.get('kind') or category }}</span><span class="item-position">#{{ item.position }}</span></div>
   <div class="item-media">
   {% if item.image %}
     {% if category == 'art' %}<a class="art-image-link" href="{{ url_for('item_artwork', category=category, name=item.name) }}" target="_blank" rel="noopener" title="View full-size artwork" aria-label="View full-size artwork: {{ item.name }}">{% endif %}
-    <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ item.meta.get('display_name') or item.name }}" loading="lazy" decoding="async">
+    <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ shown }}" loading="lazy" decoding="async">
     {% if category == 'art' %}</a>{% endif %}
   {% else %}
     {% if category == 'miles' %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ card_placeholders.get(category,'📦') }}</span><small>Artwork unavailable</small></div>{% endif %}
@@ -14,7 +15,6 @@
     {% set recipe_kind = item.meta.get('type', '') %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
-  {% set shown = item.meta.get('display_name') or item.name %}
   <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ shown }}</a>{% else %}{{ shown }}{% endif %}{% if category == 'fossil' and item.meta.get('full_name') and item.meta.full_name != shown %}<span class="muted small-copy fossil-full-name">{{ item.meta.full_name }}</span>{% endif %}</h3>
   {% if category == 'house_exteriors' and item.meta.get('design_reference') %}<div class="muted small-copy">Design: {{ item.meta.design_reference }}</div>{% endif %}
   {% set badges = item.get('badges', {}) %}
@@ -124,7 +124,7 @@
     {% if item.get('hidden_artwork_previews') %}<p class="muted small-copy">Some labeled game appearances are hidden because the source artwork cannot distinguish their colors.</p>{% endif %}
     {% if item.artwork_variants %}<div class="item-sources"><strong>Game appearances</strong><div class="sheet-gallery">{% for variant in item.artwork_variants %}<a href="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" alt="{{ variant.style }} {{ variant.get('variant','') }}" loading="lazy"><small>{{ variant.style|replace('_',' ')|capitalize }} {{ variant.get('variant','') }}</small></a>{% endfor %}</div></div>{% endif %}
   {% endif %}
-  {% if category in ('reactions','photos','posters','wallpaper','flooring','rugs','fencing','cards','furniture','clothing','goods') and item.meta.get('sources') %}<p class="item-sources">{{ item.meta.sources|join(' · ') }}</p>{% endif %}
+  {% if category in expanded_source_categories and item.meta.get('sources') %}<p class="item-sources">{{ item.meta.sources|join(' · ') }}</p>{% endif %}
   <div class="item-months">
   {% if item.meta.get('months') is mapping %}
     {% set months = item.meta.months.get(hemisphere, '') %}

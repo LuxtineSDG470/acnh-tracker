@@ -258,3 +258,17 @@ refresh to receive the current markup. Node fixtures verify new categories and
 fields, invalid paths, missing schema and the existing navigation contract;
 the Chromium fixture receives the same Python schema. No catalog, ownership,
 artwork, offline checkmark queue or database changes.
+
+## Shared metadata labels and regression repair (phase 12)
+
+Phase 11's application job failed a source-text assertion that required the old
+JavaScript variable and duplicated collection script tag. Replace those stale
+assertions with an authenticated rendered-HTML test of the actual JSON schema,
+account scope, single script tag and synchronous/deferred execution behavior.
+Existing browser behavioral tests remain in place. The fish shadow display
+labels and encoded ordinals now derive from the same mapping; regression tests
+verify all nine legacy labels and codes independently. The card template reuses
+its display name and derives expanded source categories from the shared registry.
+Collection pagination evaluates its category predicate once. No permanent IDs,
+wire formats, database or stored progress changes. Full workbook audit remains
+unexecuted; CI and live performance must be verified independently.

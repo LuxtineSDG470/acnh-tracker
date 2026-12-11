@@ -112,9 +112,10 @@ V1_PROFILES.update(fish=BASE+MONTHS+('habitat',),bugs=BASE+MONTHS+('weather',),
 # Preserve the published v1 profile layout. Version 2 adds fields without
 # changing any existing classification/subtype or field-value assignments.
 RARITIES = ('Common','Fairly Common','Uncommon','Scarce','Rare','Very Rare')
-SHADOWS = {'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'4 (Fin)':7,'6 (Fin)':8,'Narrow':9,
-           'Tiny':1,'Small':2,'Medium':3,'Large':4,'Huge':5,'Massive':6,
-           'Large (Fin)':7,'Massive (Fin)':8}
+FISH_SHADOW_NAMES = dict(zip(
+    ('1','2','3','4','5','6','4 (Fin)','6 (Fin)','Narrow'),
+    ('Tiny','Small','Medium','Large','Huge','Massive','Large (Fin)','Massive (Fin)','Narrow')))
+SHADOWS = {alias:i for i,pair in enumerate(FISH_SHADOW_NAMES.items(),1) for alias in pair}
 # Field projection descriptors: conversion method, exact source key, argument.
 # One extractor per conversion method, not one branch per category.
 EXTRACTORS = {

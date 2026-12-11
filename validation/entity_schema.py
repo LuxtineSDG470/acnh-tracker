@@ -31,6 +31,17 @@ class EntitySchemaTests(unittest.TestCase):
         self.assertNotIn('limit',FILTER_KEYS)
         self.assertNotIn('view',FILTER_KEYS)
 
+    def test_shared_shadow_labels_keep_historical_codes(self):
+        from app.display import display_metadata
+        for i,(raw,label) in enumerate(zip(
+                ('1','2','3','4','5','6','4 (Fin)','6 (Fin)','Narrow'),
+                ('Tiny','Small','Medium','Large','Huge','Massive','Large (Fin)','Massive (Fin)','Narrow')),1):
+            self.assertEqual(display_metadata('fish',{'size':raw})['size'],label)
+            for value in (raw,label):
+                self.assertEqual(c.decode(c.encode('fish',{'size':value}))['values']['shadow'],i)
+        self.assertEqual(display_metadata('fish',{'size':'unknown'})['size'],'unknown')
+        self.assertIsNone(c.decode(c.encode('fish',{'size':'unknown'}))['values']['shadow'])
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))
