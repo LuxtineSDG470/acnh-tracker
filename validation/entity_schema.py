@@ -237,7 +237,7 @@ class EntitySchemaTests(unittest.TestCase):
                dict(name='Missing',owned=False,meta={}),
                dict(name='Invalid',owned=False,meta={'months':{'north':'x'+'1'*11}})]
         def filtered(month,season):
-            return [r['name'] for r in filter_items(items,q='',status='all',selected={},month=month,
+            return [r['name'] for r in filter_items(items,q='',status='all',month=month,
                     season=season,hemi='north',variant_progress={},variant_filter='all')]
         self.assertEqual(filtered('12','new'),['Known'])
         self.assertEqual(filtered('1','leaving'),['Known'])

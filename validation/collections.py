@@ -215,6 +215,13 @@ class CollectionQueryTests(unittest.TestCase):
             self.assertEqual([(r['name'],r['owned']) for r in collection_rows(db,2,'fish')],[('A',1),('B',0)])
             self.assertEqual(list(collection_rows(db,1,'art')),[])
             self.assertEqual([(r['name'],r['owned'],r['image']) for r in collection_rows(db,1,'diy')],[('A',1,0)])
+            statements.clear()
+            self.assertEqual([(r['name'],r['owned'],r['image']) for r in collection_rows(db,1,'fish',name='B')],[('B',1,0)])
+            self.assertEqual(len(statements),1)
+            self.assertIn("c.name='B'",statements[0])
+            self.assertIsNone(collection_rows(db,1,'fish',name='absent').fetchone())
+            self.assertEqual(collection_rows(db,2,'fish',name='A').fetchone()['owned'],1)
+            self.assertEqual(collection_rows(db,1,'fish',name='A').fetchone()['owned'],0)
 
 
 # Collection routes
@@ -1190,15 +1197,49 @@ class CollectionViewTests(unittest.TestCase):
             dict(name='Second',owned=False,meta=dict(kind='A',sources=['Shop'])),
             dict(name='Third',owned=False,meta=dict(kind='B',sources=['Beach'])),
             dict(name='Fourth',owned=False,meta=dict(kind='C',sources=['Shop']))]
-        facets,selected=facets_and_selection(items,MultiDict([
+        facets,selected,mask=facets_and_selection(items,MultiDict([
             ('kind','A'),('kind','A'),('kind','B'),('kind','invalid'),('sources','Shop')]))
         self.assertEqual(facets['kind'],['A','B','C'])
         self.assertEqual(selected['kind'],['A','B'])
         with patch('app.collection_view.matches_query',return_value=True) as query:
-            result=filter_items(items,q='second',status='missing',selected=selected,month='all',
+            result=filter_items(items,q='second',status='missing',facet_mask=mask,month='all',
                                 season='all',hemi='north',variant_progress={},variant_filter='all')
         self.assertEqual(result,[items[1]])
         query.assert_called_once_with(items[1],'second')
+
+    def test_exact_facet_bitsets_match_independent_row_oracle(self):
+        from itertools import product
+        from werkzeug.datastructures import MultiDict
+        from app.collection_view import facets_and_selection, facet_candidates, filter_items
+        items=[dict(name=str(i),owned=i%3==0,
+                    meta={'kind':('A','B','Unknown')[i%3],
+                          'location':('Sea','Pier',None)[i%3],
+                          'sources':(['Beach','Shop'],['Shop','Shop',None],'Beach',None)[i%4]})
+               for i in range(137)]
+        for kinds,locations,sources in product(
+                ([],['A'],['A','B','invalid'],['invalid']),
+                ([],['Sea'],['Pier'],['Sea','Pier']),
+                ([],['Beach'],['Shop'],['Beach','Shop'])):
+            params=MultiDict([*(('kind',v) for v in kinds),*(('location',v) for v in locations),
+                              *(('sources',v) for v in sources)])
+            facets,selected,mask=facets_and_selection(items,params)
+            expected=[]
+            for row in items:
+                meta=row['meta']
+                raw=meta['sources']
+                source_values=raw if isinstance(raw,list) else [raw]
+                if ((not selected['kind'] or meta['kind'] in selected['kind'])
+                        and (not selected['location'] or meta['location'] in selected['location'])
+                        and (not selected['sources'] or any(v in selected['sources'] for v in source_values))):
+                    expected.append(row)
+            self.assertEqual(list(facet_candidates(items,mask)),expected)
+            self.assertEqual(filter_items(items,q='',status='missing',facet_mask=mask,month='all',
+                             season='all',hemi='north',variant_progress={},variant_filter='all'),
+                             [row for row in expected if not row['owned']])
+            self.assertEqual(facets['sources'],['Beach','Shop'])
+        self.assertEqual(facets_and_selection(items,MultiDict([('kind','invalid')]))[2],None)
+        self.assertEqual(facets_and_selection(items,MultiDict([('kind','A'),('location','Pier')]))[2],0)
+        self.assertEqual(facets_and_selection([],MultiDict([('kind','A')]))[2],None)
 
     def test_group_order_and_pagination(self):
         from app.collection_view import KIND_GROUPS, kind_groups, page_limit, sort_items

@@ -51,11 +51,13 @@ def read_open_catalog(blob: bytes) -> list[tuple]:
     return records
 
 
-def collection_rows(db, uid, category):
-    """Fetch catalog rows, account checkmarks and artwork in one snapshot."""
-    return db.execute("""SELECT c.*, o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, i.path AS image_path, h.changed_at, COALESCE(h.legacy,0) AS legacy
+def collection_rows(db, uid, category, *, name=None):
+    """Fetch catalog, checkmarks and artwork; optionally use the exact item key."""
+    predicate='c.category=?' if name is None else 'c.category=? AND c.name=?'
+    params=(uid,uid,category) if name is None else (uid,uid,category,name)
+    return db.execute(f"""SELECT c.*, o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, i.path AS image_path, h.changed_at, COALESCE(h.legacy,0) AS legacy
         FROM catalog_items c
         LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
         LEFT JOIN catalog_images i ON i.category=c.category AND i.name=c.name
         LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name
-        WHERE c.category=? ORDER BY c.position,c.name""", (uid, uid, category))
+        WHERE {predicate} ORDER BY c.position,c.name""", params)

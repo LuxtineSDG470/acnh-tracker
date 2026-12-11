@@ -175,3 +175,8 @@ _GROUP_PLURALS = {'Mailbox':'Mailboxes','Roof':'Roofs','Door':'Doors',
                   'Bridge':'Bridges','Incline':'Inclines'}
 KIND_GROUPS = {key:tuple((kind,_GROUP_PLURALS.get(kind,kind)) for kind in SUBTYPES[key][1])
                for key in ('supplies','materials','house_exteriors','construction','garden')}
+
+# Exact presentation facets, independent of compact physical attributes.
+# A multi-value facet accepts both a legacy string and a list of labels.
+FACETS = {'location':False,'rarity':False,'size':False,'movement':False,
+          'type':False,'kind':False,'sources':True}

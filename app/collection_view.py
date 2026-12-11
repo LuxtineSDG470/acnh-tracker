@@ -4,26 +4,51 @@ from difflib import SequenceMatcher
 from . import variations
 from .collection_history import HISTORY_SORTS, history_sort
 from .identity import display_name, search_names
-from .entity_schema import KIND_GROUPS
+from .entity_schema import KIND_GROUPS, FACETS
 from .display import availability_mask, matches_season
 
-FACET_FIELDS=('location','rarity','size','movement','type','kind','sources')
+FACET_FIELDS=tuple(FACETS)
 FILTER_KEYS=('q','month','status','season','sort','hemisphere','variation',*FACET_FIELDS)
 
 
 def facet_values(item,field):
     value=item['meta'].get(field)
-    if field=='sources' and isinstance(value,list):
+    if FACETS.get(field,False) and isinstance(value,list):
         return [v for v in value if isinstance(v,str) and v]
     return [value] if isinstance(value,str) and value else []
 
 
 def facets_and_selection(items,args):
-    facets={key:sorted({v for item in items for v in facet_values(item,key)},key=str.casefold)
-            for key in FACET_FIELDS}
-    selected={key:[v for v in dict.fromkeys(args.getlist(key)[:30]) if v in choices]
-              for key,choices in facets.items()}
-    return facets,selected
+    """Collect options and matching row bits in the same traversal.
+
+    Bits are local row positions, never stored IDs. Choices within one facet
+    are ORed; different facets are ANDed. Ignore unavailable request values.
+    """
+    facets={}; selected={}; eligible=None
+    for field in FACET_FIELDS:
+        requested=list(dict.fromkeys(args.getlist(field)[:30]))
+        wanted=set(requested)
+        options=set(); hits=0
+        for i,item in enumerate(items):
+            values=facet_values(item,field)
+            options.update(values)
+            if wanted and wanted.intersection(values):
+                hits |= 1<<i
+        facets[field]=sorted(options,key=str.casefold)
+        selected[field]=[value for value in requested if value in options]
+        if selected[field]:
+            eligible=hits if eligible is None else eligible&hits
+    return facets,selected,eligible
+
+
+def facet_candidates(items,mask):
+    if mask is None:
+        yield from items
+    else:
+        while mask:
+            bit=mask&-mask
+            yield items[bit.bit_length()-1]
+            mask ^= bit
 
 
 def matches_query(item,q):
@@ -36,21 +61,18 @@ def matches_query(item,q):
                             for value in clean+[word for value in clean for word in value.split()])
 
 
-def filter_items(items, *, q,status,selected,month,season,hemi,variant_progress,variant_filter):
+def filter_items(items, *, q,status,facet_mask=None,month,season,hemi,variant_progress,variant_filter):
     """Evaluate inexpensive filters before fuzzy title/metadata matching."""
-    active_facets={field:set(chosen) for field,chosen in selected.items() if chosen}
     selected_month=None if month=='all' else int(month)
     def include(item):
         if status=='missing' and item['owned'] or status=='owned' and not item['owned']:
             return False
         if not variations.matches(variant_progress.get(item['name']),variant_filter):
             return False
-        if any(not chosen.intersection(facet_values(item,field)) for field,chosen in active_facets.items()):
-            return False
         if not matches_season(availability_mask(item['meta'],hemi),selected_month,season):
             return False
         return matches_query(item,q)
-    return [item for item in items if include(item)]
+    return [item for item in facet_candidates(items,facet_mask) if include(item)]
 
 
 def sort_items(items,order):

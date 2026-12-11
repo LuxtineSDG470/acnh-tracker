@@ -389,7 +389,7 @@ def create_app(test_config=None):
             variant_filter = 'all'
         overall_total = len(items)
         total_owned = sum(item['owned'] for item in items)
-        facets, selected = facets_and_selection(items, request.args)
+        facets, selected, facet_mask = facets_and_selection(items, request.args)
         q = request.args.get('q', '').strip().casefold()[:100]
         this_moment = datetime.now(ZoneInfo(user_timezone()))
         month_choice = request.args.get('month', reset_params.get('month', 'all'))
@@ -411,7 +411,7 @@ def create_app(test_config=None):
         if hemi not in ('north','south'):
             hemi = g.user['hemisphere']
         selected_month = int(month) if month != 'all' else this_moment.month
-        items = filter_items(items,q=q,status=status,selected=selected,month=month,season=season,
+        items = filter_items(items,q=q,status=status,facet_mask=facet_mask,month=month,season=season,
                              hemi=hemi,variant_progress=variant_progress,variant_filter=variant_filter)
         items = sort_items(items,order)
         total_filtered = len(items)
@@ -710,22 +710,33 @@ def create_app(test_config=None):
     @requires_login
     def global_search():
         q = request.args.get('q','').strip()[:100]
+        query=q.casefold()
         found = []
         if q:
             db = get_db()
             for category in CATEGORIES:
                 for row in collection_rows(db,g.user['id'],category):
                     name = row['name']; meta=json.loads(row['metadata'])
-                    if q.casefold() in ' '.join(search_names(name,meta)+['golden fishing rod' if name=='Golden rod' and category=='diy' else '']).casefold():
-                        found.append(dict(name=display_name(name,meta), full_name=meta.get('full_name'), category=CATEGORIES[category], owned=row['owned'], image=bool(row['image'] or image_asset(category,name)) and not legacy_miles_icon(category,row['image_path']), is_achievement=category=='miles',
-                            url=url_for('collectible_detail',category=category,name=name),
-                            artwork=url_for('item_artwork',category=category,name=name)))
+                    if query in ' '.join(search_names(name,meta)+['golden fishing rod' if name=='Golden rod' and category=='diy' else '']).casefold():
+                        found.append(dict(name=display_name(name,meta),full_name=meta.get('full_name'),
+                                          category=CATEGORIES[category],owned=row['owned'],
+                                          catalog_key=(category,name),image=row['image'],image_path=row['image_path'],
+                                          is_achievement=category=='miles'))
             for name,keys in REWARD_EVENTS.items():
-                if q.casefold() in name.casefold() and reward_identity(db,name)[0]=='reward':
+                if query in name.casefold() and reward_identity(db,name)[0]=='reward':
                     owned=db.execute("SELECT 1 FROM owned_items WHERE user_id=? AND category='reward' AND name=?",(g.user['id'],name)).fetchone()
                     found.append(dict(name=name,category='Event reward',owned=bool(owned),image=False,url=url_for('event_recipes',event_key=keys[0])))
-            found.sort(key=lambda r:(not r['name'].casefold().startswith(q.casefold()),r['name'].casefold()))
-        return render_template('journal.html', mode='search', query=q, found=found[:100], total=len(found))
+            found.sort(key=lambda r:(not r['name'].casefold().startswith(query),r['name'].casefold()))
+        total=len(found)
+        found=found[:100]
+        for result in found:
+            key=result.pop('catalog_key',None)
+            if key:
+                category,name=key
+                result.update(image=bool(result['image'] or image_asset(category,name)) and not legacy_miles_icon(category,result.pop('image_path')),
+                              url=url_for('collectible_detail',category=category,name=name),
+                              artwork=url_for('item_artwork',category=category,name=name))
+        return render_template('journal.html', mode='search', query=q, found=found, total=total)
 
     @app.get('/collectible/<category>/<path:name>')
     @requires_login
@@ -733,7 +744,7 @@ def create_app(test_config=None):
         if category not in CATEGORIES: abort(404)
         name=resolve(get_db(),category,name)
         if name is None: abort(404)
-        row=next((r for r in collection_rows(get_db(),g.user['id'],category) if r['name']==name),None)
+        row=collection_rows(get_db(),g.user['id'],category,name=name).fetchone()
         if row is None: abort(404)
         item=dict(row)|{'meta':display_metadata(category,json.loads(row['metadata']))}
         item['image']=bool(item['image'] or image_asset(category,name)) and not legacy_miles_icon(category,item['image_path'])

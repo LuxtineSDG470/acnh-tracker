@@ -163,3 +163,21 @@ and unknown-value integration tests. The reusable projection caches only the
 bounded availability patterns, not whole catalog metadata or account state;
 no persisted full encoded catalog or new database fields yet. No user data,
 source ledgers, release artwork, permanent IDs or wire format changed.
+
+## Exact attribute filtering (phase 6)
+
+The shared schema defines the seven presentation facets and their scalar or
+multi-value behavior. The collection view constructs available options and
+request-local row membership bitsets together: within one facet OR, across
+facets AND. Invalid requested labels remain ignored, including when all are
+invalid; zero matching rows differs from no restriction. This preserves exact
+labels (Sea is not Pier), source lists and unknown text, instead of assuming
+that all distinct UI labels have the same compact physical flag. Candidate bits
+are enumerated in catalog order; no persistent row IDs, user data or wire
+format changes. Detail queries now select the exact catalog key instead of
+scanning all category rows, and global search resolves artwork and URLs only
+for its first 100 sorted results, preserving substring search and the Golden
+rod alias. The full global search still reads every category; persistent search
+indexing remains a later phase. Tests compare masks to independent row predicates
+for 137 rows with mixed sources, invalid labels and zero results. No live Pi
+benchmark yet.
