@@ -97,16 +97,8 @@
   {% elif month != 'all' and category in ['fish','bugs','deepsea'] %}
     {{ card_group(available_now_items,'🗓️ Available in ' ~ current_month_name,category,csrf,hemisphere) }}
     {{ card_group(always_available_items,'♾️ Available year-round',category,csrf,hemisphere) }}
-  {% elif category == 'supplies' and sort == 'catalog' %}
-    {% for group in ['Food supplies','Utility supplies','Exchange items','Wrapping supplies','Phone cases'] %}{% set grouped=items|selectattr('meta.kind','equalto',group)|list %}{% if grouped %}{{ card_group(grouped,group,category,csrf,hemisphere) }}{% endif %}{% endfor %}
-  {% elif category == 'materials' and sort == 'catalog' %}
-    {% for group in ['Other materials','Seasonal materials','Mushrooms'] %}{% set grouped=items|selectattr('meta.kind','equalto',group)|list %}{% if grouped %}{{ card_group(grouped,group,category,csrf,hemisphere) }}{% endif %}{% endfor %}
-  {% elif category == 'house_exteriors' and sort == 'catalog' %}
-    {% for group,title in [('Mailbox','Mailboxes'),('Roof','Roofs'),('Door','Doors'),('Siding','Siding')] %}{% set grouped=items|selectattr('meta.kind','equalto',group)|list %}{% if grouped %}{{ card_group(grouped,title,category,csrf,hemisphere) }}{% endif %}{% endfor %}
-  {% elif category == 'construction' and sort == 'catalog' %}
-    {% for group,title in [('Bridge','Bridges'),('Incline','Inclines')] %}{{ card_group(items|selectattr('meta.kind','equalto',group)|list,title,category,csrf,hemisphere) }}{% endfor %}
-  {% elif category == 'garden' and sort == 'catalog' %}
-    {% for group in ['Flowers','Shrubs','Fruit trees','Other trees','Crops','Other vegetation'] %}{{ card_group(items|selectattr('meta.kind','equalto',group)|list,group,category,csrf,hemisphere) }}{% endfor %}
+  {% elif grouped_by_kind|default(false) %}
+    {% for title,grouped in kind_group_rows %}{{ card_group(grouped,title,category,csrf,hemisphere) }}{% endfor %}
   {% elif category == 'art' %}
     {{ card_group(paintings,'🖼️ Paintings',category,csrf,hemisphere) }}
     {{ card_group(sculptures,'🗿 Sculptures',category,csrf,hemisphere) }}

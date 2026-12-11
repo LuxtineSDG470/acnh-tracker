@@ -1179,3 +1179,37 @@ class CollectionHistoryValidation(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CollectionViewTests(unittest.TestCase):
+    def test_facet_selection_and_filter_order(self):
+        from werkzeug.datastructures import MultiDict
+        from app.collection_view import facets_and_selection, filter_items
+        items=[
+            dict(name='First',owned=True,meta=dict(kind='A',sources=['Beach','Shop'])),
+            dict(name='Second',owned=False,meta=dict(kind='A',sources=['Shop'])),
+            dict(name='Third',owned=False,meta=dict(kind='B',sources=['Beach'])),
+            dict(name='Fourth',owned=False,meta=dict(kind='C',sources=['Shop']))]
+        facets,selected=facets_and_selection(items,MultiDict([
+            ('kind','A'),('kind','A'),('kind','B'),('kind','invalid'),('sources','Shop')]))
+        self.assertEqual(facets['kind'],['A','B','C'])
+        self.assertEqual(selected['kind'],['A','B'])
+        with patch('app.collection_view.matches_query',return_value=True) as query:
+            result=filter_items(items,q='second',status='missing',selected=selected,month='all',
+                                season='all',hemi='north',variant_progress={},variant_filter='all')
+        self.assertEqual(result,[items[1]])
+        query.assert_called_once_with(items[1],'second')
+
+    def test_group_order_and_pagination(self):
+        from app.collection_view import KIND_GROUPS, kind_groups, page_limit, sort_items
+        from werkzeug.datastructures import MultiDict
+        items=[dict(name=name,position=pos,meta={'kind':kind}) for pos,name,kind in (
+            (3,'a','Roof'),(1,'b','Mailbox'),(2,'c','Roof'),(4,'d','Siding'))]
+        ordered=sort_items(items,'catalog')
+        groups=kind_groups('house_exteriors',ordered)
+        self.assertEqual([title for title,_ in groups],['Mailboxes','Roofs','Siding'])
+        self.assertEqual([r['name'] for r in groups[1][1]],['c','a'])
+        self.assertEqual(len(KIND_GROUPS),5)
+        for params,expected in [({},60),({'limit':'bad'},60),({'limit':'1'},60),
+                                ({'limit':'99999'},2000),({'view':'all'},2500)]:
+            self.assertEqual(page_limit(MultiDict(params),2500),expected)

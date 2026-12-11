@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import calendar
-from difflib import SequenceMatcher
 import io
 import zipfile
 import functools
@@ -28,7 +27,8 @@ from .identity import display_name, search_names, resolve, alias_index, fossil_p
 from .journal import (GOLDEN, REWARD_GROUPS, REWARD_EVENTS, reward_identity, reward_rows, catalog_event_rows, reconcile_reward_history,
                       milestone_groups, record_milestones, golden_rows, parse_week, parse_turnips)
 from .turnips import PATTERNS, parse_options, forecast, previous_prior, advice, selling_window
-from .collection_history import HISTORY_SORTS, history_sort, history_label, set_owned, valid_stamp, now_ms, write_history
+from .collection_history import HISTORY_SORTS, history_label, set_owned, valid_stamp, now_ms, write_history
+from .collection_view import FILTER_KEYS, KIND_GROUPS, facets_and_selection, filter_items, sort_items, page_limit, kind_groups
 from .events import INFO as EVENT_INFO, GROUPS as EVENT_GROUPS, LUNAR, calendar_events, recipe_matches, CATALOG_EVENT_TAGS, catalog_event_matches
 from .visitors import visitor_calendar, visitor_rows
 from .dashboard import CRITTERS, SECTIONS, event_windows, critter_entry, section_rows, catch_recommendations, default_layout, layout_state, save_layout, overview_totals, collection_progress, visibility_modes, collection_visibility
@@ -392,19 +392,7 @@ def create_app(test_config=None):
             variant_filter = 'all'
         overall_total = len(items)
         total_owned = sum(item['owned'] for item in items)
-        # A filter within one property allows multiple selected values (OR).
-        # Selections across different properties are combined (AND).
-        facet_fields = ('location', 'rarity', 'size', 'movement', 'type', 'kind', 'sources')
-        def facet_values(item, field):
-            value = item['meta'].get(field)
-            if field == 'sources' and isinstance(value, list):
-                return [str(v) for v in value if isinstance(v, str) and v]
-            return [value] if isinstance(value,str) and value else []
-        facets = {key: sorted({v for item in items for v in facet_values(item,key)}, key=str.casefold)
-                  for key in facet_fields}
-        selected = {key: request.args.getlist(key)[:30] for key in facets}
-        selected = {key: [v for v in dict.fromkeys(values) if v in facets[key]]
-                    for key,values in selected.items()}
+        facets, selected = facets_and_selection(items, request.args)
         q = request.args.get('q', '').strip().casefold()[:100]
         this_moment = datetime.now(ZoneInfo(user_timezone()))
         month_choice = request.args.get('month', reset_params.get('month', 'all'))
@@ -437,61 +425,21 @@ def create_app(test_config=None):
                 override = item['meta'].get('time_by_month', {}).get(hemi, {})
                 if override:
                     item['meta']['seasonal_hours_note'] = '; '.join(f'{calendar.month_abbr[int(m)]}: {hours}' for m,hours in override.items())
-        def include(item):
-            m = item['meta']
-            if q:
-                terms = search_names(item['name'],m)
-                clean = [value.casefold() for value in terms if value]
-                if not any(q in value for value in clean):
-                    # Small spelling errors should not hide otherwise matching items.
-                    # Require a strong match to an entire title or individual word.
-                    words = [word for value in clean for word in value.split()]
-                    if len(q) < 4 or not any(SequenceMatcher(None, q, value).ratio() >= .78
-                                                    for value in clean + words):
-                        return False
-            if not variations.matches(variant_progress.get(item['name']),variant_filter):
-                return False
-            if status == 'missing' and item['owned'] or status == 'owned' and not item['owned']:
-                return False
-            if any(chosen and not set(facet_values(item, field)).intersection(chosen)
-                   for field,chosen in selected.items()):
-                return False
-            months = m.get('months',{}).get(hemi) if isinstance(m.get('months'),dict) else None
-            if month != 'all' and isinstance(months,str) and len(months) == 12:
-                n = int(month)-1
-                if months[n] != '1': return False
-                if season == 'new' and months[(n-1)%12] == '1': return False
-                if season == 'leaving' and months[(n+1)%12] == '1': return False
-            elif season in ('new','leaving'):
-                return False
-            return True
-        items = [item for item in items if include(item)]
-        if order in HISTORY_SORTS:
-            items = [item for item in items if item['changed_at'] is not None or item['owned']]
-            history_sort(items, order)
-        elif order == 'price_high': items.sort(key=lambda i: (-(i['price'] or 0), i['name'].casefold()))
-        elif order == 'price_low': items.sort(key=lambda i: ((i['price'] or 0), i['name'].casefold()))
-        elif order == 'catalog': items.sort(key=lambda i: (i['position'],i['name'].casefold()))
-        else: items.sort(key=lambda i: display_name(i['name'],i['meta']).casefold())
+        items = filter_items(items,q=q,status=status,selected=selected,month=month,season=season,
+                             hemi=hemi,variant_progress=variant_progress,variant_filter=variant_filter)
+        items = sort_items(items,order)
         total_filtered = len(items)
         # DIY has hundreds of recipes. Keep filters server-side and show the
         # first 60, with progressive 'Show more' and optional 'Show all'.
         # This avoids page hopping and still works when JavaScript is disabled.
         # Only propagate actual filter parameters; arbitrary query keys can
         # collide with url_for's category or reserved keyword arguments.
-        filter_keys = ('q', 'month', 'status', 'season', 'sort', 'hemisphere', 'variation', *facet_fields)
-        page_params = {key: request.args.getlist(key) for key in filter_keys if key in request.args}
+        page_params = {key: request.args.getlist(key) for key in FILTER_KEYS if key in request.args}
         if order in HISTORY_SORTS:
             page_params.update(status=[status], month=['all'], season=['all'])
         diy_more_url = diy_all_url = None
         if category == 'diy' or category in EXPANDED:
-            try:
-                limit = int(request.args.get('limit', '60'))
-            except (ValueError, OverflowError):
-                limit = 60
-            limit = max(60, min(limit, 2000))
-            if request.args.get('view') == 'all':
-                limit = total_filtered
+            limit = page_limit(request.args,total_filtered)
             items = items[:limit]
             if len(items) < total_filtered:
                 diy_more_url = url_for('collection', category=category,
@@ -521,6 +469,8 @@ def create_app(test_config=None):
             current_collection_url=url_for('collection', category=category),
             available_now_items=seasonal_items, always_available_items=year_round_items,
             paintings=paintings, sculptures=sculptures, current_month_name=selected_month_name,
+            grouped_by_kind=category in KIND_GROUPS and order=='catalog',
+            kind_group_rows=kind_groups(category,items) if category in KIND_GROUPS and order=='catalog' else [],
             facets=facets, q=request.args.get('q','')[:100], month=month, month_choice=month_choice, status=status,
             selected=selected, season=season, sort=order, total_filtered=total_filtered,
             diy_displayed=diy_displayed, diy_more_url=diy_more_url, diy_all_url=diy_all_url,
