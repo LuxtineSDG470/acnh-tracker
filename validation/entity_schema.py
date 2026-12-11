@@ -140,6 +140,53 @@ class EntitySchemaTests(unittest.TestCase):
                                                       'end_minute':1740}))['values']
         self.assertEqual((values['visitor_start'],values['visitor_end']),(300,1740))
 
+    def test_source_rows_keep_variants_reference_and_ownership_separate(self):
+        from scripts.entity_source import project_rows
+        sheets=[
+            ('Housewares',[{'Name':'Test chair','Unique Entry ID':'f1','Body Customize':'Yes','Stack Size':'1'},
+                           {'Name':'Test chair','Unique Entry ID':'f2','Body Customize':'No','Stack Size':'2'}]),
+            ('Artwork',[{'Name':'Test painting','Unique Entry ID':'a1','Genuine':'Yes'},
+                        {'Name':'Test painting','Unique Entry ID':'a2','Genuine':'No'}]),
+            ('Plants',[{'Name':'Young plant','Unique Entry ID':'p1'}]),
+            ('Other',[{'Name':'Test material','Unique Entry ID':'m1','Stack Size':'10','Sell':'20'},
+                      {'Name':'Temporary object','Unique Entry ID':'o1'}]),
+            ('Construction',[{'Name':'Test roof','Unique Entry ID':'c1','Category':'Roof'}]),
+            ('Seasons and Events',[{'Name':'Birthday','Unique Entry ID':'e1'}])]
+        links={
+            'f1':('Test chair','baseline_collection',('furniture','Chair'),None),
+            'f2':('Test chair','baseline_collection',('furniture','Chair'),None),
+            'a1':('Test painting','baseline_collection',('art','Painting'),None),
+            'a2':('Test painting','baseline_collection',('art','Painting'),None),
+            'p1':('Young plant','existing_gardening_identity',('garden','Plant'),'Plants'),
+            'm1':('Test material','optional_collection',('materials','material-1'),'Other'),
+            'o1':('Temporary object','operational_item',None,'Other'),
+            'c1':('Test roof','optional_collection',('house_exteriors','Roof'),'Construction'),
+            'e1':('Birthday','calendar_reference',None,'Seasons and Events')}
+        optional={'materials':{'material-1':{'kind':'Other materials'}}}
+        rows,tabs=project_rows(sheets,links,optional)
+        self.assertEqual(len(rows),9)
+        self.assertEqual(len(tabs),6)
+        by_id={r['source_id']:r for r in rows}
+        self.assertEqual(by_id['f1']['target'],by_id['f2']['target'])
+        self.assertNotEqual(by_id['f1']['code'],by_id['f2']['code'])
+        self.assertEqual(c.decode(by_id['f2']['code'])['values']['stack_size'],2)
+        self.assertEqual(by_id['a2']['genuine'],'No')
+        self.assertIsNone(c.decode(by_id['a2']['code'])['values']['forgery'])
+        self.assertEqual(by_id['p1']['target'],['garden','Plant'])
+        self.assertEqual(by_id['m1']['classification'],'materials')
+        self.assertEqual(c.decode(by_id['m1']['code'])['values']['material_stack'],10)
+        self.assertEqual(by_id['o1']['classification'],'workbook_other')
+        self.assertIsNone(by_id['o1']['target'])
+        self.assertEqual(by_id['c1']['code'][:3],'522')
+        self.assertIsNone(by_id['e1']['target'])
+        self.assertEqual(project_rows(reversed(sheets),links,optional)[0],rows)
+        with self.assertRaisesRegex(ValueError,'not exhausted'):
+            project_rows(sheets[:-1],links,optional)
+        with self.assertRaisesRegex(ValueError,'duplicate workbook source identity'):
+            project_rows([('Housewares',[sheets[0][1][0],sheets[0][1][0]])],links,optional)
+        with self.assertRaisesRegex(ValueError,'name/sheet mismatch'):
+            project_rows([('Housewares',[dict(sheets[0][1][0],Name='Wrong')])],links,optional)
+
     def test_existing_event_and_visitor_reference_profiles(self):
         rows=[('calendar_event',key,meta) for key,meta in INFO.items()]
         roster=[visitors.DAISY,visitors.KK,visitors.CELESTE,*visitors.WEEKDAY,*visitors.OTHER,*visitors.DAILY]

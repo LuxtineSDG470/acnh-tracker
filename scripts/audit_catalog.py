@@ -18,6 +18,7 @@ from scripts.audit_calendar_source import audit_calendar
 from scripts.audit_artwork_identity import audit_identity
 from scripts.audit_source_coverage import audit_source_coverage
 from scripts.audit_current_coverage import audit_current_coverage
+from scripts.entity_source import audit_source_entities
 from scripts.audit_unassigned_artwork import audit_unassigned
 from scripts.audit_legacy_artwork import audit_legacy
 from scripts.audit_artwork_inventory import reconcile_inventory
@@ -149,8 +150,10 @@ def audit(bundle, workbook=None):
         raise ValueError('Incomplete entity schema coverage')
     if set(classification['categories'])|set(optional_classification['categories'])!=set(ENTITY_CATEGORIES):
         raise ValueError('Entity schema category coverage differs')
+    source_entities=audit_source_entities(sheet,optional,current,workbook)
     return dict(revision=revision,items=len(records),categories=len(by_category),
         current_collection_coverage=current,
+        source_entity_projection=source_entities,
         entity_classification=dict(baseline=classification,optional=optional_classification,
                                    workbook_sheet_routes=WORKBOOK_SHEETS,projection_only=True),
         optional_villagers=dict(items=len(roster),artwork_assets=sum(len(r['artwork']) for r in roster.values()),
@@ -220,6 +223,9 @@ def main():
           f"{current['remaining_dispositions']}; status={current['status']}.")
     print(f"Current spreadsheet artwork assignment: {current['artwork']}; "
           "historical baseline artwork inventory remains separate.")
+    projection=result['source_entity_projection']
+    print(f"Source entity projection: {projection['verified_links']}/{projection['source_rows']} verified links; "
+          f"{projection['source_codes']} individual row codes; workbook reopened={projection['workbook_reopened']}.")
     calendar=result['calendar_source']
     print(f"Calendar: {calendar['source_rows']} source rows, {calendar['event_keys']} event keys, {calendar['event_key_days']} verified event-key days (2000–2060, both hemispheres).")
     identity=result['artwork_identity']

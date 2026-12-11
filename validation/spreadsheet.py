@@ -222,6 +222,13 @@ class CatalogReconciliationTests(unittest.TestCase):
         self.assertIsNone(current['unresolved_source_rows'])
         self.assertFalse(current['optional_collections']['villagers']['source_ids_verified'])
         self.assertEqual(current['rows'],[])
+        projection=report['source_entity_projection']
+        self.assertEqual(projection['verified_links'],27611)
+        self.assertEqual(projection['source_rows'],28606)
+        self.assertEqual(projection['source_codes'],0)
+        self.assertFalse(projection['source_rows_projected'])
+        self.assertFalse(projection['workbook_reopened'])
+        self.assertEqual(projection['rows'],[])
         self.assertEqual(current['artwork']['currently_assigned']+current['artwork']['reference_only_or_unassigned'],35102)
         self.assertGreater(current['artwork']['newly_assigned'],0)
         self.assertFalse(current['artwork']['visual_identity_verified'])

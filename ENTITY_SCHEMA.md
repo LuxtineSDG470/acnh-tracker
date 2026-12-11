@@ -118,3 +118,27 @@ metadata; the original workbook was not reopened for this phase. Raw rows
 and variant-specific field coverage remain future work. The dedicated Miles
 postcard path has no configurable generic artwork styles; corrected phase 2
 registry regression. No runtime storage or filtering changes yet.
+
+## Workbook row projection (phase 4)
+
+The new scripts/entity_source.py uses the existing independently audited
+source-identity reconciliation to join each workbook row to its permanent
+collectible or reference disposition. It uses each row's own fields, not the
+aggregate variant metadata. Construction routes distinguish projects and house
+exteriors; the mixed Other sheet uses reviewed source dispositions and targets.
+Unknown raw values stay absent. Artwork Genuine is retained separately from
+the base-item forgery flag. Growth stages and internal/reference entities do
+not create additional ownership keys. Source projections are deterministic
+and include a SHA-256 digest of the sorted row/code/link inventory.
+
+Run python scripts/audit_catalog.py --workbook /path/to/workbook.xlsx --output
+/path/to/audit.json to generate the full per-source projection. CI without
+the private workbook verifies 26,598 baseline source IDs plus 1,013 optional
+ledger IDs (27,611 direct links); it explicitly reports zero fresh individual
+row codes. The fingerprinted workbook has 28,606 named source rows across
+40 sheets. Do not equate sheet routing or aggregate catalog codes with a full
+executed source conversion. A fresh full audit with the original workbook is
+required to certify all row links and codes. Raw labels outside V2 profiles
+remain in the source; no source record or permanent key is deleted. No new
+runtime database or storage changes. The next phase is a reusable runtime
+projection and equivalence-tested filtering.
