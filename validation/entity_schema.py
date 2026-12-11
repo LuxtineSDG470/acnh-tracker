@@ -75,6 +75,37 @@ class EntitySchemaTests(unittest.TestCase):
             self.assertEqual(dashboard['schedule'][1],[])
         self.assertEqual(critter_entry('fish','Unknown',{},'north')['hours_by_month'],['']*12)
 
+    def test_compact_encoding_preserves_both_schema_versions(self):
+        lengths=set()
+        for version in (1,2):
+            for category in s.CLASSIFICATIONS:
+                for meta in ({},{'forgery':False,'months':{'north':'000000000000'},
+                                 'size':'4 (Fin)','workbook_fields':{'DIY':['Yes']}}):
+                    code=c.encode(category,meta,version)
+                    blob=c.compact_code(code)
+                    lengths.add(len(code)%2)
+                    self.assertEqual(len(blob),(len(code)+1)//2)
+                    self.assertEqual(c.expand_code(blob),code)
+                    with self.assertRaises(ValueError):
+                        c.expand_code(blob+b'\\x00')
+                    with self.assertRaises(ValueError):
+                        c.expand_code(blob[:-1])
+                    if len(code)%2:
+                        with self.assertRaises(ValueError):
+                            c.expand_code(blob[:-1]+bytes([blob[-1]|1]))
+        self.assertEqual(lengths,{0,1})
+        for bad in (b'',b'\\xff'*8,'not bytes',None):
+            with self.assertRaises(ValueError):
+                c.expand_code(bad)
+        with self.assertRaises(ValueError):
+            c.compact_code('bad')
+
+    def test_compact_audit_reports_payload_not_database_size(self):
+        report=c.audit_rows([('fish','test',{}),('art','test',{'forgery':False})])
+        codes=[c.encode('fish',{}),c.encode('art',{'forgery':False})]
+        self.assertEqual(report['hex_payload_bytes'],sum(map(len,codes)))
+        self.assertEqual(report['compact_payload_bytes'],sum((len(code)+1)//2 for code in codes))
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))

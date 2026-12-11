@@ -284,3 +284,32 @@ Tests independently verify all historical recipe ordinals and labels, both
 hemispheres, off-season overrides, missing hours and live catch status. No
 ownership keys, raw metadata, database fields, artwork or browser data changed.
 This pass consolidates definitions rather than introducing a persisted index.
+
+## Compact entity payload and workbook inventory gate (phase 14)
+
+The attached workbook was independently reopened using its OOXML source cells:
+40 data sheets, 28,606 named rows and 28,606 distinct nonempty source IDs.
+Its SHA-256 matches the pinned workbook exactly. The sorted JSON inventory of
+[sheet, source ID, official name] has SHA-256
+`a4919b2de448d7710964b49d47b3ea1bc9807a221199713af151269e807dde07`.
+Full source projection now requires this inventory digest as well as the
+existing source-link reconciliation. No workbook or source rows are published.
+The local workbook runtime could not retrieve the repository bundles; the
+full linked source conversion has not been executed in that runtime.
+
+The compact codec packs two hex digits per byte, appending a zero low nibble
+only for odd-length profiles. Decoding derives the exact length from category
+and version and rejects noncanonical padding, malformed or extra bytes. Both
+published schema versions remain unchanged. Catalog and full-workbook audits
+now require a compact round-trip and report text/binary payload sizes separately.
+This is not a SQLite migration or a measurement of total database savings.
+To execute the complete linked source audit in a checkout with the original
+workbook, run:
+
+```sh
+python scripts/audit_catalog.py --workbook /path/to/workbook.xlsx --output /path/to/audit.json
+```
+
+Raw metadata, catalog identities, artwork, saved progress and offline queues
+are unchanged. Persistent encoded storage remains pending until this audit
+and runtime equivalence are verified.

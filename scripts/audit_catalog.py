@@ -226,6 +226,11 @@ def main():
     projection=result['source_entity_projection']
     print(f"Source entity projection: {projection['verified_links']}/{projection['source_rows']} verified links; "
           f"{projection['source_codes']} individual row codes; workbook reopened={projection['workbook_reopened']}.")
+    for label in ('baseline','optional'):
+        encoded=result['entity_classification'][label]
+        print(f"{label.title()} entity payload: {encoded['hex_payload_bytes']} hex bytes -> {encoded['compact_payload_bytes']} binary bytes (not database size).")
+    if projection['source_rows_projected']:
+        print(f"Source inventory: {projection['inventory_sha256']}; {projection['hex_payload_bytes']} hex bytes -> {projection['compact_payload_bytes']} binary bytes.")
     calendar=result['calendar_source']
     print(f"Calendar: {calendar['source_rows']} source rows, {calendar['event_keys']} event keys, {calendar['event_key_days']} verified event-key days (2000–2060, both hemispheres).")
     identity=result['artwork_identity']

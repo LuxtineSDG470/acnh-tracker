@@ -148,16 +148,44 @@ def decode(code):
     return dict(category=category,subtype=subtype,version=version,values=values)
 
 
+def compact_code(code):
+    """Canonical hex code as bytes; odd-length profiles use a zero low nibble."""
+    decode(code)
+    return bytes.fromhex(code+'0' if len(code)%2 else code)
+
+
+def expand_code(blob):
+    """Recover the exact published hex code; reject padding and length errors."""
+    if not isinstance(blob,bytes) or len(blob)<4:
+        raise ValueError('Invalid compact entity code')
+    raw=blob.hex().upper()
+    category=schema.BY_CODE.get(int(raw[:2],16))
+    version=int(raw[3:5],16)
+    fields=profile(category,version)
+    length=5+schema.PRESENCE_WIDTH[version]+sum(schema.FIELDS[field][0] for field in fields)
+    if len(raw)!=length+length%2 or raw[length:] not in ('','0'):
+        raise ValueError('Invalid compact entity length or padding')
+    code=raw[:length]
+    decode(code)
+    return code
+
+
 def audit_rows(rows):
     """Round-trip each input row. No writes, no identity changes, no inference."""
     counts=Counter(); known=Counter(); unknown=Counter(); unclassified_subtypes=Counter()
     source_known=Counter()
+    hex_bytes=compact_bytes=0
     for category,name,metadata in rows:
         subtype,values=project(category,metadata)
         code=pack(category,subtype,values)
         decoded=decode(code)
         if decoded!=dict(category=category,subtype=subtype,version=schema.VERSION,values=values):
             raise ValueError(f'Entity round-trip mismatch: {category}/{name}')
+        blob=compact_code(code)
+        if expand_code(blob)!=code:
+            raise ValueError(f'Compact entity round-trip mismatch: {category}/{name}')
+        hex_bytes+=len(code)
+        compact_bytes+=len(blob)
         counts[category]+=1
         for i,label in enumerate(schema.SOURCE_FLAGS):
             if values['source_known'] & (1<<i):
@@ -169,5 +197,6 @@ def audit_rows(rows):
                 continue
             (known if value is not None else unknown)[category+'/'+field]+=1
     return dict(version=schema.VERSION,rows=sum(counts.values()),categories=dict(counts),
+                hex_payload_bytes=hex_bytes,compact_payload_bytes=compact_bytes,
                 known_fields=dict(known),unknown_fields=dict(unknown),source_known_fields=dict(source_known),
                 unclassified_subtypes=dict(unclassified_subtypes))

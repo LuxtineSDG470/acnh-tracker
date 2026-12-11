@@ -16,6 +16,8 @@ from scripts.audit_source_coverage import SOURCE_ROWS, SOURCE_SHEETS
 from scripts.audit_version3 import WORKBOOK_SHA256
 from scripts.import_spreadsheet import read_workbook, workbook_details, good
 
+SOURCE_INVENTORY_SHA256 = 'a4919b2de448d7710964b49d47b3ea1bc9807a221199713af151269e807dde07'
+
 RECIPE_TYPES = {
     'Equipment':'equipment','Rugs':'wallpaperFlooringRug','Housewares':'houseware',
     'Savory':'savory','Sweet':'sweet','Wallpaper':'wallpaperFlooringRug',
@@ -144,7 +146,8 @@ def audit_source_entities(overlay,optional,current,workbook=None):
     links=source_links(overlay,optional,current)
     result=dict(schema_version=schema.VERSION,source_rows=SOURCE_ROWS,
                 verified_links=len(links),workbook_reopened=workbook is not None,
-                source_codes=0,source_rows_projected=False,rows=[])
+                source_codes=0,source_rows_projected=False,rows=[],
+                inventory_sha256=None,hex_payload_bytes=None,compact_payload_bytes=None)
     if workbook is None:
         # 26,598 retained baseline IDs and 1,013 exact optional ledger IDs.
         # Villager source IDs and other reference rows require the workbook.
@@ -154,7 +157,18 @@ def audit_source_entities(overlay,optional,current,workbook=None):
     rows,tabs=project_rows(read_workbook(workbook),links,optional)
     if len(rows)!=SOURCE_ROWS or len(tabs)!=SOURCE_SHEETS or tabs!=set(schema.WORKBOOK_SHEETS):
         raise ValueError('Source entity workbook coverage differs')
+    inventory=digest([[r['sheet'],r['source_id'],r['name']] for r in rows])
+    if inventory!=SOURCE_INVENTORY_SHA256:
+        raise ValueError('Source entity identity/name/sheet inventory differs')
+    compact_bytes=0
+    for row in rows:
+        blob=codec.compact_code(row['code'])
+        if codec.expand_code(blob)!=row['code']:
+            raise ValueError('Compact source entity round-trip mismatch: '+row['source_id'])
+        compact_bytes+=len(blob)
     result.update(source_codes=len(rows),source_rows_projected=True,rows=rows,
+                  inventory_sha256=inventory,hex_payload_bytes=sum(len(r['code']) for r in rows),
+                  compact_payload_bytes=compact_bytes,
                   by_classification=dict(Counter(r['classification'] for r in rows)),
                   by_disposition=dict(Counter(r['disposition'] for r in rows)),
                   projection_sha256=digest([[r['source_id'],r['sheet'],r['name'],r['code'],
