@@ -11,6 +11,7 @@ from pathlib import Path
 import sqlite3
 
 from . import spreadsheet, optional_collections, paradise
+from .entity_codec import audit_rows
 from .artwork_archives import original_id
 from .artwork_sync import active_path
 from .seed import BUNDLE_DIR, inspect_bundled_data
@@ -44,6 +45,11 @@ def verify_installation(root,bundle=BUNDLE_DIR):
     with closing(sqlite3.connect(root/'tracker.sqlite3')) as db:
         verify_keys(keys,set(db.execute('SELECT category,name FROM catalog_items')),'Catalog identities')
         verify_keys(mappings,set(db.execute('SELECT category,name,path FROM catalog_images')),'Artwork mappings')
+        classification=audit_rows((cat,name,json.loads(raw)) for cat,name,raw in
+                                  db.execute('SELECT category,name,metadata FROM catalog_items'))
+        if classification['rows']!=len(keys):
+            raise ValueError('Incomplete entity classification coverage')
+        print(f"Entity schema v{classification['version']}: {classification['rows']} catalog round-trips across {len(classification['categories'])} categories",flush=True)
         for category,rows in optional.items():
             for key,raw in db.execute('SELECT name,metadata FROM catalog_items WHERE category=?',(category,)):
                 meta=json.loads(raw)

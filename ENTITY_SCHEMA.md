@@ -1,0 +1,87 @@
+# Unified game-entity schema — version 1
+
+Design objective: reduce repeated application logic with a single versioned
+classification tree and schema-driven attribute projection. This is the
+foundation, not a cutover of existing runtime behavior.
+
+## Hexadecimal record
+
+`AA B VV PP [payload]` (spaces only for illustration).
+
+- AA: family and category, one hexadecimal digit each.
+- B: category-specific subtype (0 = unknown/not applicable).
+- VV: schema version (01).
+- PP: field presence bitmask, in declared schema order, least significant
+  bit first. An absent field must have zero payload, and decodes to null.
+- Payload: fixed-width hexadecimal fields defined by the category profile.
+  The current codec rejects unknown versions, reserved codes, invalid
+  lengths, noncanonical absent values and out-of-range fields.
+
+The code is **not an ID**. Two entities with identical classification and
+attributes can have the same code. Never use it for ownership, artwork,
+historical keys or source identity. A corrected classification changes
+the derived code, not the permanent collectible.
+
+## Root families
+
+| Hex | Family | Active collection categories |
+|---|---|---|
+| 1 | Physical items | 11 furniture, 12 clothing, 13 goods, 14 supplies, 15 photos, 16 posters, 17 wallpaper, 18 flooring, 19 rugs, 1A fencing, 1B cards, 1C gyroid, 1D materials |
+| 2 | Creatures | 21 fish, 22 bugs, 23 deepsea |
+| 3 | Characters | 31 villagers, 32 special NPCs |
+| 4 | Plants | 41 garden |
+| 5 | Construction | 51 projects, 52 house exteriors |
+| 6 | Recipes | 61 DIY |
+| 7 | Events and activities | 74 Paradise requests; 71 calendar, 72 visitor activity, 73 daily activity references |
+| 8 | Achievements | 81 Nook Miles; 82 golden tool goals |
+| 9 | Music | 91 music |
+| A | Reactions | A1 reactions |
+| B | Fossils | B1 fossils |
+| C | Artwork | C1 art |
+| D | Reference records | D1 mixed Other sheet route, D2 reward reference, D3 variation reference |
+| 0, E, F | Reserved | none |
+
+The immutable v1 assignments are declared in app/entity_schema.py; new
+assignments require explicit review. Subtype zero preserves unrecognized
+values. Species needs two hex digits (35 species), rather than forcing 35
+values into a 16-value nibble.
+
+## Attribute semantics
+
+All profiles contain two eight-bit source masks: known and value. Exact
+unanimous Yes and No values determine known bits; mixed, missing, NA,
+and named interactions remain unknown. For example, flags in order
+DIY, Body Customize, Pattern Customize, Outdoor, Surface, Villager
+Equippable, Season/Event Exclusive, Interact. A variant-specific Yes/No
+mixture must not be described as false for the base collectible.
+
+Fish habitat flags in order from least significant bit: sea, pier, river,
+pond, clifftop, river mouth, rain required. The seven labels observed in
+the source workbook have explicit mappings. Pier means sea + pier (03);
+river mouth means river + mouth (24). Unrecognized effective runtime labels
+stay null; do not use substring guesses. All creatures have separate
+north and south 12-bit month masks; January is bit 0, December bit 11.
+Exact daily time windows, catch prerequisites and descriptive text remain
+unencoded. Bugs add a weather enum; deepsea adds a movement enum.
+Villagers add a species enum; artwork adds the existing forgery boolean.
+
+## Coverage and rollout
+
+The attached source workbook SHA-256
+d9d318c128d7c63b2798ee7a0cb06ddc89e750e2ee4d7bf90133f57be051c8a0
+was reopened and inspected. Its 40 data sheets have 28,606 named rows.
+The routing registry covers all 40 sheet names, not all row classifications.
+Mixed Other, plant growth stages, internal music, source exclusions and
+construction subtypes require exact row-level projections later. Existing
+runtime catalog coverage is 8,601 keys in 28 categories. The current full
+catalog audit projects effective baseline metadata and optional provider
+records; the installation verifier separately projects actual installed
+metadata. Unit tests cover all classification prefixes, malformed codes,
+presence bits, source flags, exact habitats and reference event/visitor
+profiles. No new database table, API, UI behavior or ownership migration.
+
+Next: complete category-specific attribute inventory, including reference
+records and row-level source coverage; version and benchmark the derived
+index; move filtering to shared predicates only after equivalence testing.
+Then consolidate rendering and storage. Keep explicit raw source values,
+exact schedule intervals, game-specific rules and all existing identities.

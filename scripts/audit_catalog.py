@@ -140,8 +140,19 @@ def audit(bundle, workbook=None):
     remaining=audit_remaining(sheet,source_comparison)
     calendar=audit_calendar(workbook)
     current=audit_current_coverage(sheet,set(records),optional,art,remaining,source_coverage,calendar)
+    from app.entity_codec import audit_rows
+    from app.entity_schema import WORKBOOK_SHEETS, CATEGORIES as ENTITY_CATEGORIES
+    classification=audit_rows((cat,name,row['metadata']) for (cat,name),row in records.items())
+    optional_classification=audit_rows((cat,key,dict(row,kind=row.get('species') if cat=='villagers' else row.get('kind')))
+                                      for cat,items in optional.items() for key,row in items.items())
+    if classification['rows']+optional_classification['rows']!=current['runtime_collectible_keys']:
+        raise ValueError('Incomplete entity schema coverage')
+    if set(classification['categories'])|set(optional_classification['categories'])!=set(ENTITY_CATEGORIES):
+        raise ValueError('Entity schema category coverage differs')
     return dict(revision=revision,items=len(records),categories=len(by_category),
         current_collection_coverage=current,
+        entity_classification=dict(baseline=classification,optional=optional_classification,
+                                   workbook_sheet_routes=WORKBOOK_SHEETS,projection_only=True),
         optional_villagers=dict(items=len(roster),artwork_assets=sum(len(r['artwork']) for r in roster.values()),
                                identity_digest=villagers.ROSTER_SHA256,reference_scope_separate=True),
         optional_construction=dict(items=len(projects),artwork_assets=len(projects),

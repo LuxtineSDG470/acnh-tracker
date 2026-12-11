@@ -1,0 +1,79 @@
+"""Hexadecimal classification foundation; no replacement of permanent IDs."""
+import unittest
+from app import entity_schema as s, entity_codec as c
+from app.catalog import CATEGORIES
+from app.identity import permanent_id
+from app.events import INFO
+from app import visitors, journal
+
+
+class EntitySchemaTests(unittest.TestCase):
+    def test_all_collection_and_reference_classes_have_unique_codes(self):
+        self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
+        self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))
+        self.assertEqual(len(s.WORKBOOK_SHEETS),40)
+        self.assertLessEqual(set(s.WORKBOOK_SHEETS.values()),set(s.CLASSIFICATIONS))
+        for category,code in s.CLASSIFICATIONS.items():
+            self.assertIn(code>>4,s.FAMILIES)
+            self.assertLessEqual(len(s.SUBTYPES.get(category,('',()))[1]),15)
+            self.assertLessEqual(len(s.PROFILES[category]),8)
+            encoded=c.encode(category,{})
+            self.assertTrue(encoded.startswith(f'{code:02X}0'))
+            self.assertEqual(c.decode(encoded)['category'],category)
+
+    def test_fish_flags_and_months_keep_unknown_distinct_from_zero(self):
+        meta={'location':'Pier','months':{'north':'100000000001','south':'000000000000'},
+              'workbook_fields':{'Surface':['Yes'],'DIY':['No'],'Outdoor':['Yes','No']}}
+        code=c.encode('fish',meta)
+        d=c.decode(code)
+        self.assertEqual(code[:5],'21001')
+        self.assertEqual(d['values']['habitat'],3)
+        self.assertEqual(d['values']['north_months'],0x801)
+        self.assertEqual(d['values']['south_months'],0)
+        self.assertEqual(c.month_string(d['values']['north_months']),'100000000001')
+        self.assertEqual(d['values']['source_known'],0x11)
+        self.assertEqual(d['values']['source_flags'],0x10)
+        absent=c.decode(c.encode('fish',{'location':'unrecognized'}))['values']
+        self.assertIsNone(absent['habitat'])
+        self.assertIsNone(absent['north_months'])
+        self.assertEqual(absent['source_known'],0)
+        for label,mask in s.HABITATS.items():
+            self.assertEqual(c.decode(c.encode('fish',{'location':label}))['values']['habitat'],mask)
+
+    def test_subtypes_and_species_are_not_permanent_ids(self):
+        self.assertEqual(c.encode('furniture',{'kind':'Housewares'})[:3],'111')
+        self.assertEqual(c.encode('furniture',{'kind':'Wall-mounted'})[:3],'113')
+        self.assertEqual(c.encode('furniture',{'kind':'unknown'})[:3],'110')
+        self.assertEqual(c.decode(c.encode('villagers',{'kind':'Wolf'}))['values']['species'],35)
+        self.assertEqual(c.decode(c.encode('art',{'forgery':False}))['values']['forgery'],0)
+        self.assertIsNone(c.decode(c.encode('art',{}))['values']['forgery'])
+        self.assertNotEqual(permanent_id('fish','Anchovy'),permanent_id('fish','Sea bass'))
+        self.assertEqual(c.encode('fish',{}),c.encode('fish',{'display_name':'Renamed'}))
+
+    def test_reject_malformed_unknown_version_and_invalid_masks(self):
+        code=c.encode('fish',{})
+        for invalid in ('',code.lower()+'x','FF'+code[2:],code[:3]+'02'+code[5:],
+                        code+'0',code[:-1],code[:5]+'FF'+code[7:],
+                        code[:2]+'F'+code[3:]):
+            with self.subTest(code=invalid),self.assertRaises(ValueError):
+                c.decode(invalid)
+        subtype,values=c.project('fish',{})
+        for patch in ({'source_flags':1},{'north_months':4096},{'habitat':0},
+                      {'source_known':None},{'north_months':True}):
+            with self.subTest(patch=patch),self.assertRaises(ValueError):
+                c.pack('fish',subtype,values|patch)
+        # Unknown fields cannot contain nonzero payload.
+        with self.assertRaises(ValueError):
+            c.decode(code[:-1]+'1')
+
+    def test_existing_event_and_visitor_reference_profiles(self):
+        rows=[('calendar_event',key,meta) for key,meta in INFO.items()]
+        roster=[visitors.DAISY,visitors.KK,visitors.CELESTE,*visitors.WEEKDAY,*visitors.OTHER,*visitors.DAILY]
+        rows.extend(('visitor_activity',r['key'],r) for r in roster)
+        rows.extend(('golden_tool_goal',key,{}) for key in journal.GOLDEN)
+        rows.extend(('reward_reference',name,{}) for name in journal.LEGACY_REWARD_NAMES)
+        report=c.audit_rows(rows)
+        self.assertEqual(report['rows'],len(rows))
+        self.assertEqual(report['categories']['calendar_event'],len(INFO))
+        self.assertEqual(report['categories']['visitor_activity'],len(roster))
+        self.assertEqual(report['unclassified_subtypes'],{})
