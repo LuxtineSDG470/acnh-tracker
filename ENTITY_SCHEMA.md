@@ -244,3 +244,17 @@ Added regression coverage for known zero, missing and malformed month values.
 No compatibility keys, source records, database tables, artwork or offline
 queues are changed. This is a targeted first cleanup pass, not an exhaustive
 dead-code audit or full-workbook conversion.
+
+## Shared browser filter contract (phase 11)
+
+The browser no longer owns a literal list of collection categories or filter
+fields. The canonical registry and FILTER_KEYS supply the early filter script
+through an escaped JSON data attribute. Base and collection pages now share
+one script tag; collection pages still execute synchronously before first paint.
+The existing account-scoped storage keys, allowed query fields, URL matching,
+explicit URL precedence and clock correction are retained. If a stale page
+lacks the schema attribute, skip restoration without changing saved filters;
+refresh to receive the current markup. Node fixtures verify new categories and
+fields, invalid paths, missing schema and the existing navigation contract;
+the Chromium fixture receives the same Python schema. No catalog, ownership,
+artwork, offline checkmark queue or database changes.

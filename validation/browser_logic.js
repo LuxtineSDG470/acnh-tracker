@@ -23,7 +23,12 @@ function clock() {
 }
 
 function collection_preferences() {
-  const {categoryOf,filterQuery,start} = require('../app/static/collection-preferences.js');
+  const {filterRules,start} = require('../app/static/collection-preferences.js');
+  const schema={categories:['fish','bugs','deepsea','fossil','art','diy','garden','new_category'],fields:['month','status','location','variation','new_field']};
+  const {categoryOf,filterQuery}=filterRules(schema);
+  assert.equal(categoryOf('/collections/new_category'),'new_category');
+  assert.equal(categoryOf('/collections/new_category/extra'),undefined);
+  assert.equal(filterQuery('?new_field=1&unknown=2'),'?new_field=1');
   assert.equal(filterQuery('?month=current&status=missing&limit=120&view=all&page=3&reset=1&location=River&location=Pond'),'?month=current&status=missing&location=River&location=Pond');
   assert.equal(filterQuery('?limit=60'), '');
   assert.equal(filterQuery('?status=all&variation=missing&limit=60'), '?status=all&variation=missing');
@@ -41,7 +46,7 @@ function collection_preferences() {
     global.document={documentElement:{classList:{add:k=>classes.add(k)}},addEventListener:(name,fn)=>events[name]=fn,querySelectorAll:()=>links,
       get cookie(){return [...cookies.values()].join('; ');},set cookie(value){const pair=value.split(';')[0];cookies.set(pair.split('=')[0],pair);}};
     global.window={addEventListener:(name,fn)=>events[name]=fn};
-    start({filterInstall:'install',filterUser:'1',filterCategory:category,clockMode:'manual',clockZone:'UTC',...options});
+    start({filterInstall:'install',filterUser:'1',filterSchema:JSON.stringify(schema),filterCategory:category,clockMode:'manual',clockZone:'UTC',...options});
     events.DOMContentLoaded?.();
     return {links,records,redirects,classes,events,save:window.acnhCollectionPreferences?.save};
   }
@@ -68,6 +73,9 @@ function collection_preferences() {
   assert.equal(b.records[prefix+'fish'],'?status=owned');
   b=browser('/collections/fish?status=missing&month=current','fish',{}, {clockMonth:String(new Date().getUTCMonth()===0?12:new Date().getUTCMonth())});
   assert.equal(b.redirects.length,1);assert(b.classes.has('collection-redirect'));
+  const missing=browser('/collections/fish','fish',{[prefix+'fish']:'?status=owned'},{filterSchema:undefined});
+  assert.deepEqual(missing.redirects,[]);
+  assert.equal(missing.records[prefix+'fish'],'?status=owned');
   console.log('Collection preferences: early restoration, all seven categories, explicit URL precedence, account isolation, navigation, pagination exclusion and clock correction passed');
 
   for (const key of ['location', 'localStorage', 'document', 'window']) delete global[key];

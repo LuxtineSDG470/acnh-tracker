@@ -181,4 +181,5 @@ def configure_presentation(env):
                        default_card_action=schema.DEFAULT_CARD_ACTION,
                        card_placeholders=schema.CARD_PLACEHOLDERS,
                        recipe_icons=schema.RECIPE_ICONS,
-                       critter_categories=schema.CRITTERS)
+                       critter_categories=schema.CRITTERS,
+                       filter_schema=schema.FILTER_SCHEMA)

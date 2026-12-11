@@ -4,11 +4,10 @@ from difflib import SequenceMatcher
 from . import variations
 from .collection_history import HISTORY_SORTS, history_sort
 from .identity import display_name, search_terms
-from .entity_schema import KIND_GROUPS, FACETS
+from .entity_schema import KIND_GROUPS, FACETS, FILTER_KEYS
 from .display import availability_mask, matches_season
 
 FACET_FIELDS=tuple(FACETS)
-FILTER_KEYS=('q','month','status','season','sort','hemisphere','variation',*FACET_FIELDS)
 
 
 def facet_values(item,field):

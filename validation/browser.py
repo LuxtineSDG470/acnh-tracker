@@ -55,7 +55,8 @@ Live HTTP navigation and Flask integration are not exercised by this fixture.
             page = browser.new_page()
             page.set_content('<style>'+CSS+'</style>')
             page.add_script_tag(content=(STATIC / 'clock-utils.js').read_text())
-            result = page.evaluate('''source => {
+            from app.entity_schema import FILTER_SCHEMA
+            result = page.evaluate('''({source,schema}) => {
           const records = Object.fromEntries(['fish','bugs','deepsea','fossil','art','diy','garden'].map(k=>['acnh-tracker:filters:fixture:1:'+k,'?status=missing'+(['fish','bugs','deepsea'].includes(k)?'&month=current':'')]));
           const storage={getItem:k=>records[k],setItem:(k,v)=>records[k]=v};
           let redirects=[];
@@ -67,7 +68,7 @@ Live HTTP navigation and Flask integration are not exercised by this fixture.
             const win={addEventListener(){}};
             const mod={exports:{}};
             new Function('module','document','window','localStorage','location',source)(mod,doc,win,storage,loc);
-            mod.exports.start({filterInstall:'fixture',filterUser:'1',filterCategory:category,clockMode:'manual',clockZone:'UTC'});
+            mod.exports.start({filterInstall:'fixture',filterUser:'1',filterSchema:JSON.stringify(schema),filterCategory:category,clockMode:'manual',clockZone:'UTC'});
             callbacks.DOMContentLoaded?.();
             return win;
           }
@@ -84,7 +85,7 @@ Live HTTP navigation and Flask integration are not exercised by this fixture.
           const win=execute('/collections/fish?status=all&month=5&q=old','fish');
           win.acnhCollectionPreferences.save('/collections/fish?status=missing&month=current');
           return {hidden,earlyRedirect,links,redirects,saved:records['acnh-tracker:filters:fixture:1:fish']};
-        }''', SOURCE)
+        }''', {'source':SOURCE,'schema':FILTER_SCHEMA})
             assert result['hidden'],result
             assert result['earlyRedirect']=='https://tracker.test/collections/fish?status=missing&month=current',result
             for i,k in enumerate(['fish','bugs','deepsea','fossil','art','diy','garden']):

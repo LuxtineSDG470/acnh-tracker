@@ -19,6 +19,18 @@ class EntitySchemaTests(unittest.TestCase):
                 self.assertIsNone(availability_mask(metadata,'south'))
         self.assertIsNone(availability_mask({'months':None},'north'))
 
+    def test_browser_filter_schema_matches_runtime_registry(self):
+        from app.collection_view import FILTER_KEYS
+        from app.display import configure_presentation
+        from jinja2 import Environment
+        env=Environment()
+        configure_presentation(env)
+        self.assertEqual(env.globals['filter_schema']['categories'],tuple(s.CATEGORIES))
+        self.assertEqual(env.globals['filter_schema']['fields'],FILTER_KEYS)
+        self.assertEqual(FILTER_KEYS,('q','month','status','season','sort','hemisphere','variation',*s.FACETS))
+        self.assertNotIn('limit',FILTER_KEYS)
+        self.assertNotIn('view',FILTER_KEYS)
+
     def test_all_collection_and_reference_classes_have_unique_codes(self):
         self.assertEqual(set(s.CATEGORIES),set(CATEGORIES))
         self.assertEqual(len(s.CLASSIFICATIONS),len(s.BY_CODE))

@@ -8,7 +8,7 @@
   <title>{% block title %}ACNH Tracker{% endblock %} · Island Notebook</title>
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script src="{{ url_for('static', filename='clock-utils.js') }}"></script>
-  {% if user %}{% block collection_preferences %}<script src="{{ url_for('static', filename='collection-preferences.js') }}" data-filter-install="{{ offline_namespace }}" data-filter-user="{{ user['id'] }}" defer></script>{% endblock %}{% endif %}
+  {% if user %}<script src="{{ url_for('static', filename='collection-preferences.js') }}" data-filter-install="{{ offline_namespace }}" data-filter-user="{{ user['id'] }}" data-filter-schema="{{ filter_schema|default({})|tojson|forceescape }}" {% block collection_preferences %}defer{% endblock %}></script>{% endif %}
   {% block extra_head %}{% endblock %}
   <script src="{{ url_for('static', filename='clock.js') }}" defer></script>
   <script src="{{ url_for('static', filename='app.js') }}" defer></script>

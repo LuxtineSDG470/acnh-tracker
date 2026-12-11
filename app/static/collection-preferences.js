@@ -2,17 +2,25 @@
  * an explicit filtered URL, avoiding the former unfiltered page + reload. */
 (function () {
   'use strict';
-  const filterFields = new Set(['q','month','status','season','sort','hemisphere','variation','location','rarity','size','movement','type','kind','sources']);
-  function categoryOf(path) {
-    return /^\/collections\/(fish|bugs|deepsea|fossil|art|diy|garden|gyroid|music|miles|reactions|photos|posters|wallpaper|flooring|rugs|fencing|cards|furniture|clothing|goods|villagers|construction|special_npcs|house_exteriors|materials|paradise|supplies)$/.exec(path)?.[1];
-  }
-  function filterQuery(search) {
-    const params = new URLSearchParams(search);
-    for (const key of [...params.keys()]) if (!filterFields.has(key)) params.delete(key);
-    return params.size ? '?' + params.toString() : '';
+  function filterRules(schema) {
+    const categories = new Set(schema.categories), fields = new Set(schema.fields);
+    function categoryOf(path) {
+      const category = /^\/collections\/([^/]+)$/.exec(path)?.[1];
+      return categories.has(category) ? category : undefined;
+    }
+    function filterQuery(search) {
+      const params = new URLSearchParams(search);
+      for (const key of [...params.keys()]) if (!fields.has(key)) params.delete(key);
+      return params.size ? '?' + params.toString() : '';
+    }
+    return {categoryOf,filterQuery};
   }
   function start(config) {
     if (!config.filterInstall || !config.filterUser) return;
+    let schema;
+    try { schema = JSON.parse(config.filterSchema); } catch (_) { return; }
+    if (!Array.isArray(schema?.categories) || !Array.isArray(schema?.fields)) return;
+    const {categoryOf,filterQuery} = filterRules(schema);
     const prefix = `acnh-tracker:filters:${config.filterInstall}:${config.filterUser}:`;
     function saved(category) {
       try { return filterQuery(localStorage.getItem(prefix + category) || ''); }
@@ -74,6 +82,6 @@
     document.addEventListener('acnh:collection-updated',updateLinks);
     window.addEventListener('pageshow',updateLinks);
   }
-  if (typeof module !== 'undefined') module.exports={categoryOf,filterQuery,start};
+  if (typeof module !== 'undefined') module.exports={filterRules,start};
   else start(document.currentScript.dataset);
 })();

@@ -2,7 +2,7 @@
 {% from '_item_card.html' import card_grid, card_group %}
 {% block title %}{{ categories[category] }}{% endblock %}
 {% block collection_preferences %}
-  <script src="{{ url_for('static', filename='collection-preferences.js') }}" data-filter-install="{{ offline_namespace }}" data-filter-user="{{ user['id'] }}" data-filter-category="{{ category }}" data-clock-mode="{{ clock_mode }}" data-clock-zone="{{ effective_clock_zone }}" data-clock-month="{{ month if month_choice|default(month)=='current' else '' }}"></script>
+  data-filter-category="{{ category }}" data-clock-mode="{{ clock_mode }}" data-clock-zone="{{ effective_clock_zone }}" data-clock-month="{{ month if month_choice|default(month)=='current' else '' }}"
 {% endblock %}
 {% block extra_head %}
   <noscript><link rel="stylesheet" href="{{ url_for('static', filename='filters-noscript.css') }}"></noscript>
