@@ -98,3 +98,23 @@ definitions. This removes duplicated declarations without changing the v1 wire
 format. Optional provider-specific art validation remains independent. Runtime
 attribute filtering, source-row conversion and encoding persistence are still
 future work.
+
+## Version 2: shared attribute projections (phase 3)
+
+V1 remains readable and explicitly encodable. V2 uses AA B VV PPPP payload:
+its four-hex-digit presence mask supports up to 16 fields. Field assignments
+from V1 retain their semantics. The codec selects the profile by version and
+category, then interprets declarative extraction descriptors (integer, source
+integer, enum, map, boolean, month mask). No category-specific extraction
+branches are needed. New fields include creature rarity and catch prerequisites,
+fish shadow, recipe unlock count, exact unanimous workbook stack size, uses,
+food power, HHA points and kit cost for item profiles, optional materials/supplies
+stack and sell values, supply exchange price, and visitor start/end minutes.
+Numeric source values are encoded only if all recorded values agree; nonnumeric,
+mixed, out-of-range and unknown values remain absent. Currency and descriptive
+metadata remain in source data; these codes do not substitute for them.
+The underlying field inventory comes from existing importer and provider
+metadata; the original workbook was not reopened for this phase. Raw rows
+and variant-specific field coverage remain future work. The dedicated Miles
+postcard path has no configurable generic artwork styles; corrected phase 2
+registry regression. No runtime storage or filtering changes yet.

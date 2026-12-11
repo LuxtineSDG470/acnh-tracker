@@ -4,7 +4,7 @@ Codes describe entities, NOT identities. Never key ownership or artwork by code.
 The first two hex digits are family/subcategory, the third is an optional
 subtype (0 = unknown/not applicable). Existing assignments are append-only.
 """
-VERSION = 1
+VERSION = 2
 FAMILIES = {
     1:'Physical items', 2:'Creatures', 3:'Characters', 4:'Plants',
     5:'Construction', 6:'Recipes', 7:'Events and activities', 8:'Achievements',
@@ -27,7 +27,7 @@ COLLECTIONS = {
     'garden':(0x41,'Gardening','🌱',INVENTORY_ART,('Plants',),0),
     'gyroid':(0x1C,'Gyroids','🎵',ITEM,('Gyroids',),VARIANTS),
     'music':(0x91,'Music','🎸',('album','framed'),('Music',),0),
-    'miles':(0x81,'Nook Miles','🏅',ITEM,('Achievements',),0),
+    'miles':(0x81,'Nook Miles','🏅',(),('Achievements',),0),
     'reactions':(0xA1,'Reactions','💬',ITEM,('Reactions',),HIDDEN),
     'photos':(0x15,'Photos','📷',ITEM,('Photos',),HIDDEN|VARIANTS),
     'posters':(0x16,'Posters','🖼️',ITEM,('Posters',),HIDDEN),
@@ -56,7 +56,7 @@ OPTIONAL_CATEGORIES = tuple(key for key,row in COLLECTIONS.items() if row[5]&OPT
 CRITTERS = tuple(key for key,code in CATEGORIES.items() if code>>4==2)
 # Preserve existing artwork preference and workbook import order.
 _STYLE_FIRST = (*CRITTERS,'music','clothing','garden','art',*OPTIONAL_CATEGORIES)
-ARTWORK_STYLES = {key:COLLECTIONS[key][3] for key in dict.fromkeys((*_STYLE_FIRST,*COLLECTIONS))}
+ARTWORK_STYLES = {key:COLLECTIONS[key][3] for key in dict.fromkeys((*_STYLE_FIRST,*COLLECTIONS)) if COLLECTIONS[key][3]}
 BASE_SHEETS = {key:row[4][0] for key,row in COLLECTIONS.items() if not row[5]&HIDDEN}
 NEW_SHEETS = {key:list(row[4]) for key,row in COLLECTIONS.items() if row[5]&HIDDEN and not row[5]&OPTIONAL}
 REFERENCES = {
@@ -109,6 +109,63 @@ PROFILES = {category:BASE for category in CLASSIFICATIONS}
 PROFILES.update(fish=BASE+MONTHS+('habitat',),bugs=BASE+MONTHS+('weather',),
                 deepsea=BASE+MONTHS+('movement',),villagers=BASE+('species',),
                 art=BASE+('forgery',))
+# Preserve the published v1 profile layout. Version 2 adds fields without
+# changing any existing classification/subtype or field-value assignments.
+V1_PROFILES = PROFILES.copy()
+RARITIES = ('Common','Fairly Common','Uncommon','Scarce','Rare','Very Rare')
+SHADOWS = {'1':1,'2':2,'3':3,'4':4,'5':5,'6':6,'4 (Fin)':7,'6 (Fin)':8,'Narrow':9,
+           'Tiny':1,'Small':2,'Medium':3,'Large':4,'Huge':5,'Massive':6,
+           'Large (Fin)':7,'Massive (Fin)':8}
+# Field projection descriptors: conversion method, exact source key, argument.
+# One extractor per conversion method, not one branch per category.
+EXTRACTORS = {
+    'north_months':('months','north',None),
+    'south_months':('months','south',None),
+    'habitat':('mapping','location',HABITATS),
+    'weather':('enum','weather',WEATHER),
+    'movement':('enum','movement',MOVEMENT),
+    'species':('enum','kind',SPECIES),
+    'forgery':('boolean','forgery',None),
+    'rarity':('enum','rarity',RARITIES),
+    'shadow':('mapping','size',SHADOWS),
+    'catches':('integer','catches',None),
+    'recipes_to_unlock':('integer','recipes_to_unlock',None),
+    'stack_size':('source_integer','Stack Size',None),
+    'uses':('source_integer','Uses',None),
+    'food_power':('source_integer','Food Power',None),
+    'hha_points':('source_integer','HHA Base Points',None),
+    'kit_cost':('source_integer','Kit Cost',None),
+    'material_stack':('integer','material_stack',None),
+    'material_sell':('integer','material_sell',None),
+    'exchange_price':('integer','exchange_price',None),
+    'visitor_start':('integer','start_minute',None),
+    'visitor_end':('integer','end_minute',None),
+}
+FIELDS.update(rarity=(1,len(RARITIES)),shadow=(1,9),catches=(4,0xFFFF),
+              recipes_to_unlock=(4,0xFFFF),stack_size=(4,0xFFFF),
+              uses=(4,0xFFFF),food_power=(4,0xFFFF),hha_points=(4,0xFFFF),
+              kit_cost=(4,0xFFFF),material_stack=(4,0xFFFF),
+              material_sell=(8,0xFFFFFFFF),exchange_price=(8,0xFFFFFFFF),
+              visitor_start=(3,1740),visitor_end=(3,1740))
+NONZERO_FIELDS = frozenset(name for name,(kind,_,_) in EXTRACTORS.items()
+                           if kind in ('enum','mapping'))
+# Exact applicability by profile. An absent field is not equivalent to zero.
+V2_PROFILES = {key:fields for key,fields in V1_PROFILES.items()}
+for key in CRITTERS:
+    V2_PROFILES[key] += ('rarity','catches')
+V2_PROFILES['fish'] += ('shadow',)
+V2_PROFILES['diy'] += ('recipes_to_unlock',)
+for key,code in CATEGORIES.items():
+    if code>>4==1 or key in ('garden','art'):
+        V2_PROFILES[key] += ('stack_size','uses','food_power','hha_points','kit_cost')
+for key in ('materials','supplies'):
+    V2_PROFILES[key] += ('material_stack','material_sell')
+V2_PROFILES['supplies'] += ('exchange_price',)
+V2_PROFILES['visitor_activity'] += ('visitor_start','visitor_end')
+PROFILES = V2_PROFILES
+VERSION_PROFILES = {1:V1_PROFILES,2:V2_PROFILES}
+PRESENCE_WIDTH = {1:2,2:4}
+
 # Reference-only sheet routing is not a claim that all rows share a subtype.
 WORKBOOK_SHEETS = {sheet:key for key,row in COLLECTIONS.items() for sheet in row[4]}
 WORKBOOK_SHEETS.update({'Other':'workbook_other','Seasons and Events':'calendar_event'})

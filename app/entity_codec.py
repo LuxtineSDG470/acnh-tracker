@@ -1,4 +1,4 @@
-"""Strict, reversible v1 hexadecimal projection of existing game metadata."""
+"""Strict, reversible versioned hexadecimal projection of game metadata."""
 from collections import Counter
 import re
 
@@ -40,41 +40,71 @@ def source_flags(metadata):
     return known,value
 
 
-def project(category,metadata):
+def integer(value):
+    # Reject booleans, fractional values, sentinels and non-numeric labels.
+    if type(value) is int:
+        return value
+    if isinstance(value,str) and re.fullmatch(r'[0-9]+(?:\.0+)?',value) and len(value)<=20:
+        return int(value.split('.')[0])
+    return None
+
+
+def source_integer(metadata,key):
+    fields=metadata.get('workbook_fields')
+    values=fields.get(key) if isinstance(fields,dict) else None
+    if not isinstance(values,list) or not values:
+        return None
+    parsed={integer(value) for value in values}
+    return next(iter(parsed)) if len(parsed)==1 else None
+
+
+def extract(metadata,field):
+    method,key,arg=schema.EXTRACTORS[field]
+    value=metadata.get(key)
+    if method=='months':
+        return month_mask(available_months(metadata,key))
+    if method=='mapping':
+        return arg.get(value) if isinstance(value,str) else None
+    if method=='enum':
+        return ordinal(value,arg)
+    if method=='boolean':
+        return int(value) if type(value) is bool else None
+    if method=='source_integer':
+        return source_integer(metadata,key)
+    if method=='integer':
+        return integer(value)
+    raise ValueError('Unknown extraction method: '+method)
+
+
+def profile(category,version):
+    if type(version) is not int or version not in schema.VERSION_PROFILES:
+        raise ValueError('Unsupported entity schema version')
     if category not in schema.CLASSIFICATIONS:
         raise ValueError('Unknown entity classification: '+str(category))
+    return schema.VERSION_PROFILES[version][category]
+
+
+def project(category,metadata,version=schema.VERSION):
+    fields=profile(category,version)
     if not isinstance(metadata,dict):
         raise ValueError('Entity metadata must be an object')
     field,choices=schema.SUBTYPES.get(category,('',()))
     subtype=ordinal(metadata.get(field),choices) or 0
     known,flags=source_flags(metadata)
     values=dict(source_known=known,source_flags=flags)
-    if category in schema.CRITTERS:
-        values.update(north_months=month_mask(available_months(metadata,'north')),
-                      south_months=month_mask(available_months(metadata,'south')))
-    if category=='fish':
-        location=metadata.get('location')
-        values['habitat']=schema.HABITATS.get(location) if isinstance(location,str) else None
-    elif category=='bugs':
-        values['weather']=ordinal(metadata.get('weather'),schema.WEATHER)
-    elif category=='deepsea':
-        values['movement']=ordinal(metadata.get('movement'),schema.MOVEMENT)
-    elif category=='villagers':
-        values['species']=ordinal(metadata.get('kind'),schema.SPECIES)
-    elif category=='art':
-        value=metadata.get('forgery')
-        values['forgery']=int(value) if type(value) is bool else None
+    for field in fields[2:]:
+        value=extract(metadata,field)
+        _,maximum=schema.FIELDS[field]
+        values[field]=value if value is not None and 0<=value<=maximum else None
     return subtype,values
 
 
-def pack(category,subtype,values):
+def pack(category,subtype,values,version=schema.VERSION):
     """AA B VV PP payload: classification, subtype, version, field presence."""
-    if category not in schema.CLASSIFICATIONS:
-        raise ValueError('Unknown entity classification: '+str(category))
+    fields=profile(category,version)
     choices=schema.SUBTYPES.get(category,('',()))[1]
     if type(subtype) is not int or not 0<=subtype<=len(choices):
         raise ValueError('Unknown entity subtype')
-    fields=schema.PROFILES[category]
     if not isinstance(values,dict) or set(values)!=set(fields):
         raise ValueError('Entity fields do not match schema')
     present=0; payload=[]
@@ -86,19 +116,20 @@ def pack(category,subtype,values):
         elif type(value) is not int or not 0<=value<=maximum:
             raise ValueError('Invalid entity field: '+field)
         else:
-            if field in ('weather','movement','species','habitat') and value==0:
+            if field in schema.NONZERO_FIELDS and value==0:
                 raise ValueError('Unknown enum or habitat must be null: '+field)
             present|=1<<i
         payload.append(f'{value:0{width}X}')
     known=values['source_known']; flags=values['source_flags']
     if known is None or flags is None or flags & ~known:
         raise ValueError('Invalid source flag knowledge mask')
-    return f'{schema.CLASSIFICATIONS[category]:02X}{subtype:X}{schema.VERSION:02X}{present:02X}'+''.join(payload)
+    width=schema.PRESENCE_WIDTH[version]
+    return f'{schema.CLASSIFICATIONS[category]:02X}{subtype:X}{version:02X}{present:0{width}X}'+''.join(payload)
 
 
-def encode(category,metadata):
-    subtype,values=project(category,metadata)
-    return pack(category,subtype,values)
+def encode(category,metadata,version=schema.VERSION):
+    subtype,values=project(category,metadata,version)
+    return pack(category,subtype,values,version)
 
 
 def decode(code):
@@ -108,13 +139,14 @@ def decode(code):
     if category is None:
         raise ValueError('Unknown entity classification')
     subtype=int(code[2],16); version=int(code[3:5],16)
-    if version!=schema.VERSION:
-        raise ValueError('Unsupported entity schema version')
-    present=int(code[5:7],16)
-    fields=schema.PROFILES[category]
+    fields=profile(category,version)
+    offset=5+schema.PRESENCE_WIDTH[version]
+    if len(code)<offset:
+        raise ValueError('Truncated entity presence mask')
+    present=int(code[5:offset],16)
     if present>>len(fields):
         raise ValueError('Unknown entity presence bits')
-    offset=7; values={}
+    values={}
     for i,field in enumerate(fields):
         width,_=schema.FIELDS[field]
         if len(code)<offset+width:
@@ -125,7 +157,7 @@ def decode(code):
                 raise ValueError('Noncanonical absent entity field')
             value=None
         values[field]=value
-    if offset!=len(code) or pack(category,subtype,values)!=code:
+    if offset!=len(code) or pack(category,subtype,values,version)!=code:
         raise ValueError('Noncanonical entity code')
     return dict(category=category,subtype=subtype,version=version,values=values)
 
@@ -133,6 +165,7 @@ def decode(code):
 def audit_rows(rows):
     """Round-trip each input row. No writes, no identity changes, no inference."""
     counts=Counter(); known=Counter(); unknown=Counter(); unclassified_subtypes=Counter()
+    source_known=Counter()
     for category,name,metadata in rows:
         subtype,values=project(category,metadata)
         code=encode(category,metadata)
@@ -140,6 +173,9 @@ def audit_rows(rows):
         if decoded!=dict(category=category,subtype=subtype,version=schema.VERSION,values=values):
             raise ValueError(f'Entity round-trip mismatch: {category}/{name}')
         counts[category]+=1
+        for i,label in enumerate(schema.SOURCE_FLAGS):
+            if values['source_known'] & (1<<i):
+                source_known[category+'/'+label]+=1
         if category in schema.SUBTYPES and not subtype:
             unclassified_subtypes[category]+=1
         for field,value in values.items():
@@ -147,5 +183,5 @@ def audit_rows(rows):
                 continue
             (known if value is not None else unknown)[category+'/'+field]+=1
     return dict(version=schema.VERSION,rows=sum(counts.values()),categories=dict(counts),
-                known_fields=dict(known),unknown_fields=dict(unknown),
+                known_fields=dict(known),unknown_fields=dict(unknown),source_known_fields=dict(source_known),
                 unclassified_subtypes=dict(unclassified_subtypes))

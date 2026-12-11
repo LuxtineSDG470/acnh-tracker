@@ -138,6 +138,7 @@ class CollectionModernizationTests(unittest.TestCase):
         self.assertEqual(set(keys), set(CATEGORIES))
 
     def test_artwork_preferences_use_manifest_styles(self):
+        self.assertNotIn('miles',sheet.STYLE_OPTIONS)
         for category, options in sheet.STYLE_OPTIONS.items():
             actual = {entry['style'] for entries in sheet.collection_artwork(category).values()
                       for entry in entries}
