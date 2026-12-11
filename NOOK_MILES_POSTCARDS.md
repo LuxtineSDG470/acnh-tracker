@@ -12,7 +12,7 @@ The upstream AC Miles source contains 84 achievements. All 84 match the current 
 
 ## Release integration
 
-The successful capture run produced 84 full-card PNGs. The integration workflow uses the exact pinned artifact, checks catalog and source identities, stamp counts, image dimensions, distinct hashes and archive integrity, then publishes the checksummed release before changing the main catalog. Automated checks are not a manual visual review. The 15 newer cards remain explicitly missing; the Carrd guide is a reference and reuse permission has not been established.
+The successful capture run produced 84 full-card PNGs. The historical integration workflow used pinned capture run 48089442598, artifact 16179688486, and commit e31414ee0645cf490a3539b4054c31ed2d75ceed. It checked catalog and source identities, stamp counts, image dimensions, distinct hashes and archive integrity, then published the checksummed release before changing the main catalog. That completed, one-time workflow and its artifact-specific importer have been retired; the original implementation remains in Git history (for example, at commit 559929a6dc940d04ef8a4a717a457034be9af7ef). The current release, source ledger and audit remain authoritative for the published 84 cards. Future additions require a fresh source-matched, reviewed bundle and the existing verified artwork release process, not a replay of the historical capture. Automated checks are not a manual visual review. The 15 newer cards remain explicitly missing; the Carrd guide is a reference and reuse permission has not been established.
 
 ## Per-achievement audit
 
