@@ -479,3 +479,32 @@ registries. These are independent audit dictionaries, not a persistent shared
 registry or a completed workbook conversion. Actual storage savings depend on
 repetition, reference widths and integrity-envelope overhead. No data migration,
 identity change, raw metadata removal or card renderer conversion occurs here.
+
+## Complete encoded workbook source package (phase 23)
+
+Private maintainer command (do not commit the workbook or generated package):
+
+```sh
+python -m scripts.convert_encoded_source --workbook /path/to/workbook.xlsx --output /path/to/acnh-source.zip
+python -m scripts.convert_encoded_source --workbook /path/to/workbook.xlsx --output /path/to/acnh-source.zip --verify-only
+```
+
+The converter checks the pinned workbook and complete source census, then
+encodes every explicit cell in all data sheets, including headers, blank cells,
+lexical source types/values, formula text and shared-formula attributes, style
+indices, and original row/column coordinates. It includes the original style
+definitions as binary data. Header column mappings preserve all source field
+labels; named source rows must have unique source IDs. Shared field/string
+IDs are stored in the package dictionary, with optional `--previous` to retain
+prior dictionary IDs. ACV batches contain at most 128 records, and the manifest
+binds the workbook fingerprint, full cell-inventory digest, counts, dictionary
+checksum and every batch checksum. Before atomically publishing, the converter
+reopens the package and compares decoded records and canonical bytes with the
+original workbook. The verifier can be rerun independently. CI exercises a
+synthetic source, formula followers, blanks, new fields, dictionary extension,
+corruption, duplicate IDs and failed publication. The original workbook is not
+published to CI. This is the game-data cell representation, not an XLSX clone:
+workbook editing UI, rich-text run formatting, non-data sheets and unrelated
+OOXML package parts are outside scope; formulas are preserved, not executed.
+Source IDs remain separate from runtime collectible identities. No application
+read path, ownership, artwork or original metadata is migrated yet.
