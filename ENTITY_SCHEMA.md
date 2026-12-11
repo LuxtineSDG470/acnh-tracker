@@ -456,3 +456,26 @@ changes storage or renders from the new encoding. Raw workbook conversion,
 shared dictionaries, semantic references and presentation rule conversion are
 still separate tasks; no complete source coverage claim is made. Original
 metadata, artwork, permanent IDs and user progress remain untouched.
+
+## Shared append-only field and string dictionaries (phase 22)
+
+ACV 01 remains readable and unchanged. ACV 02 uses an explicit dictionary:
+a header contains field/string prefix lengths (canonical varints) and a
+32-byte SHA-256 prefix fingerprint. Field IDs and string IDs are separate
+one-based namespaces. Object keys use a varint ID, or zero followed by the
+literal key. Extended tag 0F 03 carries a string ID. Other value types retain
+the existing wire representation. Repeated text is dictionary-eligible; a
+literal is used if its encoding is shorter. No normalization or case folding.
+Dictionary snapshots are immutable, and an append operation preserves all
+existing IDs (new keys/strings are sorted only among newly added values).
+Older records decode with an extended dictionary when its exact referenced
+prefix matches; missing dictionaries, wrong prefixes and invalid references
+fail closed. The dictionary manifest itself round-trips through ACV 01.
+
+Fresh-install verification constructs a dictionary from all complete catalog
+rows, compares both encodings, and reports record bytes plus manifest bytes.
+The presentation census likewise verifies dictionary encoding for its twelve
+registries. These are independent audit dictionaries, not a persistent shared
+registry or a completed workbook conversion. Actual storage savings depend on
+repetition, reference widths and integrity-envelope overhead. No data migration,
+identity change, raw metadata removal or card renderer conversion occurs here.

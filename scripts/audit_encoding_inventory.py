@@ -145,7 +145,7 @@ def presentation_inventory(root=ROOT):
     """Census existing rendering code; not a claim it has become encoded."""
     from jinja2 import Environment,nodes
     from app import entity_schema as schema
-    from app.typed_codec import checked_payload, VERSION
+    from app.typed_codec import checked_payload, build_dictionary, VERSION, DICTIONARY_VERSION
     env=Environment(extensions=['jinja2.ext.do','jinja2.ext.loopcontrols'])
     templates={}
     for path in sorted((root/'app/templates').rglob('*.html')):
@@ -171,9 +171,15 @@ def presentation_inventory(root=ROOT):
     registries['GLOBAL_SEARCH_ALIASES']=[
         [list(key),value] for key,value in registries['GLOBAL_SEARCH_ALIASES'].items()]
     typed=checked_payload(registries)
+    dictionary=build_dictionary([registries])
+    indexed=checked_payload(registries,dictionary)
+    manifest=checked_payload(dictionary.manifest())
     return dict(templates=templates,static_assets=assets,registries=registries,
                 registry_wire_version=VERSION,registry_roundtrip_bytes=len(typed),
                 registry_roundtrip_sha256=hashlib.sha256(typed).hexdigest(),
+                registry_dictionary=dict(version=DICTIONARY_VERSION,fields=len(dictionary.fields),
+                    strings=len(dictionary.strings),record_bytes=len(indexed),manifest_bytes=len(manifest),
+                    sha256=hashlib.sha256(indexed).hexdigest()),
                 template_count=len(templates),static_asset_count=len(assets),
                 registry_count=len(registries),encoded=False,
                 semantic_rule_conversion_complete=False)

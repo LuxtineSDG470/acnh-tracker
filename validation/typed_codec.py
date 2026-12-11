@@ -65,3 +65,52 @@ class TypedCodecTests(unittest.TestCase):
             c.decode(c.MAGIC+b'\x0a\x01'*(c.MAX_DEPTH+1)+b'\x00')
         with self.assertRaises(ValueError):
             c.decode(c.MAGIC+b'\x0a'+c._varuint(c.MAX_VALUES+1))
+
+
+    def test_dictionary_ids_stable_across_append_and_wire_versions(self):
+        first=c.build_dictionary([{'Name':'Nooks Cranny','Color':'Green'},
+                                  {'Name':'Nooks Cranny','Color':'Green'}])
+        value={'Name':'Nooks Cranny','Color':'Green','unknown':None,'literal':'One-off text'}
+        wire=c.checked_payload(value,first)
+        self.assertEqual(wire[:4],c.DICTIONARY_MAGIC)
+        self.assertEqual(c.decode(wire,first),value)
+        restored=c.Dictionary.from_manifest(c.decode(c.checked_payload(first.manifest())))
+        self.assertEqual(c.decode(wire,restored),value)
+        second=c.build_dictionary([{'A new field':'Another string'}]*2,first)
+        self.assertEqual(second.fields[:len(first.fields)],first.fields)
+        self.assertEqual(second.strings[:len(first.strings)],first.strings)
+        self.assertEqual(c.decode(wire,second),value)
+        self.assertEqual(c.decode(c.checked_payload(value,second),second),value)
+        self.assertEqual(c.decode(c.encode(value),second),value)
+        with self.assertRaises(ValueError):
+            c.decode(wire)
+        with self.assertRaises(ValueError):
+            c.decode(wire,c.Dictionary(tuple(reversed(first.fields)),first.strings))
+        with self.assertRaises(AttributeError):
+            first._fields=()
+        with self.assertRaises(AttributeError):
+            del first._strings
+        with self.assertRaises(TypeError):
+            first.field_ids['New']=99
+        with self.assertRaises(ValueError):
+            c.Dictionary(['dup','dup'])
+
+    def test_dictionary_reference_wire_and_malformed_ids(self):
+        dictionary=c.Dictionary(['Name'],['Nooks Cranny'])
+        header=c.DICTIONARY_MAGIC+b'\x01\x01'+dictionary.fingerprint(1,1)
+        self.assertEqual(c.encode({'Name':'Nooks Cranny'},dictionary),header+bytes.fromhex('0B01010F0301'))
+        self.assertEqual(c.decode(header+bytes.fromhex('0B01010F0301'),dictionary),{'Name':'Nooks Cranny'})
+        for suffix in ('0F0300','0F0302','0B010200','0B0201000100','0F038100','0B0101'):
+            with self.subTest(suffix=suffix),self.assertRaises(ValueError):
+                c.decode(header+bytes.fromhex(suffix),dictionary)
+        with self.assertRaises(ValueError):
+            c.decode(c.MAGIC+bytes.fromhex('0F0301'),dictionary)
+        with self.assertRaises(ValueError):
+            c.decode(header[:-1]+bytes([header[-1]^1])+b'\x00',dictionary)
+
+    def test_dictionary_savings_include_manifest(self):
+        values=[{'Repeated field':'A long shared description','Other field':'A long shared description'}]*100
+        dictionary=c.build_dictionary(values)
+        self.assertLess(sum(len(c.checked_payload(value,dictionary)) for value in values)
+                        +len(c.checked_payload(dictionary.manifest())),
+                        sum(len(c.checked_payload(value)) for value in values))

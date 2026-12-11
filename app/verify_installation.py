@@ -12,7 +12,7 @@ import sqlite3
 
 from . import spreadsheet, optional_collections, paradise
 from .entity_codec import audit_rows
-from .typed_codec import checked_payload
+from .typed_codec import checked_payload, build_dictionary
 from .entity_index import verify_index, source_matches
 from .display import availability_mask, display_metadata, indexed_critter_fields, indexed_display_fields, indexed_subtype
 from .dashboard import critter_entry
@@ -57,13 +57,20 @@ def verify_installation(root,bundle=BUNDLE_DIR):
             raise ValueError('Incomplete compact entity index coverage')
         print(f"Persistent entity index: {index['rows']} rows, {index['payload_bytes']} binary payload bytes",flush=True)
         print(f"Index source integrity stamps: {index['stamp_bytes']} bytes",flush=True)
-        typed_rows=typed_bytes=0
-        for category,name,position,price,raw in db.execute('SELECT category,name,position,price,metadata FROM catalog_items'):
-            typed_bytes+=len(checked_payload(dict(category=category,name=name,position=position,price=price,metadata=json.loads(raw))))
+        def catalog_values():
+            for category,name,position,price,raw in db.execute('SELECT category,name,position,price,metadata FROM catalog_items'):
+                yield dict(category=category,name=name,position=position,price=price,metadata=json.loads(raw))
+        dictionary=build_dictionary(catalog_values())
+        manifest_bytes=len(checked_payload(dictionary.manifest()))
+        typed_rows=typed_bytes=dictionary_bytes=0
+        for value in catalog_values():
+            typed_bytes+=len(checked_payload(value))
+            dictionary_bytes+=len(checked_payload(value,dictionary))
             typed_rows+=1
         if typed_rows!=len(keys):
             raise ValueError('Incomplete typed catalog coverage')
         print(f'Full typed catalog values: {typed_rows} rows, {typed_bytes} wire bytes verified (not stored)',flush=True)
+        print(f'Catalog dictionary: {len(dictionary.fields)} field IDs, {len(dictionary.strings)} string IDs; {dictionary_bytes} record bytes + {manifest_bytes} manifest bytes (not database size)',flush=True)
         checked=physical=subtypes=other_fields=0
         for category,raw,payload,stamp in db.execute('''SELECT c.category,c.metadata,e.payload,e.source_stamp FROM catalog_items c
                 JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name'''):

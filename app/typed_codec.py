@@ -2,15 +2,21 @@
 
 This is a value wire format, not an ownership identity or an executable
 instruction stream. V1/V2 classification codes remain unchanged. Tag bytes
-are append-only; dictionary and reference tags are reserved for later phases.
+are append-only; dictionary references use a distinct versioned envelope.
 """
 from datetime import date
 from decimal import Decimal, InvalidOperation
 import math
 import struct
+import hashlib
+from collections import Counter
+from functools import lru_cache
+from types import MappingProxyType
 
 MAGIC=b'ACV\x01'
 VERSION=1
+DICTIONARY_MAGIC=b'ACV\x02'
+DICTIONARY_VERSION=2
 MAX_BYTES=16*1024*1024
 MAX_VALUES=1_000_000
 MAX_DEPTH=64
@@ -18,7 +24,7 @@ MAX_UINT=(1<<64)-1
 
 NULL,BOOL,UINT,NEGATIVE,DECIMAL,TEXT=range(6)
 ARRAY,OBJECT,DATE,BINARY,EXTENDED=0x0A,0x0B,0x0C,0x0E,0x0F
-TUPLE,FLOAT=1,2
+TUPLE,FLOAT,STRING_REF=1,2,3
 
 
 def _varuint(value):
@@ -32,10 +38,111 @@ def _varuint(value):
     return result
 
 
+class Dictionary:
+    """Immutable append-only field and string namespaces; IDs start at 1."""
+    __slots__=('_fields','_strings','_field_ids','_string_ids')
+
+    def __init__(self,fields=(),strings=()):
+        for name,entries in (('fields',fields),('strings',strings)):
+            entries=tuple(entries)
+            if len(entries)>MAX_VALUES or any(type(x) is not str for x in entries):
+                raise ValueError('Invalid dictionary entries: '+name)
+            if len(set(entries))!=len(entries):
+                raise ValueError('Duplicate dictionary entries: '+name)
+            object.__setattr__(self,'_'+name,entries)
+            object.__setattr__(self,'_'+name[:-1]+'_ids',
+                               MappingProxyType({value:i for i,value in enumerate(entries,1)}))
+
+    def __setattr__(self,name,value):
+        raise AttributeError('Dictionary is immutable')
+
+    def __delattr__(self,name):
+        raise AttributeError('Dictionary is immutable')
+
+    @property
+    def fields(self):
+        return self._fields
+
+    @property
+    def strings(self):
+        return self._strings
+
+    @property
+    def field_ids(self):
+        return self._field_ids
+
+    @property
+    def string_ids(self):
+        return self._string_ids
+
+    def manifest(self):
+        return {'fields':self.fields,'strings':self.strings}
+
+    @classmethod
+    def from_manifest(cls,manifest):
+        if (type(manifest) is not dict or set(manifest)!= {'fields','strings'} or
+                any(type(manifest[key]) not in (list,tuple) for key in manifest)):
+            raise ValueError('Invalid dictionary manifest')
+        return cls(manifest['fields'],manifest['strings'])
+
+    @lru_cache(maxsize=32)
+    def fingerprint(self,field_count,string_count):
+        """Bind a record to exactly the dictionary prefixes it may reference."""
+        if not 0<=field_count<=len(self.fields) or not 0<=string_count<=len(self.strings):
+            raise ValueError('Dictionary prefix unavailable')
+        digest=hashlib.sha256(b'ACV-DICT\x01')
+        for entries,count in ((self.fields,field_count),(self.strings,string_count)):
+            digest.update(_varuint(count))
+            for i in range(count):
+                raw=entries[i].encode('utf-8')
+                digest.update(_varuint(len(raw)))
+                digest.update(raw)
+        return digest.digest()
+
+    def append(self,fields,strings):
+        """Never sort or remove old entries; only new entries are ordered."""
+        return Dictionary(self.fields+tuple(sorted(set(fields)-self.field_ids.keys())),
+                          self.strings+tuple(sorted(set(strings)-self.string_ids.keys())))
+
+
+def build_dictionary(values,previous=None):
+    """Collect all object keys and repeated text, leaving one-off text literal."""
+    fields=set()
+    strings=Counter()
+    def visit(value,depth=0):
+        if depth>MAX_DEPTH:
+            raise ValueError('Dictionary source complexity limit exceeded')
+        if type(value) is dict:
+            for key,child in value.items():
+                if type(key) is not str:
+                    raise ValueError('Typed object keys must be strings')
+                fields.add(key)
+                visit(child,depth+1)
+        elif type(value) in (list,tuple):
+            for child in value:
+                visit(child,depth+1)
+        elif type(value) is str:
+            strings[value]+=1
+    for value in values:
+        visit(value)
+    # Short values usually cost less as literal text than as reference + entry.
+    repeated=(value for value,count in strings.items()
+              if count>1 and len(value.encode('utf-8'))>=4)
+    return (previous if previous is not None else Dictionary()).append(fields,repeated)
+
+
 class _Writer:
-    def __init__(self):
-        self.data=bytearray(MAGIC)
+    def __init__(self,dictionary=None):
+        self.dictionary=dictionary
+        self.data=bytearray(MAGIC if dictionary is None else DICTIONARY_MAGIC)
         self.remaining=MAX_VALUES
+        if dictionary is not None:
+            if not isinstance(dictionary,Dictionary):
+                raise ValueError('Invalid dictionary')
+            counts=(len(dictionary.fields),len(dictionary.strings))
+            for count in counts:
+                self.uint(count)
+            self.put(dictionary.fingerprint(*counts))
 
     def put(self,data):
         if len(self.data)+len(data)>MAX_BYTES:
@@ -55,6 +162,14 @@ class _Writer:
     def text(self,value):
         self.blob(value.encode('utf-8'))
 
+    def field(self,key):
+        if self.dictionary is not None:
+            identity=self.dictionary.field_ids.get(key,0)
+            self.uint(identity)
+            if identity:
+                return
+        self.text(key)
+
     def value(self,value,depth=0):
         self.remaining-=1
         if self.remaining<0 or depth>MAX_DEPTH:
@@ -73,8 +188,13 @@ class _Writer:
             self.tag(DECIMAL)
             self.text(str(value))
         elif kind is str:
-            self.tag(TEXT)
-            self.text(value)
+            identity=self.dictionary.string_ids.get(value,0) if self.dictionary is not None else 0
+            if identity and 2+len(_varuint(identity))<1+len(_varuint(len(value.encode('utf-8'))))+len(value.encode('utf-8')):
+                self.tag(EXTENDED,STRING_REF)
+                self.uint(identity)
+            else:
+                self.tag(TEXT)
+                self.text(value)
         elif kind is bytes:
             self.tag(BINARY)
             self.blob(value)
@@ -100,19 +220,29 @@ class _Writer:
             for key,child in value.items():
                 if type(key) is not str:
                     raise ValueError('Typed object keys must be strings')
-                self.text(key)
+                self.field(key)
                 self.value(child,depth+1)
         else:
             raise ValueError('Unsupported typed value: '+kind.__name__)
 
 
 class _Reader:
-    def __init__(self,data):
-        if type(data) is not bytes or len(data)>MAX_BYTES or not data.startswith(MAGIC):
+    def __init__(self,data,dictionary=None):
+        if (type(data) is not bytes or len(data)>MAX_BYTES or
+                data[:4] not in (MAGIC,DICTIONARY_MAGIC)):
             raise ValueError('Invalid typed payload or unsupported version')
         self.data=data
         self.offset=len(MAGIC)
         self.remaining=MAX_VALUES
+        self.dictionary=None
+        if data.startswith(DICTIONARY_MAGIC):
+            if not isinstance(dictionary,Dictionary):
+                raise ValueError('Dictionary required')
+            self.dictionary=dictionary
+            self.field_count=self.uint()
+            self.string_count=self.uint()
+            if self.take(32)!=dictionary.fingerprint(self.field_count,self.string_count):
+                raise ValueError('Dictionary fingerprint mismatch')
 
     def take(self,size):
         end=self.offset+size
@@ -151,6 +281,21 @@ class _Reader:
         if size>self.remaining or size>len(self.data)-self.offset:
             raise ValueError('Invalid typed container size')
         return size
+
+    def reference(self,entries,count):
+        identity=self.uint()
+        if not 1<=identity<=count:
+            raise ValueError('Unknown dictionary reference')
+        return entries[identity-1]
+
+    def field(self):
+        if self.dictionary is not None:
+            identity=self.uint()
+            if identity:
+                if identity>self.field_count:
+                    raise ValueError('Unknown dictionary field reference')
+                return self.dictionary.fields[identity-1]
+        return self.text()
 
     def sequence(self,depth):
         return [self.value(depth+1) for _ in range(self.count())]
@@ -198,7 +343,7 @@ class _Reader:
         if tag==OBJECT:
             result={}
             for _ in range(self.count()):
-                key=self.text()
+                key=self.field()
                 if key in result:
                     raise ValueError('Duplicate typed object field')
                 result[key]=self.value(depth+1)
@@ -207,6 +352,8 @@ class _Reader:
             extension=self.byte()
             if extension==TUPLE:
                 return tuple(self.sequence(depth))
+            if extension==STRING_REF and self.dictionary is not None:
+                return self.reference(self.dictionary.strings,self.string_count)
             if extension==FLOAT:
                 value=struct.unpack('>d',self.take(8))[0]
                 if not math.isfinite(value):
@@ -215,26 +362,26 @@ class _Reader:
         raise ValueError('Unsupported typed tag')
 
 
-def encode(value):
+def encode(value,dictionary=None):
     """Encode nested typed values without JSON conversion or field allowlists."""
-    writer=_Writer()
+    writer=_Writer(dictionary)
     writer.value(value)
     return bytes(writer.data)
 
 
-def decode(payload):
+def decode(payload,dictionary=None):
     """Strict decoding; reject unknown tags, noncanonical and trailing bytes."""
-    reader=_Reader(payload)
+    reader=_Reader(payload,dictionary)
     value=reader.value()
     if reader.offset!=len(payload):
         raise ValueError('Trailing typed payload bytes')
     return value
 
 
-def checked_payload(value):
+def checked_payload(value,dictionary=None):
     """Verify exact wire round-trip (including numeric types and map ordering)."""
-    payload=encode(value)
-    restored=decode(payload)
-    if restored!=value or encode(restored)!=payload:
+    payload=encode(value,dictionary)
+    restored=decode(payload,dictionary)
+    if restored!=value or encode(restored,dictionary)!=payload:
         raise ValueError('Typed value round-trip mismatch')
     return payload
