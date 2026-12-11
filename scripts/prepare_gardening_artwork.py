@@ -13,7 +13,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from scripts.expand_diy import download, get_artwork
+from scripts.maintenance_source import download, get_artwork
 from app.seed import original_images, inspect_bundled_data, IMAGE_PACK
 
 SOURCE = 'https://raw.githubusercontent.com/Norviah/animal-crossing/master/json/data/Other.json'

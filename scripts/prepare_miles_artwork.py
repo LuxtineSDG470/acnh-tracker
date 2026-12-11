@@ -12,7 +12,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 from app.seed import original_images, IMAGE_PACK, inspect_bundled_data
-from scripts.expand_diy import key, get_artwork
+from scripts.maintenance_source import key, get_artwork
 
 AC_MILES = 'https://acmiles.com/'
 # Nookipedia's permanent achievement table explicitly associates these game

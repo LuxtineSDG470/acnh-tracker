@@ -14,7 +14,7 @@ This release includes the actual generated catalog and offline artwork from the 
 
 Startup inserts missing records and image mappings without overwriting existing ownership or custom images. Version 2 corrections refresh matched recipe metadata once. The explicit retired-recipe list in the manifest removes only the three erroneous legacy catalog rows; saved ownership and image files remain intact. Critter corrections and device-local clock behavior from the previous update are unchanged.
 
-The regular GitHub workflow verifies the full bundled manifest and artwork, exercises authenticated collection pages and persistent storage, and publishes the image only after checks succeed. The manual preparation workflow is retained for maintainers who intentionally want to refresh source data later; it is not required to deploy or use this release. Its artifact action now uses v7 (Node.js 24).
+The regular GitHub workflow verifies the full bundled manifest and artwork, exercises authenticated collection pages and persistent storage, and publishes the image only after checks succeed. The historical manual preparation workflow and its JSON recipe generator have been retired now that the unified workbook importer is authoritative. Their original implementations remain in Git history at commit 271e58faa9758a73a9a99a6955fc0c4fb38774f1. Future recipe source revisions use the reviewed workbook reconciliation process described in [SPREADSHEET_UPDATE.md](SPREADSHEET_UPDATE.md), not a second, independent recipe catalog generator. Existing version-2 corrections and legacy artwork authoring support are retained for upgrading old installations.
 
 ## Remaining limitations
 

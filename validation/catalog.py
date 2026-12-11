@@ -12,7 +12,7 @@ from app.seed import original_images, BUNDLE_DIR, IMAGE_PACK, inspect_bundled_da
 from collections import Counter
 from contextlib import closing
 from pathlib import Path
-from scripts.expand_diy import expand, key, normalize_recipe
+from scripts.maintenance_source import key
 from .support import ROOT, test_db, ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, fresh_database
 
 
@@ -285,27 +285,22 @@ class SeedTests(unittest.TestCase):
 
 # Diy expansion
 
-def recipe(name, rid, category='Housewares'):
-    return {'name':name,'internalId':rid,'category':category,
-            'source':['Villagers'],'sourceNotes':['Learn from a crafting villager'],
-            'recipesToUnlock':10,'seasonEvent':None,'versionAdded':'2.0.0',
-            'materials':{'wood':3},'sell':200,
-            'image':f'https://acnhcdn.com/latest/DIYRecipeIcon/test{rid}.png'}
-
-
-class ExpansionTests(unittest.TestCase):
-    def test_normalization_preserves_existing_fence_key_and_distinguishes_recipe_price(self):
+class RecipeMigrationTests(unittest.TestCase):
+    def test_maintenance_name_matching_and_retired_preparation_path(self):
         self.assertEqual(key('Spooky fence x10'),key('spooky fence'))
         self.assertEqual(key('Tree’s bounty arch'),key("tree's bounty arch"))
-        _,meta,_=normalize_recipe(recipe('fish-and-chips',99,'Savory'))
-        self.assertEqual(meta['type'],'savory')
-        self.assertEqual(meta['recipe_card_sell_price'],200)
-        self.assertEqual(meta['recipes_to_unlock'],10)
-        self.assertEqual(meta['materials'],[{'name':'Wood','quantity':3}])
+        self.assertFalse((ROOT/'scripts/expand_diy.py').exists())
+        self.assertFalse((ROOT/'.github/workflows/expand-diy.yml').exists())
+        self.assertTrue((ROOT/'scripts/import_spreadsheet.py').is_file())
+        correction=json.loads((BUNDLE_DIR/'diy-corrections.json').read_text())
+        self.assertEqual(correction['version'],2)
+        self.assertEqual(len(correction['patches']),620)
 
     def test_bundle_upgrade_keeps_names_checkmarks_and_custom_art(self):
+        # Exercise the real installer with a staged release fixture rather
+        # than running the superseded JSON catalog generator.
         with tempfile.TemporaryDirectory() as temp:
-            root=Path(temp);base=root/'base';base.mkdir();target=root/'output'
+            root=Path(temp);base=root/'base';base.mkdir();target=root/'output';target.mkdir()
             item={'category':'diy','name':'Spooky fence x10','position':1,'price':1234,
                   'metadata':{'type':'other','materials':[{'name':'Stone','quantity':1}],'sources':[]}}
             other={'category':'diy','name':'Flimsy axe','position':2,'price':200,
@@ -321,16 +316,21 @@ class ExpansionTests(unittest.TestCase):
             with test_db(db) as con:
                 con.execute("INSERT INTO owned_items VALUES (1,'diy','Spooky fence x10')")
                 con.execute("UPDATE catalog_images SET path='custom/axe.png' WHERE name='Flimsy axe'")
-            requests=[]
-            def fake_art(url):
-                requests.append(url)
-                return png  # fixture only; never used for production artwork
-            raw=json.dumps([recipe('spooky fence',1,'Other'),recipe('flimsy axe',2,'Tools'),recipe('fish-and-chips',3,'Savory')]).encode()
-            report=expand(base,raw,target,min_recipes=3,fetch_artwork=fake_art,workers=1)
-            self.assertEqual(report['new_recipes'],1)
-            self.assertEqual(report['new_artwork'],2)
-            self.assertEqual(report['unmapped_legacy_recipes'],[])
-            self.assertEqual(len(requests),2)
+            patch={'type':'other','materials':[{'name':'Wood','quantity':3}],
+                   'sources':['Villagers'],'recipe_id':1,'recipe_card_sell_price':200,'recipes_to_unlock':10}
+            new={'category':'diy','name':'Fish-and-chips','position':3,'price':None,
+                 'metadata':{'type':'savory','materials':[{'name':'Wood','quantity':3}],'sources':['Villagers'],
+                             'recipe_id':3,'recipe_card_sell_price':200}}
+            upgraded=dict(item,metadata={**item['metadata'],**patch})
+            (target/'catalog.json').write_text(json.dumps({'format_version':1,'items':[upgraded,other,new],
+                'image_mappings':[['diy','Flimsy axe','recipe/Flimsy-axe.png'],
+                                  ['diy','Spooky fence x10','recipe/source-1.png'],
+                                  ['diy','Fish-and-chips','recipe/source-3.png']]}))
+            (target/'diy-corrections.json').write_text(json.dumps({'version':2,'patches':[
+                {'category':'diy','name':'Spooky fence x10','metadata':patch}]}))
+            with zipfile.ZipFile(target/IMAGE_PACK,'w') as pack:
+                for path in ('recipe/Flimsy-axe.png','recipe/source-1.png','recipe/source-3.png'):
+                    pack.writestr(path,png)
             self.assertEqual(len(inspect_bundled_data(target)[0]),3)
             install_bundled_data(str(db),str(root),target)
             with test_db(db) as con:
@@ -338,23 +338,17 @@ class ExpansionTests(unittest.TestCase):
                 price,metadata=con.execute("SELECT price,metadata FROM catalog_items WHERE name='Spooky fence x10'").fetchone()
                 self.assertEqual(price,1234)
                 self.assertEqual(json.loads(metadata)['recipes_to_unlock'],10)
+                self.assertEqual(json.loads(metadata)['recipe_card_sell_price'],200)
                 self.assertIsNone(con.execute("SELECT price FROM catalog_items WHERE name='Fish-and-chips'").fetchone()[0])
                 self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Flimsy axe'").fetchone()[0],'custom/axe.png')
                 self.assertEqual(con.execute("SELECT path FROM catalog_images WHERE name='Spooky fence x10'").fetchone()[0],'recipe/source-1.png')
+                changed=json.loads(metadata);changed['recipes_to_unlock']=11
+                con.execute("UPDATE catalog_items SET metadata=? WHERE name='Spooky fence x10'",(json.dumps(changed),))
             install_bundled_data(str(db),str(root),target)
             with test_db(db) as con:
                 self.assertEqual(con.execute('SELECT count(*) FROM catalog_corrections WHERE version=2').fetchone()[0],1)
                 self.assertEqual(con.execute('SELECT count(*) FROM catalog_items').fetchone()[0],3)
-
-    def test_rejects_duplicate_or_short_source(self):
-        with tempfile.TemporaryDirectory() as temp:
-            target=Path(temp)/'out'
-            with self.assertRaisesRegex(ValueError,'Expected at least'):
-                expand(BUNDLE_DIR,b'[]',target)
-            row=recipe('test',1)
-            with self.assertRaisesRegex(ValueError,'Duplicate source'):
-                expand(BUNDLE_DIR,json.dumps([row,row]).encode(),target,min_recipes=2)
-            self.assertFalse(target.exists())
+                self.assertEqual(json.loads(con.execute("SELECT metadata FROM catalog_items WHERE name='Spooky fence x10'").fetchone()[0])['recipes_to_unlock'],11)
 
     def test_smoke_label_matches_template(self):
         root=Path(__file__).resolve().parents[1]
