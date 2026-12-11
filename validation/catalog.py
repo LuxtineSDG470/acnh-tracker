@@ -13,7 +13,7 @@ from collections import Counter
 from contextlib import closing
 from pathlib import Path
 from scripts.expand_diy import expand, key, normalize_recipe
-from .support import test_db, ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, fresh_database
+from .support import ROOT, test_db, ASSET_COUNT, DIY_COUNT, ITEM_COUNT, LINK_COUNT, MANIFEST, fresh_database
 
 
 # Catalog
