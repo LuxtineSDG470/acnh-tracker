@@ -756,3 +756,22 @@ compatibility JSON are not removed; SQLite may retain freed pages for reuse
 until compaction. Portable backup code still recognizes the retired table to
 support historical snapshots. Further authoritative JSON cutover and code
 reduction require additional verification; no claim of complete migration.
+
+## Shared optional collection installation (phase 30D3b)
+
+Phase 30D3a passed all release checks, including 8,601 stored classifications.
+The consolidated primary database measured 39,272,448 allocated bytes (up
+from 38,313,984); eliminating the separate table did not reduce allocation.
+Seven optional collection installers now share deterministic row generation,
+source metadata construction where applicable, and the insert-only writer.
+All keep their original public entry points, cached source validation,
+collection keys, display labels, field order, prices and ordering rules.
+Paradise retains its atomic enrichment of previously installed requests.
+Shared material/supply metadata preserves zero prices and missing prices
+separately. The common source loader removes repeated spreadsheet loading
+boilerplate; source-specific ledger checks are not removed. Regression tests
+cover row order, IDs, false/zero/null values and idempotent insertion.
+This is code consolidation, not a source-data or user-progress migration.
+Compatibility JSON and source-specific installer rules remain required until
+an authoritative encoded storage migration has a separately verified upgrade
+and rollback path. Live Raspberry Pi performance remains unmeasured.

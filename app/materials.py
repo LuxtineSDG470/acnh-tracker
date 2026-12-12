@@ -1,11 +1,9 @@
 """Optional gathering checklist; material acquisition, not stock quantities."""
 from collections import Counter
 from functools import lru_cache
-import json
 
-from .identity import permanent_id
-from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, inventory_artwork, retained_item_names, HOST
-from .optional_catalog_write import insert_catalog_rows
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, inventory_artwork, retained_item_names, bundled_records, HOST
+from .optional_catalog_write import insert_catalog_rows, catalog_rows, inventory_metadata
 
 SOURCE_SHA256='0fff586844e46fb35cc0e755c749f348cf17aea18e0c57909458bed1d1283856'
 STYLES=('inventory','storage')
@@ -37,18 +35,11 @@ def build(overlay,art,bundle=BUNDLE):
 
 @lru_cache(maxsize=1)
 def items():
-    from . import spreadsheet
-    return build(json.loads((BUNDLE/'spreadsheet-catalog.json').read_bytes()),spreadsheet.index())
+    return bundled_records(build)
 
 
 def install(db_path):
-    values=[]
-    for pos,(key,row) in enumerate(sorted(items().items(),key=lambda p:p[1]['name'].casefold()),1):
-        meta=dict(display_name=row['name'],official_name=row['name'],kind=row['kind'],
-                  spreadsheet_id=row['source_id'],collectible_id=permanent_id('materials',key),
-                  sources=row['source'].split('; '),game_version=row['version'],
-                  material_sell=row['sell'],material_stack=row['stack'],material_notes=row['notes'],
-                  season_event=row['season'])
-        # Source Buy=NFS: do not mislabel the sell price as a purchase price.
-        values.append(('materials',key,pos,None,json.dumps(meta,ensure_ascii=False)))
-    return insert_catalog_rows(db_path, values)
+    def metadata(key,row):
+        return inventory_metadata('materials',key,row)
+    # Source Buy=NFS; preserve a missing purchase price.
+    return insert_catalog_rows(db_path,catalog_rows('materials',items(),metadata))

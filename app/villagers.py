@@ -9,8 +9,8 @@ import json
 import re
 
 from .identity import permanent_id
-from .optional_source import BUNDLE, WORKBOOK_SHA256, HOST, artwork_asset
-from .optional_catalog_write import insert_catalog_rows
+from .optional_source import BUNDLE, WORKBOOK_SHA256, HOST, artwork_asset, bundled_records
+from .optional_catalog_write import insert_catalog_rows, catalog_rows
 
 ROSTER_SHA256 = 'faf83ae79576246ba9286b990aece2fd5db4f76937f068bfb6743e6ffaf0cee7'
 SPECIES = dict(ant='Anteater',bea='Bear',brd='Bird',bul='Bull',cat='Cat',
@@ -69,18 +69,13 @@ def build(overlay,art):
 
 @lru_cache(maxsize=1)
 def roster():
-    # Lazy import avoids the spreadsheet artwork lookup importing itself.
-    from . import spreadsheet
-    return build(json.loads((BUNDLE/'spreadsheet-catalog.json').read_text(encoding='utf-8')),
-                 spreadsheet.index())
+    return bundled_records(build)
 
 
 def install(db_path):
     """Add roster keys only; never alter existing owned/history rows."""
-    values = []
-    for pos,(filename,row) in enumerate(sorted(roster().items(),key=lambda p:p[1]['name'].casefold()),1):
-        meta = dict(official_name=row['name'],display_name=row['name'],kind=row['species'],
+    def metadata(filename,row):
+        return dict(official_name=row['name'],display_name=row['name'],kind=row['species'],
                     npc_filename=filename,collectible_id=permanent_id('villagers',filename),
                     roster_revision=ROSTER_SHA256)
-        values.append(('villagers',filename,pos,None,json.dumps(meta,ensure_ascii=False)))
-    return insert_catalog_rows(db_path, values)
+    return insert_catalog_rows(db_path,catalog_rows('villagers',roster(),metadata))

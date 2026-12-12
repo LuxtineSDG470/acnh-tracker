@@ -6,8 +6,8 @@ import json
 import sqlite3
 
 from . import villagers
-from .identity import permanent_id
-from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, bundled_records
+from .optional_catalog_write import catalog_rows, named_source, insert_rows
 
 SOURCE_SHA256='8b448c2aeb67a5d89960072861d4074c280606dbc17d8abd373de1e965b2c5a4'
 ROSTER_SHA256='452817e75c2f5419876bc50439df35a908c38269b6c9f601e6dec96700bc339f'
@@ -77,21 +77,15 @@ def build(overlay,art,bundle=BUNDLE):
 
 @lru_cache(maxsize=1)
 def requests():
-    from . import spreadsheet
-    return build(json.loads((BUNDLE/'spreadsheet-catalog.json').read_bytes()),spreadsheet.index())
+    return bundled_records(build)
 
 
 def install(db_path):
-    values=[]
-    for pos,(key,row) in enumerate(sorted(requests().items(),key=lambda p:p[1]['name'].casefold()),1):
-        meta=dict(display_name=row['name'],official_name=row['name'],kind=row['kind'],
-                  spreadsheet_id=row['source_id'],collectible_id=permanent_id('paradise',key),
-                  npc_filename=key,paradise_request=row['request'],**detail_metadata(row))
-        values.append(('paradise',key,pos,None,json.dumps(meta,ensure_ascii=False)))
+    def metadata(key,row):
+        return dict(named_source('paradise',key,row),npc_filename=key,
+                    paradise_request=row['request'],**detail_metadata(row))
     with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
-        before=db.total_changes
-        db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
-        inserted=db.total_changes-before
+        inserted=insert_rows(db,catalog_rows('paradise',requests(),metadata))
         # Enrich previously installed requests too. Do not replace their catalog
         # rows, positions, price, unrelated metadata or user-owned/history tables.
         expected=requests()

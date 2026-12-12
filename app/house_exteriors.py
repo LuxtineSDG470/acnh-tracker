@@ -1,11 +1,8 @@
 """Optional house customization checklist; stable source filenames, not display names."""
 from collections import Counter
 from functools import lru_cache
-import json
-
-from .identity import permanent_id
-from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset
-from .optional_catalog_write import insert_catalog_rows
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset, bundled_records
+from .optional_catalog_write import insert_catalog_rows, catalog_rows, named_source
 
 SOURCE_SHA256='268fc102b3dbe0fcc12741c00f27e6cb05ed8194ac39682a1f550d9ab7e9c1c4'
 EXPECTED={'Mailbox':33,'Roof':32,'Door':123,'Siding':214}
@@ -34,18 +31,16 @@ def build(overlay,art,bundle=BUNDLE):
 
 @lru_cache(maxsize=1)
 def designs():
-    from . import spreadsheet
-    return build(json.loads((BUNDLE/'spreadsheet-catalog.json').read_bytes()),spreadsheet.index())
+    return bundled_records(build)
 
 
 def install(db_path):
-    values=[]
-    name_counts=Counter(row['name'] for row in designs().values())
-    for pos,(key,row) in enumerate(sorted(designs().items(),key=lambda p:(GROUP_ORDER[p[1]['kind']],p[1]['name'].casefold(),p[0])),1):
-        meta=dict(display_name=row['name'],official_name=row['name'],kind=row['kind'],
-                  spreadsheet_id=row['source_id'],collectible_id=permanent_id('house_exteriors',key),
-                  sources=[row['unlock']],game_version=row['version'])
+    records=designs()
+    name_counts=Counter(row['name'] for row in records.values())
+    def metadata(key,row):
+        meta=dict(named_source('house_exteriors',key,row),sources=[row['unlock']],game_version=row['version'])
         if name_counts[row['name']]>1:
             meta['design_reference']=key.removeprefix('HouseWall')
-        values.append(('house_exteriors',key,pos,row['price'],json.dumps(meta,ensure_ascii=False)))
-    return insert_catalog_rows(db_path, values)
+        return meta
+    order=lambda p:(GROUP_ORDER[p[1]['kind']],p[1]['name'].casefold(),p[0])
+    return insert_catalog_rows(db_path,catalog_rows('house_exteriors',records,metadata,price='price',order=order))

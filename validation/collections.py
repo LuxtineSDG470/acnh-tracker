@@ -253,6 +253,29 @@ class CollectionQueryTests(unittest.TestCase):
             self.assertFalse(source_matches(indexed[1]['metadata'],indexed[1]['entity_payload'],indexed[1]['entity_stamp']))
 
 
+    def test_shared_optional_row_generation_preserves_order_types_and_identity(self):
+        from app.optional_catalog_write import catalog_rows, named_source, inventory_metadata, insert_rows
+        from app.identity import permanent_id
+        records={'b':dict(name='Zebra',kind='Other',source_id='z',source='Shop; Event',
+                          version='1.0.0',sell=0,stack=1,notes='',season='',buy=None),
+                 'a':dict(name='Apple',kind='Food',source_id='a',source='Shop',
+                          version='1.0.0',sell=5,stack=10,notes='',season='',buy=0)}
+        def meta(key,row):
+            return dict(inventory_metadata('supplies',key,row),extra=False)
+        rows=list(catalog_rows('supplies',records,meta,price='buy'))
+        self.assertEqual([row[:4] for row in rows],[('supplies','a',1,0),('supplies','b',2,None)])
+        self.assertEqual([row[1] for row in catalog_rows('supplies',records,meta,order=None)],['b','a'])
+        self.assertEqual(json.loads(rows[1][4]),dict(
+            named_source('supplies','b',records['b']),sources=['Shop','Event'],game_version='1.0.0',
+            material_sell=0,material_stack=1,material_notes='',season_event='',extra=False))
+        self.assertEqual(json.loads(rows[0][4])['collectible_id'],permanent_id('supplies','a'))
+        with test_db(':memory:') as db:
+            db.execute('CREATE TABLE catalog_items(category,name,position,price,metadata,PRIMARY KEY(category,name))')
+            self.assertEqual(insert_rows(db,rows),2)
+            db.execute("UPDATE catalog_items SET metadata='{}' WHERE name='a'")
+            self.assertEqual(insert_rows(db,rows),0)
+            self.assertEqual(db.execute("SELECT metadata FROM catalog_items WHERE name='a'").fetchone()[0],'{}')
+
     def test_unified_search_preserves_matches_order_and_account_scope(self):
         from app.catalog import CATEGORIES, search_catalog
         from app.identity import search_names

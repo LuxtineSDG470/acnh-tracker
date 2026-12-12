@@ -1,11 +1,8 @@
 """Source-verified island construction designs, separate from placed structures."""
 from collections import Counter
 from functools import lru_cache
-import json
-
-from .identity import permanent_id
-from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset
-from .optional_catalog_write import insert_catalog_rows
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset, bundled_records
+from .optional_catalog_write import insert_catalog_rows, catalog_rows, named_source
 
 SOURCE_SHA256='27b685016edd5fd6a6c39493b032a10c345d0eb6cd1668fcd421eb8e785042f1'
 STYLES=('item',)
@@ -30,15 +27,11 @@ def build(overlay,art,bundle=BUNDLE):
 
 @lru_cache(maxsize=1)
 def projects():
-    from . import spreadsheet
-    return build(json.loads((BUNDLE/'spreadsheet-catalog.json').read_bytes()),spreadsheet.index())
+    return bundled_records(build)
 
 
 def install(db_path):
-    values=[]
-    for pos,(key,row) in enumerate(projects().items(),1):
-        meta=dict(display_name=row['name'],official_name=row['name'],kind=row['kind'],
-                  spreadsheet_id=row['source_id'],collectible_id=permanent_id('construction',key),
-                  sources=['Resident Services Upgrade'],game_version='1.0.0')
-        values.append(('construction',key,pos,row['price'],json.dumps(meta,ensure_ascii=False)))
-    return insert_catalog_rows(db_path, values)
+    def metadata(key,row):
+        return dict(named_source('construction',key,row),
+                    sources=['Resident Services Upgrade'],game_version='1.0.0')
+    return insert_catalog_rows(db_path,catalog_rows('construction',projects(),metadata,price='price',order=None))

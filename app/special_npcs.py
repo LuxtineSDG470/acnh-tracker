@@ -1,11 +1,10 @@
 """Optional Special NPC meeting checklist, with exact workbook lineage."""
 from collections import defaultdict
 from functools import lru_cache
-import json
 
 from .identity import permanent_id
-from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset, HOST
-from .optional_catalog_write import insert_catalog_rows
+from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, artwork_asset, HOST, bundled_records
+from .optional_catalog_write import insert_catalog_rows, catalog_rows
 from .visitors import DAISY, KK, WEEKDAY, OTHER, CELESTE, DAILY
 
 SOURCE_SHA256='bcfef4d91278c4564f6dc03394cd123abeef48217359a5a88ce9e4258cb120f6'
@@ -59,13 +58,11 @@ def build(overlay,art,bundle=BUNDLE):
 
 @lru_cache(maxsize=1)
 def roster():
-    from . import spreadsheet
-    return build(json.loads((BUNDLE/'spreadsheet-catalog.json').read_bytes()),spreadsheet.index())
+    return bundled_records(build)
 
 
 def install(db_path):
-    values=[]
-    for pos,(key,row) in enumerate(sorted(roster().items(),key=lambda p:p[1]['name'].casefold()),1):
+    def metadata(key,row):
         meta=dict(display_name=row['name'],official_name=row['name'],
                   kind='Version recorded' if row['versions'] else 'Version not recorded',
                   collectible_id=permanent_id('special_npcs',key),
@@ -75,5 +72,5 @@ def install(db_path):
         if row['visitor']:
             meta['npc_visitor_note']=row['visitor']['description']
             meta['npc_visit_hours']=row['visitor']['visit_hours']
-        values.append(('special_npcs',key,pos,None,json.dumps(meta,ensure_ascii=False)))
-    return insert_catalog_rows(db_path, values)
+        return meta
+    return insert_catalog_rows(db_path,catalog_rows('special_npcs',roster(),metadata))

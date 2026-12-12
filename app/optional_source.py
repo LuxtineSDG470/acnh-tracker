@@ -37,3 +37,9 @@ def retained_item_names(overlay):
     # Recipe learning is distinct from item acquisition.
     return {r['metadata'].get('official_name',r['name']).casefold()
             for r in overlay['records'] if r['category']!='diy'}
+
+
+def bundled_records(builder):
+    # Lazy import avoids a cycle with spreadsheet artwork and optional providers.
+    from . import spreadsheet
+    return builder(json.loads((BUNDLE/'spreadsheet-catalog.json').read_bytes()),spreadsheet.index())
