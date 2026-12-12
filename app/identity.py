@@ -7,7 +7,7 @@ changes, artwork paths and exports without rewriting any user-owned table.
 import hashlib
 import json
 import unicodedata
-from .entity_schema import SEARCH_FIELDS, SEARCH_LIST_FIELDS, GLOBAL_SEARCH_ALIASES
+from .query_presentation import SEARCH_FIELDS, SEARCH_LIST_FIELDS, GLOBAL_SEARCH_ALIASES
 
 
 def permanent_id(category, key):

@@ -144,7 +144,7 @@ def verified_source_inventory(path):
 def presentation_inventory(root=ROOT):
     """Census existing rendering code; not a claim it has become encoded."""
     from jinja2 import Environment,nodes
-    from app import entity_schema as schema, card_presentation
+    from app import entity_schema as schema, card_presentation, query_presentation
     from app.typed_codec import checked_payload, build_dictionary, VERSION, DICTIONARY_VERSION
     env=Environment(extensions=['jinja2.ext.do','jinja2.ext.loopcontrols'])
     templates={}
@@ -172,6 +172,8 @@ def presentation_inventory(root=ROOT):
         [list(key),value] for key,value in registries['GLOBAL_SEARCH_ALIASES'].items()]
     card_wire=card_presentation.encoded_definitions()
     card_defs=card_presentation.decode_definitions(card_wire)
+    query_wire=query_presentation.encoded_definitions()
+    query_defs=query_presentation.decode_definitions(query_wire)
     typed=checked_payload(registries)
     dictionary=build_dictionary([registries])
     indexed=checked_payload(registries,dictionary)
@@ -186,6 +188,9 @@ def presentation_inventory(root=ROOT):
                     features=len(card_defs['feature_ids']),components=len(card_defs['components']),
                     component_dispatch=True,layout_count=len(card_defs['cards']),
                     wire_bytes=len(card_wire),sha256=hashlib.sha256(card_wire).hexdigest()),
+                encoded_query_profiles=dict(version=query_defs['version'],filters=len(query_defs['browser']['fields']),
+                    facets=len(query_defs['facets']),sorts=len(query_defs['sorts']),
+                    wire_bytes=len(query_wire),sha256=hashlib.sha256(query_wire).hexdigest()),
                 template_count=len(templates),static_asset_count=len(assets),
                 registry_count=len(registries),encoded=False,
                 semantic_rule_conversion_complete=False)

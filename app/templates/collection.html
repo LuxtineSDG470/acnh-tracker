@@ -51,18 +51,18 @@
   <details class="filter-block" open>
     <summary>Status{% if status == 'missing' %} · Uncollected{% elif status == 'owned' %} · Collected{% endif %}</summary>
     <div class="filter-block-body">
-      <label>Collection<select name="status"><option value="all" {{ 'selected' if status=='all' }}>All items</option><option value="missing" {{ 'selected' if status=='missing' }}>Not collected</option><option value="owned" {{ 'selected' if status=='owned' }}>Collected</option></select></label>
+      <label>Collection<select name="status">{% for value,label in filter_options.status %}<option value="{{ value }}" {{ 'selected' if status==value }}>{{ label }}</option>{% endfor %}</select></label>
     </div>
   </details>
 
   {% if variation_totals|default({}) and variation_totals.total %}
-  <div class="filter-block"><label>Variation status<select name="variation"><option value="all" {{ 'selected' if variation_filter=='all' }}>All items</option><option value="missing" {{ 'selected' if variation_filter=='missing' }}>Missing variations</option><option value="complete" {{ 'selected' if variation_filter=='complete' }}>All variations collected</option></select></label></div>
+  <div class="filter-block"><label>Variation status<select name="variation">{% for value,label in filter_options.variation %}<option value="{{ value }}" {{ 'selected' if variation_filter==value }}>{{ label }}</option>{% endfor %}</select></label></div>
   {% endif %}
   <details class="filter-block" open>
     <summary>View{% if hemisphere %} · {{ 'Northern' if hemisphere == 'north' else 'Southern' }}{% endif %}</summary>
     <div class="filter-block-body">
-      <label>Hemisphere<select name="hemisphere"><option value="north" {{ 'selected' if hemisphere=='north' }}>Northern Hemisphere</option><option value="south" {{ 'selected' if hemisphere=='south' }}>Southern Hemisphere</option></select></label>
-      <label>Sort<select name="sort"><option value="name" {{ 'selected' if sort=='name' }}>Name A–Z</option><option value="catalog" {{ 'selected' if sort=='catalog' }}>Catalog order</option><option value="price_high" {{ 'selected' if sort=='price_high' }}>Price high–low</option><option value="price_low" {{ 'selected' if sort=='price_low' }}>Price low–high</option><option value="collected_recent" {{ 'selected' if sort=='collected_recent' }}>Recently collected</option><option value="collected_oldest" {{ 'selected' if sort=='collected_oldest' }}>Oldest collected</option><option value="changed_recent" {{ 'selected' if sort=='changed_recent' }}>Recently changed</option></select></label>
+      <label>Hemisphere<select name="hemisphere">{% for value,label in filter_options.hemisphere %}<option value="{{ value }}" {{ 'selected' if hemisphere==value }}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Sort<select name="sort">{% for value,label in filter_options.sort %}<option value="{{ value }}" {{ 'selected' if sort==value }}>{{ label }}</option>{% endfor %}</select></label>
     </div>
   </details>
 
@@ -71,7 +71,7 @@
     <summary>Season{% if month != 'all' %} · {{ months[(month|int)-1][1] if month != 'all' else 'All months' }}{% endif %}{% if season != 'all' %} · {{ season|capitalize }}{% endif %}</summary>
     <div class="filter-block-body">
       <label>Month<select name="month"><option value="current" {{ 'selected' if month_choice|default(month)=='current' }}>Current month (automatic)</option><option value="all" {{ 'selected' if month=='all' }}>All months</option>{% for n,label in months %}<option value="{{ n }}" {{ 'selected' if month_choice|default(month)==n|string }}>{{ label }}</option>{% endfor %}</select></label>
-      <label>Season<select name="season"><option value="all" {{ 'selected' if season=='all' }}>Any</option><option value="new" {{ 'selected' if season=='new' }}>New this month</option><option value="leaving" {{ 'selected' if season=='leaving' }}>Leaving this month</option></select></label>
+      <label>Season<select name="season">{% for value,label in filter_options.season %}<option value="{{ value }}" {{ 'selected' if season==value }}>{{ label }}</option>{% endfor %}</select></label>
     </div>
   </details>
   {% endif %}
@@ -79,7 +79,7 @@
   {% for field,choices in facets.items() %}
     {% if choices %}
     <details class="filter-block" {% if selected[field] %}open{% endif %}>
-      <summary>{{ 'Obtained from' if field == 'sources' else field|capitalize }}{% if selected[field] %} ({{ selected[field]|length }}){% endif %}</summary>
+      <summary>{{ facet_labels[field] }}{% if selected[field] %} ({{ selected[field]|length }}){% endif %}</summary>
       <div class="filter-block-body facet-options">
       {% for choice in choices %}<label><input type="checkbox" name="{{ field }}" value="{{ choice }}" {{ 'checked' if choice in selected[field] }}> <span>{{ choice }}</span></label>{% endfor %}
       </div>

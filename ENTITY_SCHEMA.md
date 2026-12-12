@@ -586,3 +586,20 @@ now supplies the required Nook Miles requirement field and artwork list.
 This migration changes the card renderer, not every page, CSS, browser logic,
 or the authoritative game-data storage. Specialist component internals still
 contain rules to be consolidated; no claim of overall code reduction is made.
+
+## Encoded collection queries (phase 28)
+
+Query schema version 1 uses ACV values for the public filter contract, seven
+facets and their scalar/list semantics, seven sort operations with numeric
+field and direction identifiers, filter option labels, searchable fields,
+nested text fields, global aliases, fuzzy threshold and grouping definitions.
+The decoded registry supplies the actual Python search and facet processing,
+sort dispatch, history selection, browser preference contract and collection
+form options. Existing URL values, sort ties, name fallback, fuzzy collection
+search versus exact global substring search, and user preferences are
+preserved. The shared sort descriptors replace duplicate price sort paths and
+literal history-sort rules. The catalog audit includes the encoded query
+profile fingerprint; regression tests exercise all operations and invalid
+profile rejection. This is not yet a persistent encoded search index or a
+migration of the catalog rows; the existing JSON-backed global scan and
+category-specific page logic remain. Phase 27 passed all release checks.

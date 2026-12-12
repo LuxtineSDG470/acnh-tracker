@@ -40,6 +40,7 @@ from .artwork_archives import original_id, local_manifest
 from .timezone_utils import timezone_name, local_date, valid_timezone
 from .display import display_metadata, prepare_card_availability, configure_presentation
 from .entity_schema import INDEXED_DISPLAY_CATEGORIES
+from .query_presentation import OPTION_VALUES, sort_rule
 from .entity_index import source_matches
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
@@ -402,7 +403,7 @@ def create_app(test_config=None):
         variant_progress = variations.progress(get_db(),g.user['id'],category) if g.user['track_variations'] else {}
         variant_totals = variations.totals(variant_progress)
         variant_filter = request.args.get('variation','all') if variant_progress else 'all'
-        if variant_filter not in ('all','missing','complete'):
+        if variant_filter not in OPTION_VALUES['variation']:
             variant_filter = 'all'
         overall_total = len(items)
         total_owned = sum(item['owned'] for item in items)
@@ -421,11 +422,11 @@ def create_app(test_config=None):
         season = request.args.get('season','all')
         order = request.args.get('sort', 'catalog')
         if order in HISTORY_SORTS:
-            status = 'all' if order == 'changed_recent' else 'owned'
+            status = sort_rule(order)[5]
             month = month_choice = 'all'
             season = 'all'
         hemi = request.args.get('hemisphere', g.user['hemisphere'])
-        if hemi not in ('north','south'):
+        if hemi not in OPTION_VALUES['hemisphere']:
             hemi = g.user['hemisphere']
         selected_month = int(month) if month != 'all' else this_moment.month
         items = filter_items(items,q=q,status=status,facet_mask=facet_mask,month=month,season=season,

@@ -2,9 +2,10 @@
 from difflib import SequenceMatcher
 
 from . import variations
-from .collection_history import HISTORY_SORTS, history_sort
+from .collection_history import history_sort
 from .identity import display_name, search_terms
-from .entity_schema import KIND_GROUPS, FACETS, FILTER_KEYS
+from .query_presentation import (KIND_GROUPS, FACETS, FILTER_KEYS, sort_rule,
+    DISPLAY_NAME, PRICE, HISTORY, SEARCH_MIN_LENGTH, SEARCH_THRESHOLD)
 from .display import item_availability_mask, matches_season
 
 FACET_FIELDS=tuple(FACETS)
@@ -56,7 +57,7 @@ def matches_query(item,q):
     clean=[value for value in search_terms(item['name'],item['meta']) if value]
     if any(q in value for value in clean):
         return True
-    return len(q)>=4 and any(SequenceMatcher(None,q,value).ratio()>=.78
+    return len(q)>=SEARCH_MIN_LENGTH and any(SequenceMatcher(None,q,value).ratio()>=SEARCH_THRESHOLD
                             for value in clean+[word for value in clean for word in value.split()])
 
 
@@ -76,13 +77,15 @@ def filter_items(items, *, q,status,facet_mask=None,month,season,hemi,variant_pr
 
 
 def sort_items(items,order):
-    if order in HISTORY_SORTS:
+    _,_,_,field,direction,_=sort_rule(order)
+    if field==HISTORY:
         items=[item for item in items if item['changed_at'] is not None or item['owned']]
         history_sort(items,order)
-    elif order=='price_high': items.sort(key=lambda i:(-(i['price'] or 0),i['name'].casefold()))
-    elif order=='price_low': items.sort(key=lambda i:((i['price'] or 0),i['name'].casefold()))
-    elif order=='catalog': items.sort(key=lambda i:(i['position'],i['name'].casefold()))
-    else: items.sort(key=lambda i:display_name(i['name'],i['meta']).casefold())
+    elif field==DISPLAY_NAME:
+        items.sort(key=lambda i:display_name(i['name'],i['meta']).casefold())
+    else:
+        key='price' if field==PRICE else 'position'
+        items.sort(key=lambda i:(direction*(i[key] or 0),i['name'].casefold()))
     return items
 
 

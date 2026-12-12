@@ -10,7 +10,7 @@ SCHEMA = '''CREATE TABLE IF NOT EXISTS collection_history (
     category TEXT NOT NULL, name TEXT NOT NULL,
     changed_at INTEGER NOT NULL, legacy INTEGER NOT NULL DEFAULT 0,
     PRIMARY KEY(user_id, category, name));'''
-HISTORY_SORTS = ('collected_recent', 'collected_oldest', 'changed_recent')
+from .query_presentation import HISTORY_SORTS, sort_rule
 
 
 def now_ms():
@@ -78,6 +78,6 @@ def history_label(item, zone):
 
 
 def history_sort(items, order):
-    reverse = order != 'collected_oldest'
+    direction=sort_rule(order)[4]
     items.sort(key=lambda item: (item['changed_at'] is None,
-        -(item['changed_at'] or 0) if reverse else (item['changed_at'] or 0), item['name'].casefold()))
+        direction*(item['changed_at'] or 0), item['name'].casefold()))

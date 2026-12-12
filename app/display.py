@@ -281,10 +281,10 @@ def display_metadata(category: str, original: dict[str, Any], *, payload=None,
 
 def configure_presentation(env):
     """Register the same schema for Flask and standalone template rendering."""
-    from .card_presentation import configure
-    configure(env)
+    from . import card_presentation, query_presentation
+    card_presentation.configure(env)
+    query_presentation.configure(env)
     env.globals.update(card_fields=schema.CARD_FIELDS,
                        card_placeholders=schema.CARD_PLACEHOLDERS,
                        critter_categories=schema.CRITTERS,
-                       filter_schema=schema.FILTER_SCHEMA,
                        expanded_source_categories=schema.NEW_SHEETS)
