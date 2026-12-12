@@ -603,3 +603,24 @@ profile fingerprint; regression tests exercise all operations and invalid
 profile rejection. This is not yet a persistent encoded search index or a
 migration of the catalog rows; the existing JSON-backed global scan and
 category-specific page logic remain. Phase 27 passed all release checks.
+
+## Full runtime catalog equivalence gate (phase 29)
+
+Fresh-install verification now builds the full catalog dictionary, serializes
+and reconstructs it, then compares every decoded record against its original
+canonical literal bytes, including unrecognized fields and exact types. The
+same read-only audit drives both paths through current display metadata,
+collection/global search projections, all facets, all seven sort operations,
+kind groups, selected facet masks, status and variation filters, representative
+fuzzy queries and every month/season/hemisphere combination for critters.
+Every catalog row is rendered in list and detail mode through the actual card
+macro with matching deterministic ownership/history/variation and source
+artwork context. Card HTML must match exactly. The audit reports compared rows,
+operations, dictionary sizes and a wire digest; a mismatch fails installation
+verification. Tests check corrupted or semantically wrong records (including
+false versus zero) and prove the database is unchanged. These checks compare
+original versus decoded data using the current renderer, not historical
+releases, real user accounts, physical image availability or a browser.
+Private workbook-only records, complete relationship/artwork persistence,
+authoritative storage cutover, backups and live performance remain pending.
+Phase 28 passed all release checks.
