@@ -9,7 +9,7 @@ import json
 
 from .entity_schema import LABELS as CATEGORIES, EXPANDED, CRITTERS, ICONS
 from .identity import display_name, search_text
-from .encoded_catalog import CatalogReader, FULL_FIELDS, FULL_JOIN
+from .encoded_catalog import CatalogReader, FULL_FIELDS, FULL_JOIN, CLASS_FIELDS
 
 # Shared navigation order; categories keep their existing database keys.
 COLLECTION_GROUPS = (
@@ -64,11 +64,8 @@ def collection_rows(db, uid, category, *, name=None, encoded=False, full=False):
     """Fetch catalog, checkmarks and artwork; optionally use the exact item key."""
     predicate='c.category=?' if name is None else 'c.category=? AND c.name=?'
     params=(uid,uid,category) if name is None else (uid,uid,category,name)
-    fields=', e.payload AS entity_payload, e.source_stamp AS entity_stamp' if encoded else ''
-    join='LEFT JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name' if encoded else ''
-    if full:
-        fields+=FULL_FIELDS
-        join+=FULL_JOIN
+    fields=(CLASS_FIELDS if encoded else '')+(FULL_FIELDS if full else '')
+    join=FULL_JOIN if encoded or full else ''
     return db.execute(f"""SELECT c.*, {_ACCOUNT_FIELDS}, h.changed_at, COALESCE(h.legacy,0) AS legacy{fields}
         {_ACCOUNT_ROWS}
         LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name

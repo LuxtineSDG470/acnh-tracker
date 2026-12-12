@@ -1,7 +1,7 @@
 """Shared database and catalog initialization for startup and full restoration."""
 from .database import init_db, reconcile_rewards
 from .seed import install_bundled_data
-from .entity_index import refresh_index
+from .encoded_catalog import refresh_index
 from . import spreadsheet, optional_collections
 
 

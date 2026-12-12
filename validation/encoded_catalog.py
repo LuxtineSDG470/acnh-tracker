@@ -115,3 +115,29 @@ class EncodedCatalogTests(unittest.TestCase):
             self.assertEqual(reader.fields,'')
             row=next(reader.rows(db.execute('SELECT c.* FROM catalog_items c')))
             self.assertEqual(reader.metadata(row),{})
+
+
+    def test_existing_full_catalog_and_legacy_index_migrate_atomically(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            # Phase 30D2 schema: both the full catalog and separate compact index.
+            db.execute(store.DICTIONARY_SCHEMA)
+            db.execute("""CREATE TABLE catalog_encoded_records(category TEXT,name TEXT,
+                payload BLOB,source_stamp BLOB,PRIMARY KEY(category,name)) WITHOUT ROWID""")
+            db.execute("CREATE TABLE catalog_entity_index(category,name,payload,source_stamp)")
+            db.execute("INSERT INTO catalog_entity_index VALUES('cards','A',X'00',X'00')")
+            db.commit()
+            before=list(db.iterdump())
+            with self.assertRaises(ValueError),db:
+                db.execute("UPDATE catalog_items SET metadata='[]' WHERE name='B'")
+                store.refresh(db)
+            self.assertEqual(list(db.iterdump()),before)
+            with db:
+                store.refresh(db)
+            self.assertIsNone(db.execute("SELECT 1 FROM sqlite_master WHERE name='catalog_entity_index'").fetchone())
+            self.assertEqual(store.verify_index(db)['rows'],2)
+            row=dict(collection_rows(db,1,'cards',name='A',encoded=True,full=True).fetchone())
+            self.assertTrue(store.source_matches(row['metadata'],row['entity_payload'],row['entity_stamp']))
+            self.assertEqual(row['owned'],1)
+            self.assertEqual(row['changed_at'],42)
+            self.assertEqual(store.read_metadata(row,store.load_dictionary(db))['false'],False)

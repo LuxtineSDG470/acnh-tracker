@@ -4,12 +4,16 @@ Catalog installers still own the compatibility JSON. Every binary row is
 bound to that exact source and its immutable catalog key. Refresh both
 indexes in one transaction after installation or restoration.
 """
+from contextlib import closing
 from functools import lru_cache
+import sqlite3
 import hashlib
 import json
 
 from . import typed_codec as codec
 from .entity_index import source_matches, source_stamp
+from .entity_codec import compact_code, encode as encode_entity
+from .entity_schema import CATEGORIES
 
 DICTIONARY_SCHEMA="""CREATE TABLE IF NOT EXISTS catalog_encoded_dictionary (
     id INTEGER PRIMARY KEY CHECK(id=1),
@@ -21,6 +25,8 @@ RECORD_SCHEMA="""CREATE TABLE IF NOT EXISTS catalog_encoded_records (
     name TEXT NOT NULL,
     payload BLOB NOT NULL CHECK(typeof(payload)='blob'),
     source_stamp BLOB NOT NULL CHECK(typeof(source_stamp)='blob'),
+    classification BLOB,
+    classification_stamp BLOB,
     PRIMARY KEY(category,name)
 ) WITHOUT ROWID"""
 
@@ -51,6 +57,7 @@ def load_dictionary(db):
 
 FULL_FIELDS=', f.payload AS full_payload, f.source_stamp AS full_stamp'
 FULL_JOIN=' LEFT JOIN catalog_encoded_records f ON f.category=c.category AND f.name=c.name'
+CLASS_FIELDS=', f.classification AS entity_payload, f.classification_stamp AS entity_stamp'
 
 
 class CatalogReader:
@@ -65,6 +72,7 @@ class CatalogReader:
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='catalog_encoded_records'").fetchone()
         self.fields=FULL_FIELDS if available else ''
         self.join=FULL_JOIN if available else ''
+        self.class_fields=CLASS_FIELDS if available else ', NULL AS entity_payload, NULL AS entity_stamp'
 
     def metadata(self,row):
         return read_metadata(dict(row),self.dictionary)
@@ -99,10 +107,28 @@ def verified_record(original,payload,dictionary):
     return restored
 
 
+def classification(category,metadata,raw):
+    if category not in CATEGORIES:
+        return None,None
+    payload=compact_code(encode_entity(category,metadata))
+    return payload,source_stamp(raw,payload)
+
+
+def refresh_index(path):
+    """One atomic refresh for both full metadata and hexadecimal classification."""
+    with closing(sqlite3.connect(path,timeout=15)) as db, db:
+        db.execute('BEGIN IMMEDIATE')
+        return refresh(db)
+
+
 def refresh(db):
     """Caller owns the transaction. Keep IDs on append, repair derived damage."""
     db.execute(DICTIONARY_SCHEMA)
     db.execute(RECORD_SCHEMA)
+    columns={row[1] for row in db.execute('PRAGMA table_info(catalog_encoded_records)')}
+    for column in ('classification','classification_stamp'):
+        if column not in columns:
+            db.execute(f'ALTER TABLE catalog_encoded_records ADD COLUMN {column} BLOB')
     previous=load_dictionary(db)
     dictionary=codec.build_dictionary(catalog_values(db),previous=previous)
     manifest=codec.checked_payload(dictionary.manifest())
@@ -110,8 +136,8 @@ def refresh(db):
     db.execute("""INSERT INTO catalog_encoded_dictionary(id,manifest,checksum) VALUES(1,?,?)
         ON CONFLICT(id) DO UPDATE SET manifest=excluded.manifest,checksum=excluded.checksum
         WHERE manifest!=excluded.manifest OR checksum!=excluded.checksum""",(manifest,checksum))
-    existing={(category,name):(payload,stamp) for category,name,payload,stamp in
-              db.execute('SELECT category,name,payload,source_stamp FROM catalog_encoded_records')}
+    existing={tuple(row[:2]):tuple(row[2:]) for row in db.execute(
+        'SELECT category,name,payload,source_stamp,classification,classification_stamp FROM catalog_encoded_records')}
     seen=set()
     updated=total=0
     for category,name,position,price,raw in source_rows(db):
@@ -119,18 +145,41 @@ def refresh(db):
         payload=codec.encode(value,dictionary)
         key=(category,name)
         stamp=source_stamp(raw,payload)
+        compact,compact_stamp=classification(category,value['metadata'],raw)
+        encoded=(payload,stamp,compact,compact_stamp)
         verified_record(value,payload,dictionary)
         seen.add(key)
         total+=len(payload)
-        if existing.get(key)!=(payload,stamp):
-            db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp) VALUES(?,?,?,?)
-                ON CONFLICT(category,name) DO UPDATE SET payload=excluded.payload,source_stamp=excluded.source_stamp""",
-                (*key,payload,stamp))
+        if existing.get(key)!=encoded:
+            db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp,classification,classification_stamp)
+                VALUES(?,?,?,?,?,?) ON CONFLICT(category,name) DO UPDATE SET
+                payload=excluded.payload,source_stamp=excluded.source_stamp,
+                classification=excluded.classification,classification_stamp=excluded.classification_stamp""",
+                (*key,*encoded))
             updated+=1
     retired=existing.keys()-seen
     db.executemany('DELETE FROM catalog_encoded_records WHERE category=? AND name=?',retired)
+    # The old projection is entirely derived. Only retire it after the full
+    # replacement has been produced successfully in this transaction.
+    db.execute('DROP TABLE IF EXISTS catalog_entity_index')
     return dict(rows=len(seen),updated=updated,removed=len(retired),payload_bytes=total,
                 manifest_bytes=len(manifest),fields=len(dictionary.fields),strings=len(dictionary.strings))
+
+
+def verify_index(db):
+    """Check every stored classification, including missing and custom rows."""
+    count=size=0
+    for category,name,raw,payload,stamp in db.execute("""SELECT c.category,c.name,c.metadata,
+            f.classification,f.classification_stamp FROM catalog_items c
+            LEFT JOIN catalog_encoded_records f USING(category,name)"""):
+        if (payload,stamp)!=classification(category,json.loads(raw),raw):
+            raise ValueError('Stored entity classification differs: '+category+'/'+name)
+        if payload is not None:
+            count+=1
+            size+=len(payload)
+    if db.execute('SELECT COUNT(*) FROM catalog_encoded_records WHERE classification IS NOT NULL').fetchone()[0]!=count:
+        raise ValueError('Unexpected stored entity classifications')
+    return dict(rows=count,payload_bytes=size,stamp_bytes=count*32)
 
 
 def stored_rows(db):

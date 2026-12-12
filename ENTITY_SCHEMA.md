@@ -738,3 +738,21 @@ local integer IDs are not permanent collectible or variation IDs. The version
 and rule fingerprint automatically invalidate version 1 sidecars for atomic
 rebuilding. Portable backups and account storage remain unchanged. Full-size
 storage savings and Raspberry Pi startup performance require new measurements.
+
+## Consolidated catalog projections (phase 30D3a)
+
+Phase 30D2 passed all release checks. Its normalized reference sidecar measured
+57,708,544 bytes versus 72,617,984 bytes previously (20.5% smaller), preserving
+all 156,708 reference records. The separate `catalog_entity_index` table is now
+retired. The existing full encoded catalog record holds both the ACV metadata
+and compact hexadecimal classification, with independently checked source
+bindings. A single transaction produces and verifies the replacement before
+dropping the old derived table. Existing full catalogs gain the two nullable
+classification columns; legacy backups and unclassified custom rows remain
+supported. Collection/detail/dashboard SQL uses one encoded catalog join
+rather than two. Classification and complete metadata equivalence checks,
+corruption repair and transactional rollback remain covered. User tables and
+compatibility JSON are not removed; SQLite may retain freed pages for reuse
+until compaction. Portable backup code still recognizes the retired table to
+support historical snapshots. Further authoritative JSON cutover and code
+reduction require additional verification; no claim of complete migration.

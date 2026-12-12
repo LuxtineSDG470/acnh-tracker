@@ -160,34 +160,34 @@ class EntitySchemaTests(unittest.TestCase):
         import json
         import sqlite3
         from contextlib import closing
-        from app.entity_index import refresh, verify_index
+        from app.encoded_catalog import refresh, verify_index
         with closing(sqlite3.connect(':memory:')) as db:
-            db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT,PRIMARY KEY(category,name))')
+            db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT,position INTEGER DEFAULT 0,price INTEGER,metadata TEXT,PRIMARY KEY(category,name))')
             db.execute('CREATE TABLE owned_items(user_id INTEGER,category TEXT,name TEXT)')
             db.execute("INSERT INTO owned_items VALUES(1,'fish','A')")
             original={'months':{'north':'000000000000'},'location':'Pier'}
-            db.executemany('INSERT INTO catalog_items VALUES(?,?,?)',[
+            db.executemany('INSERT INTO catalog_items(category,name,metadata) VALUES(?,?,?)',[
                 ('fish','A',json.dumps(original)),('art','B','{"forgery":false}'),
                 ('custom','C','{}')])
             db.commit()
             with db:
                 first=refresh(db)
-            self.assertEqual((first['rows'],first['updated'],first['removed']),(2,2,0))
+            self.assertEqual((first['rows'],first['updated'],first['removed']),(3,3,0))
             with db:
                 self.assertEqual(refresh(db)['updated'],0)
             self.assertEqual(verify_index(db)['rows'],2)
-            blob=db.execute("SELECT payload FROM catalog_entity_index WHERE name='A'").fetchone()[0]
+            blob=db.execute("SELECT classification FROM catalog_encoded_records WHERE name='A'").fetchone()[0]
             self.assertEqual(c.decode(c.expand_code(blob))['values']['north_months'],0)
             with db:
-                db.execute("UPDATE catalog_entity_index SET payload=X'00' WHERE name='A'")
+                db.execute("UPDATE catalog_encoded_records SET classification=X'00' WHERE name='A'")
                 db.execute("DELETE FROM catalog_items WHERE name='B'")
-                db.execute("INSERT INTO catalog_items VALUES('bugs','D','{}')")
+                db.execute("INSERT INTO catalog_items(category,name,metadata) VALUES('bugs','D','{}')")
                 db.execute("UPDATE catalog_items SET metadata='{}' WHERE name='A'")
             with self.assertRaises(ValueError):
                 verify_index(db)
             with db:
                 second=refresh(db)
-            self.assertEqual((second['rows'],second['updated'],second['removed']),(2,2,1))
+            self.assertEqual((second['rows'],second['updated'],second['removed']),(3,2,1))
             self.assertEqual(verify_index(db)['rows'],2)
             self.assertEqual(db.execute('SELECT * FROM owned_items').fetchall(),[(1,'fish','A')])
             self.assertEqual(db.execute("SELECT metadata FROM catalog_items WHERE name='A'").fetchone()[0],'{}')
@@ -195,36 +195,38 @@ class EntitySchemaTests(unittest.TestCase):
     def test_entity_index_refresh_rolls_back_on_invalid_metadata(self):
         import sqlite3
         from contextlib import closing
-        from app.entity_index import refresh
+        from app.encoded_catalog import refresh
         with closing(sqlite3.connect(':memory:')) as db:
-            db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT,PRIMARY KEY(category,name))')
-            db.execute("INSERT INTO catalog_items VALUES('fish','A','{}')")
+            db.execute('CREATE TABLE catalog_items(category TEXT,name TEXT,position INTEGER DEFAULT 0,price INTEGER,metadata TEXT,PRIMARY KEY(category,name))')
+            db.execute("INSERT INTO catalog_items(category,name,metadata) VALUES('fish','A','{}')")
             with db:
                 refresh(db)
-            saved=db.execute('SELECT * FROM catalog_entity_index').fetchall()
+            saved=db.execute('SELECT * FROM catalog_encoded_records').fetchall()
             with db:
                 db.execute("UPDATE catalog_items SET metadata='[]' WHERE name='A'")
             with self.assertRaises(ValueError), db:
                 refresh(db)
-            self.assertEqual(db.execute('SELECT * FROM catalog_entity_index').fetchall(),saved)
+            self.assertEqual(db.execute('SELECT * FROM catalog_encoded_records').fetchall(),saved)
 
     def test_source_stamp_migration_and_verified_month_authority(self):
         import json
         import sqlite3
         from contextlib import closing
-        from app.entity_index import refresh, source_matches, verify_index
+        from app.encoded_catalog import refresh, verify_index
+        from app.entity_index import source_matches
         from app.display import availability_mask
         meta={'months':{'north':'100000000001','south':'000000000000'}}
         raw=json.dumps(meta)
         payload=c.compact_code(c.encode('fish',meta))
         with closing(sqlite3.connect(':memory:')) as db:
-            db.executescript("""CREATE TABLE catalog_items(category TEXT,name TEXT,metadata TEXT,PRIMARY KEY(category,name));
+            db.executescript("""CREATE TABLE catalog_items(category TEXT,name TEXT,position INTEGER DEFAULT 0,price INTEGER,metadata TEXT,PRIMARY KEY(category,name));
                 CREATE TABLE catalog_entity_index(category TEXT,name TEXT,payload BLOB,PRIMARY KEY(category,name)) WITHOUT ROWID;""")
-            db.execute('INSERT INTO catalog_items VALUES(?,?,?)',('fish','A',raw))
+            db.execute('INSERT INTO catalog_items(category,name,metadata) VALUES(?,?,?)',('fish','A',raw))
             db.execute('INSERT INTO catalog_entity_index VALUES(?,?,?)',('fish','A',payload))
             with db:
                 self.assertEqual(refresh(db)['updated'],1)
-            blob,stamp=db.execute('SELECT payload,source_stamp FROM catalog_entity_index').fetchone()
+            self.assertIsNone(db.execute("SELECT 1 FROM sqlite_master WHERE name='catalog_entity_index'").fetchone())
+            blob,stamp=db.execute('SELECT classification,classification_stamp FROM catalog_encoded_records').fetchone()
             self.assertTrue(source_matches(raw,blob,stamp))
             self.assertEqual(verify_index(db)['stamp_bytes'],32)
             self.assertEqual(availability_mask(meta,'north',payload=blob,category='fish',verified=source_matches(raw,blob,stamp)),2049)
@@ -238,7 +240,7 @@ class EntitySchemaTests(unittest.TestCase):
                 self.assertEqual(availability_mask(parsed,'north',payload=candidate,category='fish',
                     verified=source_matches(source,candidate,proof)),availability_mask(parsed,'north'))
             with db:
-                db.execute("UPDATE catalog_entity_index SET source_stamp=X'00'")
+                db.execute("UPDATE catalog_encoded_records SET classification_stamp=X'00'")
                 self.assertEqual(refresh(db)['updated'],1)
             self.assertEqual(verify_index(db)['rows'],1)
             with db:

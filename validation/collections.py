@@ -237,11 +237,11 @@ class CollectionQueryTests(unittest.TestCase):
             self.assertIsNone(collection_rows(db,1,'fish',name='absent').fetchone())
             self.assertEqual(collection_rows(db,2,'fish',name='A').fetchone()['owned'],1)
             self.assertEqual(collection_rows(db,1,'fish',name='A').fetchone()['owned'],0)
-            from app.entity_index import refresh
+            from app.encoded_catalog import refresh
             from app.entity_codec import expand_code,decode
             with db:
                 refresh(db)
-                db.execute("DELETE FROM catalog_entity_index WHERE category='fish' AND name='B'")
+                db.execute("DELETE FROM catalog_encoded_records WHERE category='fish' AND name='B'")
             statements.clear()
             indexed=list(collection_rows(db,1,'fish',encoded=True))
             self.assertEqual(len(statements),1)

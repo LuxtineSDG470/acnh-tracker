@@ -323,10 +323,9 @@ def create_app(test_config=None):
                                 recipe_url=url_for('event_recipes', event_key=event['key']) if event['recipe'] else None))
         critters = []
         reader=catalog_reader()
-        for row in get_db().execute(f'''SELECT c.*,e.payload AS entity_payload,e.source_stamp AS entity_stamp{reader.fields},
+        for row in get_db().execute(f'''SELECT c.*{reader.class_fields}{reader.fields},
                 EXISTS(SELECT 1 FROM catalog_images i WHERE i.category=c.category AND i.name=c.name) AS has_image
                 FROM catalog_items c
-                LEFT JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name
                 {reader.join} WHERE c.category IN ('fish','bugs','deepsea') AND NOT EXISTS
                 (SELECT 1 FROM owned_items o WHERE o.user_id=? AND o.category=c.category AND o.name=c.name)
                 ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):

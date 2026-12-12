@@ -15,7 +15,8 @@ from .entity_codec import audit_rows
 from .encoding_equivalence import audit_equivalence
 from .entity_relationships import audit_graph
 from . import variation_identity
-from .entity_index import verify_index, source_matches
+from .encoded_catalog import verify_index
+from .entity_index import source_matches
 from .display import availability_mask, display_metadata, indexed_critter_fields, indexed_display_fields, indexed_subtype
 from .dashboard import critter_entry
 from .entity_schema import CRITTERS
@@ -68,8 +69,8 @@ def verify_installation(root,bundle=BUNDLE_DIR):
         relationships=audit_graph(db,registry)
         print(f"Typed entity relationships: {relationships['edges']} edges; {relationships['relations']}; unresolved={relationships['unresolved']}; ambiguous={relationships['ambiguous']}",flush=True)
         checked=physical=subtypes=other_fields=0
-        for category,raw,payload,stamp in db.execute('''SELECT c.category,c.metadata,e.payload,e.source_stamp FROM catalog_items c
-                JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name'''):
+        for category,raw,payload,stamp in db.execute('''SELECT c.category,c.metadata,e.classification,e.classification_stamp FROM catalog_items c
+                JOIN catalog_encoded_records e ON e.category=c.category AND e.name=c.name'''):
             if not source_matches(raw,payload,stamp):
                 raise ValueError('Encoded source stamp differs: '+category)
             meta=json.loads(raw)
