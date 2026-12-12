@@ -19,6 +19,12 @@ class CardPresentationTests(unittest.TestCase):
             self.assertEqual(tuple(slot[:3] for slot in profile['slots']),expected)
             self.assertEqual(profile['features'],
                 frozenset(name for name,categories in cards.FEATURES.values() if category in categories))
+        for record in data['cards'].values():
+            layout=record['layout']
+            self.assertEqual(layout,cards.layout_for(record['features']))
+            self.assertEqual(len(layout),len(set(layout)))
+            self.assertTrue(set(layout)<=set(cards.COMPONENTS))
+            self.assertEqual(layout[-1],0x0F)
         self.assertEqual(cards.card_profile('fish')['catch_noun'],'fish')
         self.assertEqual(cards.card_profile('bugs')['catch_noun'],'bugs')
         self.assertNotIn('catch_requirement',cards.card_profile('deepsea')['features'])
@@ -37,16 +43,45 @@ class CardPresentationTests(unittest.TestCase):
     def test_cards_read_decoded_profiles(self):
         env=card_template_environment()
         macro=env.get_template('_item_card.html').module.item_card
-        item=dict(name='Example',position=1,price=0,image=False,owned=False,meta={})
+        item=dict(name='Example',position=1,price=0,image=False,owned=False,
+                  artwork_variants=[],meta={'requirement':'Test'})
         for category in schema.CATEGORIES:
             entry=dict(item,meta=dict(requirement='Test',material_stack=1,paradise_request='Test',
                                       npc_appearance_ids=[],sources=[]))
-            html=str(macro(entry,category,'secret','north'))
-            self.assertIn('item-card-'+category,html)
-            self.assertIn(cards.card_profile(category)['action'][0],html)
+            for detail in (False,True):
+                html=str(macro(entry,category,'secret','north',detail))
+                self.assertIn('item-card-'+category,html)
+                self.assertIn(cards.card_profile(category)['action'][0],html)
+                self.assertIn('name="detail" value="1"',html) if detail else self.assertNotIn('name="detail" value="1"',html)
         self.assertIn('Full postcard unavailable',str(macro(item,'miles','secret','north')))
         for value,label in ((False,'Always genuine'),(True,'Fake version exists')):
             html=str(macro(dict(item,meta={'forgery':value}),'art','secret','north'))
             self.assertIn(label,html)
         self.assertIn('Buy:',str(macro(dict(item,meta={'material_stack':1}),'supplies','secret','north')))
         self.assertNotIn('Buy:',str(macro(item,'fish','secret','north')))
+
+
+    def test_renderer_dispatch_follows_decoded_layout_not_template_order(self):
+        env=card_template_environment()
+        profile=dict(cards.card_profile('fish'))
+        item=dict(name='Example',position=1,price=100,image=False,owned=True,meta={})
+        profile['layout']=(0x07,0x01,0x0F)
+        env.globals['card_profile']=lambda category:profile
+        macro=env.get_template('_item_card.html').module.item_card
+        html=str(macro(item,'fish','csrf','north'))
+        self.assertLess(html.index('price-slot'),html.index('item-top'))
+        self.assertLess(html.index('item-top'),html.index('collect-form'))
+        self.assertNotIn('item-media',html)
+        self.assertNotIn('item-metadata',html)
+        self.assertIn('✓ Collected',html)
+        self.assertIn('name="have" value="0"',html)
+        profile['layout']=(0x01,0x07,0x0F)
+        html=str(macro(item,'fish','csrf','north'))
+        self.assertLess(html.index('item-top'),html.index('price-slot'))
+        self.assertEqual(html.count('collect-form'),1)
+
+    def test_invalid_component_sequence_rejected(self):
+        data=codec.decode(cards.encoded_definitions())
+        data['cards']['fish']['layout']=(0x01,0xFF,0x0F)
+        with self.assertRaisesRegex(ValueError,'definition differs'):
+            cards.decode_definitions(codec.encode(data))

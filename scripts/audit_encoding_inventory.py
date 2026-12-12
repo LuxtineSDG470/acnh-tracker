@@ -184,6 +184,7 @@ def presentation_inventory(root=ROOT):
                     sha256=hashlib.sha256(indexed).hexdigest()),
                 encoded_card_profiles=dict(version=card_defs['version'],categories=len(card_defs['cards'])-1,
                     features=len(card_defs['feature_ids']),components=len(card_defs['components']),
+                    component_dispatch=True,layout_count=len(card_defs['cards']),
                     wire_bytes=len(card_wire),sha256=hashlib.sha256(card_wire).hexdigest()),
                 template_count=len(templates),static_asset_count=len(assets),
                 registry_count=len(registries),encoded=False,

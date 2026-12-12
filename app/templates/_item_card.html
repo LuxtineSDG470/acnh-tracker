@@ -1,8 +1,9 @@
-{% macro item_card(item, category, csrf, hemisphere, detail=false) %}
-  {% set shown = item.meta.get('display_name') or item.name %}
-  {% set profile = card_profile(category) %}{% set features = profile.features %}
-<article class="item-card item-card-{{ category }} {{ 'is-owned' if item.owned else '' }}" data-item-name="{{ item.name }}" data-item-category="{{ category }}" data-item-owned="{{ '1' if item.owned else '0' }}" data-changed-at="{{ item.get('changed_at') or '' }}"{% if item.meta.get('fossil_group') %} data-fossil-group="{{ item.meta.fossil_group }}"{% endif %}>
+{# Numeric components are trusted, versioned presentation instructions, not HTML from source data. #}
+{% macro card_component(component, item, category, csrf, hemisphere, detail, profile, shown) %}
+  {% set features = profile.features %}
+{% if component == 1 %}
   <div class="item-top"><span class="item-category">{{ item.meta.get('kind') or category }}</span><span class="item-position">#{{ item.position }}</span></div>
+{% elif component == 2 %}
   <div class="item-media">
   {% if item.image %}
     {% if 'artwork_link' in features %}<a class="art-image-link" href="{{ url_for('item_artwork', category=category, name=item.name) }}" target="_blank" rel="noopener" title="View full-size artwork" aria-label="View full-size artwork: {{ item.name }}">{% endif %}
@@ -12,28 +13,36 @@
     {% if 'postcard_placeholder' in features %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ profile.placeholder }}</span><small>Artwork unavailable</small></div>{% endif %}
   {% endif %}
   </div>
+{% elif component == 3 %}
   {% if 'recipe' in features %}
     {% set recipe_kind = item.meta.get('type', '') %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
+{% elif component == 4 %}
   <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ shown }}</a>{% else %}{{ shown }}{% endif %}{% if 'full_name' in features and item.meta.get('full_name') and item.meta.full_name != shown %}<span class="muted small-copy fossil-full-name">{{ item.meta.full_name }}</span>{% endif %}</h3>
+{% elif component == 5 %}
   {% if 'design_reference' in features and item.meta.get('design_reference') %}<div class="muted small-copy">Design: {{ item.meta.design_reference }}</div>{% endif %}
+{% elif component == 6 %}
   {% set badges = item.get('badges', {}) %}
   <div class="availability-tags" aria-label="Availability status">
       {% if 'catch_schedule' in features %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}
       {% if badges.get('new') %}<span class="availability-tag tag-new" title="Season starts in selected month">✨ New</span>{% endif %}
       {% if badges.get('leaving') %}<span class="availability-tag tag-leaving" title="Season ends after selected month">🍂 Leaving</span>{% endif %}
   </div>
+{% elif component == 7 %}
   <div class="price price-slot">{% if item.price is not none %}{{ profile.price_prefix }}💰 {{ '{:,}'.format(item.price) }} <span>Bells</span>{% endif %}</div>
+{% elif component == 8 %}
   <div class="item-metadata">
     {% for key,label,emoji,labels in profile.slots %}
       {% set value = item.meta.get(key) %}{% set present = value is not none and (labels or value != '') %}
       <div class="item-detail{{ '' if present else ' is-empty' }}"{% if not present %} aria-hidden="true"{% endif %}>{% if present %}<span>{{ emoji }} {{ label }}</span><strong>{{ labels[1 if value else 0] if labels else value }}</strong>{% endif %}</div>
     {% endfor %}
   </div>
+{% elif component == 9 %}
   {% if item.get('variation_progress') %}
     <a class="small-copy" href="{{ url_for('collectible_detail',category=category,name=item.name) }}#variations">{{ item.variation_progress.owned }} / {{ item.variation_progress.total }} variations{% if item.variation_progress.owned == item.variation_progress.total %} · Complete{% endif %}</a>
   {% endif %}
+{% elif component == 10 %}
   <div class="item-extras">
   {% if 'catch_schedule' in features %}
     {% if 'catch_requirement' in features and item.meta.get('catches') is not none %}<div class="item-sources">🎣 Unlock: {{ item.meta.catches }} total {{ profile.catch_noun }} caught</div>{% endif %}
@@ -97,11 +106,13 @@
     <details><summary>🧰 Materials ({{ item.meta.materials|length }})</summary><p class="tiny-copy">{% for m in item.meta.materials %}{{ m.quantity }} × {{ m.name }}{% if not loop.last %} · {% endif %}{% endfor %}</p></details>
   {% endif %}
   </div>
+{% elif component == 11 %}
   {% if 'artwork_link' in features and item.meta.get('forgery') and item.get('artwork_variants') %}
     {% set real = item.artwork_variants|selectattr('style','equalto','texture')|list or item.artwork_variants|selectattr('style','equalto','item')|list %}
     {% set fake = item.artwork_variants|selectattr('style','equalto','counterfeit_texture')|list or item.artwork_variants|selectattr('style','equalto','counterfeit_item')|list %}
     {% if real and fake %}<div class="sheet-comparison">{% for entry,label in [(real[0],'Genuine'),(fake[0],'Counterfeit')] %}<a href="{{ url_for('spreadsheet_artwork',asset=entry.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=entry.asset) }}" alt="{{ label }} {{ item.name }}" loading="lazy"><strong>{{ label }}</strong></a>{% endfor %}</div>{% endif %}
   {% endif %}
+{% elif component == 12 %}
   {% if detail %}
     {% if item.meta.get('description') %}<p class="small-copy">{{ item.meta.description }}</p>{% endif %}
     {% if item.meta.get('achievement_description') %}<p class="small-copy">{{ item.meta.achievement_description }}</p>{% endif %}
@@ -122,13 +133,16 @@
     {% if item.get('hidden_artwork_previews') %}<p class="muted small-copy">Some labeled game appearances are hidden because the source artwork cannot distinguish their colors.</p>{% endif %}
     {% if item.artwork_variants %}<div class="item-sources"><strong>Game appearances</strong><div class="sheet-gallery">{% for variant in item.artwork_variants %}<a href="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" alt="{{ variant.style }} {{ variant.get('variant','') }}" loading="lazy"><small>{{ variant.style|replace('_',' ')|capitalize }} {{ variant.get('variant','') }}</small></a>{% endfor %}</div></div>{% endif %}
   {% endif %}
+{% elif component == 13 %}
   {% if 'source_summary' in features and item.meta.get('sources') %}<p class="item-sources">{{ item.meta.sources|join(' · ') }}</p>{% endif %}
+{% elif component == 14 %}
   <div class="item-months">
   {% if item.meta.get('months') is mapping %}
     {% set months = item.meta.months.get(hemisphere, '') %}
     {% if months|length == 12 %}<div class="month-dots" title="Available months: January to December">{% for char in months %}<span class="{{ 'active' if char == '1' else '' }}" title="{{ card_common.month_labels[loop.index0] }}">{{ card_common.month_labels[loop.index0][0] }}</span>{% endfor %}</div>{% endif %}
   {% endif %}
   </div>
+{% elif component == 15 %}
   <form action="{{ url_for('set_collection') }}" method="post" class="collect-form">
     <input type="hidden" name="_csrf" value="{{ csrf }}">
     <input type="hidden" name="category" value="{{ category }}">
@@ -138,6 +152,14 @@
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
     <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{{ profile.action[1 if item.owned else 0] }}</button>
   </form>
+{% endif %}
+{% endmacro %}
+
+{% macro item_card(item, category, csrf, hemisphere, detail=false) %}
+  {% set shown = item.meta.get('display_name') or item.name %}
+  {% set profile = card_profile(category) %}
+<article class="item-card item-card-{{ category }} {{ 'is-owned' if item.owned else '' }}" data-item-name="{{ item.name }}" data-item-category="{{ category }}" data-item-owned="{{ '1' if item.owned else '0' }}" data-changed-at="{{ item.get('changed_at') or '' }}"{% if item.meta.get('fossil_group') %} data-fossil-group="{{ item.meta.fossil_group }}"{% endif %}>
+  {% for component in profile.layout %}{{ card_component(component,item,category,csrf,hemisphere,detail,profile,shown) }}{% endfor %}
 </article>
 {% endmacro %}
 

@@ -568,3 +568,21 @@ dispatch program. Other page templates, CSS and JavaScript remain in place.
 Validation covers all categories, field order, labels and corrupt definitions.
 Phase 25 passed all 342 application tests; 36,709 assets, 36,099 mapped assets
 including optional collections and 22,204 active variations were verified.
+
+## Numeric component dispatch (phase 27)
+
+Presentation schema version 2 adds an ordered component sequence to every
+encoded card profile. The shared card wrapper loops through that decoded
+sequence and dispatches numeric component IDs 01–0F to the existing safe
+HTML rendering primitives. Optional recipe icon, design reference, artwork
+comparison and source-summary components are selected by the encoded feature
+mask; common sections preserve their order, empty slots, and CSS classes.
+Detail fields continue to honor the detail-mode flag. No source text is
+interpreted as executable instructions or raw HTML. Definitions are validated
+against the registered schema before dispatch. Tests exercise all categories
+in list and detail mode, demonstrate order/omission controlled by a profile,
+and reject invalid component sequences. The Phase 26 strict-template fixture
+now supplies the required Nook Miles requirement field and artwork list.
+This migration changes the card renderer, not every page, CSS, browser logic,
+or the authoritative game-data storage. Specialist component internals still
+contain rules to be consolidated; no claim of overall code reduction is made.

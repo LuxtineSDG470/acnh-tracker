@@ -3,7 +3,7 @@ from functools import lru_cache
 
 from . import entity_schema as schema, typed_codec as codec
 
-VERSION=1
+VERSION=2
 # Append-only feature IDs: bit N-1 in the mask is feature N.
 FEATURES={
     0x01:('artwork_link',('art',)),
@@ -22,10 +22,20 @@ FEATURES={
     0x0E:('garden',('garden',)),
     0x0F:('source_summary',tuple(schema.NEW_SHEETS)),
 }
-# Structural inventory for subsequent component dispatch.
+# Append-only component IDs. The decoded layout controls actual dispatch.
 COMPONENTS=dict(enumerate(('heading','artwork','recipe_icon','title','design_reference',
     'availability_badges','price','attribute_slots','variation_progress','extra_fields',
     'artwork_comparison','detail_fields','source_summary','month_calendar','collection_action'),1))
+# Optional structural sections use the same feature registry as their content.
+# Detail fields are dispatched only in detail mode (inside the shared primitive).
+COMPONENT_FEATURES={0x03:0x03,0x05:0x05,0x0B:0x01,0x0D:0x0F}
+
+
+def layout_for(mask):
+    return tuple(code for code in COMPONENTS
+                 if code not in COMPONENT_FEATURES or mask & (1<<(COMPONENT_FEATURES[code]-1)))
+
+
 COMMON={
     'plant_fields':(('prerequisite','Requires'),('growth','Growth'),('planting','Planting'),
                     ('harvest','Harvest'),('breeding','Breeding')),
@@ -46,7 +56,7 @@ def definition(category):
     if category=='art':
         slots+=(('forgery','Forgery','🔎',('Always genuine','Fake version exists')),)
     return dict(category=category,classification=schema.CATEGORIES.get(category,0),
-                features=mask,slots=slots,action=schema.CARD_ACTIONS.get(category,schema.DEFAULT_CARD_ACTION),
+                features=mask,layout=layout_for(mask),slots=slots,action=schema.CARD_ACTIONS.get(category,schema.DEFAULT_CARD_ACTION),
                 placeholder=schema.CARD_PLACEHOLDERS.get(category,'📦'),
                 catch_noun={'fish':'fish','bugs':'bugs'}.get(category,''),
                 acquisition_label='Completion' if category=='miles' else 'Acquisition',
