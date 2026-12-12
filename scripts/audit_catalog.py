@@ -23,6 +23,8 @@ from scripts.audit_encoding_inventory import audit_encoding_inventory
 from scripts.audit_unassigned_artwork import audit_unassigned
 from scripts.audit_legacy_artwork import audit_legacy
 from scripts.audit_artwork_inventory import reconcile_inventory
+from app.encoded_artwork import audit_artwork
+from app import variation_identity
 
 
 def audit(bundle, workbook=None):
@@ -152,6 +154,10 @@ def audit(bundle, workbook=None):
     if set(classification['categories'])|set(optional_classification['categories'])!=set(ENTITY_CATEGORIES):
         raise ValueError('Entity schema category coverage differs')
     source_entities=audit_source_entities(sheet,optional,current,workbook)
+    encoded_artwork=audit_artwork(base,art,release,optional,variation_identity.load(bundle),
+        set(records)|{(category,key) for category,items in optional.items() for key in items})
+    if encoded_artwork['assets']!=inventory['total_assets']:
+        raise ValueError('Encoded artwork inventory coverage differs')
     return dict(revision=revision,items=len(records),categories=len(by_category),
         current_collection_coverage=current,
         source_entity_projection=source_entities,
@@ -182,6 +188,7 @@ def audit(bundle, workbook=None):
         calendar_source=calendar,
         artwork_identity=identity,
         artwork_inventory=inventory,
+        encoded_artwork=encoded_artwork,
         unassigned_artwork=unassigned,
         legacy_artwork=legacy,
         workbook_details_schema=sheet.get('workbook_details_schema'),
@@ -243,6 +250,8 @@ def main():
     print(f"Artwork identity: {identity['total_assets']} release assets; {len(identity['cross_collectible_duplicates'])} cross-collectible duplicate groups; {len(identity['variation_collisions'])} variation collision groups; {len(identity['authenticity_collisions'])} authenticity collision groups. Visual review pending.")
     unassigned=result['unassigned_artwork']
     print(f"Unassigned artwork lineage: {unassigned['spreadsheet_assets']} spreadsheet, {unassigned['legacy_assets']} legacy; status={unassigned['status']}.")
+    encoded=result['encoded_artwork']
+    print(f"Typed artwork: {encoded['assets']} assets, {encoded['mapped_assets']} mapped including optional collections, {encoded['active_variations']} active variations; {encoded['counts']}; {encoded['wire_bytes']} wire bytes (not stored).")
     inventory=result['artwork_inventory']
     print(f"Full release inventory: {inventory['total_assets']} assets; {inventory['counts']}; disposition complete={inventory['disposition_complete']}; visual verification complete={inventory['visual_verification_complete']}.")
     for category,counts in result['category_summary'].items():

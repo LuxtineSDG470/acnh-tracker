@@ -27,7 +27,7 @@ MAX_UINT=(1<<64)-1
 NULL,BOOL,UINT,NEGATIVE,DECIMAL,TEXT=range(6)
 ARRAY,OBJECT,DATE,BINARY,EXTENDED=0x0A,0x0B,0x0C,0x0E,0x0F
 TUPLE,FLOAT,STRING_REF=1,2,3
-ENTITY_REF=0x08
+ENTITY_REF,ASSET_REF=0x08,0x09
 
 
 @dataclass(frozen=True)
@@ -45,6 +45,16 @@ class EntityRef:
             pattern=r'acnh-[0-9a-f]{64}' if self.namespace==1 else r'[0-9a-f]{64}'
             if not re.fullmatch(pattern,self.key):
                 raise ValueError('Invalid permanent entity reference')
+
+
+@dataclass(frozen=True)
+class AssetRef:
+    """Existing SHA-256 artwork ID, not the checksum of the image bytes."""
+    key: str
+
+    def __post_init__(self):
+        if type(self.key) is not str or not re.fullmatch(r'[0-9a-f]{64}',self.key):
+            raise ValueError('Invalid artwork reference')
 
 
 def _varuint(value):
@@ -221,6 +231,9 @@ class _Writer:
                 self.put(bytes.fromhex(value.key.removeprefix('acnh-')))
             else:
                 self.text(value.key)
+        elif kind is AssetRef:
+            self.tag(ASSET_REF)
+            self.put(bytes.fromhex(value.key))
         elif kind is bytes:
             self.tag(BINARY)
             self.blob(value)
@@ -365,6 +378,8 @@ class _Reader:
             else:
                 raise ValueError('Unknown entity reference namespace')
             return EntityRef(namespace,key)
+        if tag==ASSET_REF:
+            return AssetRef(self.take(32).hex())
         if tag==BINARY:
             return self.blob()
         if tag==DATE:

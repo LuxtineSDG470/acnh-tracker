@@ -532,3 +532,20 @@ aggregated fields, create new ownership records, or change saved progress.
 Phase 23 application and AMD64 container validation succeeded; its publishing
 job failed on a registry authorization deadline, so publication is retried by
 this new main commit rather than changing credentials or bypassing CI.
+
+## Typed artwork inventory and mapping references (phase 25)
+
+ACV tag 09 followed by 32 digest bytes represents the existing artwork ID.
+It is independent of image content SHA-256, collectible IDs and variation
+IDs. The audit projects every release asset, original legacy path or source
+URL, archive location, byte size, checksum and manifest metadata. Every
+original, spreadsheet and optional-collection mapping preserves its order,
+style, variant label and all other entry fields. Active variation links use
+exact current labels mapped to immutable historical anchors; untracked labels
+remain source labels. Equal image hashes never merge asset IDs or variations.
+Unmapped assets remain represented without inventing associations. CI checks
+all projected values and wire bytes for exact round-trip, rejects unknown
+assets and orphan mappings, requires complete active variation coverage and
+compares asset totals against the release inventory. No artwork is moved,
+removed, visually certified or read differently at runtime; this projection
+is not yet persistent or the authority for card rendering.
