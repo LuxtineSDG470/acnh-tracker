@@ -42,6 +42,7 @@ from .display import display_metadata, prepare_card_availability, configure_pres
 from .entity_schema import INDEXED_DISPLAY_CATEGORIES
 from .query_presentation import OPTION_VALUES, sort_rule
 from .entity_index import source_matches
+from .encoded_catalog import load_dictionary, read_metadata
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -377,13 +378,18 @@ def create_app(test_config=None):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
+    def catalog_metadata(row):
+        if 'catalog_dictionary' not in g:
+            g.catalog_dictionary=load_dictionary(get_db())
+        return read_metadata(dict(row),g.catalog_dictionary)
+
     def collection_item(row, metadata=None):
         item=dict(row)
         category=item['category']
         payload=item.get('entity_payload')
         if category in CRITTERS:
             item['entity_verified']=source_matches(item['metadata'],payload,item.get('entity_stamp'))
-        item['meta']=display_metadata(category,json.loads(item['metadata']) if metadata is None else metadata,payload=payload)
+        item['meta']=display_metadata(category,catalog_metadata(item) if metadata is None else metadata,payload=payload)
         return item
 
     @app.get('/collections/<category>')
@@ -398,7 +404,7 @@ def create_app(test_config=None):
         if request.args.get('reset') == '1':
             return redirect(reset_filters_url)
         items = [collection_item(r) for r in collection_rows(get_db(),g.user['id'],category,
-                    encoded=category in INDEXED_DISPLAY_CATEGORIES)]
+                    encoded=category in INDEXED_DISPLAY_CATEGORIES,full=True)]
         skeletons = fossil_progress(items) if category == 'fossil' else []
         variant_progress = variations.progress(get_db(),g.user['id'],category) if g.user['track_variations'] else {}
         variant_totals = variations.totals(variant_progress)
@@ -682,8 +688,8 @@ def create_app(test_config=None):
             abort(404)
         items = []
         materials = {}
-        for r in collection_rows(get_db(), g.user['id'], 'diy',encoded=True):
-            m = json.loads(r['metadata'])
+        for r in collection_rows(get_db(), g.user['id'], 'diy',encoded=True,full=True):
+            m = catalog_metadata(r)
             if not event['recipe'] or not recipe_matches(m,event['recipe']):
                 continue
             item = collection_item(r,m)
@@ -751,7 +757,7 @@ def create_app(test_config=None):
         if category not in CATEGORIES: abort(404)
         name=resolve(get_db(),category,name)
         if name is None: abort(404)
-        row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in INDEXED_DISPLAY_CATEGORIES).fetchone()
+        row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in INDEXED_DISPLAY_CATEGORIES,full=True).fetchone()
         if row is None: abort(404)
         item=collection_item(row)
         item['image']=card_image(category,name,item['image'],item['image_path'])

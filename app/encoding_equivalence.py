@@ -19,23 +19,11 @@ from .collection_view import facets_and_selection, facet_values, filter_items, s
 from .display import configure_presentation, display_metadata, prepare_card_availability
 from .entity_schema import CRITTERS
 from .identity import permanent_id, search_terms, search_text
+from .encoded_catalog import (catalog_values, catalog_record, verified_record, stored_rows,
+    dictionary_manifest, load_dictionary)
+from .entity_index import source_matches
 
 MOMENT=datetime(2026,6,15,12,0)
-
-
-def catalog_values(db):
-    for category,name,position,price,raw in db.execute(
-            'SELECT category,name,position,price,metadata FROM catalog_items ORDER BY category,position,name'):
-        yield dict(category=category,name=name,position=position,price=price,metadata=json.loads(raw))
-
-
-def verified_record(original,payload,dictionary):
-    restored=codec.decode(payload,dictionary)
-    # Comparing canonical literal bytes distinguishes booleans from integers,
-    # preserves map order, and checks even unrecognized nested fields.
-    if codec.encode(restored)!=codec.encode(original) or codec.encode(restored,dictionary)!=payload:
-        raise ValueError('Encoded catalog record differs: '+original['category']+'/'+original['name'])
-    return restored
 
 
 def card_renderer():
@@ -52,15 +40,31 @@ def display_item(record, context):
             'meta':display_metadata(record['category'],record['metadata'])}
 
 
-def audit_equivalence(db,artwork,optional,registry,*,render=True):
+def audit_equivalence(db,artwork,optional,registry,*,render=True,persisted=False):
     """Verify all catalog records without writing any table or files.
 
     Ownership/history/variation states are synthetic, deterministic test
     inputs. Artwork references are source mappings, not file availability.
     """
-    initial=codec.build_dictionary(catalog_values(db))
-    manifest=codec.checked_payload(initial.manifest())
-    dictionary=codec.Dictionary.from_manifest(codec.decode(manifest))
+    if persisted:
+        manifest,_=dictionary_manifest(db)
+        dictionary=load_dictionary(db)
+        if dictionary is None:
+            raise ValueError('Stored encoded dictionary is unavailable')
+        if db.execute('SELECT COUNT(*) FROM catalog_encoded_records').fetchone()[0]!=db.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]:
+            raise ValueError('Stored encoded record count differs')
+        def records():
+            for category,name,position,price,raw,payload,stamp in stored_rows(db):
+                if not source_matches(raw,payload,stamp):
+                    raise ValueError('Stored encoded source binding differs: '+category+'/'+name)
+                yield catalog_record(category,name,position,price,raw),payload
+    else:
+        initial=codec.build_dictionary(catalog_values(db))
+        manifest=codec.checked_payload(initial.manifest())
+        dictionary=codec.Dictionary.from_manifest(codec.decode(manifest))
+        def records():
+            for value in catalog_values(db):
+                yield value,codec.encode(value,dictionary)
     original_images={(category,name) for category,name in db.execute('SELECT category,name FROM catalog_images')}
     legacy=defaultdict(list)
     decoded=defaultdict(list)
@@ -73,11 +77,10 @@ def audit_equivalence(db,artwork,optional,registry,*,render=True):
         if before!=after:
             raise ValueError('Encoded catalog behavior differs: '+label)
 
-    for index,value in enumerate(catalog_values(db)):
+    for index,(value,payload) in enumerate(records()):
         category,name=value['category'],value['name']
         label=category+'/'+name
         literal=codec.checked_payload(value)
-        payload=codec.encode(value,dictionary)
         restored=verified_record(value,payload,dictionary)
         counts['rows']+=1
         counts['literal_bytes']+=len(literal)
@@ -155,4 +158,4 @@ def audit_equivalence(db,artwork,optional,registry,*,render=True):
 
     return dict(counts,fields=len(dictionary.fields),strings=len(dictionary.strings),
                 manifest_bytes=len(manifest),categories=len(legacy),sha256=digest.hexdigest(),
-                live_migration=False,synthetic_account_state=True)
+                live_migration=False,synthetic_account_state=True,persisted_records=persisted)

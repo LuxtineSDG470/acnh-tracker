@@ -624,3 +624,28 @@ releases, real user accounts, physical image availability or a browser.
 Private workbook-only records, complete relationship/artwork persistence,
 authoritative storage cutover, backups and live performance remain pending.
 Phase 28 passed all release checks.
+
+## Persistent full-value catalog and reversible read transition (phase 30A)
+
+After normal installers and reward reconciliation, the existing compact index
+refresh transaction also builds `catalog_encoded_dictionary` and
+`catalog_encoded_records`. All installed catalog rows, including custom rows,
+are encoded with append-only shared dictionary IDs and exact JSON source
+bindings. Every row is round-trip verified before commit; unchanged rows are
+not rewritten, retired derived rows are removed and stale/corrupt projections
+are repaired on refresh. A valid previous dictionary keeps its IDs; a damaged
+manifest can be rebuilt from intact compatibility data. Dictionary and record
+changes are atomic with the compact index. Startup and full restore share the
+same initializer. No account tables, permanent identities or artwork change.
+Collection, detail and event-recipe pages now prefer decoded full records
+when the source binding, dictionary and row identity match. Missing, stale
+or damaged values fall back to JSON. The migration gate compares persisted
+records against originals and exercises the existing renderer and query paths.
+Phase 29 passed all release checks: 8,601 installed rows, 17,202 card comparisons,
+60,207 facet projections, 196 sort comparisons and 493 filter comparisons.
+This is an additive, reversible transition; the original JSON still supports
+installers, global search, dashboard and other consumers and remains the
+recovery authority. Disk allocation temporarily increases. Full storage
+cutover, private workbook-only data integration, relationship/artwork
+persistence, removal of duplicate JSON and measured code reduction remain
+pending. Do not delete compatibility data before those checks pass.

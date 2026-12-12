@@ -60,10 +60,11 @@ def verify_installation(root,bundle=BUNDLE_DIR):
         print(f"Persistent entity index: {index['rows']} rows, {index['payload_bytes']} binary payload bytes",flush=True)
         print(f"Index source integrity stamps: {index['stamp_bytes']} bytes",flush=True)
         registry=variation_identity.load(bundle)
-        equivalence=audit_equivalence(db,json.loads((bundle/'spreadsheet-artwork.json').read_bytes()),optional,registry)
+        equivalence=audit_equivalence(db,json.loads((bundle/'spreadsheet-artwork.json').read_bytes()),optional,registry,persisted=True)
         if equivalence['rows']!=len(keys):
             raise ValueError('Incomplete typed catalog equivalence coverage')
-        print(f'Full encoded catalog equivalence (read-only): {equivalence}',flush=True)
+        print(f'Persisted encoded catalog equivalence (read-only): {equivalence}',flush=True)
+        print(f"Installed SQLite allocation: {db.execute('PRAGMA page_count').fetchone()[0]*db.execute('PRAGMA page_size').fetchone()[0]} bytes (includes compatibility JSON and indexes)",flush=True)
         relationships=audit_graph(db,registry)
         print(f"Typed entity relationships: {relationships['edges']} edges; {relationships['relations']}; unresolved={relationships['unresolved']}; ambiguous={relationships['ambiguous']}",flush=True)
         checked=physical=subtypes=other_fields=0

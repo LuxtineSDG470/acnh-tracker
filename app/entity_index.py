@@ -64,7 +64,10 @@ def refresh(db):
 def refresh_index(path):
     with closing(sqlite3.connect(path,timeout=15)) as db, db:
         db.execute('BEGIN IMMEDIATE')
-        return refresh(db)
+        result=refresh(db)
+        from .encoded_catalog import refresh as refresh_full_catalog
+        result['full_catalog']=refresh_full_catalog(db)
+        return result
 
 
 def verify_index(db):
