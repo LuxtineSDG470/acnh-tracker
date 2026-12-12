@@ -1,57 +1,55 @@
 {% macro item_card(item, category, csrf, hemisphere, detail=false) %}
   {% set shown = item.meta.get('display_name') or item.name %}
+  {% set profile = card_profile(category) %}{% set features = profile.features %}
 <article class="item-card item-card-{{ category }} {{ 'is-owned' if item.owned else '' }}" data-item-name="{{ item.name }}" data-item-category="{{ category }}" data-item-owned="{{ '1' if item.owned else '0' }}" data-changed-at="{{ item.get('changed_at') or '' }}"{% if item.meta.get('fossil_group') %} data-fossil-group="{{ item.meta.fossil_group }}"{% endif %}>
   <div class="item-top"><span class="item-category">{{ item.meta.get('kind') or category }}</span><span class="item-position">#{{ item.position }}</span></div>
   <div class="item-media">
   {% if item.image %}
-    {% if category == 'art' %}<a class="art-image-link" href="{{ url_for('item_artwork', category=category, name=item.name) }}" target="_blank" rel="noopener" title="View full-size artwork" aria-label="View full-size artwork: {{ item.name }}">{% endif %}
+    {% if 'artwork_link' in features %}<a class="art-image-link" href="{{ url_for('item_artwork', category=category, name=item.name) }}" target="_blank" rel="noopener" title="View full-size artwork" aria-label="View full-size artwork: {{ item.name }}">{% endif %}
     <img class="item-artwork" src="{{ url_for('item_artwork', category=category, name=item.name) }}" alt="{{ shown }}" loading="lazy" decoding="async">
-    {% if category == 'art' %}</a>{% endif %}
+    {% if 'artwork_link' in features %}</a>{% endif %}
   {% else %}
-    {% if category == 'miles' %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ card_placeholders.get(category,'📦') }}</span><small>Artwork unavailable</small></div>{% endif %}
+    {% if 'postcard_placeholder' in features %}<div class="item-artwork-placeholder"><small>Full postcard unavailable</small></div>{% else %}<div class="item-artwork-placeholder" role="img" aria-label="Artwork unavailable"><span>{{ profile.placeholder }}</span><small>Artwork unavailable</small></div>{% endif %}
   {% endif %}
   </div>
-  {% if category == 'diy' %}
+  {% if 'recipe' in features %}
     {% set recipe_kind = item.meta.get('type', '') %}
     <span class="recipe-type-icon" title="{{ recipe_kind }} recipe" aria-label="{{ recipe_kind }} recipe">{{ recipe_icons.get(recipe_kind, '🛠️') }}</span>
   {% endif %}
-  <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ shown }}</a>{% else %}{{ shown }}{% endif %}{% if category == 'fossil' and item.meta.get('full_name') and item.meta.full_name != shown %}<span class="muted small-copy fossil-full-name">{{ item.meta.full_name }}</span>{% endif %}</h3>
-  {% if category == 'house_exteriors' and item.meta.get('design_reference') %}<div class="muted small-copy">Design: {{ item.meta.design_reference }}</div>{% endif %}
+  <h3>{% if not detail %}<a href="{{ url_for('collectible_detail',category=category,name=item.name) }}" class="item-detail-link">{{ shown }}</a>{% else %}{{ shown }}{% endif %}{% if 'full_name' in features and item.meta.get('full_name') and item.meta.full_name != shown %}<span class="muted small-copy fossil-full-name">{{ item.meta.full_name }}</span>{% endif %}</h3>
+  {% if 'design_reference' in features and item.meta.get('design_reference') %}<div class="muted small-copy">Design: {{ item.meta.design_reference }}</div>{% endif %}
   {% set badges = item.get('badges', {}) %}
   <div class="availability-tags" aria-label="Availability status">
-      {% if category in critter_categories %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}
+      {% if 'catch_schedule' in features %}<span class="availability-tag tag-now" data-catch-schedule='{{ item.get("catch_schedule", [])|tojson }}' title="Month and hours match; check the catch requirements and island weather below" {% if not item.get('available_now') %}hidden{% endif %}>🟢 Available now</span>{% endif %}
       {% if badges.get('new') %}<span class="availability-tag tag-new" title="Season starts in selected month">✨ New</span>{% endif %}
       {% if badges.get('leaving') %}<span class="availability-tag tag-leaving" title="Season ends after selected month">🍂 Leaving</span>{% endif %}
   </div>
-  <div class="price price-slot">{% if item.price is not none %}{% if category == 'supplies' %}Buy: {% endif %}💰 {{ '{:,}'.format(item.price) }} <span>Bells</span>{% endif %}</div>
+  <div class="price price-slot">{% if item.price is not none %}{{ profile.price_prefix }}💰 {{ '{:,}'.format(item.price) }} <span>Bells</span>{% endif %}</div>
   <div class="item-metadata">
-    {% for key,label,emoji in card_fields.get(category, ()) %}
-      {% set value = item.meta.get(key) %}
-      <div class="item-detail{{ ' is-empty' if value is none or value == '' else '' }}"{% if value is none or value == '' %} aria-hidden="true"{% endif %}>{% if value is not none and value != '' %}<span>{{ emoji }} {{ label }}</span><strong>{{ value }}</strong>{% endif %}</div>
+    {% for key,label,emoji,labels in profile.slots %}
+      {% set value = item.meta.get(key) %}{% set present = value is not none and (labels or value != '') %}
+      <div class="item-detail{{ '' if present else ' is-empty' }}"{% if not present %} aria-hidden="true"{% endif %}>{% if present %}<span>{{ emoji }} {{ label }}</span><strong>{{ labels[1 if value else 0] if labels else value }}</strong>{% endif %}</div>
     {% endfor %}
-    {% if category == 'art' %}
-      <div class="item-detail{{ ' is-empty' if item.meta.get('forgery') is none else '' }}"{% if item.meta.get('forgery') is none %} aria-hidden="true"{% endif %}>{% if item.meta.get('forgery') is not none %}<span>🔎 Forgery</span><strong>{{ 'Fake version exists' if item.meta.forgery else 'Always genuine' }}</strong>{% endif %}</div>
-    {% endif %}
   </div>
   {% if item.get('variation_progress') %}
     <a class="small-copy" href="{{ url_for('collectible_detail',category=category,name=item.name) }}#variations">{{ item.variation_progress.owned }} / {{ item.variation_progress.total }} variations{% if item.variation_progress.owned == item.variation_progress.total %} · Complete{% endif %}</a>
   {% endif %}
   <div class="item-extras">
-  {% if category in critter_categories %}
-    {% if category != 'deepsea' and item.meta.get('catches') is not none %}<div class="item-sources">🎣 Unlock: {{ item.meta.catches }} total {{ 'fish' if category == 'fish' else 'bugs' }} caught</div>{% endif %}
+  {% if 'catch_schedule' in features %}
+    {% if 'catch_requirement' in features and item.meta.get('catches') is not none %}<div class="item-sources">🎣 Unlock: {{ item.meta.catches }} total {{ profile.catch_noun }} caught</div>{% endif %}
     {% if item.meta.get('weather') and item.meta.weather != 'Any weather' %}<div class="item-sources">🌦️ {{ item.meta.weather }}</div>{% endif %}
     {% if item.meta.get('seasonal_hours_note') %}<div class="item-sources">🕒 {{ item.meta.seasonal_hours_note }} (other active months: {{ item.meta.time }})</div>{% endif %}
     {% if item.name == 'Dung beetle' %}<div class="item-sources">❄️ Snowballs required; not available during online visits.</div>{% endif %}
   {% endif %}
-  {% if category == 'art' and item.meta.get('forgery') and item.meta.get('clues') %}
+  {% if 'artwork_link' in features and item.meta.get('forgery') and item.meta.get('clues') %}
     <div class="art-forgery-warning" role="note"><span aria-hidden="true">⚠️</span><span>{% for clue in item.meta.clues|unique %}{{ clue }}{% if not loop.last %} {% endif %}{% endfor %}</span></div>
   {% endif %}
-  {% if category in ('gyroid','music','miles') %}
+  {% if 'acquisition' in features %}
     {% if item.meta.get('type') %}<div class="item-sources">{{ item.meta.type }}</div>{% endif %}
-    <div class="item-sources"><strong>{{ 'Completion' if category == 'miles' else 'Acquisition' }}:</strong> {{ item.meta.requirement }}</div>
+    <div class="item-sources"><strong>{{ profile.acquisition_label }}:</strong> {{ item.meta.requirement }}</div>
     {% if not item.image and item.meta.get('reference') %}<a class="small-copy" href="{{ item.meta.reference }}" target="_blank" rel="noopener noreferrer">Game reference</a>{% endif %}
   {% endif %}
-  {% if category == 'special_npcs' %}
+  {% if 'npc' in features %}
     {% if item.meta.get('npc_birthdays') %}<div class="item-sources"><strong>Birthday:</strong> {{ item.meta.npc_birthdays|join(' / ') }}</div>{% endif %}
     {% if item.meta.get('npc_visitor_note') %}<div class="item-sources">{{ item.meta.npc_visitor_note }}</div>{% endif %}
     {% if detail %}
@@ -61,7 +59,7 @@
       <p class="muted small-copy">{{ item.meta.npc_appearance_ids|length }} source appearance record(s) · <a href="https://tinyurl.com/acnh-sheet">Workbook</a>{% if item.meta.get('npc_visitor_note') %} · <a href="https://nookipedia.com/wiki/Special_Character">Visitor reference</a>{% endif %}</p>
     {% endif %}
   {% endif %}
-  {% if category == 'paradise' %}
+  {% if 'paradise' in features %}
     <div class="item-sources"><strong>Request:</strong> {{ item.meta.get('paradise_request') }}</div>
     {% if detail %}
       {% if item.meta.get('paradise_thought') %}<p class="small-copy"><strong>Thought bubble:</strong> {{ item.meta.paradise_thought }}</p>{% endif %}
@@ -75,31 +73,31 @@
       <p class="small-copy">Client: <a href="{{ url_for('collectible_detail',category='villagers',name=item.name) }}">{{ shown }}</a> · <a href="https://tinyurl.com/acnh-sheet">Request source</a></p>
     {% endif %}
   {% endif %}
-  {% if category in ('materials','supplies') %}
+  {% if 'material' in features %}
     <div class="item-sources">{% if item.meta.get('material_sell') is not none %}<strong>Sell:</strong> {{ '{:,}'.format(item.meta.material_sell) }} Bells · {% endif %}<strong>Stack:</strong> {{ item.meta.material_stack }}</div>
-    {% if category == 'supplies' and item.meta.get('exchange_price') is not none %}<div class="item-sources"><strong>Exchange:</strong> {{ '{:,}'.format(item.meta.exchange_price) }} {{ item.meta.exchange_currency }}</div>{% endif %}
+    {% if 'exchange' in features and item.meta.get('exchange_price') is not none %}<div class="item-sources"><strong>Exchange:</strong> {{ '{:,}'.format(item.meta.exchange_price) }} {{ item.meta.exchange_currency }}</div>{% endif %}
     <div class="item-sources"><strong>Source:</strong> {{ item.meta.get('sources',[])|join(' · ') }}</div>
     {% if item.meta.get('material_notes') %}<div class="item-sources">{{ item.meta.material_notes }}</div>{% endif %}
     {% if item.meta.get('season_event') %}<div class="item-sources"><strong>Season / event:</strong> {{ item.meta.season_event }}</div>{% endif %}
   {% endif %}
-  {% if category in ('construction','house_exteriors') %}<div class="item-sources"><strong>Unlock:</strong> {{ item.meta.get('sources',[])|join(' · ') }}</div>{% endif %}
-  {% if category == 'garden' %}
+  {% if 'construction' in features %}<div class="item-sources"><strong>Unlock:</strong> {{ item.meta.get('sources',[])|join(' · ') }}</div>{% endif %}
+  {% if 'garden' in features %}
     {% if item.meta.get('bloom') %}<div class="item-sources">🌸 Blooms: {{ item.meta.bloom.get(hemisphere) }}</div>{% endif %}
     <div class="item-sources">📍 {{ item.meta.get('sources',[])|join(' · ') }}</div>
-    {% for field,label in [('prerequisite','Requires'),('growth','Growth'),('planting','Planting'),('harvest','Harvest'),('breeding','Breeding')] %}{% if item.meta.get(field) %}<div class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</div>{% endif %}{% endfor %}
+    {% for field,label in card_common.plant_fields %}{% if item.meta.get(field) %}<div class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</div>{% endif %}{% endfor %}
     {% if not item.image and item.meta.get('reference') %}<a class="small-copy" href="{{ item.meta.reference }}" target="_blank" rel="noopener noreferrer">Plant reference</a>{% endif %}
     {% if item.meta.get('breeding') and item.meta.get('guide') %}<a class="small-copy" href="{{ item.meta.guide }}" target="_blank" rel="noopener noreferrer">Breeding guide</a>{% endif %}
   {% endif %}
-  {% if category == 'diy' and item.meta.get('sources') %}
+  {% if 'recipe' in features and item.meta.get('sources') %}
     <div class="item-sources" title="{{ item.meta.sources|join(' · ') }}">📍 Found: {{ item.meta.sources|join(' · ') }}</div>
   {% endif %}
-  {% if category == 'diy' and item.meta.get('recipes_to_unlock', 0) > 0 %}<div class="item-sources">🔓 Learn {{ item.meta.recipes_to_unlock }} recipes first</div>{% endif %}
-  {% if category == 'diy' and item.meta.get('source_notes') %}<details><summary>Acquisition details</summary><p class="tiny-copy">{{ item.meta.source_notes|join(' · ') }}</p></details>{% endif %}
-  {% if category == 'diy' and item.meta.get('materials') %}
+  {% if 'recipe' in features and item.meta.get('recipes_to_unlock', 0) > 0 %}<div class="item-sources">🔓 Learn {{ item.meta.recipes_to_unlock }} recipes first</div>{% endif %}
+  {% if 'recipe' in features and item.meta.get('source_notes') %}<details><summary>Acquisition details</summary><p class="tiny-copy">{{ item.meta.source_notes|join(' · ') }}</p></details>{% endif %}
+  {% if 'recipe' in features and item.meta.get('materials') %}
     <details><summary>🧰 Materials ({{ item.meta.materials|length }})</summary><p class="tiny-copy">{% for m in item.meta.materials %}{{ m.quantity }} × {{ m.name }}{% if not loop.last %} · {% endif %}{% endfor %}</p></details>
   {% endif %}
   </div>
-  {% if category == 'art' and item.meta.get('forgery') and item.get('artwork_variants') %}
+  {% if 'artwork_link' in features and item.meta.get('forgery') and item.get('artwork_variants') %}
     {% set real = item.artwork_variants|selectattr('style','equalto','texture')|list or item.artwork_variants|selectattr('style','equalto','item')|list %}
     {% set fake = item.artwork_variants|selectattr('style','equalto','counterfeit_texture')|list or item.artwork_variants|selectattr('style','equalto','counterfeit_item')|list %}
     {% if real and fake %}<div class="sheet-comparison">{% for entry,label in [(real[0],'Genuine'),(fake[0],'Counterfeit')] %}<a href="{{ url_for('spreadsheet_artwork',asset=entry.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=entry.asset) }}" alt="{{ label }} {{ item.name }}" loading="lazy"><strong>{{ label }}</strong></a>{% endfor %}</div>{% endif %}
@@ -113,22 +111,22 @@
     {% set source_fields = item.meta.get('workbook_fields', {}) %}
     {% if source_fields %}
       <div class="item-sources"><strong>Spreadsheet details</strong>
-      {% for field in ('Buy','Sell','Source','Exchange Price','Exchange Currency','Catalog','Catch phrase','Start Date','End Date','NH Start Date','NH End Date','SH Start Date','SH End Date','Uses','Stack Size','Food Power','Seasonal Availability','Seasonality','Customize','Body Customize','Pattern Customize','Kit Cost','Cyrus Customize Price','Style 1','Style 2','Label Themes') %}
+      {% for field in card_common.source_fields %}
         {% if source_fields.get(field) %}<p><strong>{{ field }}:</strong> {{ source_fields[field]|join(' / ') }}</p>{% endif %}
       {% endfor %}
       <p class="muted small-copy">Source: <a href="https://tinyurl.com/acnh-sheet" target="_blank" rel="noopener noreferrer">ACNH Data Spreadsheet contributors</a>. Multiple values reflect distinct source entries, not necessarily every variant.</p></div>
     {% endif %}
     {% if item.meta.get('game_version') %}<p class="small-copy muted">Introduced in game version {{ item.meta.game_version }}</p>{% endif %}
     {% if item.meta.get('artist_credit') %}<p class="item-sources">{{ item.meta.artist_credit }}</p>{% endif %}
-    {% for field,label in [('spawn_rates','Spawn rates'),('catch_difficulty','Catch difficulty'),('vision','Vision')] %}{% if item.meta.get(field) is not none %}<p class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</p>{% endif %}{% endfor %}
+    {% for field,label in card_common.catch_details %}{% if item.meta.get(field) is not none %}<p class="item-sources"><strong>{{ label }}:</strong> {{ item.meta[field] }}</p>{% endif %}{% endfor %}
     {% if item.get('hidden_artwork_previews') %}<p class="muted small-copy">Some labeled game appearances are hidden because the source artwork cannot distinguish their colors.</p>{% endif %}
     {% if item.artwork_variants %}<div class="item-sources"><strong>Game appearances</strong><div class="sheet-gallery">{% for variant in item.artwork_variants %}<a href="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" target="_blank" rel="noopener"><img src="{{ url_for('spreadsheet_artwork',asset=variant.asset) }}" alt="{{ variant.style }} {{ variant.get('variant','') }}" loading="lazy"><small>{{ variant.style|replace('_',' ')|capitalize }} {{ variant.get('variant','') }}</small></a>{% endfor %}</div></div>{% endif %}
   {% endif %}
-  {% if category in expanded_source_categories and item.meta.get('sources') %}<p class="item-sources">{{ item.meta.sources|join(' · ') }}</p>{% endif %}
+  {% if 'source_summary' in features and item.meta.get('sources') %}<p class="item-sources">{{ item.meta.sources|join(' · ') }}</p>{% endif %}
   <div class="item-months">
   {% if item.meta.get('months') is mapping %}
     {% set months = item.meta.months.get(hemisphere, '') %}
-    {% if months|length == 12 %}<div class="month-dots" title="Available months: January to December">{% for char in months %}<span class="{{ 'active' if char == '1' else '' }}" title="{{ ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][loop.index0] }}">{{ ['J','F','M','A','M','J','J','A','S','O','N','D'][loop.index0] }}</span>{% endfor %}</div>{% endif %}
+    {% if months|length == 12 %}<div class="month-dots" title="Available months: January to December">{% for char in months %}<span class="{{ 'active' if char == '1' else '' }}" title="{{ card_common.month_labels[loop.index0] }}">{{ card_common.month_labels[loop.index0][0] }}</span>{% endfor %}</div>{% endif %}
   {% endif %}
   </div>
   <form action="{{ url_for('set_collection') }}" method="post" class="collect-form">
@@ -138,13 +136,13 @@
     <input type="hidden" name="have" value="{{ '0' if item.owned else '1' }}">
     {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
-    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{{ card_actions.get(category,default_card_action)[1 if item.owned else 0] }}</button>
+    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{{ profile.action[1 if item.owned else 0] }}</button>
   </form>
 </article>
 {% endmacro %}
 
 {% macro card_grid(items, category, csrf, hemisphere, collection=false) %}
-<div class="item-grid{% if category == 'art' %} item-grid-art{% endif %}"{% if collection %} data-collection-grid{% endif %}>{% for item in items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
+<div class="item-grid{% if 'artwork_link' in card_profile(category).features %} item-grid-art{% endif %}"{% if collection %} data-collection-grid{% endif %}>{% for item in items %}{{ item_card(item,category,csrf,hemisphere) }}{% endfor %}</div>
 {% endmacro %}
 
 {% macro card_group(items, title, category, csrf, hemisphere) %}

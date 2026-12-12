@@ -549,3 +549,22 @@ assets and orphan mappings, requires complete active variation coverage and
 compares asset totals against the release inventory. No artwork is moved,
 removed, visually certified or read differently at runtime; this projection
 is not yet persistent or the authority for card rendering.
+
+## Encoded card presentation profiles (phase 26)
+
+All 28 collection categories have ACV-encoded card profiles with their existing
+classification code, a 15-bit feature mask, ordered metadata slots, actions,
+placeholders, price/acquisition labels and catch nouns. Feature IDs 01–0F are
+append-only. Common definitions include ordered plant, workbook and catch detail
+fields, month labels and recipe icons. Component IDs 01–0F name the current
+ordered structural sections for later renderer dispatch. The card template
+consumes cached decoded profiles, replacing category tests with profile features
+and consolidating the forgery slot into the common metadata renderer. Browser
+action labels derive from the same decoded data. The wire definition is built
+from the registered schema and checked at runtime; it is not yet a separately
+persisted presentation package. Fixed HTML and specialist extras still require
+shared rendering primitives; component IDs are an inventory, not a runtime
+dispatch program. Other page templates, CSS and JavaScript remain in place.
+Validation covers all categories, field order, labels and corrupt definitions.
+Phase 25 passed all 342 application tests; 36,709 assets, 36,099 mapped assets
+including optional collections and 22,204 active variations were verified.

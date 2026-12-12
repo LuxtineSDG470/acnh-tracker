@@ -144,7 +144,7 @@ def verified_source_inventory(path):
 def presentation_inventory(root=ROOT):
     """Census existing rendering code; not a claim it has become encoded."""
     from jinja2 import Environment,nodes
-    from app import entity_schema as schema
+    from app import entity_schema as schema, card_presentation
     from app.typed_codec import checked_payload, build_dictionary, VERSION, DICTIONARY_VERSION
     env=Environment(extensions=['jinja2.ext.do','jinja2.ext.loopcontrols'])
     templates={}
@@ -170,6 +170,8 @@ def presentation_inventory(root=ROOT):
     # A tuple-keyed alias map needs an explicit JSON-safe representation.
     registries['GLOBAL_SEARCH_ALIASES']=[
         [list(key),value] for key,value in registries['GLOBAL_SEARCH_ALIASES'].items()]
+    card_wire=card_presentation.encoded_definitions()
+    card_defs=card_presentation.decode_definitions(card_wire)
     typed=checked_payload(registries)
     dictionary=build_dictionary([registries])
     indexed=checked_payload(registries,dictionary)
@@ -180,6 +182,9 @@ def presentation_inventory(root=ROOT):
                 registry_dictionary=dict(version=DICTIONARY_VERSION,fields=len(dictionary.fields),
                     strings=len(dictionary.strings),record_bytes=len(indexed),manifest_bytes=len(manifest),
                     sha256=hashlib.sha256(indexed).hexdigest()),
+                encoded_card_profiles=dict(version=card_defs['version'],categories=len(card_defs['cards'])-1,
+                    features=len(card_defs['feature_ids']),components=len(card_defs['components']),
+                    wire_bytes=len(card_wire),sha256=hashlib.sha256(card_wire).hexdigest()),
                 template_count=len(templates),static_asset_count=len(assets),
                 registry_count=len(registries),encoded=False,
                 semantic_rule_conversion_complete=False)
