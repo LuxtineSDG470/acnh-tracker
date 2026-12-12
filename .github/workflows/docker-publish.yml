@@ -130,6 +130,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18080/login | grep -q ACNH
           docker exec acnh-ci python -c 'from pathlib import Path; assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/.flask-secret").is_file()'
           docker exec acnh-ci python -m app.verify_installation
+          docker exec --user 10001:10001 acnh-ci python -m app.reference_store
           # Exercise the unprivileged offline worker and its second, cache-only pass.
           docker exec --user 10001:10001 acnh-ci python -m app.artwork_sync --offline
           docker exec acnh-ci python -c 'import json; from pathlib import Path; p=Path("/data/.artwork-library/active.json"); s=json.loads(p.read_bytes()); m=json.loads(Path("/srv/tracker/bundle/artwork-groups/manifest.json").read_bytes()); assert s["version"] == m["version"]; assert len(s["files"]) == sum(len(a["assets"]) for a in m["archives"].values())'
@@ -231,6 +232,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18080/health | grep -q ok
           docker exec acnh-ci python -c 'from pathlib import Path; assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/.flask-secret").is_file()'
           docker exec acnh-ci python -m app.verify_installation
+          docker exec --user 10001:10001 acnh-ci python -m app.reference_store --verify-only
           docker exec acnh-ci python -c 'import json,sqlite3; c=sqlite3.connect("/data/tracker.sqlite3"); layout,rev=c.execute("SELECT dashboard_layout,dashboard_revision FROM users WHERE username=?",("ciuser",)).fetchone(); assert rev == 1 and json.loads(layout)["order"][0] == "catch", "Dashboard layout did not survive restart"'
           docker exec acnh-ci python -c 'import sqlite3; c=sqlite3.connect("/data/tracker.sqlite3"); uid=c.execute("SELECT id FROM users WHERE username=?",("ciuser",)).fetchone()[0]; assert c.execute("SELECT COUNT(*) FROM owned_items WHERE user_id=? AND category=? AND name=?",(uid,"villagers","brd09")).fetchone()[0]==1, "Villager checkmark did not survive restart"; stamp,legacy=c.execute("SELECT changed_at,legacy FROM collection_history WHERE user_id=? AND category=? AND name=?",(uid,"villagers","brd09")).fetchone(); assert stamp>0 and legacy==0, "Villager history missing after restart"'
           echo 'Container and persistence smoke checks passed'
@@ -261,6 +263,7 @@ jobs:
           docker exec --user 10001:10001 acnh-bind python -m app.artwork_sync --offline
           docker exec --user 10001:10001 acnh-bind python -c 'from pathlib import Path; assert Path("/data/.flask-secret").is_file(); assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/artwork/existing.txt").read_text() == "keep-existing-artwork"'
           docker exec --user 10001:10001 acnh-bind python -m app.verify_installation
+          docker exec --user 10001:10001 acnh-bind python -m app.reference_store
           docker exec acnh-bind python -c 'from pathlib import Path; line=next(s for s in Path("/proc/1/status").read_text().splitlines() if s.startswith("Uid:")); assert line.split()[1:] == ["10001"]*4, line'
           before="$(docker exec --user 10001:10001 acnh-bind python -c 'import hashlib; from pathlib import Path; print(hashlib.sha256(Path("/data/.flask-secret").read_bytes()).hexdigest())')"
           docker restart acnh-bind

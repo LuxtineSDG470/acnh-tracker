@@ -297,8 +297,11 @@ class CollectionQueryTests(unittest.TestCase):
                     actual=list(search_catalog(db,uid,query))
                     db.set_trace_callback(None)
                     self.assertEqual([(x['catalog_key'],x['owned'],x['image_path']) for x in actual],expected)
-                    self.assertEqual(len(statements),1)
-                    self.assertNotIn('collection_history',statements[0])
+                    scans=[sql for sql in statements if 'FROM catalog_items c' in sql]
+                    self.assertEqual(len(scans),1)
+                    self.assertNotIn('collection_history',scans[0])
+                    self.assertEqual(len(statements),2)
+                    self.assertTrue(any('sqlite_master' in sql and 'catalog_encoded_dictionary' in sql for sql in statements))
             self.assertEqual([x['catalog_key'] for x in search_catalog(db,1,'shared')],
                              [('fish','Shared'),('diy','Shared'),('miles','Achievement')])
             self.assertTrue(matches_query(dict(name='Old key',meta={'full_name':'Pachycephalosaurus'}),

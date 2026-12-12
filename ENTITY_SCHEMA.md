@@ -668,3 +668,34 @@ fallback on valid records, and recover when the source or index changes.
 Installers, audit projections and recovery JSON still exist; this is not
 final deletion of compatibility storage or a claim that binary decoding is
 faster than JSON. Relationship/artwork persistence and full cutover remain.
+
+## Persistent reference sidecar (phase 30C)
+
+Phase 30B's application test expected a single SQL statement in global search;
+the legacy schema now needs one dictionary-table availability check plus the
+single account-scoped catalog scan. The regression asserts both separately.
+The previous AMD64 container validation passed, but publication was skipped.
+Phase 30A measured 38,313,984 allocated SQLite bytes, close to the existing
+40,000,000-byte database restore limit. Relationships and artwork mappings
+therefore use a separate rebuildable `catalog-references.sqlite3` sidecar,
+not a larger user backup. Build and verify with:
+
+```sh
+python -m app.reference_store --data-dir /data
+python -m app.reference_store --data-dir /data --verify-only
+```
+
+The sidecar contains typed relationship edges, every release asset and every
+mapping occurrence, indexed by exact typed subject, target and variation.
+The source fingerprint binds the installed catalog, bundle inputs and rule
+versions. Publication uses an atomic replacement after generation and SQLite
+integrity checking. Independent verification compares every stored record and
+checksum to a fresh projection. Stale indexes are rejected or rebuilt on
+explicit request; duplicate artwork and unresolved links remain distinct.
+Container CI builds and verifies it and verifies again after restart. The
+lookup API is available to future runtime consumers. Ordinary Flask startup
+and existing artwork retrieval do not yet require or build this sidecar;
+this intentionally avoids adding substantial startup work and backup changes.
+No user tables, artwork files or compatibility metadata are removed. The
+next migration must integrate the lookup API with appropriate lifecycle and
+fallback handling before eliminating the old paths.
