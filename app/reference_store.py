@@ -199,6 +199,49 @@ def lookup(index,kind,reference,*,direction='subject',relation=None):
             yield entry
 
 
+
+def prepare_runtime(db_path,data_dir,bundle=BUNDLE_DIR):
+    """Validate or build once after catalog installation, not during a request."""
+    path=Path(data_dir)/FILENAME
+    with closing(sqlite3.connect(Path(db_path).resolve().as_uri()+'?mode=ro',uri=True)) as db:
+        db.execute('BEGIN')
+        with reader(db,path,bundle,rebuild=True) as index:
+            return stored_fingerprint(index)
+
+
+def artwork_entries(index,category,name,origin):
+    """Reconstruct the existing spreadsheet mapping interface, in source order."""
+    entries=[]
+    for record in lookup(index,MAPPING,relations.collectible(category,name)):
+        if record['origin']==origin:
+            entries.append(dict(record['fields'],asset=record['asset'].key))
+    return entries
+
+
+def runtime_artwork(path,identity,category,name,expected,*,optional=False):
+    """Read typed mappings, retaining the original list as a safety oracle.
+
+    A deleted mapping would not necessarily invalidate a row checksum. During
+    migration compare the entire ordered list, including all extra fields,
+    before using it. No file-availability or preview-review policy changes.
+    """
+    if identity is None:
+        return expected
+    try:
+        with closing(open_readonly(path)) as index:
+            if stored_fingerprint(index)!=identity:
+                return expected
+            entries=artwork_entries(index,category,name,'optional' if optional else 'spreadsheet')
+            # The reconstructed asset key can move within the outer mapping.
+            # Sort only those keys; retain list order and nested field types.
+            canonical=lambda rows:codec.encode([dict(sorted(entry.items())) for entry in rows])
+            if canonical(entries)==canonical(expected):
+                return entries
+    except (OSError,sqlite3.DatabaseError,ValueError,TypeError,KeyError,OverflowError):
+        pass
+    return expected
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--data-dir',type=Path,default=Path('/data'))

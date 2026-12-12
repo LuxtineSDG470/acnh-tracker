@@ -699,3 +699,29 @@ this intentionally avoids adding substantial startup work and backup changes.
 No user tables, artwork files or compatibility metadata are removed. The
 next migration must integrate the lookup API with appropriate lifecycle and
 fallback handling before eliminating the old paths.
+
+## Runtime reference integration and compact portable backups (phase 30D1)
+
+Phase 30C passed all release checks. The reference index contains 83,074
+relationships, 36,709 assets and 36,925 mappings; its measured SQLite size is
+72,617,984 bytes, separate from the 38,313,984-byte primary database.
+Normal Flask startup now prepares the reference sidecar after catalog setup;
+full restore revalidates it after successful restoration. Failure falls back
+to bundled artwork without blocking account access. Tests can opt into
+startup preparation with AUTO_REFERENCE_INDEX; ordinary test fixtures do not
+rebuild the large sidecar. Collectible detail galleries retrieve typed artwork
+mappings by collectible ID, retain optional-provider precedence, and compare
+the full ordered entries against the bundled mapping before using them. This
+intentional transition guard catches missing rows as well as bad checksums.
+Physical artwork availability and reviewed preview ambiguity are still applied
+by the same shared gallery function. Other artwork consumers retain the
+original fast cached source; relationship queries are not yet migrated.
+Portable complete ZIP exports now omit the three rebuildable primary catalog
+projection tables from the SQLite snapshot and vacuum that private copy.
+The original catalog and all account tables stay intact. Ordinary rolling,
+manual database and rollback backups remain full snapshots; restoring a
+portable ZIP rebuilds projections through existing initialization. This
+removes redundant backup storage without changing the backup format or
+raising restore limits. No live source data is deleted. Actual startup cost,
+sidecar storage optimization, remaining runtime integration and production
+code reduction still require measurement and further migration.

@@ -43,6 +43,7 @@ from .entity_schema import INDEXED_DISPLAY_CATEGORIES
 from .query_presentation import OPTION_VALUES, sort_rule
 from .entity_index import source_matches
 from .encoded_catalog import CatalogReader
+from . import reference_store
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -98,6 +99,27 @@ def create_app(test_config=None):
     seed_result = initialize_installation(app.config['DATABASE'], app.config['DATA_DIR'])
     app.logger.info('Bundled collection initialization: %s', seed_result)
     app.teardown_appcontext(close_db)
+
+    def prepare_references():
+        app.config['REFERENCE_FINGERPRINT']=None
+        if not app.config.get('AUTO_REFERENCE_INDEX', not app.testing):
+            return
+        try:
+            app.config['REFERENCE_FINGERPRINT']=reference_store.prepare_runtime(
+                app.config['DATABASE'],app.config['DATA_DIR'])
+        except (OSError,sqlite3.DatabaseError,ValueError,TypeError,KeyError,OverflowError):
+            # The sidecar is derived. Its failure must not prevent access to
+            # accounts, collection data or the original artwork source.
+            app.logger.exception('Reference index unavailable; using bundled artwork mappings')
+
+    prepare_references()
+
+    def gallery_entries(category,name):
+        expected=sheet.variants(category,name)
+        return reference_store.runtime_artwork(
+            Path(app.config['DATA_DIR'])/reference_store.FILENAME,
+            app.config['REFERENCE_FINGERPRINT'],category,name,expected,
+            optional=category in optional_collections.PROVIDERS)
 
     def device_timezone():
         zone = unquote(request.cookies.get('acnh_device_timezone', ''))
@@ -766,7 +788,7 @@ def create_app(test_config=None):
         if row is None: abort(404)
         item=collection_item(row)
         item['image']=card_image(category,name,item['image'],item['image_path'])
-        item['artwork_variants'],item['hidden_artwork_previews']=variations.gallery(app.config['DATA_DIR'],category,name)
+        item['artwork_variants'],item['hidden_artwork_previews']=variations.gallery(app.config['DATA_DIR'],category,name,entries=gallery_entries(category,name))
         item['history_label']=history_label(item,user_timezone())
         item['variation_options'] = variations.rows(get_db(),g.user['id'],category,name,app.config['DATA_DIR']) if g.user['track_variations'] else []
         item['variation_available'] = bool(variations.options(category,name))
@@ -1072,6 +1094,7 @@ def create_app(test_config=None):
                                                      finalize=finalize_restore)
                 finally:
                     pending.unlink(missing_ok=True)
+                prepare_references()
                 app.config['SECRET_KEY'] = new_secret
                 app.config['OFFLINE_NAMESPACE'] = hashlib.sha256(new_secret.encode()).hexdigest()[:18]
                 session.clear()
@@ -1091,8 +1114,8 @@ def create_app(test_config=None):
     def complete_backup():
         if not g.user['is_admin']:
             abort(403)
-        database = Path(app.config['DATA_DIR']) / 'backups' / 'tracker.sqlite3'
-        make_backup(app.config['DATABASE'], str(database))
+        database = Path(app.config['DATA_DIR']) / 'backups' / 'complete-backup.sqlite3'
+        make_backup(app.config['DATABASE'], str(database),portable=True)
         memory = io.BytesIO()
         with zipfile.ZipFile(memory, 'w', zipfile.ZIP_DEFLATED, compresslevel=5) as archive:
             archive.write(database, 'tracker.sqlite3')

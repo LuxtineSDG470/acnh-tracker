@@ -64,6 +64,29 @@ class CompleteRestoreTests(unittest.TestCase):
         sample_db(old,'Restored','Anchovy')
         self.blob=sample_archive(old.read_bytes())
 
+    def test_portable_backup_omits_only_rebuildable_indexes(self):
+        from app.sqlite_backup import DERIVED_TABLES
+        source=self.root/'old.sqlite3'
+        with test_db(source) as db:
+            for table in DERIVED_TABLES:
+                db.execute(f'CREATE TABLE {table}(payload BLOB)')
+                db.execute(f'INSERT INTO {table} VALUES(zeroblob(100000))')
+            db.execute('CREATE TABLE custom_history(note TEXT)')
+            db.execute("INSERT INTO custom_history VALUES('preserve')")
+        target=self.root/'portable.sqlite3'
+        make_backup(str(source),str(target),portable=True)
+        with test_db(source) as original,test_db(target) as portable:
+            for table in DERIVED_TABLES:
+                self.assertEqual(original.execute(f'SELECT COUNT(*) FROM {table}').fetchone()[0],1)
+                self.assertIsNone(portable.execute("SELECT 1 FROM sqlite_master WHERE name=?",(table,)).fetchone())
+            self.assertEqual(portable.execute('SELECT * FROM owned_items').fetchall(),
+                             original.execute('SELECT * FROM owned_items').fetchall())
+            self.assertEqual(portable.execute('SELECT * FROM custom_history').fetchall(),[('preserve',)])
+            self.assertEqual(portable.execute('SELECT * FROM catalog_items').fetchall(),
+                             original.execute('SELECT * FROM catalog_items').fetchall())
+        self.assertLess(target.stat().st_size,source.stat().st_size)
+        self.assertEqual(inspect_complete_backup(sample_archive(target.read_bytes()))['counts']['owned_items'],1)
+
     def test_inspect_valid_backup_counts_without_mutation(self):
         result=inspect_complete_backup(self.blob)
         self.assertEqual(result['counts']['users'],1)
@@ -343,6 +366,14 @@ class FlaskFeatureTests(unittest.TestCase):
         backup = self.client.get('/data/complete-backup')
         self.assertEqual(backup.status_code,200)
         payload = backup.data
+        plan=inspect_complete_backup(payload)
+        from app.sqlite_backup import DERIVED_TABLES
+        with tempfile.TemporaryDirectory() as tmp:
+            snapshot=Path(tmp)/'snapshot.sqlite3'
+            snapshot.write_bytes(plan['database'])
+            with test_db(snapshot) as db:
+                names={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                self.assertTrue(set(DERIVED_TABLES).isdisjoint(names))
         with test_db(self.app.config['DATABASE']) as db:
             db.execute('DELETE FROM owned_items WHERE user_id=?',(self.uid,))
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],0)

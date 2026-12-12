@@ -52,3 +52,29 @@ class ReferenceStoreTests(unittest.TestCase):
                     self.assertEqual(store.stored_fingerprint(index),'source-two')
                 self.assertEqual(store.verify(db,path)['assets'],1)
             self.assertEqual(list(db.iterdump()),before)
+
+
+    def test_runtime_artwork_preserves_order_and_falls_back_on_missing_rows(self):
+        entity=store.relations.collectible('furniture','Chair')
+        asset=codec.AssetRef('c'*64)
+        original=codec.AssetRef('d'*64)
+        expected=[{'asset':asset.key,'style':'item','variant':'Blue'},
+                  {'asset':asset.key,'style':'item','variant':'Red'}]
+        entries=[(store.MAPPING,dict(entity=entity,asset=original,variation=None,
+                                    origin='original',position=0,fields={'style':'original'}))]
+        entries.extend((store.MAPPING,dict(entity=entity,asset=asset,variation=None,
+                            origin='spreadsheet',position=i,fields={'style':'item','variant':entry['variant']}))
+                       for i,entry in enumerate(expected))
+        with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(':memory:')) as db:
+            path=Path(tmp)/store.FILENAME
+            with patch.object(store,'fingerprint',return_value='source'),patch.object(store,'values',side_effect=lambda *_:iter(entries)):
+                store.build(db,path)
+            restored=store.runtime_artwork(path,'source','furniture','Chair',expected)
+            self.assertEqual(restored,expected)
+            self.assertIsNot(restored,expected)
+            self.assertIs(store.runtime_artwork(path,'stale','furniture','Chair',expected),expected)
+            self.assertIs(store.runtime_artwork(path,None,'furniture','Chair',expected),expected)
+            self.assertIs(store.runtime_artwork(path,'source','furniture','Chair',expected,optional=True),expected)
+            with closing(sqlite3.connect(path)) as index,index:
+                index.execute('DELETE FROM records WHERE kind=? AND ordinal=2',(store.MAPPING,))
+            self.assertIs(store.runtime_artwork(path,'source','furniture','Chair',expected),expected)

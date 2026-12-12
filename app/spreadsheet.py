@@ -82,8 +82,9 @@ def variants(category,name):
         return records.get(name,{}).get('artwork',[])
     return collection_artwork(category).get(name,[])
 
-def local_variants(root,category,name):
-    return [entry for entry in variants(category,name) if asset_path(root,entry['asset'])]
+def local_variants(root,category,name,*,entries=None):
+    return [entry for entry in (variants(category,name) if entries is None else entries)
+            if asset_path(root,entry['asset'])]
 
 def preferred(root,category,name,style,original=False):
     if style=='original' and original: return None

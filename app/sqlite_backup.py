@@ -8,8 +8,14 @@ from contextlib import closing
 from pathlib import Path
 
 
-def make_backup(db_path: str, backup_path: str) -> None:
-    """Consistent SQLite online snapshot, atomically replacing one backup file."""
+# All three are deterministic projections rebuilt by initialize_installation.
+# Do not omit user tables, catalog metadata, artwork mappings or import versions.
+DERIVED_TABLES=('catalog_encoded_records','catalog_encoded_dictionary','catalog_entity_index')
+
+
+def make_backup(db_path: str, backup_path: str, *, portable=False) -> None:
+    """Consistent SQLite snapshot; optionally omit rebuildable catalog caches."""
+
     target = Path(backup_path)
     target.parent.mkdir(parents=True, exist_ok=True)
     fd, temp = tempfile.mkstemp(prefix='backup-', suffix='.sqlite', dir=target.parent)
@@ -17,6 +23,12 @@ def make_backup(db_path: str, backup_path: str) -> None:
     try:
         with closing(sqlite3.connect(db_path, timeout=30)) as source, closing(sqlite3.connect(temp)) as dest:
             source.backup(dest)
+            if portable:
+                with dest:
+                    for table in DERIVED_TABLES:
+                        dest.execute(f'DROP TABLE IF EXISTS {table}')
+                # Reclaim the dropped pages in the private snapshot only.
+                dest.execute('VACUUM')
         os.replace(temp, target)
     finally:
         if os.path.exists(temp):

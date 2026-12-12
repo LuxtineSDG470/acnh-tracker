@@ -119,10 +119,10 @@ def preview_ambiguity(category,name,choices=None):
             reviewed_ambiguous_assets(category,name,choices,hashes,reviewed_preview_groups()))
 
 
-def gallery(root,category,name):
+def gallery(root,category,name,*,entries=None):
     """Filter ambiguous labeled renders independently of tracking preferences."""
     hidden = preview_ambiguity(category,name)
-    available = sheet.local_variants(root,category,name)
+    available = sheet.local_variants(root,category,name,entries=entries)
     return [entry for entry in available if entry['asset'] not in hidden], sum(
         entry['asset'] in hidden for entry in available)
 
