@@ -725,3 +725,16 @@ removes redundant backup storage without changing the backup format or
 raising restore limits. No live source data is deleted. Actual startup cost,
 sidecar storage optimization, remaining runtime integration and production
 code reduction still require measurement and further migration.
+
+## Normalized reference indexes (phase 30D2)
+
+Phase 30D1 passed release validation. Sidecar schema version 2 interns exact
+ACV reference bytes in a single identity dictionary. Record endpoints and
+lookup indexes use local SQLite integer keys rather than repeatedly storing
+full reference bytes. Target and appearance indexes omit NULL entries.
+The complete original typed payload and checksum remain unchanged. Verification
+reconstructs and checks every endpoint and the entire identity dictionary;
+local integer IDs are not permanent collectible or variation IDs. The version
+and rule fingerprint automatically invalidate version 1 sidecars for atomic
+rebuilding. Portable backups and account storage remain unchanged. Full-size
+storage savings and Raspberry Pi startup performance require new measurements.

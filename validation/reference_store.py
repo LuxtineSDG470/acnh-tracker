@@ -78,3 +78,22 @@ class ReferenceStoreTests(unittest.TestCase):
             with closing(sqlite3.connect(path)) as index,index:
                 index.execute('DELETE FROM records WHERE kind=? AND ordinal=2',(store.MAPPING,))
             self.assertIs(store.runtime_artwork(path,'source','furniture','Chair',expected),expected)
+
+    def test_normalized_reference_keys_and_sparse_indexes(self):
+        entity=codec.EntityRef(1,'acnh-'+'a'*64)
+        asset=codec.AssetRef('b'*64)
+        entries=[(store.MAPPING,dict(entity=entity,asset=asset,variation=None,
+                                    origin='spreadsheet',position=i,fields={'style':'item'}))
+                 for i in range(20)]
+        with tempfile.TemporaryDirectory() as tmp, closing(sqlite3.connect(':memory:')) as db:
+            path=Path(tmp)/store.FILENAME
+            with patch.object(store,'fingerprint',return_value='source'),patch.object(store,'values',side_effect=lambda *_:iter(entries)):
+                self.assertEqual(store.build(db,path)['identities'],2)
+                self.assertEqual(store.verify(db,path)['mappings'],20)
+                with closing(store.open_readonly(path)) as index:
+                    self.assertEqual(index.execute('SELECT DISTINCT typeof(subject),typeof(target) FROM records').fetchall(),[('integer','integer')])
+                    self.assertEqual(list(store.lookup(index,store.MAPPING,asset,direction='target')),[entry for _,entry in entries])
+                with closing(sqlite3.connect(path)) as index,index:
+                    index.execute("UPDATE identities SET wire=? WHERE id=1",(codec.encode(codec.EntityRef(1,'acnh-'+'c'*64)),))
+                with self.assertRaises(ValueError):
+                    store.verify(db,path)

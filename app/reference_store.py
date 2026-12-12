@@ -20,19 +20,20 @@ from .artwork_archives import MANIFEST, local_manifest
 from .catalog_reconcile import version
 from .seed import BUNDLE_DIR
 
-VERSION=1
+VERSION=2
 FILENAME='catalog-references.sqlite3'
 RELATION,ASSET,MAPPING=1,2,3
 SCHEMA="""CREATE TABLE source (id INTEGER PRIMARY KEY CHECK(id=1), fingerprint TEXT NOT NULL);
+CREATE TABLE identities (id INTEGER PRIMARY KEY, wire BLOB NOT NULL UNIQUE);
 CREATE TABLE records (
     kind INTEGER NOT NULL, ordinal INTEGER NOT NULL,
-    subject BLOB NOT NULL, target BLOB, appearance BLOB,
+    subject INTEGER NOT NULL, target INTEGER, appearance INTEGER,
     payload BLOB NOT NULL, checksum BLOB NOT NULL,
     PRIMARY KEY(kind,ordinal)
 ) WITHOUT ROWID;
 CREATE INDEX reference_subject ON records(kind,subject,ordinal);
-CREATE INDEX reference_target ON records(kind,target,ordinal);
-CREATE INDEX reference_appearance ON records(kind,appearance,ordinal);"""
+CREATE INDEX reference_target ON records(kind,target,ordinal) WHERE target IS NOT NULL;
+CREATE INDEX reference_appearance ON records(kind,appearance,ordinal) WHERE appearance IS NOT NULL;"""
 
 
 def fingerprint(db,bundle):
@@ -79,21 +80,22 @@ def endpoints(kind,entry):
     return tuple(codec.encode(ref) if ref is not None else None for ref in refs)
 
 
-def projected(db,bundle):
+def projected(db,bundle,intern):
     counts=Counter()
     for kind,entry in values(db,bundle):
         ordinal=counts[kind]
         counts[kind]+=1
         payload=codec.checked_payload(entry)
-        yield (kind,ordinal,*endpoints(kind,entry),payload,hashlib.sha256(payload).digest())
+        yield (kind,ordinal,*(intern(ref) if ref is not None else None for ref in endpoints(kind,entry)),payload,hashlib.sha256(payload).digest())
 
 
-def decoded(row):
+def decoded(row,resolve):
+    """Check payload and normalized endpoints against the typed identities."""
     kind,ordinal,subject,target,appearance,payload,checksum=row
     if hashlib.sha256(payload).digest()!=checksum:
         raise ValueError('Stored reference checksum differs')
     entry=codec.decode(payload)
-    if endpoints(kind,entry)!=(subject,target,appearance):
+    if endpoints(kind,entry)!=tuple(resolve(ref) if ref is not None else None for ref in (subject,target,appearance)):
         raise ValueError('Stored reference endpoints differ')
     return entry
 
@@ -107,6 +109,7 @@ def report(db):
     counts=dict(db.execute('SELECT kind,COUNT(*) FROM records GROUP BY kind'))
     return dict(relationships=counts.get(RELATION,0),assets=counts.get(ASSET,0),
                 mappings=counts.get(MAPPING,0),
+                identities=db.execute('SELECT COUNT(*) FROM identities').fetchone()[0],
                 payload_bytes=db.execute('SELECT COALESCE(SUM(length(payload)),0) FROM records').fetchone()[0])
 
 
@@ -128,7 +131,14 @@ def build(db,path,bundle=BUNDLE_DIR):
         with closing(sqlite3.connect(temp)) as out,out:
             out.executescript(SCHEMA)
             out.execute('INSERT INTO source VALUES(1,?)',(identity,))
-            out.executemany('INSERT INTO records VALUES(?,?,?,?,?,?,?)',projected(db,bundle))
+            identities={}
+            def intern(wire):
+                if wire not in identities:
+                    identities[wire]=len(identities)+1
+                return identities[wire]
+            out.executemany('INSERT INTO records VALUES(?,?,?,?,?,?,?)',projected(db,bundle,intern))
+            out.executemany('INSERT INTO identities(id,wire) VALUES(?,?)',
+                            ((identity,wire) for wire,identity in identities.items()))
             result=report(out)
             if out.execute('PRAGMA quick_check').fetchone()[0]!='ok':
                 raise ValueError('Reference index integrity check failed')
@@ -146,11 +156,19 @@ def verify(db,path,bundle=BUNDLE_DIR):
     with closing(open_readonly(path)) as index:
         if stored_fingerprint(index)!=fingerprint(db,bundle):
             raise ValueError('Stored reference source fingerprint differs')
+        identities=dict(index.execute('SELECT id,wire FROM identities'))
+        expected_ids={}
+        def intern(wire):
+            if wire not in expected_ids:
+                expected_ids[wire]=len(expected_ids)+1
+            return expected_ids[wire]
         actual=index.execute('SELECT * FROM records ORDER BY kind,ordinal')
-        for expected,row in zip_longest(projected(db,bundle),actual):
+        for expected,row in zip_longest(projected(db,bundle,intern),actual):
             if expected!=row:
                 raise ValueError('Stored reference record differs from source')
-            decoded(row)
+            decoded(row,identities.__getitem__)
+        if identities!={identity:wire for wire,identity in expected_ids.items()}:
+            raise ValueError('Stored identity dictionary differs from source')
         return report(index)
 
 
@@ -192,9 +210,17 @@ def lookup(index,kind,reference,*,direction='subject',relation=None):
         raise ValueError('Invalid reference lookup')
     if not isinstance(reference,(codec.EntityRef,codec.AssetRef)):
         raise ValueError('Typed reference required')
+    identity=index.execute('SELECT id FROM identities WHERE wire=?',(codec.encode(reference),)).fetchone()
+    if identity is None:
+        return
+    def resolve(key):
+        row=index.execute('SELECT wire FROM identities WHERE id=?',(key,)).fetchone()
+        if row is None:
+            raise ValueError('Missing reference identity')
+        return row[0]
     for row in index.execute(f'SELECT * FROM records WHERE kind=? AND {direction}=? ORDER BY ordinal',
-                             (kind,codec.encode(reference))):
-        entry=decoded(row)
+                             (kind,identity[0])):
+        entry=decoded(row,resolve)
         if relation is None or entry.get('relation')==relation:
             yield entry
 
