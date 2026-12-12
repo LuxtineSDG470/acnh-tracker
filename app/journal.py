@@ -2,6 +2,7 @@
 from datetime import date, timedelta
 import json
 from .catalog import CATEGORIES
+from .encoded_catalog import CatalogReader
 from .events import INFO, recipe_matches, catalog_event_matches, ZODIAC_ANIMALS
 from .collection_history import state, history_label, write_history, now_ms
 
@@ -230,13 +231,16 @@ def catalog_event_rows(db, uid, key, zone, excluded=()):
     excluded = {name.casefold() for name in excluded}
     rows = []
     # SQLite filters to records with a populated source field before decoding.
-    for category, name, raw in db.execute("""SELECT category,name,metadata
-            FROM catalog_items WHERE category!='diy'
-              AND json_type(metadata,'$.workbook_fields."Season/Event"')='array'
-            ORDER BY category,name"""):
+    reader=CatalogReader(db)
+    source=db.execute(f"""SELECT c.*{reader.fields}
+            FROM catalog_items c{reader.join} WHERE c.category!='diy'
+              AND json_type(c.metadata,'$.workbook_fields."Season/Event"')='array'
+            ORDER BY c.category,c.name""")
+    for row in reader.rows(source):
+        category,name=row['category'],row['name']
         if category not in CATEGORIES or name.casefold() in excluded:
             continue
-        if not catalog_event_matches(json.loads(raw),key):
+        if not catalog_event_matches(reader.metadata(row),key):
             continue
         item = state(db,uid,category,name)
         rows.append(dict(item,name=name,category=category,label=history_label(item,zone),
@@ -253,12 +257,16 @@ def milestone_groups(db, uid, category, name):
         WHERE c.category=?""",(uid,category)).fetchone()
     groups={category:(CATEGORIES[category],total,owned)}
     if category=='diy':
-        item=db.execute("SELECT metadata FROM catalog_items WHERE category='diy' AND name=?",(name,)).fetchone()
-        match=json.loads(item[0]) if item else {}
+        reader=CatalogReader(db)
+        source=db.execute(f"SELECT c.*{reader.fields} FROM catalog_items c{reader.join} WHERE c.category='diy' AND c.name=?",(name,))
+        item=next(reader.rows(source),None)
+        match=reader.metadata(item) if item else {}
         tokens={e['recipe'] for e in INFO.values() if e['recipe'] and recipe_matches(match,e['recipe'])}
         if tokens:
-            rows=[(json.loads(meta),owned) for meta,owned in db.execute("""SELECT c.metadata,o.name IS NOT NULL FROM catalog_items c
-                LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name WHERE c.category='diy'""",(uid,))]
+            source=db.execute(f"""SELECT c.*,o.name IS NOT NULL AS owned{reader.fields} FROM catalog_items c
+                LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
+                {reader.join} WHERE c.category='diy'""",(uid,))
+            rows=[(reader.metadata(row),row['owned']) for row in reader.rows(source)]
             for token in tokens:
                 chosen=[owned for meta,owned in rows if recipe_matches(meta,token)]
                 groups['recipe:'+token]=(token,len(chosen),sum(chosen))

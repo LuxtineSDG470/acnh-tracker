@@ -5,9 +5,9 @@ rename it when correcting presentation. This preserves history, queued offline
 changes, artwork paths and exports without rewriting any user-owned table.
 """
 import hashlib
-import json
 import unicodedata
 from .query_presentation import SEARCH_FIELDS, SEARCH_LIST_FIELDS, GLOBAL_SEARCH_ALIASES
+from .encoded_catalog import CatalogReader
 
 
 def permanent_id(category, key):
@@ -45,9 +45,12 @@ def search_text(category,key,metadata):
 def alias_index(db, category):
     """Only resolve unique aliases; exact storage keys always take precedence."""
     keys, aliases = set(), {}
-    for key, raw in db.execute('SELECT name,metadata FROM catalog_items WHERE category=?',(category,)):
+    reader=CatalogReader(db)
+    rows=db.execute(f'SELECT c.*{reader.fields} FROM catalog_items c{reader.join} WHERE c.category=?',(category,))
+    for row in reader.rows(rows):
+        key=row['name']
         keys.add(key)
-        meta=json.loads(raw)
+        meta=reader.metadata(row)
         for name in (key,meta.get('official_name'),meta.get('display_name'),meta.get('collectible_id')):
             if not name: continue
             token=normalized(name)

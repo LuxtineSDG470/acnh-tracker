@@ -42,7 +42,7 @@ from .display import display_metadata, prepare_card_availability, configure_pres
 from .entity_schema import INDEXED_DISPLAY_CATEGORIES
 from .query_presentation import OPTION_VALUES, sort_rule
 from .entity_index import source_matches
-from .encoded_catalog import load_dictionary, read_metadata
+from .encoded_catalog import CatalogReader
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
 from zoneinfo import ZoneInfo
@@ -300,14 +300,15 @@ def create_app(test_config=None):
                                 note=event['description'], hours=event['hours'],
                                 recipe_url=url_for('event_recipes', event_key=event['key']) if event['recipe'] else None))
         critters = []
-        for row in get_db().execute('''SELECT c.category,c.name,c.metadata,e.payload AS entity_payload,e.source_stamp AS entity_stamp,
+        reader=catalog_reader()
+        for row in get_db().execute(f'''SELECT c.*,e.payload AS entity_payload,e.source_stamp AS entity_stamp{reader.fields},
                 EXISTS(SELECT 1 FROM catalog_images i WHERE i.category=c.category AND i.name=c.name) AS has_image
                 FROM catalog_items c
                 LEFT JOIN catalog_entity_index e ON e.category=c.category AND e.name=c.name
-                WHERE c.category IN ('fish','bugs','deepsea') AND NOT EXISTS
+                {reader.join} WHERE c.category IN ('fish','bugs','deepsea') AND NOT EXISTS
                 (SELECT 1 FROM owned_items o WHERE o.user_id=? AND o.category=c.category AND o.name=c.name)
                 ORDER BY CASE c.category WHEN 'fish' THEN 0 WHEN 'bugs' THEN 1 ELSE 2 END,c.name COLLATE NOCASE''', (g.user['id'],)):
-            meta=json.loads(row['metadata'])
+            meta=reader.metadata(row)
             item = critter_entry(row['category'], display_name(row['name'],meta), meta, hemi,payload=row['entity_payload'],
                 verified=source_matches(row['metadata'],row['entity_payload'],row['entity_stamp']))
             item.update(icon=ICONS[row['category']], note=CATEGORIES[row['category']],
@@ -378,10 +379,13 @@ def create_app(test_config=None):
         response.headers['Cache-Control'] = 'no-store'
         return response
 
+    def catalog_reader():
+        if 'catalog_reader' not in g:
+            g.catalog_reader=CatalogReader(get_db())
+        return g.catalog_reader
+
     def catalog_metadata(row):
-        if 'catalog_dictionary' not in g:
-            g.catalog_dictionary=load_dictionary(get_db())
-        return read_metadata(dict(row),g.catalog_dictionary)
+        return catalog_reader().metadata(row)
 
     def collection_item(row, metadata=None):
         item=dict(row)
@@ -536,8 +540,9 @@ def create_app(test_config=None):
         ):
             return redirect(url_for('event_recipes',event_key=event_key))
         if event_key in EVENT_INFO and category in CATEGORIES:
-            row = db.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?',(category,name)).fetchone()
-            if row and catalog_event_matches(json.loads(row[0]),event_key):
+            reader=catalog_reader()
+            row=db.execute(f'SELECT c.*{reader.fields} FROM catalog_items c{reader.join} WHERE c.category=? AND c.name=?',(category,name)).fetchone()
+            if row and catalog_event_matches(reader.metadata(row),event_key):
                 return redirect(url_for('event_recipes',event_key=event_key))
         if request.form.get('detail') == '1' and category in CATEGORIES: return redirect(url_for('collectible_detail',category=category,name=name))
         if category == 'reward': return redirect(url_for('event_recipes',event_key=REWARD_EVENTS[name][0]))

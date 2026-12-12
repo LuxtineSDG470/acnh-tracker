@@ -49,6 +49,33 @@ def load_dictionary(db):
         return None
 
 
+FULL_FIELDS=', f.payload AS full_payload, f.source_stamp AS full_stamp'
+FULL_JOIN=' LEFT JOIN catalog_encoded_records f ON f.category=c.category AND f.name=c.name'
+
+
+class CatalogReader:
+    """One dictionary snapshot and shared query fragments per catalog scan.
+
+    All catalog queries use alias c. Older databases and small test fixtures
+    may not have the derived tables yet; their original reads still work.
+    """
+    def __init__(self,db):
+        self.dictionary=load_dictionary(db)
+        available=self.dictionary is not None and db.execute(
+            "SELECT 1 FROM sqlite_master WHERE type='table' AND name='catalog_encoded_records'").fetchone()
+        self.fields=FULL_FIELDS if available else ''
+        self.join=FULL_JOIN if available else ''
+
+    def metadata(self,row):
+        return read_metadata(dict(row),self.dictionary)
+
+    def rows(self,cursor):
+        # Support plain SQLite connections without changing their row factory.
+        columns=tuple(column[0] for column in cursor.description)
+        for row in cursor:
+            yield dict(zip(columns,row))
+
+
 def catalog_record(category,name,position,price,raw):
     metadata=json.loads(raw)
     if not isinstance(metadata,dict):

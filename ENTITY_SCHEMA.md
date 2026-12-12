@@ -649,3 +649,22 @@ recovery authority. Disk allocation temporarily increases. Full storage
 cutover, private workbook-only data integration, relationship/artwork
 persistence, removal of duplicate JSON and measured code reduction remain
 pending. Do not delete compatibility data before those checks pass.
+
+## Shared binary metadata reader (phase 30B)
+
+Phase 30A passed application validation, AMD64 container checks and both
+image publications. The shared CatalogReader now supplies one checked
+ACV dictionary per scan/request and the same optional SQL join for global
+search, alias resolution, creature dashboard, seasonal event associations,
+recipe milestones and collection action redirects. Existing collection,
+detail and event-recipe pages use the same reader. It handles legacy SQLite
+fixtures and missing derived tables for the optional scans, and retains
+source-bound JSON recovery for stale/corrupt records. The seasonal association
+scan still uses the existing JSON array prefilter; no change to the eligible
+set is intended. SQL ownership joins, exact identity resolution precedence,
+search tie order and history writes remain unchanged. Regression tests prove
+global search and alias resolution consume encoded values without JSON
+fallback on valid records, and recover when the source or index changes.
+Installers, audit projections and recovery JSON still exist; this is not
+final deletion of compatibility storage or a claim that binary decoding is
+faster than JSON. Relationship/artwork persistence and full cutover remain.

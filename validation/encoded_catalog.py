@@ -6,7 +6,8 @@ import unittest
 from unittest.mock import patch
 
 from app import encoded_catalog as store, typed_codec as codec
-from app.catalog import collection_rows
+from app.catalog import collection_rows, search_catalog
+from app.identity import alias_index, resolve
 
 
 class EncodedCatalogTests(unittest.TestCase):
@@ -81,3 +82,36 @@ class EncodedCatalogTests(unittest.TestCase):
                 store.refresh(db)
             self.assertEqual(list(db.iterdump()),saved)
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
+
+
+    def test_global_search_and_alias_use_encoded_metadata_and_recover(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            db.execute("UPDATE catalog_items SET metadata=? WHERE name='A'",
+                       (json.dumps({'display_name':'Renamed Card','full_name':'Full card'}),))
+            expected=list(search_catalog(db,1,'renamed card'))
+            aliases=alias_index(db,'cards')
+            self.assertEqual(len(expected),1)
+            self.assertEqual(expected[0]['owned'],1)
+            with db:
+                store.refresh(db)
+            with patch('app.encoded_catalog.json.loads',side_effect=AssertionError('JSON fallback used')):
+                self.assertEqual(list(search_catalog(db,1,'renamed card')),expected)
+                self.assertEqual(alias_index(db,'cards'),aliases)
+                self.assertEqual(resolve(db,'cards','Renamed Card'),'A')
+            db.execute("UPDATE catalog_items SET metadata=? WHERE name='A'",('{"display_name":"Latest Card"}',))
+            self.assertEqual(resolve(db,'cards','Latest Card'),'A')
+            self.assertEqual(len(list(search_catalog(db,1,'latest card'))),1)
+            self.assertEqual(list(search_catalog(db,1,'renamed card')),[])
+            db.execute("DROP TABLE catalog_encoded_records")
+            self.assertEqual(resolve(db,'cards','Latest Card'),'A')
+            self.assertEqual(len(list(search_catalog(db,1,'latest card'))),1)
+
+    def test_reader_supports_plain_sqlite_rows_and_legacy_schema(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE catalog_items(category,name,metadata)')
+            db.execute('INSERT INTO catalog_items VALUES(?,?,?)',('cards','A','{}'))
+            reader=store.CatalogReader(db)
+            self.assertEqual(reader.fields,'')
+            row=next(reader.rows(db.execute('SELECT c.* FROM catalog_items c')))
+            self.assertEqual(reader.metadata(row),{})
