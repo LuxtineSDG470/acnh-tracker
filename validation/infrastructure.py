@@ -14,6 +14,26 @@ from .support import ROOT
 # Current repository
 
 class CurrentRepositoryTests(unittest.TestCase):
+    def test_codebase_measurement_keeps_production_and_validation_separate(self):
+        from scripts.measure_codebase import inventory, BASELINE_BYTES, TARGET_BYTES
+        report=inventory([
+            ('app/web.py',100),('app/verify_installation.py',20),
+            ('app/static/app.js',30),('app/static/style.css',40),
+            ('app/templates/home.html',50),('wsgi.py',10),
+            ('docker_entrypoint.py',5),('app/static/dashboard-sections.json',200),
+            ('validation/example.py',300),('scripts/example.py',400),
+            ('bundle/catalog.json',500),('.github/workflows/build.yml',600)])
+        self.assertEqual(report['production_bytes'],255)
+        self.assertEqual(report['production_files'],7)
+        self.assertEqual(report['audit_only_bytes'],20)
+        self.assertEqual(report['runtime_and_shared_bytes'],235)
+        self.assertEqual(report['delta_bytes'],255-BASELINE_BYTES)
+        self.assertEqual(report['remaining_to_target'],0)
+        self.assertEqual(TARGET_BYTES,BASELINE_BYTES//2)
+        self.assertEqual(report['groups']['bundled_data']['bytes'],500)
+        self.assertEqual(report['groups']['tests']['bytes'],300)
+        self.assertEqual(report['production'][0]['path'],'app/web.py')
+
     def test_old_import_modules_are_retired(self):
         for name in ('app/artwork.py', 'app/migration.py',
                      'scripts/build_bundled_catalog.py'):

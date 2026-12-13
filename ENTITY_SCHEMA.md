@@ -958,3 +958,34 @@ formats are unchanged. Regression tests assert no-op refreshes perform no
 row changes, custom null classifications are preserved, corrupt derived
 classifications are repaired, and retired projections are removed without
 changing user history. The new CI run and performance impact remain unverified.
+
+## Fixed production-code reduction baseline (phase 30D7b)
+
+Phase 30D7a passed the release workflow. Exact Git tree blob sizes establish
+an immutable comparison point at commit `02c7ed8b9bcf2484d247239f6ce7133afddf69ad`.
+The production scope is every Python, JS, CSS and HTML file under app/ plus
+wsgi.py and docker_entrypoint.py. It includes the two shipped verification-only
+modules (16,033 bytes); these are separately reported, not silently excluded.
+Tests, development tools, game data, documentation and build/CI are separate.
+The baseline is 567,860 bytes across 70 files, with a provisional half-size
+target of 283,930 bytes. Historical exact totals using the identical scope:
+Phase 29 (893f7c4) 533,869 bytes, Phase 30D4a (9e9aa9e) 559,730 bytes.
+The architecture migration therefore grew the shipped source by 33,991 bytes
+since Phase 29 (6.37%), despite its verified storage improvements.
+Every release validation now publishes a fixed-baseline size report and a
+complete sorted source inventory. The measurement uses committed Git blob
+sizes, not compression, minification, or OS-dependent working-tree endings.
+This baseline phase makes no runtime changes; no reduction is claimed.
+
+Prioritize removal by actual size and inspected duplication, not by the
+number of commits: web.py (65,803 bytes), style.css (39,062), app.js (30,334),
+events.py (19,909), journal.py (19,043), today.js (17,828), encoded_catalog.py
+(17,517), restore.py (17,514), _item_card.html (17,093), typed_codec.py (15,670).
+The first three account for 135,199 bytes (23.8% of total). Candidate review:
+parallel browser/server collection and dashboard behavior (preserve offline
+and no-script operation), repeated catalog write/read adapters and compatibility
+projections, redundant route/form dispatch and template components. Verify
+call sites and behavioral equivalence before removal. Do not delete recovery,
+user history, reference integrity, or source evidence merely to hit a target.
+Track moved runtime code as runtime code; do not relocate it to tools or data
+to improve the metric. Feasibility of the half-size goal remains unproven.
