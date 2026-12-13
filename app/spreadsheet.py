@@ -5,6 +5,7 @@ from pathlib import Path
 from functools import lru_cache
 from contextlib import closing
 from .identity import permanent_id
+from .encoded_catalog import CatalogReader
 from .catalog_reconcile import version as catalog_version, validate_records, merge_metadata
 from .sqlite_backup import make_backup
 from .artwork_paths import existing_png
@@ -41,22 +42,23 @@ def install(db_path, bundle=BUNDLE):
         if not backup.exists(): make_backup(str(db_path),str(backup))
         db.execute('BEGIN IMMEDIATE')
         if db.execute('SELECT 1 FROM spreadsheet_imports WHERE version=?',(version,)).fetchone(): return 0
+        reader=CatalogReader(db)
         for record in data['records']:
-            key=(record['category'],record['name']); row=db.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?',key).fetchone()
+            key=(record['category'],record['name'])
+            row=next(reader.select(db,'WHERE c.category=? AND c.name=?',key),None)
             patch=record['metadata']
             if row:
-                meta=merge_metadata(key,json.loads(row[0]),patch,revision)
-                if 'price' in record and record['price'] is not None:
-                    db.execute('UPDATE catalog_items SET price=? WHERE category=? AND name=?',(record['price'],*key))
-                db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(json.dumps(meta,ensure_ascii=False),*key))
+                meta=merge_metadata(key,reader.metadata(row),patch,revision)
+                price=record['price'] if record.get('price') is not None else row['price']
+                reader.replace(db,row,meta,price)
             elif 'position' in record:
                 meta=merge_metadata(key,{},patch,revision)
                 db.execute('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',(*key,record['position'],record.get('price'),json.dumps(meta,ensure_ascii=False)))
-        for cat,key,raw in db.execute('SELECT category,name,metadata FROM catalog_items').fetchall():
-            meta=json.loads(raw)
+        for row in list(reader.select(db)):
+            meta=reader.metadata(row)
             if meta.get('catalog_revision') != revision or not meta.get('collectible_id'):
-                meta.update(collectible_id=permanent_id(cat,key),catalog_revision=revision)
-                db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(json.dumps(meta,ensure_ascii=False),cat,key))
+                meta.update(collectible_id=permanent_id(row['category'],row['name']),catalog_revision=revision)
+                reader.replace(db,row,meta,row['price'])
         db.execute('INSERT INTO spreadsheet_imports VALUES (?)',(version,))
     return len(data['records'])
 

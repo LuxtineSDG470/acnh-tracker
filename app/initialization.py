@@ -99,7 +99,8 @@ def initialize_installation(db_path,data_dir,*,encoded=False):
             reconcile_rewards(db_path)
             print(f'Encoded catalog reused: {result["catalog_total"]} records; initialization {perf_counter()-started:.2f}s',flush=True)
             return result
-    transition_path(db_path,encoded=False)
+    if not encoded:
+        transition_path(db_path,encoded=False)
     result=install_bundled_data(db_path,data_dir)
     spreadsheet.install(db_path)
     optional_collections.install(db_path)

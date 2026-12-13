@@ -263,14 +263,21 @@ class CatalogReconciliationTests(unittest.TestCase):
             revision=version(bundle)
             with test_db(db) as conn:
                 conn.execute("INSERT INTO owned_items VALUES(1,'furniture','Test')")
+            from app import encoded_catalog as store
+            store.refresh_index(str(db),encoded=True)
             data['records'][0]['metadata']['description']='Corrected'
+            data['records'][0]['price']=0
             path.write_text(json.dumps(data))
             self.assertNotEqual(revision,version(bundle))
             self.assertEqual(sheet.install(db,bundle),1)
             self.assertEqual(sheet.install(db,bundle),0)
             with test_db(db) as conn:
                 self.assertEqual(conn.execute('SELECT * FROM owned_items').fetchall(),[(1,'furniture','Test')])
-                meta=json.loads(conn.execute('SELECT metadata FROM catalog_items').fetchone()[0])
+                reader=store.CatalogReader(conn)
+                row=next(reader.select(conn))
+                self.assertIsInstance(row['metadata'],bytes)
+                self.assertEqual(row['price'],0)
+                meta=reader.metadata(row)
                 self.assertEqual(meta['description'],'Corrected')
                 self.assertEqual(meta['catalog_revision'],version(bundle))
 

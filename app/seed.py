@@ -17,6 +17,7 @@ from contextlib import closing
 from pathlib import Path, PurePosixPath
 
 from .catalog import read_open_catalog
+from .encoded_catalog import CatalogReader
 
 BUNDLE_DIR = Path(__file__).resolve().parent.parent / 'bundle'
 IMAGE_PACK = 'artwork-pack.zip'
@@ -175,17 +176,17 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
                 con.execute('CREATE TABLE IF NOT EXISTS catalog_corrections (version INTEGER PRIMARY KEY)')
                 version = correction['version']
                 if not con.execute('SELECT 1 FROM catalog_corrections WHERE version=?', (version,)).fetchone():
+                    reader=CatalogReader(con)
                     for patch in correction['patches']:
                         key = (patch['category'], patch['name'])
-                        row = con.execute('SELECT metadata FROM catalog_items WHERE category=? AND name=?', key).fetchone()
+                        row=next(reader.select(con,'WHERE c.category=? AND c.name=?',key),None)
                         if row is not None:
-                            metadata = json.loads(row[0])
+                            metadata=reader.metadata(row)
                             metadata.update(patch['metadata'])
-                            con.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',
-                                        (json.dumps(metadata, ensure_ascii=False), *key))
-                            if 'price_from' in patch:
-                                con.execute('UPDATE catalog_items SET price=? WHERE category=? AND name=? AND price=?',
-                                            (patch['price_to'], *key, patch['price_from']))
+                            price=row['price']
+                            if 'price_from' in patch and price is not None and price==patch['price_from']:
+                                price=patch['price_to']
+                            reader.replace(con,row,metadata,price)
                     con.execute('INSERT INTO catalog_corrections VALUES (?)', (version,))
         # The three Halloween reward items were incorrectly listed as recipes.
         # Remove only these explicitly retired catalog rows; leave the players'

@@ -180,8 +180,9 @@ See [Artwork identity audit](ARTWORK_IDENTITY_AUDIT.md) for the read-only duplic
 New and existing Docker installations now default to authoritative binary
 catalog metadata. User accounts, checkmarks, permanent IDs and history retain
 their existing formats. Startup verifies a catalog checkpoint and reuses it
-when unchanged; real source updates still use the existing reconciliation
-pipeline. Complete backup ZIPs reconstruct conventional JSON metadata for
+when unchanged; source corrections and spreadsheet/Paradise enrichment update
+existing binary records directly. Newly introduced rows are encoded during
+final catalog publication. Complete backup ZIPs reconstruct conventional JSON metadata for
 portable recovery. Raw SQLite backups from encoded installations require an
 encoded-aware tracker version. To return to compatibility storage, set
 `ACNH_ENCODED_STORAGE=0` and restart **with the current image** before using an

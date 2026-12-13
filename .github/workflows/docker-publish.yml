@@ -130,6 +130,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18080/login | grep -q ACNH
           docker exec acnh-ci python -c 'from pathlib import Path; assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/.flask-secret").is_file()'
           docker exec acnh-ci python -c 'import sqlite3; d=sqlite3.connect("/data/tracker.sqlite3"); assert d.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)!=?",("blob",)).fetchone()[0]==0; assert d.execute("SELECT SUM(length(payload)) FROM catalog_encoded_records").fetchone()[0]==0'
+          docker exec acnh-ci python -c 'import sqlite3; d=sqlite3.connect("/data/tracker.sqlite3"); size=d.execute("PRAGMA page_count").fetchone()[0]*d.execute("PRAGMA page_size").fetchone()[0]; print("Fresh encoded database bytes:",size); assert size<15000000, size'
           docker exec acnh-ci python -m app.verify_installation
           docker exec --user 10001:10001 acnh-ci python -m app.reference_store
           # Exercise the unprivileged offline worker and its second, cache-only pass.

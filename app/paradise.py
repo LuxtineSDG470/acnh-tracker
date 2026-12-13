@@ -8,6 +8,7 @@ import sqlite3
 from . import villagers
 from .optional_source import BUNDLE, WORKBOOK_SHA256, load_ledger, bundled_records
 from .optional_catalog_write import catalog_rows, named_source, insert_rows
+from .encoded_catalog import CatalogReader
 
 SOURCE_SHA256='8b448c2aeb67a5d89960072861d4074c280606dbc17d8abd373de1e965b2c5a4'
 ROSTER_SHA256='452817e75c2f5419876bc50439df35a908c38269b6c9f601e6dec96700bc339f'
@@ -89,14 +90,14 @@ def install(db_path):
         # Enrich previously installed requests too. Do not replace their catalog
         # rows, positions, price, unrelated metadata or user-owned/history tables.
         expected=requests()
-        updates=[]
-        for key,raw in db.execute("SELECT name,metadata FROM catalog_items WHERE category='paradise'"):
+        reader=CatalogReader(db)
+        for row in list(reader.select(db,"WHERE c.category='paradise'")):
+            key=row['name']
             if key not in expected:
                 continue
-            meta=json.loads(raw)
+            meta=reader.metadata(row)
             patch=detail_metadata(expected[key])
             if any(meta.get(k)!=v for k,v in patch.items()):
                 meta.update(patch)
-                updates.append((json.dumps(meta,ensure_ascii=False),key))
-        db.executemany("UPDATE catalog_items SET metadata=? WHERE category='paradise' AND name=?",updates)
+                reader.replace(db,row,meta,row['price'])
         return inserted

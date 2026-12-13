@@ -217,3 +217,30 @@ class EncodedCatalogTests(unittest.TestCase):
                 store.refresh(db,encoded=True)
             self.assertEqual(list(db.iterdump()),before)
             self.assertEqual(self.row(db)['changed_at'],42)
+
+
+    def test_mixed_source_refresh_never_hydrates_authoritative_rows(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            with db:
+                store.refresh(db,encoded=True)
+            reader=store.CatalogReader(db)
+            with db:
+                row=next(reader.select(db,"WHERE c.name='A'"))
+                meta=reader.metadata(row)
+                meta['new source field']=['new',False,0,None]
+                reader.replace(db,row,meta,75)
+                db.execute("INSERT INTO catalog_items VALUES('cards','D',4,0,'{}')")
+            original=list(store.catalog_values(db))
+            self.assertEqual(db.execute("SELECT typeof(metadata),price FROM catalog_items WHERE name='A'").fetchone()[:],('blob',75))
+            with patch.object(store,'change_storage',side_effect=AssertionError('unexpected JSON hydration')),db:
+                store.refresh(db,encoded=True)
+            self.assertEqual(list(store.catalog_values(db)),original)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)!='blob'").fetchone()[0],0)
+            self.assertEqual(store.verify_index(db)['rows'],3)
+            self.assertEqual(self.row(db)['changed_at'],42)
+            before=list(db.iterdump())
+            with self.assertRaises(ValueError),db:
+                db.execute("UPDATE catalog_encoded_records SET source_stamp=X'00' WHERE name='A'")
+                store.refresh(db,encoded=True)
+            self.assertEqual(list(db.iterdump()),before)

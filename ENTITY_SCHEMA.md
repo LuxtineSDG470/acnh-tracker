@@ -837,3 +837,25 @@ dashboard, events and checkmarks. Source changes still hydrate JSON for
 legacy installers; direct binary-native source reconciliation and removal of
 remaining compatibility paths are not complete. Full runtime benchmarks and
 new CI results remain pending.
+
+## Binary-native existing-record upgrades and compaction (phase 30D5a)
+
+Phase 30D4c passed application, container and publication checks. CI measured
+11.97 seconds for initial catalog initialization and 0.17 seconds for reuse,
+but direct publication left partially filled SQLite pages: primary allocation
+was 26,873,856 bytes instead of the earlier 9,232,384 bytes. Cold encoded
+publication now explicitly compacts the database; warm restarts still skip
+publication and compaction. A fresh-container gate checks allocation below
+15,000,000 bytes for the current bundled catalog (not a user DB size cap).
+Existing encoded rows remain binary during base corrections, spreadsheet
+reconciliation and Paradise enrichment. A shared reader/editor publishes
+metadata, price and source-bound classification in the same transaction.
+New catalog rows may still enter as JSON before final encoding. The final
+refresh reads both representations, extends the dictionary, and retains
+unchanged binary rows without hydrating the whole catalog. Compatibility mode
+and portable backup export still deliberately hydrate JSON. Regression tests
+cover actual spreadsheet correction of an encoded record with a zero price,
+mixed rows, dictionary extension, corruption rejection and progress retention.
+The new release has not yet been validated; cold compaction and true source
+upgrade timings require measurement. A complete binary-only insert pipeline
+and further production-code reduction remain outstanding.

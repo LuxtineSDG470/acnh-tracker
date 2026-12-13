@@ -1,8 +1,8 @@
 """Persistent full-value catalog, with a reversible transition from JSON.
 
-Catalog installers still own the compatibility JSON. Every binary row is
-bound to that exact source and its immutable catalog key. Refresh both
-indexes in one transaction after installation or restoration.
+Existing authoritative binary rows are updated in place. New source rows
+may enter as JSON before final verified publication. Compatibility mode and
+portable backups retain the same logical records and permanent keys.
 """
 from contextlib import closing
 from functools import lru_cache
@@ -77,6 +77,24 @@ class CatalogReader:
     def metadata(self,row):
         return read_metadata(dict(row),self.dictionary)
 
+    def select(self,db,where='',params=()):
+        return self.rows(db.execute(f'SELECT c.*{self.fields} FROM catalog_items c{self.join} {where}',params))
+
+    def replace(self,db,row,metadata,price):
+        """Update metadata and price together under the caller's transaction."""
+        key=(row['category'],row['name'])
+        if isinstance(row['metadata'],bytes):
+            # Never overwrite an unreadable authoritative record.
+            self.metadata(row)
+            value=dict(category=key[0],name=key[1],position=row['position'],price=price,metadata=metadata)
+            raw=codec.encode(value,self.dictionary)
+            verified_record(value,raw,self.dictionary)
+            compact,stamp=classification(key[0],metadata,raw)
+            write_projection(db,key,(b'',source_stamp(raw,b''),compact,stamp))
+        else:
+            raw=json.dumps(metadata,ensure_ascii=False)
+        db.execute('UPDATE catalog_items SET metadata=?,price=? WHERE category=? AND name=?',(raw,price,*key))
+
     def rows(self,cursor):
         # Support plain SQLite connections without changing their row factory.
         columns=tuple(column[0] for column in cursor.description)
@@ -133,6 +151,14 @@ def classification(category,metadata,raw):
     return payload,source_stamp(raw,payload)
 
 
+def write_projection(db,key,record):
+    db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp,classification,classification_stamp)
+        VALUES(?,?,?,?,?,?) ON CONFLICT(category,name) DO UPDATE SET
+        payload=excluded.payload,source_stamp=excluded.source_stamp,
+        classification=excluded.classification,classification_stamp=excluded.classification_stamp""",
+        (*key,*record))
+
+
 def refresh_index(path,*,encoded=False):
     """Publish full metadata and classification together, then reclaim free pages."""
     with closing(sqlite3.connect(path,timeout=30)) as db:
@@ -140,7 +166,9 @@ def refresh_index(path,*,encoded=False):
             db.execute('BEGIN IMMEDIATE')
             result=refresh(db,encoded=encoded)
         if encoded:
-            compact_database(db)
+            # Shorter BLOBs can leave fragmented live pages, not just free
+            # pages. Cold publication compacts even when freelist_count is low.
+            compact_database(db,force=True)
         return result
 
 
@@ -152,7 +180,8 @@ def refresh(db,*,encoded=False):
     for column in ('classification','classification_stamp'):
         if column not in columns:
             db.execute(f'ALTER TABLE catalog_encoded_records ADD COLUMN {column} BLOB')
-    change_storage(db,encoded=False)
+    if not encoded:
+        change_storage(db,encoded=False)
     previous=load_dictionary(db)
     dictionary=codec.build_dictionary(catalog_values(db),previous=previous)
     manifest=codec.checked_payload(dictionary.manifest())
@@ -164,8 +193,8 @@ def refresh(db,*,encoded=False):
         'SELECT category,name,payload,source_stamp,classification,classification_stamp FROM catalog_encoded_records')}
     seen=set()
     updated=total=0
-    for category,name,position,price,raw in source_rows(db).fetchall():
-        value=catalog_record(category,name,position,price,raw)
+    for category,name,position,price,raw,old_payload,old_stamp in stored_rows(db).fetchall():
+        value=source_record(category,name,position,price,raw,old_payload,old_stamp,previous)
         payload=codec.encode(value,dictionary)
         verified_record(value,payload,dictionary)
         key=(category,name)
@@ -173,16 +202,12 @@ def refresh(db,*,encoded=False):
         source,projection=(payload,b'') if encoded else (raw,payload)
         compact,compact_stamp=classification(category,value['metadata'],source)
         record=(projection,source_stamp(source,projection),compact,compact_stamp)
-        if encoded:
+        if source!=raw:
             db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(source,*key))
         seen.add(key)
         total+=len(payload)
         if existing.get(key)!=record:
-            db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp,classification,classification_stamp)
-                VALUES(?,?,?,?,?,?) ON CONFLICT(category,name) DO UPDATE SET
-                payload=excluded.payload,source_stamp=excluded.source_stamp,
-                classification=excluded.classification,classification_stamp=excluded.classification_stamp""",
-                (*key,*record))
+            write_projection(db,key,record)
             updated+=1
     retired=existing.keys()-seen
     db.executemany('DELETE FROM catalog_encoded_records WHERE category=? AND name=?',retired)
@@ -292,9 +317,9 @@ def transition_path(path,*,encoded):
         return changed
 
 
-def compact_database(db):
+def compact_database(db,*,force=False):
     free=db.execute('PRAGMA freelist_count').fetchone()[0]
     pages=db.execute('PRAGMA page_count').fetchone()[0]
-    if free>256 and free*10>pages:
+    if force or (free>256 and free*10>pages):
         db.execute('VACUUM')
         db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
