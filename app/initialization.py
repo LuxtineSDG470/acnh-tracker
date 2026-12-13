@@ -104,12 +104,14 @@ def initialize_installation(db_path,data_dir,*,encoded=False):
     spreadsheet.install(db_path)
     optional_collections.install(db_path)
     reconcile_rewards(db_path)
-    refresh_index(db_path)
     if encoded:
         backup=Path(data_dir)/'backups'/'pre-encoded-storage.sqlite3'
         if not backup.exists():
-            make_backup(db_path,str(backup))
-        transition_path(db_path,encoded=True)
+            # Independently readable snapshot before authoritative conversion.
+            make_backup(db_path,str(backup),portable=True)
+        stats=refresh_index(db_path,encoded=True)
         remember_catalog(db_path,revision)
-        print(f'Encoded catalog rebuilt: {result["catalog_total"]} base records; initialization {perf_counter()-started:.2f}s',flush=True)
+        print(f'Encoded catalog rebuilt: {stats["rows"]} records; initialization {perf_counter()-started:.2f}s',flush=True)
+    else:
+        refresh_index(db_path)
     return result

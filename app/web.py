@@ -98,7 +98,7 @@ def create_app(test_config=None):
         app.config.update(test_config)
     def install_catalog():
         return initialize_installation(app.config['DATABASE'],app.config['DATA_DIR'],
-            encoded=app.config.get('ENCODED_STORAGE',os.getenv('ACNH_ENCODED_STORAGE')=='1'))
+            encoded=app.config.get('ENCODED_STORAGE',os.getenv('ACNH_ENCODED_STORAGE','0' if app.testing else '1')=='1'))
 
     seed_result = install_catalog()
     app.logger.info('Bundled collection initialization: %s', seed_result)

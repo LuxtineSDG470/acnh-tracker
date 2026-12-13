@@ -817,3 +817,23 @@ corrupt stamps and legacy artwork bundles. The encoded mode remains opt-in.
 This removes repeated work on unchanged restarts but does not replace the
 text-based installers used for real catalog upgrades. Raspberry Pi timings
 and new CI results remain unverified.
+
+## Default encoded catalog and direct publication (phase 30D4c)
+
+Phase 30D4b passed all release checks. CI measured 29.66 seconds for the initial
+encoded build and 0.20 seconds for an unchanged initialization; these timings
+exclude other startup work and are not Raspberry Pi measurements. Normal
+Flask/Docker operation now defaults to authoritative ACV metadata. The
+compatibility override ACNH_ENCODED_STORAGE=0 remains available; test fixtures
+retain text by default unless explicitly opting in. Catalog refresh verifies
+and writes the final authoritative payload and classification in a single
+transaction rather than creating a duplicate binary copy followed by a second
+conversion pass. The first-cutover safety snapshot is portable. Regression
+checks compare direct publication with the previously validated conversion,
+including rollback, and the existing authenticated complete restore test now
+exercises encoded storage and portable JSON recovery. Container smoke checks
+require the default mode to be binary, including authenticated collections,
+dashboard, events and checkmarks. Source changes still hydrate JSON for
+legacy installers; direct binary-native source reconciliation and removal of
+remaining compatibility paths are not complete. Full runtime benchmarks and
+new CI results remain pending.

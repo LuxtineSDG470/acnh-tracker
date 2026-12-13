@@ -361,6 +361,9 @@ class FlaskFeatureTests(unittest.TestCase):
         self.assertIn(b'Remove latest day',html.data)
 
     def test_complete_backup_preview_rejects_invalid_and_restores(self):
+        from app.encoded_catalog import transition_path
+        self.app.config['ENCODED_STORAGE']=True
+        transition_path(self.app.config['DATABASE'],encoded=True)
         with test_db(self.app.config['DATABASE']) as db:
             db.execute('INSERT INTO owned_items VALUES(?,?,?)',(self.uid,'fish','Anchovy'))
         backup = self.client.get('/data/complete-backup')
@@ -374,6 +377,7 @@ class FlaskFeatureTests(unittest.TestCase):
             with test_db(snapshot) as db:
                 names={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                 self.assertTrue(set(DERIVED_TABLES).isdisjoint(names))
+                self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)!='text'").fetchone()[0],0)
         with test_db(self.app.config['DATABASE']) as db:
             db.execute('DELETE FROM owned_items WHERE user_id=?',(self.uid,))
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],0)
@@ -408,6 +412,7 @@ class FlaskFeatureTests(unittest.TestCase):
         self.assertIn('/login', applied.headers['Location'])
         with test_db(self.app.config['DATABASE']) as db:
             self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)!='blob'").fetchone()[0],0)
         self.assertTrue((Path(self.app.config['DATA_DIR'])/'backups'/'pre-restore.sqlite3').exists())
         self.assertEqual(self.client.get('/collections/fish').status_code,302)
 

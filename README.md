@@ -174,3 +174,16 @@ See [the remaining collection audit](REMAINING_COLLECTIONS.md) for the final cur
 ### Artwork identity review
 
 See [Artwork identity audit](ARTWORK_IDENTITY_AUDIT.md) for the read-only duplicate and variation identity report and optional review pages. File integrity does not prove visual identity.
+
+### Encoded catalog storage
+
+New and existing Docker installations now default to authoritative binary
+catalog metadata. User accounts, checkmarks, permanent IDs and history retain
+their existing formats. Startup verifies a catalog checkpoint and reuses it
+when unchanged; real source updates still use the existing reconciliation
+pipeline. Complete backup ZIPs reconstruct conventional JSON metadata for
+portable recovery. Raw SQLite backups from encoded installations require an
+encoded-aware tracker version. To return to compatibility storage, set
+`ACNH_ENCODED_STORAGE=0` and restart **with the current image** before using an
+older image. Keep a current complete backup before upgrading or downgrading;
+the initial safety snapshot is not a substitute for later progress backups.

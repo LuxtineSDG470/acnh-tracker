@@ -194,3 +194,26 @@ class EncodedCatalogTests(unittest.TestCase):
                 self.assertEqual(db.execute('SELECT changed_at FROM collection_history').fetchone()[0],42)
                 names={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
                 self.assertTrue(set(DERIVED_TABLES).isdisjoint(names))
+
+
+    def test_direct_encoded_refresh_matches_reversible_cutover(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            original=list(store.catalog_values(db))
+            with db:
+                store.refresh(db)
+                store.change_storage(db,encoded=True)
+            expected=list(store.stored_rows(db))
+            with db:
+                store.change_storage(db,encoded=False)
+                store.refresh(db,encoded=True)
+            self.assertEqual(list(store.stored_rows(db)),expected)
+            self.assertEqual(list(store.catalog_values(db)),original)
+            self.assertEqual(store.verify_index(db)['rows'],2)
+            self.assertEqual(db.execute('SELECT SUM(length(payload)) FROM catalog_encoded_records').fetchone()[0],0)
+            before=list(db.iterdump())
+            with self.assertRaises(ValueError),db:
+                db.execute("UPDATE catalog_items SET metadata='[]' WHERE name='B'")
+                store.refresh(db,encoded=True)
+            self.assertEqual(list(db.iterdump()),before)
+            self.assertEqual(self.row(db)['changed_at'],42)

@@ -133,14 +133,18 @@ def classification(category,metadata,raw):
     return payload,source_stamp(raw,payload)
 
 
-def refresh_index(path):
-    """One atomic refresh for both full metadata and hexadecimal classification."""
-    with closing(sqlite3.connect(path,timeout=15)) as db, db:
-        db.execute('BEGIN IMMEDIATE')
-        return refresh(db)
+def refresh_index(path,*,encoded=False):
+    """Publish full metadata and classification together, then reclaim free pages."""
+    with closing(sqlite3.connect(path,timeout=30)) as db:
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            result=refresh(db,encoded=encoded)
+        if encoded:
+            compact_database(db)
+        return result
 
 
-def refresh(db):
+def refresh(db,*,encoded=False):
     """Caller owns the transaction. Keep IDs on append, repair derived damage."""
     db.execute(DICTIONARY_SCHEMA)
     db.execute(RECORD_SCHEMA)
@@ -160,22 +164,25 @@ def refresh(db):
         'SELECT category,name,payload,source_stamp,classification,classification_stamp FROM catalog_encoded_records')}
     seen=set()
     updated=total=0
-    for category,name,position,price,raw in source_rows(db):
+    for category,name,position,price,raw in source_rows(db).fetchall():
         value=catalog_record(category,name,position,price,raw)
         payload=codec.encode(value,dictionary)
-        key=(category,name)
-        stamp=source_stamp(raw,payload)
-        compact,compact_stamp=classification(category,value['metadata'],raw)
-        encoded=(payload,stamp,compact,compact_stamp)
         verified_record(value,payload,dictionary)
+        key=(category,name)
+        # Publish the final representation without an intermediate duplicate.
+        source,projection=(payload,b'') if encoded else (raw,payload)
+        compact,compact_stamp=classification(category,value['metadata'],source)
+        record=(projection,source_stamp(source,projection),compact,compact_stamp)
+        if encoded:
+            db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(source,*key))
         seen.add(key)
         total+=len(payload)
-        if existing.get(key)!=encoded:
+        if existing.get(key)!=record:
             db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp,classification,classification_stamp)
                 VALUES(?,?,?,?,?,?) ON CONFLICT(category,name) DO UPDATE SET
                 payload=excluded.payload,source_stamp=excluded.source_stamp,
                 classification=excluded.classification,classification_stamp=excluded.classification_stamp""",
-                (*key,*encoded))
+                (*key,*record))
             updated+=1
     retired=existing.keys()-seen
     db.executemany('DELETE FROM catalog_encoded_records WHERE category=? AND name=?',retired)
@@ -281,9 +288,13 @@ def transition_path(path,*,encoded):
             db.execute('BEGIN IMMEDIATE')
             changed=change_storage(db,encoded=encoded)
         if encoded and changed:
-            free=db.execute('PRAGMA freelist_count').fetchone()[0]
-            pages=db.execute('PRAGMA page_count').fetchone()[0]
-            if free>256 and free*10>pages:
-                db.execute('VACUUM')
-                db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+            compact_database(db)
         return changed
+
+
+def compact_database(db):
+    free=db.execute('PRAGMA freelist_count').fetchone()[0]
+    pages=db.execute('PRAGMA page_count').fetchone()[0]
+    if free>256 and free*10>pages:
+        db.execute('VACUUM')
+        db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
