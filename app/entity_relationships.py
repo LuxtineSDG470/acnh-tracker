@@ -5,8 +5,7 @@ Unmatched or ambiguous name-based relationships retain their original evidence
 and candidate references; they never create new collectibles.
 """
 from collections import Counter, defaultdict
-import json
-from .encoded_catalog import catalog_values, has_binary_metadata
+from .encoded_catalog import metadata_rows
 import hashlib
 
 from . import typed_codec as codec
@@ -50,13 +49,8 @@ def event(key):
 def graph(db, registry=None):
     """Project explicit source/variation links and conservative associations."""
     registry=variation_identity.registry() if registry is None else registry
-    if has_binary_metadata(db):
-        records=dict(sorted(((value['category'],value['name']),value['metadata'])
-                            for value in catalog_values(db) if value['category'] in CATEGORIES))
-    else:
-        records={(category,name):json.loads(raw) for category,name,raw in
-                 db.execute('SELECT category,name,metadata FROM catalog_items ORDER BY category,name')
-                 if category in CATEGORIES}
+    records={(row['category'],row['name']):meta for row,meta in metadata_rows(db)
+             if row['category'] in CATEGORIES}
     names=defaultdict(set)
     for (category,name),meta in records.items():
         for label in (name,meta.get('official_name'),meta.get('display_name')):

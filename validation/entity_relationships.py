@@ -61,3 +61,20 @@ class EntityRelationshipTests(unittest.TestCase):
             db.execute('INSERT INTO catalog_items VALUES(?,?,?)',('furniture','A','{"workbook_fields":{"Unique Entry ID":["id"]}}'))
             with self.assertRaisesRegex(ValueError,'crosses collectible'):
                 list(r.graph(db,{'furniture':{'B':[[['id'],'Blue','Blue',[]]]}}))
+
+
+    def test_graph_is_identical_across_storage_modes(self):
+        from app import encoded_catalog as store
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE catalog_items(category,name,position,price,metadata,PRIMARY KEY(category,name))')
+            db.executemany('INSERT INTO catalog_items VALUES(?,?,?,?,?)',[
+                ('diy','Rod',2,0,json.dumps({'materials':[{'name':'Branch','quantity':5}]})),
+                ('materials','Branch',1,None,json.dumps({'spreadsheet_id':'branch-id'})),
+                ('goods','Rod',1,10,'{}')])
+            original=list(r.graph(db,{}))
+            with db:
+                store.refresh(db,encoded=True)
+            self.assertEqual(list(r.graph(db,{})),original)
+            with db:
+                store.change_storage(db,encoded=False)
+            self.assertEqual(list(r.graph(db,{})),original)

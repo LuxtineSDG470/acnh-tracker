@@ -878,3 +878,19 @@ installers still support text; older backups can be migrated without losing
 custom records. Tests cover bootstrap, direct new spreadsheet entries,
 duplicates, zero/null/false values, rollback and dictionary corruption.
 The new CI run, cold insertion cost and Pi timings are not yet verified.
+
+## Consolidated projection and portable-export processing (phase 30D6a)
+
+The Phase 30D5b workflow was still running when this change was prepared.
+All classification/source-stamp construction now passes through the same
+projection helper, and live conversions reuse the normal projection writer.
+Portable backup hydration verifies exact metadata but does not regenerate
+classification and payload projections just to discard them. This preserves
+the original portable JSON format and fail-closed handling of corrupt
+binary records. Source audits and relationship graphs use one authoritative
+metadata scan; JSON remains the independent source oracle for legacy text
+rows, while encoded rows require valid bindings. Regression tests cover
+portable conversion rollback, no projection writes during export, text
+oracle independence and exact relationship equivalence across storage modes.
+No account or history schema changes are made. Further compatibility and
+performance work remains; the new release is not yet validated.

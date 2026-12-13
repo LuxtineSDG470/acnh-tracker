@@ -171,15 +171,22 @@ def source_rows(db):
     return db.execute('SELECT category,name,position,price,metadata FROM catalog_items ORDER BY category,position,name')
 
 
+def metadata_rows(db,order='c.category,c.name'):
+    """Read authoritative metadata, including minimal legacy catalog schemas."""
+    reader=CatalogReader(db)
+    for row in reader.select(db,'ORDER BY '+order):
+        raw=row['metadata']
+        # Text rows are the source oracle, even when a derived copy is present.
+        meta=json.loads(raw) if isinstance(raw,str) else reader.metadata(row)
+        if type(meta) is not dict:
+            raise ValueError('Catalog metadata must be an object: '+row['category']+'/'+row['name'])
+        yield row,meta
+
+
 def catalog_values(db):
-    # For text rows the original metadata is the oracle, not the cache.
-    if not has_binary_metadata(db):
-        for row in source_rows(db):
-            yield catalog_record(*row)
-        return
-    dictionary=load_dictionary(db)
-    for category,name,position,price,raw,payload,stamp in stored_rows(db):
-        yield source_record(category,name,position,price,raw,payload,stamp,dictionary)
+    for row,meta in metadata_rows(db,'c.category,c.position,c.name'):
+        yield dict(category=row['category'],name=row['name'],position=row['position'],
+                   price=row['price'],metadata=meta)
 
 
 def has_binary_metadata(db):
@@ -209,11 +216,14 @@ def classification(category,metadata,raw):
     return payload,source_stamp(raw,payload)
 
 
+def projection_for(value,raw,payload):
+    return (payload,source_stamp(raw,payload),*classification(value['category'],value['metadata'],raw))
+
+
 def encoded_row(value,dictionary):
     raw=codec.encode(value,dictionary)
     verified_record(value,raw,dictionary)
-    compact,stamp=classification(value['category'],value['metadata'],raw)
-    return raw,(b'',source_stamp(raw,b''),compact,stamp)
+    return raw,projection_for(value,raw,b'')
 
 
 def write_projection(db,key,record):
@@ -259,8 +269,7 @@ def refresh(db,*,encoded=False):
             payload=codec.encode(value,dictionary)
             verified_record(value,payload,dictionary)
             source=raw
-            compact,compact_stamp=classification(category,value['metadata'],source)
-            record=(payload,source_stamp(source,payload),compact,compact_stamp)
+            record=projection_for(value,source,payload)
         if source!=raw:
             db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(source,*key))
         seen.add(key)
@@ -326,13 +335,13 @@ def read_metadata(row,dictionary):
     return json.loads(raw)
 
 
-def change_storage(db,*,encoded):
-    """Caller owns the transaction. Change representation, never logical data.
+def change_storage(db,*,encoded,keep_projection=True):
+    """Change representation in the caller's transaction, retaining exact values.
 
-    An authoritative row contains the full ACV record in catalog_items.metadata.
-    The derived row retains its classification and checksum, but no second ACV
-    copy. Rehydrate before running text-based installers or portable exports.
+    Portable snapshots discard the projections immediately after hydration.
     """
+    if encoded and not keep_projection:
+        raise ValueError('Authoritative storage requires a projection')
     wanted='text' if encoded else 'blob'
     if not db.execute('SELECT 1 FROM catalog_items WHERE typeof(metadata)=? LIMIT 1',(wanted,)).fetchone():
         return 0
@@ -353,15 +362,12 @@ def change_storage(db,*,encoded):
             new_raw=json.dumps(value['metadata'],ensure_ascii=False)
             new_payload=raw
             verified_record(catalog_record(category,name,position,price,new_raw),new_payload,dictionary)
-        compact,compact_stamp=classification(category,value['metadata'],new_raw)
         key=(category,name)
         db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(new_raw,*key))
-        db.execute("""UPDATE catalog_encoded_records SET payload=?,source_stamp=?,classification=?,classification_stamp=?
-                      WHERE category=? AND name=?""",(new_payload,source_stamp(new_raw,new_payload),compact,compact_stamp,*key))
-        row=dict(category=category,name=name,position=position,price=price,metadata=new_raw,
-                 full_payload=new_payload,full_stamp=source_stamp(new_raw,new_payload))
-        if codec.encode(read_metadata(row,dictionary))!=codec.encode(value['metadata']):
-            raise ValueError('Catalog storage transition changed metadata')
+        # Both branches already verify exact typed equality with verified_record.
+        # Only live conversions need to regenerate derived classification.
+        if keep_projection:
+            write_projection(db,key,projection_for(value,new_raw,new_payload))
         changed+=1
     return changed
 

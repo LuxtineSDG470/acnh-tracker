@@ -186,7 +186,8 @@ class EncodedCatalogTests(unittest.TestCase):
                     original=list(store.catalog_values(db))
                     store.change_storage(db,encoded=True)
                 before=list(db.iterdump())
-                make_backup(str(source),str(dest),portable=True)
+                with patch.object(store,'write_projection',side_effect=AssertionError('portable export rebuilt discarded projections')):
+                    make_backup(str(source),str(dest),portable=True)
                 self.assertEqual(list(db.iterdump()),before)
             with closing(sqlite3.connect(dest)) as db:
                 self.assertEqual(list(store.catalog_values(db)),original)
@@ -276,3 +277,39 @@ class EncodedCatalogTests(unittest.TestCase):
                 db.execute("UPDATE catalog_encoded_dictionary SET checksum=X'00'")
             with self.assertRaisesRegex(ValueError,'dictionary'):
                 store.insert_rows(db,[('cards','C',3,0,'{}')])
+
+
+    def test_portable_hydration_validates_before_discarding_projections(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            with db:
+                store.refresh(db,encoded=True)
+            original=list(store.catalog_values(db))
+            before=list(db.iterdump())
+            with self.assertRaises(ValueError),db:
+                db.execute("UPDATE catalog_encoded_records SET source_stamp=X'00' WHERE name='B'")
+                store.change_storage(db,encoded=False,keep_projection=False)
+            self.assertEqual(list(db.iterdump()),before)
+            with self.assertRaises(ValueError):
+                store.change_storage(db,encoded=True,keep_projection=False)
+            with db:
+                with patch.object(store,'classification',side_effect=AssertionError('portable export reclassified metadata')):
+                    self.assertEqual(store.change_storage(db,encoded=False,keep_projection=False),3)
+                db.execute('DROP TABLE catalog_encoded_records')
+                db.execute('DROP TABLE catalog_encoded_dictionary')
+            self.assertEqual(list(store.catalog_values(db)),original)
+            self.assertEqual(db.execute('SELECT changed_at FROM collection_history').fetchone()[0],42)
+
+    def test_shared_source_scan_ignores_valid_but_different_text_projection(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            with db:
+                store.refresh(db)
+                value=store.catalog_record('cards','A',1,0,'{"false":0}')
+                payload=codec.encode(value,store.load_dictionary(db))
+                raw=db.execute("SELECT metadata FROM catalog_items WHERE name='A'").fetchone()[0]
+                db.execute("UPDATE catalog_encoded_records SET payload=?,source_stamp=? WHERE name='A'",
+                           (payload,store.source_stamp(raw,payload)))
+            row,meta=next(store.metadata_rows(db))
+            self.assertEqual(row['name'],'A')
+            self.assertIs(meta['false'],False)
