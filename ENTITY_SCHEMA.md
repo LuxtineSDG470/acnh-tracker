@@ -775,3 +775,25 @@ This is code consolidation, not a source-data or user-progress migration.
 Compatibility JSON and source-specific installer rules remain required until
 an authoritative encoded storage migration has a separately verified upgrade
 and rollback path. Live Raspberry Pi performance remains unmeasured.
+
+## Reversible authoritative encoded storage (phase 30D4a)
+
+Phase 30D3b passed release checks. Experimental opt-in environment variable
+`ACNH_ENCODED_STORAGE=1` stores the complete ACV record directly in
+`catalog_items.metadata` as a SQLite BLOB. The associated encoded projection
+retains classification and source integrity stamps but its duplicate full
+payload is empty. Conversion is transactional and verifies each original
+record before removing text. A first-cutover SQLite safety backup is retained
+at backups/pre-encoded-storage.sqlite3. Missing or damaged authoritative data
+fails closed, rather than being replaced by an empty metadata object. Before
+existing installers run, the initializer restores logically equivalent JSON
+and rebuilds the catalog. Unsetting the opt-in reverts to normal storage on
+restart. Complete portable backups hydrate JSON in their private snapshot
+before removing derived tables; account and history tables are untouched.
+Graph and seasonal runtime consumers support both representations. The bind
+mount container validation explicitly opts in and checks the full catalog
+and restart. No default installation is migrated yet. Actual database size,
+startup overhead and CI results remain to be measured. Direct older-version
+access to an encoded-mode live database is unsupported; use a portable ZIP
+or restart with the opt-in disabled before downgrading. Whitespace in JSON
+may change on hydration; logical values and field order are preserved.

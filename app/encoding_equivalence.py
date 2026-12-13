@@ -19,7 +19,7 @@ from .collection_view import facets_and_selection, facet_values, filter_items, s
 from .display import configure_presentation, display_metadata, prepare_card_availability
 from .entity_schema import CRITTERS
 from .identity import permanent_id, search_terms, search_text
-from .encoded_catalog import (catalog_values, catalog_record, verified_record, stored_rows,
+from .encoded_catalog import (catalog_values, source_record, verified_record, stored_rows,
     dictionary_manifest, load_dictionary)
 from .entity_index import source_matches
 
@@ -57,7 +57,7 @@ def audit_equivalence(db,artwork,optional,registry,*,render=True,persisted=False
             for category,name,position,price,raw,payload,stamp in stored_rows(db):
                 if not source_matches(raw,payload,stamp):
                     raise ValueError('Stored encoded source binding differs: '+category+'/'+name)
-                yield catalog_record(category,name,position,price,raw),payload
+                yield source_record(category,name,position,price,raw,payload,stamp,dictionary),raw if isinstance(raw,bytes) else payload
     else:
         initial=codec.build_dictionary(catalog_values(db))
         manifest=codec.checked_payload(initial.manifest())

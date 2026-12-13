@@ -25,6 +25,9 @@ def make_backup(db_path: str, backup_path: str, *, portable=False) -> None:
             source.backup(dest)
             if portable:
                 with dest:
+                    from .encoded_catalog import change_storage
+                    if dest.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='catalog_items'").fetchone():
+                        change_storage(dest,encoded=False)
                     for table in DERIVED_TABLES:
                         dest.execute(f'DROP TABLE IF EXISTS {table}')
                 # Reclaim the dropped pages in the private snapshot only.

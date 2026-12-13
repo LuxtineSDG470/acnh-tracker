@@ -15,7 +15,7 @@ from .entity_codec import audit_rows
 from .encoding_equivalence import audit_equivalence
 from .entity_relationships import audit_graph
 from . import variation_identity
-from .encoded_catalog import verify_index
+from .encoded_catalog import verify_index, catalog_values
 from .entity_index import source_matches
 from .display import availability_mask, display_metadata, indexed_critter_fields, indexed_display_fields, indexed_subtype
 from .dashboard import critter_entry
@@ -53,8 +53,8 @@ def verify_installation(root,bundle=BUNDLE_DIR):
     with closing(sqlite3.connect(root/'tracker.sqlite3')) as db:
         verify_keys(keys,set(db.execute('SELECT category,name FROM catalog_items')),'Catalog identities')
         verify_keys(mappings,set(db.execute('SELECT category,name,path FROM catalog_images')),'Artwork mappings')
-        classification=audit_rows((cat,name,json.loads(raw)) for cat,name,raw in
-                                  db.execute('SELECT category,name,metadata FROM catalog_items'))
+        metadata={(value['category'],value['name']):value['metadata'] for value in catalog_values(db)}
+        classification=audit_rows((cat,name,meta) for (cat,name),meta in metadata.items())
         index=verify_index(db)
         if index['rows']!=len(keys) or index['payload_bytes']!=classification['compact_payload_bytes']:
             raise ValueError('Incomplete compact entity index coverage')
@@ -65,15 +65,15 @@ def verify_installation(root,bundle=BUNDLE_DIR):
         if equivalence['rows']!=len(keys):
             raise ValueError('Incomplete typed catalog equivalence coverage')
         print(f'Persisted encoded catalog equivalence (read-only): {equivalence}',flush=True)
-        print(f"Installed SQLite allocation: {db.execute('PRAGMA page_count').fetchone()[0]*db.execute('PRAGMA page_size').fetchone()[0]} bytes (includes compatibility JSON and indexes)",flush=True)
+        print(f"Installed SQLite allocation: {db.execute('PRAGMA page_count').fetchone()[0]*db.execute('PRAGMA page_size').fetchone()[0]} bytes (catalog and indexes)",flush=True)
         relationships=audit_graph(db,registry)
         print(f"Typed entity relationships: {relationships['edges']} edges; {relationships['relations']}; unresolved={relationships['unresolved']}; ambiguous={relationships['ambiguous']}",flush=True)
         checked=physical=subtypes=other_fields=0
-        for category,raw,payload,stamp in db.execute('''SELECT c.category,c.metadata,e.classification,e.classification_stamp FROM catalog_items c
+        for category,name,raw,payload,stamp in db.execute('''SELECT c.category,c.name,c.metadata,e.classification,e.classification_stamp FROM catalog_items c
                 JOIN catalog_encoded_records e ON e.category=c.category AND e.name=c.name'''):
             if not source_matches(raw,payload,stamp):
                 raise ValueError('Encoded source stamp differs: '+category)
-            meta=json.loads(raw)
+            meta=metadata[category,name]
             if display_metadata(category,meta,payload=payload)!=display_metadata(category,meta):
                 raise ValueError('Encoded display metadata differs: '+category)
             subtypes+=indexed_subtype(category,meta,payload) is not None
@@ -94,8 +94,9 @@ def verify_installation(root,bundle=BUNDLE_DIR):
             raise ValueError('Incomplete entity classification coverage')
         print(f"Entity schema v{classification['version']}: {classification['rows']} catalog round-trips across {len(classification['categories'])} categories",flush=True)
         for category,rows in optional.items():
-            for key,raw in db.execute('SELECT name,metadata FROM catalog_items WHERE category=?',(category,)):
-                meta=json.loads(raw)
+            for (cat,key),meta in metadata.items():
+                if cat!=category:
+                    continue
                 if meta.get('display_name')!=rows[key]['name']:
                     raise ValueError(f'Incorrect optional display name: {category}/{key}')
                 if category=='paradise' and any(meta.get(k)!=v for k,v in paradise.detail_metadata(rows[key]).items()):

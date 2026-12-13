@@ -96,8 +96,27 @@ def source_rows(db):
 
 
 def catalog_values(db):
-    for row in source_rows(db):
-        yield catalog_record(*row)
+    # For text rows the original metadata is the oracle, not the cache.
+    if not has_binary_metadata(db):
+        for row in source_rows(db):
+            yield catalog_record(*row)
+        return
+    dictionary=load_dictionary(db)
+    for category,name,position,price,raw,payload,stamp in stored_rows(db):
+        yield source_record(category,name,position,price,raw,payload,stamp,dictionary)
+
+
+def has_binary_metadata(db):
+    return db.execute("SELECT 1 FROM catalog_items WHERE typeof(metadata)='blob' LIMIT 1").fetchone() is not None
+
+
+def source_record(category,name,position,price,raw,payload,stamp,dictionary):
+    if isinstance(raw,str):
+        return catalog_record(category,name,position,price,raw)
+    row=dict(category=category,name=name,position=position,price=price,metadata=raw,
+             full_payload=payload,full_stamp=stamp)
+    return dict(category=category,name=name,position=position,price=price,
+                metadata=read_metadata(row,dictionary))
 
 
 def verified_record(original,payload,dictionary):
@@ -129,6 +148,7 @@ def refresh(db):
     for column in ('classification','classification_stamp'):
         if column not in columns:
             db.execute(f'ALTER TABLE catalog_encoded_records ADD COLUMN {column} BLOB')
+    change_storage(db,encoded=False)
     previous=load_dictionary(db)
     dictionary=codec.build_dictionary(catalog_values(db),previous=previous)
     manifest=codec.checked_payload(dictionary.manifest())
@@ -169,10 +189,11 @@ def refresh(db):
 def verify_index(db):
     """Check every stored classification, including missing and custom rows."""
     count=size=0
+    values={(value['category'],value['name']):value['metadata'] for value in catalog_values(db)}
     for category,name,raw,payload,stamp in db.execute("""SELECT c.category,c.name,c.metadata,
             f.classification,f.classification_stamp FROM catalog_items c
             LEFT JOIN catalog_encoded_records f USING(category,name)"""):
-        if (payload,stamp)!=classification(category,json.loads(raw),raw):
+        if (payload,stamp)!=classification(category,values[category,name],raw):
             raise ValueError('Stored entity classification differs: '+category+'/'+name)
         if payload is not None:
             count+=1
@@ -188,24 +209,81 @@ def stored_rows(db):
         ORDER BY c.category,c.position,c.name""")
 
 
-def read_metadata(row,dictionary):
-    """Prefer a source-bound binary record, otherwise use compatibility JSON.
+def decode_bound(row,payload,dictionary):
+    value=codec.decode(payload,dictionary)
+    keys=('category','name','position','price')
+    if (type(value) is not dict or tuple(value.get(key) for key in keys)!=tuple(row[key] for key in keys)
+            or type(value.get('metadata')) is not dict):
+        raise ValueError('Encoded catalog row identity differs')
+    return value['metadata']
 
-    Rows contain live account fields separately; never decode ownership or
-    history from a catalog payload. Accept only an exact current row identity.
-    """
+
+def read_metadata(row,dictionary):
+    """Use a verified binary record; a missing authoritative value fails closed."""
     raw=row['metadata']
-    if dictionary is not None:
-        payload=row.get('full_payload')
-        stamp=row.get('full_stamp')
-        if source_matches(raw,payload,stamp):
-            try:
-                value=codec.decode(payload,dictionary)
-                if (type(value) is dict and
-                    tuple(value.get(key) for key in ('category','name','position','price'))==
-                    tuple(row[key] for key in ('category','name','position','price')) and
-                    type(value.get('metadata')) is dict):
-                    return value['metadata']
-            except (ValueError,TypeError,OverflowError):
-                pass
+    payload=row.get('full_payload')
+    stamp=row.get('full_stamp')
+    if isinstance(raw,bytes):
+        if dictionary is None or payload!=b'' or not source_matches(raw,payload,stamp):
+            raise ValueError('Authoritative catalog record unavailable or corrupt')
+        return decode_bound(row,raw,dictionary)
+    if dictionary is not None and source_matches(raw,payload,stamp):
+        try:
+            return decode_bound(row,payload,dictionary)
+        except (ValueError,TypeError,OverflowError):
+            pass
     return json.loads(raw)
+
+
+def change_storage(db,*,encoded):
+    """Caller owns the transaction. Change representation, never logical data.
+
+    An authoritative row contains the full ACV record in catalog_items.metadata.
+    The derived row retains its classification and checksum, but no second ACV
+    copy. Rehydrate before running text-based installers or portable exports.
+    """
+    wanted='text' if encoded else 'blob'
+    if not db.execute('SELECT 1 FROM catalog_items WHERE typeof(metadata)=? LIMIT 1',(wanted,)).fetchone():
+        return 0
+    dictionary=load_dictionary(db)
+    if dictionary is None:
+        raise ValueError('Catalog dictionary required for storage transition')
+    changed=0
+    for category,name,position,price,raw,payload,stamp in stored_rows(db).fetchall():
+        if not isinstance(raw,str if encoded else bytes):
+            continue
+        value=source_record(category,name,position,price,raw,payload,stamp,dictionary)
+        if encoded:
+            if not source_matches(raw,payload,stamp):
+                raise ValueError('Catalog source binding differs before cutover')
+            verified_record(value,payload,dictionary)
+            new_raw,new_payload=payload,b''
+        else:
+            new_raw=json.dumps(value['metadata'],ensure_ascii=False)
+            new_payload=raw
+            verified_record(catalog_record(category,name,position,price,new_raw),new_payload,dictionary)
+        compact,compact_stamp=classification(category,value['metadata'],new_raw)
+        key=(category,name)
+        db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(new_raw,*key))
+        db.execute("""UPDATE catalog_encoded_records SET payload=?,source_stamp=?,classification=?,classification_stamp=?
+                      WHERE category=? AND name=?""",(new_payload,source_stamp(new_raw,new_payload),compact,compact_stamp,*key))
+        row=dict(category=category,name=name,position=position,price=price,metadata=new_raw,
+                 full_payload=new_payload,full_stamp=source_stamp(new_raw,new_payload))
+        if codec.encode(read_metadata(row,dictionary))!=codec.encode(value['metadata']):
+            raise ValueError('Catalog storage transition changed metadata')
+        changed+=1
+    return changed
+
+
+def transition_path(path,*,encoded):
+    with closing(sqlite3.connect(path,timeout=30)) as db:
+        with db:
+            db.execute('BEGIN IMMEDIATE')
+            changed=change_storage(db,encoded=encoded)
+        if encoded and changed:
+            free=db.execute('PRAGMA freelist_count').fetchone()[0]
+            pages=db.execute('PRAGMA page_count').fetchone()[0]
+            if free>256 and free*10>pages:
+                db.execute('VACUUM')
+                db.execute('PRAGMA wal_checkpoint(TRUNCATE)')
+        return changed

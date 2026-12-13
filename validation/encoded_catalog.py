@@ -141,3 +141,56 @@ class EncodedCatalogTests(unittest.TestCase):
             self.assertEqual(row['owned'],1)
             self.assertEqual(row['changed_at'],42)
             self.assertEqual(store.read_metadata(row,store.load_dictionary(db))['false'],False)
+
+
+    def test_authoritative_storage_cutover_reversal_and_failure(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            with db:
+                store.refresh(db)
+            original=list(store.catalog_values(db))
+            aliases=alias_index(db,'cards')
+            search=list(search_catalog(db,1,'a'))
+            with db:
+                self.assertEqual(store.change_storage(db,encoded=True),3)
+                self.assertEqual(store.change_storage(db,encoded=True),0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)='blob'").fetchone()[0],3)
+            self.assertEqual(db.execute('SELECT SUM(length(payload)) FROM catalog_encoded_records').fetchone()[0],0)
+            self.assertEqual(list(store.catalog_values(db)),original)
+            self.assertEqual(alias_index(db,'cards'),aliases)
+            self.assertEqual(list(search_catalog(db,1,'a')),search)
+            self.assertEqual(store.verify_index(db)['rows'],2)
+            self.assertEqual(self.row(db)['changed_at'],42)
+            with self.assertRaises(ValueError),db:
+                db.execute("UPDATE catalog_encoded_records SET source_stamp=X'00' WHERE name='B'")
+                store.change_storage(db,encoded=False)
+            self.assertEqual(list(store.catalog_values(db)),original)
+            with db:
+                self.assertEqual(store.change_storage(db,encoded=False),3)
+                self.assertEqual(store.change_storage(db,encoded=False),0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)='text'").fetchone()[0],3)
+            self.assertEqual(list(store.catalog_values(db)),original)
+            self.assertEqual(store.refresh(db)['updated'],0)
+
+    def test_encoded_portable_backup_rehydrates_without_changing_source(self):
+        from pathlib import Path
+        import tempfile
+        from app.sqlite_backup import make_backup, DERIVED_TABLES
+        with tempfile.TemporaryDirectory() as tmp:
+            source=Path(tmp)/'source.sqlite3'
+            dest=Path(tmp)/'portable.sqlite3'
+            with closing(sqlite3.connect(source)) as db:
+                self.fixture(db)
+                with db:
+                    store.refresh(db)
+                    original=list(store.catalog_values(db))
+                    store.change_storage(db,encoded=True)
+                before=list(db.iterdump())
+                make_backup(str(source),str(dest),portable=True)
+                self.assertEqual(list(db.iterdump()),before)
+            with closing(sqlite3.connect(dest)) as db:
+                self.assertEqual(list(store.catalog_values(db)),original)
+                self.assertEqual(db.execute('SELECT COUNT(*) FROM owned_items').fetchone()[0],1)
+                self.assertEqual(db.execute('SELECT changed_at FROM collection_history').fetchone()[0],42)
+                names={row[0] for row in db.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+                self.assertTrue(set(DERIVED_TABLES).isdisjoint(names))

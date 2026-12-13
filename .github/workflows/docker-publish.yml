@@ -250,7 +250,7 @@ jobs:
           docker run -d --name acnh-bind --read-only --tmpfs /tmp \
             --security-opt no-new-privileges --publish 127.0.0.1:18081:8080 \
             --volume "$mountdir:/data" \
-            --env ACNH_AUTO_ARTWORK=0 --env TZ=America/Chicago --env DATA_DIR=/data \
+            --env ACNH_AUTO_ARTWORK=0 --env ACNH_ENCODED_STORAGE=1 --env TZ=America/Chicago --env DATA_DIR=/data \
             acnh-tracker:ci
           trap 'docker logs acnh-bind || true; docker rm -f acnh-bind || true; sudo rm -rf "$mountdir"' EXIT
           for i in $(seq 1 40); do
@@ -262,6 +262,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18081/health | grep -q ok
           docker exec --user 10001:10001 acnh-bind python -m app.artwork_sync --offline
           docker exec --user 10001:10001 acnh-bind python -c 'from pathlib import Path; assert Path("/data/.flask-secret").is_file(); assert Path("/data/tracker.sqlite3").is_file(); assert Path("/data/artwork/existing.txt").read_text() == "keep-existing-artwork"'
+          docker exec --user 10001:10001 acnh-bind python -c 'import sqlite3; d=sqlite3.connect("/data/tracker.sqlite3"); assert d.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)=?",("text",)).fetchone()[0]==0; assert d.execute("SELECT SUM(length(payload)) FROM catalog_encoded_records").fetchone()[0]==0'
           docker exec --user 10001:10001 acnh-bind python -m app.verify_installation
           docker exec --user 10001:10001 acnh-bind python -m app.reference_store
           docker exec acnh-bind python -c 'from pathlib import Path; line=next(s for s in Path("/proc/1/status").read_text().splitlines() if s.startswith("Uid:")); assert line.split()[1:] == ["10001"]*4, line'
@@ -276,6 +277,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18081/health | grep -q ok
           after="$(docker exec --user 10001:10001 acnh-bind python -c 'import hashlib; from pathlib import Path; print(hashlib.sha256(Path("/data/.flask-secret").read_bytes()).hexdigest())')"
           test "$before" = "$after"
+          docker exec --user 10001:10001 acnh-bind python -m app.verify_installation
           echo 'Root-owned bind mount repaired; app is non-root and data survived restart'
 
   publish:

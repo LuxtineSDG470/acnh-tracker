@@ -234,7 +234,8 @@ def catalog_event_rows(db, uid, key, zone, excluded=()):
     reader=CatalogReader(db)
     source=db.execute(f"""SELECT c.*{reader.fields}
             FROM catalog_items c{reader.join} WHERE c.category!='diy'
-              AND json_type(c.metadata,'$.workbook_fields."Season/Event"')='array'
+              AND CASE WHEN typeof(c.metadata)='blob' THEN 1
+                       ELSE json_type(c.metadata,'$.workbook_fields."Season/Event"')='array' END
             ORDER BY c.category,c.name""")
     for row in reader.rows(source):
         category,name=row['category'],row['name']
