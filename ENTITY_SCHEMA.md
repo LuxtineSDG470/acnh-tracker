@@ -859,3 +859,22 @@ mixed rows, dictionary extension, corruption rejection and progress retention.
 The new release has not yet been validated; cold compaction and true source
 upgrade timings require measurement. A complete binary-only insert pipeline
 and further production-code reduction remain outstanding.
+
+## Shared binary-native insertion (phase 30D5b)
+
+Phase 30D5a passed application, AMD64 container and ARM64/AMD64 release checks.
+The primary allocation returned to 9,232,384 bytes (8.80 MiB), down from
+26,873,856 bytes; all 8,601 catalog records remained intact. Cold initialization
+measured 12.14 seconds and warm reuse 0.16 seconds in the CI container.
+The base, spreadsheet and seven optional providers now use a shared insert
+path. Encoded mode initializes a checked dictionary before the first insert,
+then writes complete typed metadata and classification together. Existing
+keys are insert-only; ownership and history never enter the writer. Source
+JSON remains an input format, not intermediate live metadata for new records.
+On fresh installs the initial dictionary may be empty; final publication
+builds the full append-only dictionary and recompresses all records. Existing
+binary standalone upgrades detect encoded mode automatically. Compatibility
+installers still support text; older backups can be migrated without losing
+custom records. Tests cover bootstrap, direct new spreadsheet entries,
+duplicates, zero/null/false values, rollback and dictionary corruption.
+The new CI run, cold insertion cost and Pi timings are not yet verified.

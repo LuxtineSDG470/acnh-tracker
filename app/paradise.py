@@ -81,12 +81,13 @@ def requests():
     return bundled_records(build)
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     def metadata(key,row):
         return dict(named_source('paradise',key,row),npc_filename=key,
                     paradise_request=row['request'],**detail_metadata(row))
     with closing(sqlite3.connect(db_path,timeout=30)) as db, db:
-        inserted=insert_rows(db,catalog_rows('paradise',requests(),metadata))
+        db.execute('BEGIN IMMEDIATE')
+        inserted=insert_rows(db,catalog_rows('paradise',requests(),metadata),encoded=encoded)
         # Enrich previously installed requests too. Do not replace their catalog
         # rows, positions, price, unrelated metadata or user-owned/history tables.
         expected=requests()

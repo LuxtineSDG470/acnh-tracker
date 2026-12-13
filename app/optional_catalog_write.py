@@ -3,6 +3,7 @@ from contextlib import closing
 import sqlite3
 import json
 from .identity import permanent_id
+from .encoded_catalog import insert_rows
 
 
 def by_name(pair):
@@ -29,12 +30,7 @@ def catalog_rows(category,records,metadata,*,price=None,order=by_name):
             metadata(key,row),ensure_ascii=False)
 
 
-def insert_rows(db,values):
-    before=db.total_changes
-    db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
-    return db.total_changes-before
-
-
-def insert_catalog_rows(db_path, values):
+def insert_catalog_rows(db_path, values, *, encoded=None):
     with closing(sqlite3.connect(db_path, timeout=30)) as db, db:
-        return insert_rows(db,values)
+        db.execute('BEGIN IMMEDIATE')
+        return insert_rows(db,values,encoded=encoded)

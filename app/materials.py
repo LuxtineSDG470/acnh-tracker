@@ -38,8 +38,8 @@ def items():
     return bundled_records(build)
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     def metadata(key,row):
         return inventory_metadata('materials',key,row)
     # Source Buy=NFS; preserve a missing purchase price.
-    return insert_catalog_rows(db_path,catalog_rows('materials',items(),metadata))
+    return insert_catalog_rows(db_path,catalog_rows('materials',items(),metadata),encoded=encoded)

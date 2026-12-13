@@ -267,15 +267,20 @@ class CatalogReconciliationTests(unittest.TestCase):
             store.refresh_index(str(db),encoded=True)
             data['records'][0]['metadata']['description']='Corrected'
             data['records'][0]['price']=0
+            data['records'].append({'category':'furniture','name':'New','position':2,
+                                    'price':None,'metadata':{'description':'New source row'}})
             path.write_text(json.dumps(data))
             self.assertNotEqual(revision,version(bundle))
-            self.assertEqual(sheet.install(db,bundle),1)
+            self.assertEqual(sheet.install(db,bundle),2)
             self.assertEqual(sheet.install(db,bundle),0)
             with test_db(db) as conn:
                 self.assertEqual(conn.execute('SELECT * FROM owned_items').fetchall(),[(1,'furniture','Test')])
                 reader=store.CatalogReader(conn)
-                row=next(reader.select(conn))
+                row=next(reader.select(conn,"WHERE c.name='Test'"))
                 self.assertIsInstance(row['metadata'],bytes)
+                new=next(reader.select(conn,"WHERE c.name='New'"))
+                self.assertIsInstance(new['metadata'],bytes)
+                self.assertEqual(reader.metadata(new)['description'],'New source row')
                 self.assertEqual(row['price'],0)
                 meta=reader.metadata(row)
                 self.assertEqual(meta['description'],'Corrected')

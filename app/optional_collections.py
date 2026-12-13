@@ -15,9 +15,9 @@ STYLES = {category: ARTWORK_STYLES[category] for category in PROVIDERS}
 ICONS = {category: icon for category, (_, _, icon) in PROVIDERS.items()}
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     """Retain provider-specific upgrade behavior and installation order."""
-    return sum(module.install(db_path) for module, _, _ in PROVIDERS.values())
+    return sum(module.install(db_path,encoded=encoded) for module, _, _ in PROVIDERS.values())
 
 
 def records(category):

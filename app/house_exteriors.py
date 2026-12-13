@@ -34,7 +34,7 @@ def designs():
     return bundled_records(build)
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     records=designs()
     name_counts=Counter(row['name'] for row in records.values())
     def metadata(key,row):
@@ -43,4 +43,4 @@ def install(db_path):
             meta['design_reference']=key.removeprefix('HouseWall')
         return meta
     order=lambda p:(GROUP_ORDER[p[1]['kind']],p[1]['name'].casefold(),p[0])
-    return insert_catalog_rows(db_path,catalog_rows('house_exteriors',records,metadata,price='price',order=order))
+    return insert_catalog_rows(db_path,catalog_rows('house_exteriors',records,metadata,price='price',order=order),encoded=encoded)

@@ -101,9 +101,10 @@ def initialize_installation(db_path,data_dir,*,encoded=False):
             return result
     if not encoded:
         transition_path(db_path,encoded=False)
-    result=install_bundled_data(db_path,data_dir)
-    spreadsheet.install(db_path)
-    optional_collections.install(db_path)
+    mode={'encoded':True} if encoded else {}
+    result=install_bundled_data(db_path,data_dir,**mode)
+    spreadsheet.install(db_path,**mode)
+    optional_collections.install(db_path,**mode)
     reconcile_rewards(db_path)
     if encoded:
         backup=Path(data_dir)/'backups'/'pre-encoded-storage.sqlite3'

@@ -17,7 +17,7 @@ from contextlib import closing
 from pathlib import Path, PurePosixPath
 
 from .catalog import read_open_catalog
-from .encoded_catalog import CatalogReader
+from .encoded_catalog import CatalogReader, insert_rows
 
 BUNDLE_DIR = Path(__file__).resolve().parent.parent / 'bundle'
 IMAGE_PACK = 'artwork-pack.zip'
@@ -154,7 +154,7 @@ def _install_originals(root, bundle, paths):
     return len(installed)
 
 
-def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_DIR) -> dict[str, int]:
+def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_DIR, *, encoded=None) -> dict[str, int]:
     """Seed missing artwork and catalog records without overwriting user content."""
     records, mappings, paths = inspect_bundled_data(bundle_dir)
     release = local_manifest(bundle_dir) if (bundle_dir / MANIFEST).is_file() else None
@@ -164,10 +164,8 @@ def install_bundled_data(db_path: str, data_dir: str, bundle_dir: Path = BUNDLE_
         (bundle_dir/'artwork-groups'/name).is_file() for name in release['archives'])
     copied = 0 if manifest_only else _install_originals(Path(data_dir), bundle_dir, paths)
     with closing(sqlite3.connect(db_path, timeout=15)) as con, con:
-        before = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0]
-        con.executemany('''INSERT OR IGNORE INTO catalog_items
-            (category,name,position,price,metadata) VALUES(?,?,?,?,?)''', records)
-        added = con.execute('SELECT COUNT(*) FROM catalog_items').fetchone()[0] - before
+        con.execute('BEGIN IMMEDIATE')
+        added=insert_rows(con,records,encoded=encoded)
         # Apply targeted release corrections once, including existing installations.
         # Preserve ownership, custom artwork and unrelated metadata/price fields.
         for correction_file in (bundle_dir / 'catalog-corrections.json', bundle_dir / 'diy-corrections.json', bundle_dir / 'rarity-corrections.json'):

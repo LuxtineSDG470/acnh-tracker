@@ -30,8 +30,8 @@ def projects():
     return bundled_records(build)
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     def metadata(key,row):
         return dict(named_source('construction',key,row),
                     sources=['Resident Services Upgrade'],game_version='1.0.0')
-    return insert_catalog_rows(db_path,catalog_rows('construction',projects(),metadata,price='price',order=None))
+    return insert_catalog_rows(db_path,catalog_rows('construction',projects(),metadata,price='price',order=None),encoded=encoded)

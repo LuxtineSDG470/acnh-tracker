@@ -44,8 +44,8 @@ def items():
     return bundled_records(build)
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     def metadata(key,row):
         return dict(inventory_metadata('supplies',key,row),
                     exchange_price=row['exchange'],exchange_currency=row['currency'])
-    return insert_catalog_rows(db_path,catalog_rows('supplies',items(),metadata,price='buy'))
+    return insert_catalog_rows(db_path,catalog_rows('supplies',items(),metadata,price='buy'),encoded=encoded)

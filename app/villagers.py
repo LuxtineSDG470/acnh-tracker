@@ -72,10 +72,10 @@ def roster():
     return bundled_records(build)
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     """Add roster keys only; never alter existing owned/history rows."""
     def metadata(filename,row):
         return dict(official_name=row['name'],display_name=row['name'],kind=row['species'],
                     npc_filename=filename,collectible_id=permanent_id('villagers',filename),
                     roster_revision=ROSTER_SHA256)
-    return insert_catalog_rows(db_path,catalog_rows('villagers',roster(),metadata))
+    return insert_catalog_rows(db_path,catalog_rows('villagers',roster(),metadata),encoded=encoded)

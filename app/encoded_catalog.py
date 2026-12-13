@@ -1,8 +1,7 @@
 """Persistent full-value catalog, with a reversible transition from JSON.
 
-Existing authoritative binary rows are updated in place. New source rows
-may enter as JSON before final verified publication. Compatibility mode and
-portable backups retain the same logical records and permanent keys.
+Authoritative rows are inserted and updated directly. Compatibility mode
+and portable backups retain the same logical records and permanent keys.
 """
 from contextlib import closing
 from functools import lru_cache
@@ -55,6 +54,24 @@ def load_dictionary(db):
         return None
 
 
+def ensure_schema(db):
+    db.execute(DICTIONARY_SCHEMA)
+    db.execute(RECORD_SCHEMA)
+    columns={row[1] for row in db.execute('PRAGMA table_info(catalog_encoded_records)')}
+    for column in ('classification','classification_stamp'):
+        if column not in columns:
+            db.execute(f'ALTER TABLE catalog_encoded_records ADD COLUMN {column} BLOB')
+
+
+def save_dictionary(db,dictionary):
+    manifest=codec.checked_payload(dictionary.manifest())
+    checksum=hashlib.sha256(manifest).digest()
+    db.execute("""INSERT INTO catalog_encoded_dictionary(id,manifest,checksum) VALUES(1,?,?)
+        ON CONFLICT(id) DO UPDATE SET manifest=excluded.manifest,checksum=excluded.checksum
+        WHERE manifest!=excluded.manifest OR checksum!=excluded.checksum""",(manifest,checksum))
+    return manifest
+
+
 FULL_FIELDS=', f.payload AS full_payload, f.source_stamp AS full_stamp'
 FULL_JOIN=' LEFT JOIN catalog_encoded_records f ON f.category=c.category AND f.name=c.name'
 CLASS_FIELDS=', f.classification AS entity_payload, f.classification_stamp AS entity_stamp'
@@ -74,6 +91,20 @@ class CatalogReader:
         self.join=FULL_JOIN if available else ''
         self.class_fields=CLASS_FIELDS if available else ', NULL AS entity_payload, NULL AS entity_stamp'
 
+    @classmethod
+    def writer(cls,db,encoded=None):
+        binary=has_binary_metadata(db)
+        enabled=binary if encoded is None else encoded
+        if enabled:
+            ensure_schema(db)
+            if load_dictionary(db) is None:
+                if binary:
+                    raise ValueError('Authoritative catalog dictionary unavailable')
+                save_dictionary(db,codec.Dictionary())
+        reader=cls(db)
+        reader.insert_encoded=enabled
+        return reader
+
     def metadata(self,row):
         return read_metadata(dict(row),self.dictionary)
 
@@ -87,19 +118,46 @@ class CatalogReader:
             # Never overwrite an unreadable authoritative record.
             self.metadata(row)
             value=dict(category=key[0],name=key[1],position=row['position'],price=price,metadata=metadata)
-            raw=codec.encode(value,self.dictionary)
-            verified_record(value,raw,self.dictionary)
-            compact,stamp=classification(key[0],metadata,raw)
-            write_projection(db,key,(b'',source_stamp(raw,b''),compact,stamp))
+            raw,projection=encoded_row(value,self.dictionary)
+            write_projection(db,key,projection)
         else:
             raw=json.dumps(metadata,ensure_ascii=False)
         db.execute('UPDATE catalog_items SET metadata=?,price=? WHERE category=? AND name=?',(raw,price,*key))
+
+    def insert(self,db,category,name,position,price,metadata):
+        """Insert one missing key; never replace existing metadata or progress."""
+        key=(category,name)
+        if db.execute('SELECT 1 FROM catalog_items WHERE category=? AND name=?',key).fetchone():
+            return 0
+        if type(metadata) is not dict:
+            raise ValueError('Catalog metadata must be an object')
+        if self.insert_encoded:
+            value=dict(category=category,name=name,position=position,price=price,metadata=metadata)
+            raw,projection=encoded_row(value,self.dictionary)
+        else:
+            raw=json.dumps(metadata,ensure_ascii=False)
+        cursor=db.execute('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',
+                          (*key,position,price,raw))
+        if cursor.rowcount and self.insert_encoded:
+            write_projection(db,key,projection)
+        return cursor.rowcount
 
     def rows(self,cursor):
         # Support plain SQLite connections without changing their row factory.
         columns=tuple(column[0] for column in cursor.description)
         for row in cursor:
             yield dict(zip(columns,row))
+
+
+def insert_rows(db,values,*,encoded=None):
+    """Shared installer entry point, accepting existing validated source tuples."""
+    reader=CatalogReader.writer(db,encoded)
+    if not reader.insert_encoded:
+        before=db.total_changes
+        db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
+        return db.total_changes-before
+    return sum(reader.insert(db,category,name,position,price,json.loads(raw))
+               for category,name,position,price,raw in values)
 
 
 def catalog_record(category,name,position,price,raw):
@@ -151,6 +209,13 @@ def classification(category,metadata,raw):
     return payload,source_stamp(raw,payload)
 
 
+def encoded_row(value,dictionary):
+    raw=codec.encode(value,dictionary)
+    verified_record(value,raw,dictionary)
+    compact,stamp=classification(value['category'],value['metadata'],raw)
+    return raw,(b'',source_stamp(raw,b''),compact,stamp)
+
+
 def write_projection(db,key,record):
     db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp,classification,classification_stamp)
         VALUES(?,?,?,?,?,?) ON CONFLICT(category,name) DO UPDATE SET
@@ -174,34 +239,28 @@ def refresh_index(path,*,encoded=False):
 
 def refresh(db,*,encoded=False):
     """Caller owns the transaction. Keep IDs on append, repair derived damage."""
-    db.execute(DICTIONARY_SCHEMA)
-    db.execute(RECORD_SCHEMA)
-    columns={row[1] for row in db.execute('PRAGMA table_info(catalog_encoded_records)')}
-    for column in ('classification','classification_stamp'):
-        if column not in columns:
-            db.execute(f'ALTER TABLE catalog_encoded_records ADD COLUMN {column} BLOB')
+    ensure_schema(db)
     if not encoded:
         change_storage(db,encoded=False)
     previous=load_dictionary(db)
     dictionary=codec.build_dictionary(catalog_values(db),previous=previous)
-    manifest=codec.checked_payload(dictionary.manifest())
-    checksum=hashlib.sha256(manifest).digest()
-    db.execute("""INSERT INTO catalog_encoded_dictionary(id,manifest,checksum) VALUES(1,?,?)
-        ON CONFLICT(id) DO UPDATE SET manifest=excluded.manifest,checksum=excluded.checksum
-        WHERE manifest!=excluded.manifest OR checksum!=excluded.checksum""",(manifest,checksum))
+    manifest=save_dictionary(db,dictionary)
     existing={tuple(row[:2]):tuple(row[2:]) for row in db.execute(
         'SELECT category,name,payload,source_stamp,classification,classification_stamp FROM catalog_encoded_records')}
     seen=set()
     updated=total=0
     for category,name,position,price,raw,old_payload,old_stamp in stored_rows(db).fetchall():
         value=source_record(category,name,position,price,raw,old_payload,old_stamp,previous)
-        payload=codec.encode(value,dictionary)
-        verified_record(value,payload,dictionary)
         key=(category,name)
-        # Publish the final representation without an intermediate duplicate.
-        source,projection=(payload,b'') if encoded else (raw,payload)
-        compact,compact_stamp=classification(category,value['metadata'],source)
-        record=(projection,source_stamp(source,projection),compact,compact_stamp)
+        if encoded:
+            source,record=encoded_row(value,dictionary)
+            payload=source
+        else:
+            payload=codec.encode(value,dictionary)
+            verified_record(value,payload,dictionary)
+            source=raw
+            compact,compact_stamp=classification(category,value['metadata'],source)
+            record=(payload,source_stamp(source,payload),compact,compact_stamp)
         if source!=raw:
             db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(source,*key))
         seen.add(key)

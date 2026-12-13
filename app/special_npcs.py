@@ -61,7 +61,7 @@ def roster():
     return bundled_records(build)
 
 
-def install(db_path):
+def install(db_path,*,encoded=None):
     def metadata(key,row):
         meta=dict(display_name=row['name'],official_name=row['name'],
                   kind='Version recorded' if row['versions'] else 'Version not recorded',
@@ -73,4 +73,4 @@ def install(db_path):
             meta['npc_visitor_note']=row['visitor']['description']
             meta['npc_visit_hours']=row['visitor']['visit_hours']
         return meta
-    return insert_catalog_rows(db_path,catalog_rows('special_npcs',roster(),metadata))
+    return insert_catalog_rows(db_path,catalog_rows('special_npcs',roster(),metadata),encoded=encoded)

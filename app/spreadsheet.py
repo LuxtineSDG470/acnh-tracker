@@ -25,7 +25,7 @@ def preferences(raw):
         data['garden'] = 'inventory'
     return {cat:data[cat] if data.get(cat) in styles else 'original' for cat,styles in STYLE_OPTIONS.items()}
 
-def install(db_path, bundle=BUNDLE):
+def install(db_path, bundle=BUNDLE, *, encoded=None):
     path=bundle/'spreadsheet-catalog.json'
     if not path.is_file(): return 0
     data=json.loads(path.read_text()); revision=catalog_version(bundle)
@@ -42,7 +42,7 @@ def install(db_path, bundle=BUNDLE):
         if not backup.exists(): make_backup(str(db_path),str(backup))
         db.execute('BEGIN IMMEDIATE')
         if db.execute('SELECT 1 FROM spreadsheet_imports WHERE version=?',(version,)).fetchone(): return 0
-        reader=CatalogReader(db)
+        reader=CatalogReader.writer(db,encoded)
         for record in data['records']:
             key=(record['category'],record['name'])
             row=next(reader.select(db,'WHERE c.category=? AND c.name=?',key),None)
@@ -53,7 +53,7 @@ def install(db_path, bundle=BUNDLE):
                 reader.replace(db,row,meta,price)
             elif 'position' in record:
                 meta=merge_metadata(key,{},patch,revision)
-                db.execute('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',(*key,record['position'],record.get('price'),json.dumps(meta,ensure_ascii=False)))
+                reader.insert(db,*key,record['position'],record.get('price'),meta)
         for row in list(reader.select(db)):
             meta=reader.metadata(row)
             if meta.get('catalog_revision') != revision or not meta.get('collectible_id'):

@@ -244,3 +244,35 @@ class EncodedCatalogTests(unittest.TestCase):
                 db.execute("UPDATE catalog_encoded_records SET source_stamp=X'00' WHERE name='A'")
                 store.refresh(db,encoded=True)
             self.assertEqual(list(db.iterdump()),before)
+
+
+    def test_direct_binary_insertion_bootstrap_duplicates_and_rollback(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            db.execute('DELETE FROM catalog_items')
+            db.commit()
+            records=[('cards','A',1,0,'{"false":false,"unknown":null}'),
+                     ('cards','B',2,None,'{"zero":0,"new field":["a","b"]}')]
+            with db:
+                db.execute('BEGIN IMMEDIATE')
+                self.assertEqual(store.insert_rows(db,records,encoded=True),2)
+                self.assertEqual(store.insert_rows(db,records),0)
+                self.assertEqual(store.insert_rows(db,[('cards','A',99,99,'{"changed":true}')]),0)
+            self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)!='blob'").fetchone()[0],0)
+            self.assertEqual(store.verify_index(db)['rows'],2)
+            values=list(store.catalog_values(db))
+            self.assertEqual(values[0]['price'],0)
+            self.assertIs(values[0]['metadata']['false'],False)
+            self.assertIsNone(values[0]['metadata']['unknown'])
+            self.assertEqual(self.row(db)['changed_at'],42)
+            saved=list(db.iterdump())
+            with self.assertRaises(ValueError),db:
+                store.insert_rows(db,[('cards','C',3,0,'{}'),('cards','D',4,0,'[]')])
+            self.assertEqual(list(db.iterdump()),saved)
+            with db:
+                store.refresh(db,encoded=True)
+            self.assertEqual(list(store.catalog_values(db)),values)
+            with db:
+                db.execute("UPDATE catalog_encoded_dictionary SET checksum=X'00'")
+            with self.assertRaisesRegex(ValueError,'dictionary'):
+                store.insert_rows(db,[('cards','C',3,0,'{}')])
