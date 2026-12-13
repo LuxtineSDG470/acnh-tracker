@@ -436,5 +436,55 @@ class SharedInitializationTests(unittest.TestCase):
             self.assertEqual(calls.mock_calls,[call.schema('db'),call.hydrate('db',encoded=False),call.seed('db','data'),call.spreadsheet('db')])
 
 
+    def test_warm_encoded_checkpoint_preserves_user_state_and_detects_changes(self):
+        from app import initialization as setup, encoded_catalog as store
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as tmp:
+            path=str(Path(tmp)/'tracker.sqlite3')
+            setup.init_db(path)
+            with closing(sqlite3.connect(path)) as db,db:
+                db.execute("INSERT INTO catalog_items(category,name,metadata) VALUES('cards','A','{}')")
+                db.execute('CREATE TABLE spreadsheet_imports(version TEXT PRIMARY KEY)')
+                db.execute("INSERT INTO spreadsheet_imports VALUES('fixture')")
+                db.execute('CREATE TABLE catalog_corrections(version INTEGER PRIMARY KEY)')
+                db.execute('INSERT INTO catalog_corrections VALUES(1)')
+                store.refresh(db)
+                store.change_storage(db,encoded=True)
+            setup.remember_catalog(path,'release')
+            self.assertTrue(setup.warm_catalog(path,'release')['encoded_reused'])
+            self.assertIsNone(setup.warm_catalog(path,'other'))
+            with closing(sqlite3.connect(path)) as db,db:
+                db.execute("INSERT INTO users(username,password_hash,display_name) VALUES('u','hash','U')")
+                db.execute("INSERT INTO owned_items VALUES(1,'cards','A')")
+            self.assertTrue(setup.warm_catalog(path,'release')['encoded_reused'])
+            with patch.object(setup,'source_revision',return_value='release'), \
+                 patch.object(setup,'transition_path',side_effect=AssertionError('warm restart hydrated JSON')), \
+                 patch.object(setup,'install_bundled_data',side_effect=AssertionError('warm restart reseeded catalog')), \
+                 patch.object(setup,'refresh_index',side_effect=AssertionError('warm restart rebuilt catalog')):
+                self.assertTrue(setup.initialize_installation(path,tmp,encoded=True)['encoded_reused'])
+            with closing(sqlite3.connect(path)) as db,db:
+                db.execute("INSERT INTO catalog_images VALUES('cards','A','cards/A.png')")
+            self.assertIsNone(setup.warm_catalog(path,'release'))
+            setup.remember_catalog(path,'release')
+            with closing(sqlite3.connect(path)) as db,db:
+                db.execute("UPDATE catalog_encoded_records SET source_stamp=X'00'")
+            self.assertIsNone(setup.warm_catalog(path,'release'))
+
+    def test_legacy_artwork_bundles_do_not_skip_seed(self):
+        from app import initialization as setup
+        with tempfile.TemporaryDirectory() as tmp:
+            bundle=Path(tmp)
+            self.assertIsNone(setup.source_revision(bundle))
+            manifest=bundle/setup.MANIFEST
+            manifest.parent.mkdir()
+            manifest.write_text('{}')
+            first=setup.source_revision(bundle)
+            self.assertIsNotNone(first)
+            manifest.write_text('{"changed":true}')
+            self.assertNotEqual(setup.source_revision(bundle),first)
+            (manifest.parent/'original.zip').write_bytes(b'fixture')
+            self.assertIsNone(setup.source_revision(bundle))
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -277,6 +277,7 @@ jobs:
           curl --fail --silent --show-error http://127.0.0.1:18081/health | grep -q ok
           after="$(docker exec --user 10001:10001 acnh-bind python -c 'import hashlib; from pathlib import Path; print(hashlib.sha256(Path("/data/.flask-secret").read_bytes()).hexdigest())')"
           test "$before" = "$after"
+          docker logs acnh-bind 2>&1 | grep 'Encoded catalog reused:'
           docker exec --user 10001:10001 acnh-bind python -m app.verify_installation
           echo 'Root-owned bind mount repaired; app is non-root and data survived restart'
 

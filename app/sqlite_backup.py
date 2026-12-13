@@ -8,9 +8,9 @@ from contextlib import closing
 from pathlib import Path
 
 
-# All three are deterministic projections rebuilt by initialize_installation.
+# Deterministic projections/checkpoints rebuilt by initialize_installation.
 # Do not omit user tables, catalog metadata, artwork mappings or import versions.
-DERIVED_TABLES=('catalog_encoded_records','catalog_encoded_dictionary','catalog_entity_index')
+DERIVED_TABLES=('catalog_encoded_records','catalog_encoded_dictionary','catalog_entity_index','catalog_install_state')
 
 
 def make_backup(db_path: str, backup_path: str, *, portable=False) -> None:

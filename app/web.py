@@ -42,7 +42,7 @@ from .display import display_metadata, prepare_card_availability, configure_pres
 from .entity_schema import INDEXED_DISPLAY_CATEGORIES
 from .query_presentation import OPTION_VALUES, sort_rule
 from .entity_index import source_matches
-from .encoded_catalog import CatalogReader, transition_path
+from .encoded_catalog import CatalogReader
 from . import reference_store
 from .downloads import timestamped_filename
 from .restore import MAX_ARCHIVE_BYTES, inspect_complete_backup, restore_complete_backup as apply_complete_backup
@@ -96,15 +96,11 @@ def create_app(test_config=None):
     )
     if test_config:
         app.config.update(test_config)
-    def finish_catalog_storage():
-        if app.config.get('ENCODED_STORAGE',os.getenv('ACNH_ENCODED_STORAGE')=='1'):
-            backup=Path(app.config['DATA_DIR'])/'backups'/'pre-encoded-storage.sqlite3'
-            if not backup.exists():
-                make_backup(app.config['DATABASE'],str(backup))
-            transition_path(app.config['DATABASE'],encoded=True)
+    def install_catalog():
+        return initialize_installation(app.config['DATABASE'],app.config['DATA_DIR'],
+            encoded=app.config.get('ENCODED_STORAGE',os.getenv('ACNH_ENCODED_STORAGE')=='1'))
 
-    seed_result = initialize_installation(app.config['DATABASE'], app.config['DATA_DIR'])
-    finish_catalog_storage()
+    seed_result = install_catalog()
     app.logger.info('Bundled collection initialization: %s', seed_result)
     app.teardown_appcontext(close_db)
 
@@ -1094,8 +1090,7 @@ def create_app(test_config=None):
                     def finalize_restore():
                         # Upgrade older backups and rotate the secret before
                         # releasing the database/artwork rollback window.
-                        initialize_installation(app.config['DATABASE'], app.config['DATA_DIR'])
-                        finish_catalog_storage()
+                        install_catalog()
                         os.replace(pending, secret_file)
 
                     rollback = apply_complete_backup(plan, app.config['DATABASE'], app.config['DATA_DIR'],

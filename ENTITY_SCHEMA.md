@@ -797,3 +797,23 @@ startup overhead and CI results remain to be measured. Direct older-version
 access to an encoded-mode live database is unsupported; use a portable ZIP
 or restart with the opt-in disabled before downgrading. Whitespace in JSON
 may change on hydration; logical values and field order are preserved.
+
+## Verified encoded warm restart (phase 30D4b)
+
+Phase 30D4a passed all release checks. The encoded-only container measured
+9,228,288 primary SQLite bytes versus 39,272,448 in compatibility mode (76.5%
+reduction). The reference sidecar remained 57,708,544 bytes. Unchanged encoded
+restarts now reuse a verified catalog checkpoint rather than hydrating JSON,
+reseeding, rebuilding binary records and compacting again. The checkpoint binds
+all packaged JSON, application Python code, catalog rows, artwork mappings,
+encoded dictionary and classification records, and import/correction ledgers.
+Only slim manifest-only releases qualify. Catalog edits, source/code changes,
+missing or inconsistent projections invalidate reuse; the normal migration
+and verification path runs instead. Account state does not invalidate the
+checkpoint; reward reconciliation and schema checks still run. Portable backups
+omit the derived checkpoint. CI requires an actual encoded warm restart and
+full installation verification; tests cover user progress, catalog changes,
+corrupt stamps and legacy artwork bundles. The encoded mode remains opt-in.
+This removes repeated work on unchanged restarts but does not replace the
+text-based installers used for real catalog upgrades. Raspberry Pi timings
+and new CI results remain unverified.
