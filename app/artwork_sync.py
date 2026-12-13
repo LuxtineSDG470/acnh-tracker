@@ -61,8 +61,8 @@ def control(root, name):
 
 
 @contextmanager
-def sync_lock(root):
-    lock = control(root, 'sync.lock')
+def sync_lock(root, *, name='sync.lock'):
+    lock = control(root, name)
     ensure_directory(lock.parent)
     with lock.open('a+b') as file:
         if os.name == 'nt':

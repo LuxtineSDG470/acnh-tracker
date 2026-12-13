@@ -13,10 +13,12 @@ import os
 from pathlib import Path
 import sqlite3
 import tempfile
+import threading
 
 from . import typed_codec as codec, entity_relationships as relations
 from . import encoded_artwork, optional_collections, variation_identity
 from .artwork_archives import MANIFEST, local_manifest
+from .artwork_sync import sync_lock
 from .catalog_reconcile import version
 from .seed import BUNDLE_DIR
 
@@ -226,13 +228,55 @@ def lookup(index,kind,reference,*,direction='subject',relation=None):
 
 
 
-def prepare_runtime(db_path,data_dir,bundle=BUNDLE_DIR):
-    """Validate or build once after catalog installation, not during a request."""
-    path=Path(data_dir)/FILENAME
+@contextmanager
+def source_snapshot(db_path):
     with closing(sqlite3.connect(Path(db_path).resolve().as_uri()+'?mode=ro',uri=True)) as db:
         db.execute('BEGIN')
-        with reader(db,path,bundle,rebuild=True) as index:
+        yield db
+
+
+def prepare_runtime(db_path,data_dir,bundle=BUNDLE_DIR):
+    """Serialize maintenance builders before opening a consistent source snapshot."""
+    root=Path(data_dir)
+    with sync_lock(root,name='references.lock'),source_snapshot(db_path) as db:
+        with reader(db,root/FILENAME,bundle,rebuild=True) as index:
             return stored_fingerprint(index)
+
+
+class RuntimeReferences:
+    """Optional, generation-scoped maintenance; never block the web app on a sidecar."""
+
+    def __init__(self,db_path,data_dir,logger):
+        self.db_path=db_path
+        self.data_dir=data_dir
+        self.logger=logger
+        self.lock=threading.Lock()
+        self.generation=0
+        self.identity=None
+
+    def start(self):
+        with self.lock:
+            self.generation+=1
+            generation=self.generation
+            self.identity=None
+
+        def prepare():
+            try:
+                identity=prepare_runtime(self.db_path,self.data_dir)
+            except (OSError,sqlite3.DatabaseError,ValueError,TypeError,KeyError,OverflowError):
+                self.logger.exception('Reference index unavailable; using bundled artwork mappings')
+                return
+            with self.lock:
+                if generation==self.generation:
+                    self.identity=identity
+
+        worker=threading.Thread(target=prepare,name='catalog-references',daemon=True)
+        try:
+            worker.start()
+        except RuntimeError:
+            self.logger.exception('Reference maintenance could not start; using bundled artwork mappings')
+            return None
+        return worker
 
 
 def artwork_entries(index,category,name,origin):
@@ -275,11 +319,9 @@ def main():
     args=parser.parse_args()
     path=args.data_dir/FILENAME
     source=args.data_dir/'tracker.sqlite3'
-    with closing(sqlite3.connect(source.resolve().as_uri()+'?mode=ro',uri=True)) as db:
-        db.execute('BEGIN')
-        if not args.verify_only:
-            with reader(db,path,rebuild=True):
-                pass
+    if not args.verify_only:
+        prepare_runtime(source,args.data_dir)
+    with source_snapshot(source) as db:
         result=verify(db,path)
     print('Persistent catalog references:',result,'SQLite bytes:',path.stat().st_size,flush=True)
 

@@ -104,17 +104,11 @@ def create_app(test_config=None):
     app.logger.info('Bundled collection initialization: %s', seed_result)
     app.teardown_appcontext(close_db)
 
+    references=reference_store.RuntimeReferences(app.config['DATABASE'],app.config['DATA_DIR'],app.logger)
+
     def prepare_references():
-        app.config['REFERENCE_FINGERPRINT']=None
-        if not app.config.get('AUTO_REFERENCE_INDEX', not app.testing):
-            return
-        try:
-            app.config['REFERENCE_FINGERPRINT']=reference_store.prepare_runtime(
-                app.config['DATABASE'],app.config['DATA_DIR'])
-        except (OSError,sqlite3.DatabaseError,ValueError,TypeError,KeyError,OverflowError):
-            # The sidecar is derived. Its failure must not prevent access to
-            # accounts, collection data or the original artwork source.
-            app.logger.exception('Reference index unavailable; using bundled artwork mappings')
+        if app.config.get('AUTO_REFERENCE_INDEX', not app.testing):
+            references.start()
 
     prepare_references()
 
@@ -122,7 +116,7 @@ def create_app(test_config=None):
         expected=sheet.variants(category,name)
         return reference_store.runtime_artwork(
             Path(app.config['DATA_DIR'])/reference_store.FILENAME,
-            app.config['REFERENCE_FINGERPRINT'],category,name,expected,
+            references.identity,category,name,expected,
             optional=category in optional_collections.PROVIDERS)
 
     def device_timezone():

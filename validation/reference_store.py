@@ -97,3 +97,53 @@ class ReferenceStoreTests(unittest.TestCase):
                     index.execute("UPDATE identities SET wire=? WHERE id=1",(codec.encode(codec.EntityRef(1,'acnh-'+'c'*64)),))
                 with self.assertRaises(ValueError):
                     store.verify(db,path)
+
+
+    def test_runtime_preparation_is_nonblocking_and_ignores_retired_generation(self):
+        import logging
+        import threading
+        started=threading.Event()
+        release=threading.Event()
+        def old(*args):
+            started.set()
+            if not release.wait(10):
+                raise ValueError('test timed out')
+            return 'old'
+        runtime=store.RuntimeReferences('db','data',logging.getLogger(__name__))
+        with patch.object(store,'prepare_runtime',side_effect=old):
+            first=runtime.start()
+            try:
+                self.assertTrue(started.wait(5))
+                self.assertIsNone(runtime.identity)
+                with patch.object(store,'prepare_runtime',return_value='new'):
+                    second=runtime.start()
+                    second.join(5)
+                    self.assertFalse(second.is_alive())
+                    self.assertEqual(runtime.identity,'new')
+            finally:
+                release.set()
+                first.join(5)
+            self.assertFalse(first.is_alive())
+            self.assertEqual(runtime.identity,'new')
+        with patch.object(store,'prepare_runtime',side_effect=ValueError('unavailable')):
+            with self.assertLogs(runtime.logger,level='ERROR'):
+                failed=runtime.start()
+                failed.join(5)
+            self.assertIsNone(runtime.identity)
+
+    def test_runtime_and_cli_builder_share_source_snapshot_lock(self):
+        entity=store.relations.collectible('furniture','Chair')
+        entries=[(store.RELATION,dict(subject=entity,target=None,relation=1,evidence=None,candidates=()))]
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp)
+            db_path=root/'tracker.sqlite3'
+            with closing(sqlite3.connect(db_path)):
+                pass
+            with patch.object(store,'fingerprint',return_value='source'), \
+                 patch.object(store,'values',side_effect=lambda *_:iter(entries)):
+                self.assertEqual(store.prepare_runtime(db_path,root),'source')
+                with patch.object(store,'build',side_effect=AssertionError('rebuild of current index')):
+                    self.assertEqual(store.prepare_runtime(db_path,root),'source')
+                self.assertTrue((root/'.artwork-library'/'references.lock').is_file())
+                with closing(sqlite3.connect(db_path)) as db:
+                    self.assertEqual(store.verify(db,root/store.FILENAME)['relationships'],1)

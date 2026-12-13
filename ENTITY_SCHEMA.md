@@ -916,3 +916,25 @@ canonical wire equivalence, dictionary prefix recovery, and backup ordering
 and preservation after an interrupted upgrade. Actual cold-start savings and
 new CI results are not yet verified. Further compatibility simplification and
 whole-application performance measurement remain open.
+
+## Nonblocking derived reference maintenance (phase 30D6c)
+
+Phase 30D6b passed application validation, AMD64 container validation and
+ARM64/AMD64 publication. CI measured cold catalog initialization at 21.72–22.36
+seconds, compared with 50.05–54.72 seconds previously. Warm initialization
+was 0.16 seconds, with 8,601 catalog records and 9,232,384 primary database
+bytes. The reference sidecar remained 57,708,544 bytes. Sidecar preparation
+now runs as a daemon maintenance thread after catalog initialization, rather
+than delaying Flask availability. Bundled artwork mappings remain the safe
+fallback while unavailable, stale or rebuilding; even a ready sidecar must
+match the full source list before use. Startup and post-restore preparation
+use generation-scoped readiness so an earlier worker cannot publish its
+fingerprint after a later restore. Runtime and explicit CLI builders share
+a separate filesystem lock, acquired before their read-only source snapshot;
+artwork synchronization retains its own lock. No user data or reference
+format changes. Tests cover nonblocking scheduling, superseded readiness,
+failure fallback, and reuse of an existing sidecar. Full sidecar validation
+remains part of container CI. A killed maintenance thread can leave a private
+temporary file; a later startup or explicit CLI run can rebuild the derived
+index. Actual first-response timing and Raspberry Pi performance are not
+measured yet. Further code reduction and full benchmark work remain open.
