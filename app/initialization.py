@@ -99,7 +99,14 @@ def initialize_installation(db_path,data_dir,*,encoded=False):
             reconcile_rewards(db_path)
             print(f'Encoded catalog reused: {result["catalog_total"]} records; initialization {perf_counter()-started:.2f}s',flush=True)
             return result
-    if not encoded:
+    if encoded:
+        backup=Path(data_dir)/'backups'/'pre-encoded-storage.sqlite3'
+        if not backup.exists():
+            # Capture the pre-install state before any source or binary writes.
+            # A fresh installation has no catalog yet; this still preserves
+            # any existing accounts, custom data and history.
+            make_backup(db_path,str(backup),portable=True)
+    else:
         transition_path(db_path,encoded=False)
     mode={'encoded':True} if encoded else {}
     result=install_bundled_data(db_path,data_dir,**mode)
@@ -107,10 +114,6 @@ def initialize_installation(db_path,data_dir,*,encoded=False):
     optional_collections.install(db_path,**mode)
     reconcile_rewards(db_path)
     if encoded:
-        backup=Path(data_dir)/'backups'/'pre-encoded-storage.sqlite3'
-        if not backup.exists():
-            # Independently readable snapshot before authoritative conversion.
-            make_backup(db_path,str(backup),portable=True)
         stats=refresh_index(db_path,encoded=True)
         remember_catalog(db_path,revision)
         print(f'Encoded catalog rebuilt: {stats["rows"]} records; initialization {perf_counter()-started:.2f}s',flush=True)

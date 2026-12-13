@@ -491,5 +491,37 @@ class SharedInitializationTests(unittest.TestCase):
             self.assertIsNone(setup.source_revision(bundle))
 
 
+    def test_initial_encoded_safety_backup_precedes_source_mutation(self):
+        from app import initialization as setup
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as tmp:
+            path=str(Path(tmp)/'tracker.sqlite3')
+            setup.init_db(path)
+            with closing(sqlite3.connect(path)) as db,db:
+                db.execute("INSERT INTO catalog_items(category,name,metadata) VALUES('cards','Old','{}')")
+                db.execute("INSERT INTO users(username,password_hash,display_name) VALUES('u','hash','U')")
+                db.execute("INSERT INTO owned_items VALUES(1,'cards','Old')")
+            backup=Path(tmp)/'backups'/'pre-encoded-storage.sqlite3'
+            def interrupted(*args,**kwargs):
+                self.assertTrue(backup.is_file())
+                with closing(sqlite3.connect(path)) as db,db:
+                    db.execute("UPDATE catalog_items SET metadata='{\"changed\":true}'")
+                raise ValueError('source upgrade failed')
+            with patch.object(setup,'source_revision',return_value=None), \
+                 patch.object(setup,'install_bundled_data',side_effect=interrupted):
+                with self.assertRaisesRegex(ValueError,'source upgrade failed'):
+                    setup.initialize_installation(path,tmp,encoded=True)
+            with closing(sqlite3.connect(backup)) as db:
+                self.assertEqual(db.execute('SELECT name,metadata FROM catalog_items').fetchall(),[('Old','{}')])
+                self.assertEqual(db.execute('SELECT * FROM owned_items').fetchall(),[(1,'cards','Old')])
+            original=backup.read_bytes()
+            with patch.object(setup,'source_revision',return_value=None), \
+                 patch.object(setup,'install_bundled_data',side_effect=ValueError('retry failed')), \
+                 patch.object(setup,'make_backup',side_effect=AssertionError('original backup overwritten')):
+                with self.assertRaisesRegex(ValueError,'retry failed'):
+                    setup.initialize_installation(path,tmp,encoded=True)
+            self.assertEqual(backup.read_bytes(),original)
+
+
 if __name__ == "__main__":
     unittest.main()

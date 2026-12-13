@@ -187,4 +187,6 @@ portable recovery. Raw SQLite backups from encoded installations require an
 encoded-aware tracker version. To return to compatibility storage, set
 `ACNH_ENCODED_STORAGE=0` and restart **with the current image** before using an
 older image. Keep a current complete backup before upgrading or downgrading;
-the initial safety snapshot is not a substitute for later progress backups.
+the initial safety snapshot captures the state before the first encoded-mode
+catalog installation or upgrade, and is not a substitute for later progress
+backups. On a brand-new installation this snapshot may have an empty catalog.

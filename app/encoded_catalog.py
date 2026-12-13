@@ -220,10 +220,13 @@ def projection_for(value,raw,payload):
     return (payload,source_stamp(raw,payload),*classification(value['category'],value['metadata'],raw))
 
 
-def encoded_row(value,dictionary):
-    raw=codec.encode(value,dictionary)
-    verified_record(value,raw,dictionary)
-    return raw,projection_for(value,raw,b'')
+def encoded_row(value,dictionary,*,text=None):
+    # A freshly encoded payload is already the canonical source wire.
+    # checked_payload verifies both value equality and byte-exact re-encoding.
+    # Keep verified_record for independently supplied/persisted payloads.
+    payload=codec.checked_payload(value,dictionary)
+    source,projection=(payload,b'') if text is None else (text,payload)
+    return source,projection_for(value,source,projection)
 
 
 def write_projection(db,key,record):
@@ -262,18 +265,11 @@ def refresh(db,*,encoded=False):
     for category,name,position,price,raw,old_payload,old_stamp in stored_rows(db).fetchall():
         value=source_record(category,name,position,price,raw,old_payload,old_stamp,previous)
         key=(category,name)
-        if encoded:
-            source,record=encoded_row(value,dictionary)
-            payload=source
-        else:
-            payload=codec.encode(value,dictionary)
-            verified_record(value,payload,dictionary)
-            source=raw
-            record=projection_for(value,source,payload)
+        source,record=encoded_row(value,dictionary,text=None if encoded else raw)
         if source!=raw:
             db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(source,*key))
         seen.add(key)
-        total+=len(payload)
+        total+=len(source if encoded else record[0])
         if existing.get(key)!=record:
             write_projection(db,key,record)
             updated+=1
@@ -361,10 +357,12 @@ def change_storage(db,*,encoded,keep_projection=True):
         else:
             new_raw=json.dumps(value['metadata'],ensure_ascii=False)
             new_payload=raw
-            verified_record(catalog_record(category,name,position,price,new_raw),new_payload,dictionary)
+            # The bound source has already been decoded. Prove JSON preserves
+            # exact types and field order without re-encoding the dictionary wire.
+            if codec.encode(catalog_record(category,name,position,price,new_raw))!=codec.encode(value):
+                raise ValueError('Catalog hydration changed metadata')
         key=(category,name)
         db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(new_raw,*key))
-        # Both branches already verify exact typed equality with verified_record.
         # Only live conversions need to regenerate derived classification.
         if keep_projection:
             write_projection(db,key,projection_for(value,new_raw,new_payload))

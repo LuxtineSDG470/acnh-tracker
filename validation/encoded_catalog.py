@@ -313,3 +313,41 @@ class EncodedCatalogTests(unittest.TestCase):
             row,meta=next(store.metadata_rows(db))
             self.assertEqual(row['name'],'A')
             self.assertIs(meta['false'],False)
+
+
+    def test_fresh_publication_matches_independent_verification(self):
+        value=store.catalog_record('cards','A',1,0,
+                                   '{"false":false,"zero":0,"unknown":null,"nested":{"b":2,"a":1}}')
+        dictionary=codec.build_dictionary([value])
+        expected=codec.encode(value,dictionary)
+        for text in (None,json.dumps(value['metadata'])):
+            raw,projection=store.encoded_row(value,dictionary,text=text)
+            payload=raw if text is None else projection[0]
+            self.assertEqual(payload,expected)
+            self.assertEqual(codec.encode(store.verified_record(value,payload,dictionary)),codec.encode(value))
+            self.assertTrue(store.source_matches(raw,projection[0],projection[1]))
+        # Equality alone treats false and zero as equal. Fresh publication
+        # must still reject a decoder that changes their wire representation.
+        real_decode=codec.decode
+        def wrong_type(*args,**kwargs):
+            restored=real_decode(*args,**kwargs)
+            restored['metadata']['false']=0
+            return restored
+        with patch.object(codec,'decode',side_effect=wrong_type),self.assertRaises(ValueError):
+            store.encoded_row(value,dictionary)
+
+    def test_portable_hydration_accepts_append_only_dictionary_prefix(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            with db:
+                store.refresh(db,encoded=True)
+                original=list(store.catalog_values(db))
+                dictionary=store.load_dictionary(db)
+                store.save_dictionary(db,dictionary.append(['later field'],['later value']))
+                # Existing records remain valid with their original dictionary
+                # prefix. JSON recovery must not require re-encoding with the
+                # current larger prefix.
+                self.assertEqual(store.change_storage(db,encoded=False,keep_projection=False),3)
+                db.execute('DROP TABLE catalog_encoded_records')
+                db.execute('DROP TABLE catalog_encoded_dictionary')
+            self.assertEqual(list(store.catalog_values(db)),original)

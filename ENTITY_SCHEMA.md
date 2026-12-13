@@ -894,3 +894,25 @@ portable conversion rollback, no projection writes during export, text
 oracle independence and exact relationship equivalence across storage modes.
 No account or history schema changes are made. Further compatibility and
 performance work remains; the new release is not yet validated.
+
+## Consolidated publication and cold-start regression correction (phase 30D6b)
+
+Both Phase 30D5b and 30D6a passed application, AMD64 container and
+ARM64/AMD64 publication checks. Phase 30D6a CI measured 9,232,384 allocated
+primary database bytes and 8,601 catalog records, but cold initialization
+increased to 50.05–54.72 seconds versus the 12.14-second Phase 30D5a baseline.
+Warm initialization was 0.18 seconds. Newly generated encoded records now
+use the codec's checked canonical round trip rather than repeating the
+independent-payload audit, and compatibility/authoritative publication share
+one function. Independent persisted-payload audits retain their full checks.
+JSON hydration compares exact literal typed values without regenerating the
+binary wire using a newer dictionary prefix; portable recovery can therefore
+read valid older prefixes. The first portable safety snapshot now precedes
+source installation and binary writes, rather than exporting the fully
+installed catalog again. On fresh installs the snapshot may be empty of
+catalog rows, but existing accounts and history are retained; existing safety
+snapshots are not overwritten. Tests cover false/zero type distinctions,
+canonical wire equivalence, dictionary prefix recovery, and backup ordering
+and preservation after an interrupted upgrade. Actual cold-start savings and
+new CI results are not yet verified. Further compatibility simplification and
+whole-application performance measurement remain open.
