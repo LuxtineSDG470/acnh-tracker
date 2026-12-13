@@ -938,3 +938,23 @@ remains part of container CI. A killed maintenance thread can leave a private
 temporary file; a later startup or explicit CLI run can rebuild the derived
 index. Actual first-response timing and Raspberry Pi performance are not
 measured yet. Further code reduction and full benchmark work remain open.
+
+## Database-managed projection reconciliation (phase 30D7a)
+
+Phase 30D6c passed application and container validation and ARM64/AMD64
+publication. CI retained 8,601 catalog records, 9,232,384 primary database
+bytes, and 156,708 reference records in 57,708,544 sidecar bytes. Catalog
+initialization measured 32.88–34.97 seconds cold and 0.21–0.22 seconds warm;
+these measurements do not include full web readiness or represent Pi timings.
+This cleanup removes the separate Python map of stored projections and set
+of seen catalog keys. The shared projection UPSERT now uses null-safe SQLite
+comparisons and reports actual changed rows. Orphaned projections are removed
+with a keyed anti-join, not an independently maintained key set. Text-source
+and binary-source metadata validation share one implementation, while audits
+continue to use original text rather than trusting a derived copy. Alias and
+seasonal journal reads reuse the shared query helper; ordinary artwork lookup
+no longer repeats the optional-provider lookup. The backup and progress
+formats are unchanged. Regression tests assert no-op refreshes perform no
+row changes, custom null classifications are preserved, corrupt derived
+classifications are repaired, and retired projections are removed without
+changing user history. The new CI run and performance impact remain unverified.

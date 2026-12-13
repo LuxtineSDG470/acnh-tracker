@@ -171,16 +171,20 @@ def source_rows(db):
     return db.execute('SELECT category,name,position,price,metadata FROM catalog_items ORDER BY category,position,name')
 
 
+def source_metadata(row,dictionary):
+    # Text rows are the source oracle, even when a derived copy is present.
+    raw=row['metadata']
+    meta=json.loads(raw) if isinstance(raw,str) else read_metadata(row,dictionary)
+    if type(meta) is not dict:
+        raise ValueError('Catalog metadata must be an object: '+row['category']+'/'+row['name'])
+    return meta
+
+
 def metadata_rows(db,order='c.category,c.name'):
     """Read authoritative metadata, including minimal legacy catalog schemas."""
     reader=CatalogReader(db)
     for row in reader.select(db,'ORDER BY '+order):
-        raw=row['metadata']
-        # Text rows are the source oracle, even when a derived copy is present.
-        meta=json.loads(raw) if isinstance(raw,str) else reader.metadata(row)
-        if type(meta) is not dict:
-            raise ValueError('Catalog metadata must be an object: '+row['category']+'/'+row['name'])
-        yield row,meta
+        yield row,source_metadata(row,reader.dictionary)
 
 
 def catalog_values(db):
@@ -194,12 +198,11 @@ def has_binary_metadata(db):
 
 
 def source_record(category,name,position,price,raw,payload,stamp,dictionary):
-    if isinstance(raw,str):
-        return catalog_record(category,name,position,price,raw)
     row=dict(category=category,name=name,position=position,price=price,metadata=raw,
              full_payload=payload,full_stamp=stamp)
-    return dict(category=category,name=name,position=position,price=price,
-                metadata=read_metadata(row,dictionary))
+    row['metadata']=source_metadata(row,dictionary)
+    del row['full_payload'],row['full_stamp']
+    return row
 
 
 def verified_record(original,payload,dictionary):
@@ -230,11 +233,13 @@ def encoded_row(value,dictionary,*,text=None):
 
 
 def write_projection(db,key,record):
-    db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp,classification,classification_stamp)
+    return db.execute("""INSERT INTO catalog_encoded_records(category,name,payload,source_stamp,classification,classification_stamp)
         VALUES(?,?,?,?,?,?) ON CONFLICT(category,name) DO UPDATE SET
         payload=excluded.payload,source_stamp=excluded.source_stamp,
-        classification=excluded.classification,classification_stamp=excluded.classification_stamp""",
-        (*key,*record))
+        classification=excluded.classification,classification_stamp=excluded.classification_stamp
+        WHERE payload IS NOT excluded.payload OR source_stamp IS NOT excluded.source_stamp
+           OR classification IS NOT excluded.classification OR classification_stamp IS NOT excluded.classification_stamp""",
+        (*key,*record)).rowcount
 
 
 def refresh_index(path,*,encoded=False):
@@ -258,27 +263,22 @@ def refresh(db,*,encoded=False):
     previous=load_dictionary(db)
     dictionary=codec.build_dictionary(catalog_values(db),previous=previous)
     manifest=save_dictionary(db,dictionary)
-    existing={tuple(row[:2]):tuple(row[2:]) for row in db.execute(
-        'SELECT category,name,payload,source_stamp,classification,classification_stamp FROM catalog_encoded_records')}
-    seen=set()
-    updated=total=0
+    count=updated=total=0
     for category,name,position,price,raw,old_payload,old_stamp in stored_rows(db).fetchall():
         value=source_record(category,name,position,price,raw,old_payload,old_stamp,previous)
         key=(category,name)
         source,record=encoded_row(value,dictionary,text=None if encoded else raw)
         if source!=raw:
             db.execute('UPDATE catalog_items SET metadata=? WHERE category=? AND name=?',(source,*key))
-        seen.add(key)
+        count+=1
         total+=len(source if encoded else record[0])
-        if existing.get(key)!=record:
-            write_projection(db,key,record)
-            updated+=1
-    retired=existing.keys()-seen
-    db.executemany('DELETE FROM catalog_encoded_records WHERE category=? AND name=?',retired)
+        updated+=write_projection(db,key,record)
+    retired=db.execute("""DELETE FROM catalog_encoded_records AS f WHERE NOT EXISTS
+        (SELECT 1 FROM catalog_items c WHERE c.category=f.category AND c.name=f.name)""").rowcount
     # The old projection is entirely derived. Only retire it after the full
     # replacement has been produced successfully in this transaction.
     db.execute('DROP TABLE IF EXISTS catalog_entity_index')
-    return dict(rows=len(seen),updated=updated,removed=len(retired),payload_bytes=total,
+    return dict(rows=count,updated=updated,removed=retired,payload_bytes=total,
                 manifest_bytes=len(manifest),fields=len(dictionary.fields),strings=len(dictionary.strings))
 
 

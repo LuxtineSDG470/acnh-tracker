@@ -351,3 +351,32 @@ class EncodedCatalogTests(unittest.TestCase):
                 db.execute('DROP TABLE catalog_encoded_records')
                 db.execute('DROP TABLE catalog_encoded_dictionary')
             self.assertEqual(list(store.catalog_values(db)),original)
+
+
+    def test_projection_upsert_counts_only_changed_rows_and_retires_orphans(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            for encoded in (False,True):
+                with db:
+                    store.refresh(db,encoded=encoded)
+                before=list(db.iterdump())
+                changes=db.total_changes
+                with db:
+                    report=store.refresh(db,encoded=encoded)
+                self.assertEqual((report['rows'],report['updated'],report['removed']),(3,0,0))
+                self.assertEqual(db.total_changes,changes)
+                self.assertEqual(list(db.iterdump()),before)
+                # Null classifications for custom records are legitimate, not
+                # an invitation to update them on every publication.
+                with db:
+                    db.execute("UPDATE catalog_encoded_records SET classification=X'00' WHERE category='custom'")
+                    self.assertEqual(store.refresh(db,encoded=encoded)['updated'],1)
+                self.assertIsNone(db.execute("SELECT classification FROM catalog_encoded_records WHERE category='custom'").fetchone()[0])
+            original=list(store.catalog_values(db))
+            with db:
+                db.execute("DELETE FROM catalog_items WHERE category='custom'")
+                result=store.refresh(db,encoded=True)
+            self.assertEqual(result['removed'],1)
+            self.assertEqual(result['rows'],2)
+            self.assertEqual(list(store.catalog_values(db)),[v for v in original if v['category']!='custom'])
+            self.assertEqual(self.row(db)['changed_at'],42)

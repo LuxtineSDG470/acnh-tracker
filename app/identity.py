@@ -46,8 +46,7 @@ def alias_index(db, category):
     """Only resolve unique aliases; exact storage keys always take precedence."""
     keys, aliases = set(), {}
     reader=CatalogReader(db)
-    rows=db.execute(f'SELECT c.*{reader.fields} FROM catalog_items c{reader.join} WHERE c.category=?',(category,))
-    for row in reader.rows(rows):
+    for row in reader.select(db,'WHERE c.category=?',(category,)):
         key=row['name']
         keys.add(key)
         meta=reader.metadata(row)

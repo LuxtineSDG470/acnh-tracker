@@ -232,12 +232,10 @@ def catalog_event_rows(db, uid, key, zone, excluded=()):
     rows = []
     # SQLite filters to records with a populated source field before decoding.
     reader=CatalogReader(db)
-    source=db.execute(f"""SELECT c.*{reader.fields}
-            FROM catalog_items c{reader.join} WHERE c.category!='diy'
-              AND CASE WHEN typeof(c.metadata)='blob' THEN 1
-                       ELSE json_type(c.metadata,'$.workbook_fields."Season/Event"')='array' END
-            ORDER BY c.category,c.name""")
-    for row in reader.rows(source):
+    for row in reader.select(db,"""WHERE c.category!='diy'
+            AND CASE WHEN typeof(c.metadata)='blob' THEN 1
+                     ELSE json_type(c.metadata,'$.workbook_fields."Season/Event"')='array' END
+            ORDER BY c.category,c.name"""):
         category,name=row['category'],row['name']
         if category not in CATEGORIES or name.casefold() in excluded:
             continue
@@ -259,8 +257,7 @@ def milestone_groups(db, uid, category, name):
     groups={category:(CATEGORIES[category],total,owned)}
     if category=='diy':
         reader=CatalogReader(db)
-        source=db.execute(f"SELECT c.*{reader.fields} FROM catalog_items c{reader.join} WHERE c.category='diy' AND c.name=?",(name,))
-        item=next(reader.rows(source),None)
+        item=next(reader.select(db,"WHERE c.category='diy' AND c.name=?",(name,)),None)
         match=reader.metadata(item) if item else {}
         tokens={e['recipe'] for e in INFO.values() if e['recipe'] and recipe_matches(match,e['recipe'])}
         if tokens:

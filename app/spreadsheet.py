@@ -82,7 +82,7 @@ def variants(category,name):
     records=optional_collections.records(category)
     if records is not None:
         return records.get(name,{}).get('artwork',[])
-    return collection_artwork(category).get(name,[])
+    return index()['items'].get(category,{}).get(name,[])
 
 def local_variants(root,category,name,*,entries=None):
     return [entry for entry in (variants(category,name) if entries is None else entries)
