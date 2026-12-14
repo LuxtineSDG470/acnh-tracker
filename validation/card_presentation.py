@@ -85,3 +85,17 @@ class CardPresentationTests(unittest.TestCase):
         data['cards']['fish']['layout']=(0x01,0xFF,0x0F)
         with self.assertRaisesRegex(ValueError,'definition differs'):
             cards.decode_definitions(codec.encode(data))
+
+
+    def test_shared_checkmark_controls_preserve_escaped_fields_and_actions(self):
+        env=card_template_environment()
+        fields=env.get_template('_form_fields.html').module.checkmark_fields
+        button=env.get_template('_form_fields.html').module.checkmark_button
+        for owned in (False,True):
+            html=str(fields('csrf','furniture','A & "B"',owned,{'variant_id':'123'}))
+            self.assertIn('name="_csrf" value="csrf"',html)
+            self.assertIn('name="name" value="A &amp; &#34;B&#34;"',html)
+            self.assertIn('name="variant_id" value="123"',html)
+            self.assertIn('name="have" value="'+('0' if owned else '1')+'"',html)
+            self.assertIn('aria-pressed="'+str(owned).lower()+'"',str(button(owned,'<label>')))
+            self.assertIn('&lt;label&gt;',str(button(owned,'<label>')))

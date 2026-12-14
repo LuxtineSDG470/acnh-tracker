@@ -1,3 +1,10 @@
 {% macro choice_options(choices, selected) -%}
 {% for value,label in choices %}<option value="{{ value }}" {{ 'selected' if selected==value }}>{{ label }}</option>{% endfor %}
 {%- endmacro %}
+
+{% macro checkmark_fields(csrf, category, name, owned, extra={}) -%}
+{% for key,value in [('_csrf',csrf),('category',category),('name',name),('have','0' if owned else '1')] + (extra.items()|list) %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+{%- endmacro %}
+{% macro checkmark_button(owned, label) -%}
+<button type="submit" class="collect-button {{ 'collected' if owned else '' }}" aria-pressed="{{ 'true' if owned else 'false' }}">{{ label }}</button>
+{%- endmacro %}

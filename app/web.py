@@ -415,6 +415,10 @@ def create_app(test_config=None):
         item['meta']=display_metadata(category,catalog_metadata(item) if metadata is None else metadata,payload=payload)
         return item
 
+    def prepare_card(item,zone):
+        item['image']=card_image(item['category'],item['name'],item['image'],item['image_path'])
+        item['history_label']=history_label(item,zone)
+
     @app.get('/collections/<category>')
     @requires_login
     def collection(category):
@@ -487,8 +491,7 @@ def create_app(test_config=None):
                 override = item['meta'].get('time_by_month', {}).get(hemi, {})
                 if override:
                     item['meta']['seasonal_hours_note'] = '; '.join(f'{calendar.month_abbr[int(m)]}: {hours}' for m,hours in override.items())
-            item['image'] = card_image(category,item['name'],item['image'],item['image_path'])
-            item['history_label'] = history_label(item, zone)
+            prepare_card(item,zone)
             item['variation_progress'] = variant_progress.get(item['name'])
             if category == 'art':
                 item['artwork_variants'] = sheet.local_variants(app.config['DATA_DIR'],category,item['name'])
@@ -784,9 +787,8 @@ def create_app(test_config=None):
         row=collection_rows(get_db(),g.user['id'],category,name=name,encoded=category in INDEXED_DISPLAY_CATEGORIES,full=True).fetchone()
         if row is None: abort(404)
         item=collection_item(row)
-        item['image']=card_image(category,name,item['image'],item['image_path'])
+        prepare_card(item,user_timezone())
         item['artwork_variants'],item['hidden_artwork_previews']=variations.gallery(app.config['DATA_DIR'],category,name,entries=gallery_entries(category,name))
-        item['history_label']=history_label(item,user_timezone())
         item['variation_options'] = variations.rows(get_db(),g.user['id'],category,name,app.config['DATA_DIR']) if g.user['track_variations'] else []
         item['variation_available'] = bool(variations.options(category,name))
         hemi=g.user['hemisphere']

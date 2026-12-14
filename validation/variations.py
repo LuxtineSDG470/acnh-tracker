@@ -250,3 +250,22 @@ class VariationTests(unittest.TestCase):
                                        {'a':{'new_id':'c','reason':'Verified source correction'}})
         self.assertEqual(result['furniture']['Example'][0][:3],[['a','c'],'Blue','Navy'])
         self.assertEqual(registry['furniture']['Example'][0],[['a'],'Blue','Blue',[]])
+
+
+    def test_shared_variation_state_preserves_latest_alias_and_account_scope(self):
+        import sqlite3
+        from contextlib import closing
+        from unittest.mock import patch
+        from app import variations
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.execute('CREATE TABLE variation_history(user_id,category,name,variant_id,owned,changed_at)')
+            db.executemany('INSERT INTO variation_history VALUES(?,?,?,?,?,?)',[
+                (1,'furniture','A','alias',1,10),(1,'furniture','A','canonical',0,20),
+                (1,'furniture','A','retired',1,30),(1,'furniture','B','canonical',1,40),
+                (2,'furniture','A','canonical',1,50),(1,'clothing','A','canonical',1,60)])
+            with patch.object(variations,'resolve_key',side_effect=lambda c,n,k: None if k=='retired' else 'canonical'):
+                expected={('A','canonical'):(False,20)}
+                self.assertEqual(variations.saved_variations(db,1,'furniture',name='A'),expected)
+                self.assertEqual(variations.saved_variations(db,1,'furniture',eligible={'A'}),expected)
+                self.assertEqual(variations.saved_variations(db,1,'furniture'),
+                                 {**expected,('B','canonical'):(True,40)})

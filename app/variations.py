@@ -127,14 +127,25 @@ def gallery(root,category,name,*,entries=None):
         entry['asset'] in hidden for entry in available)
 
 
-def rows(db, uid, category, name, root):
-    saved = {}
-    for key, owned, stamp in db.execute(
-        'SELECT variant_id,owned,changed_at FROM variation_history WHERE user_id=? AND category=? AND name=? ORDER BY changed_at,variant_id',
-        (uid,category,name)):
-        canonical = resolve_key(category,name,key)
+def saved_variations(db,uid,category,*,name=None,eligible=None):
+    """Canonical latest state for active appearances, with stable tie ordering."""
+    sql='SELECT name,variant_id,owned,changed_at FROM variation_history WHERE user_id=? AND category=?'
+    params=(uid,category)
+    if name is not None:
+        sql+=' AND name=?'
+        params+=(name,)
+    saved={}
+    for item,key,owned,stamp in db.execute(sql+' ORDER BY changed_at,variant_id',params):
+        if eligible is not None and item not in eligible:
+            continue
+        canonical=resolve_key(category,item,key)
         if canonical:
-            saved[canonical] = (bool(owned), stamp)
+            saved[item,canonical]=(bool(owned),stamp)
+    return saved
+
+
+def rows(db, uid, category, name, root):
+    saved=saved_variations(db,uid,category,name=name)
     choices = options(category,name)
     ambiguous = preview_ambiguity(category,name,choices)
     base_references = {}
@@ -155,8 +166,8 @@ def rows(db, uid, category, name, root):
                       if entry['asset'] not in ambiguous and sheet.asset_path(root,entry['asset'])),None)
         hidden = asset is None and any(e['asset'] in ambiguous for e in entries)
         primary = label.partition(' / ')[0]
-        result.append(dict(id=key,label=label,owned=saved.get(key,(False,None))[0],
-                           changed_at=saved.get(key,(False,None))[1],asset=asset,
+        owned,stamp=saved.get((name,key),(False,None))
+        result.append(dict(id=key,label=label,owned=owned,changed_at=stamp,asset=asset,
                            ambiguous_preview=hidden,
                            base_reference_asset=base_references.get(primary) if hidden else None))
     return result
@@ -170,14 +181,7 @@ def progress(db, uid, category):
         choices = options(category,name)
         if choices:
             result[name] = {'total':len(choices), 'owned':0}
-    saved = {}
-    for name,key,owned in db.execute(
-            'SELECT name,variant_id,owned FROM variation_history WHERE user_id=? AND category=? ORDER BY changed_at,variant_id',
-            (uid,category)):
-        canonical = resolve_key(category,name,key) if name in result else None
-        if canonical:
-            saved[name,canonical] = owned
-    for (name,_),owned in saved.items():
+    for (name,_),(owned,_) in saved_variations(db,uid,category,eligible=result).items():
         result[name]['owned'] += owned
     return result
 
@@ -268,10 +272,12 @@ def parse_history(entries):
         owned=row.get('owned')
         if (not isinstance(category,str) or not isinstance(name,str) or
             not isinstance(key,str) or len(name)>200 or len(key)!=64 or
-            type(owned) is not int or owned not in (0,1) or stamp is None or
-            not resolve_key(category,name,key,include_retired=True)):
+            type(owned) is not int or owned not in (0,1) or stamp is None):
             raise ValueError('Invalid or unknown variation history entry')
-        identity=(category,name,resolve_key(category,name,key,include_retired=True))
+        canonical=resolve_key(category,name,key,include_retired=True)
+        if canonical is None:
+            raise ValueError('Invalid or unknown variation history entry')
+        identity=(category,name,canonical)
         if identity not in result or stamp>result[identity][1]:
             result[identity]=(owned,stamp)
     return result

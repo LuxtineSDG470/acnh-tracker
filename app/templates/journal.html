@@ -1,5 +1,6 @@
 {% extends 'base.html' %}
 {% from '_item_card.html' import item_card %}
+{% from '_form_fields.html' import checkmark_fields, checkmark_button %}
 {% block title %}{{ {'search':'Collectible search','detail':(item.meta.get('display_name') or item.name) if mode=='detail' else '', 'turnips':'Turnip advisor'}[mode] }}{% endblock %}
 {% block content %}
 {% if mode=='search' %}
@@ -22,13 +23,9 @@
   <div class="variation-grid">
   {% for option in item.variation_options %}
   <form method="post" action="{{ url_for('set_variation') }}" class="variation-option" data-variant-id="{{ option.id }}" data-item-category="{{ category }}" data-item-name="{{ item.name }}" data-variant-label="{{ option.label }}" data-variant-owned="{{ '1' if option.owned else '0' }}" data-changed-at="{{ option.changed_at or '' }}">
-    <input type="hidden" name="_csrf" value="{{ csrf }}">
-    <input type="hidden" name="category" value="{{ category }}">
-    <input type="hidden" name="name" value="{{ item.name }}">
-    <input type="hidden" name="variant_id" value="{{ option.id }}">
-    <input type="hidden" name="have" value="{{ '0' if option.owned else '1' }}">
+    {{ checkmark_fields(csrf,category,item.name,option.owned,{'variant_id':option.id}) }}
     {% if option.asset %}<img src="{{ url_for('spreadsheet_artwork',asset=option.asset) }}" alt="" loading="lazy" decoding="async">{% elif option.ambiguous_preview %}{% if option.base_reference_asset %}<img src="{{ url_for('spreadsheet_artwork',asset=option.base_reference_asset) }}" alt="Base color reference without pattern" loading="lazy" decoding="async"><span class="muted small-copy">Base color only</span>{% endif %}<span class="muted small-copy">Full preview unavailable</span>{% endif %}
-    <button type="submit" class="collect-button {{ 'collected' if option.owned else '' }}" aria-pressed="{{ 'true' if option.owned else 'false' }}">{{ '✓' if option.owned else '+' }} {{ option.label }}</button>
+    {{ checkmark_button(option.owned,('✓ ' if option.owned else '+ ') ~ option.label) }}
   </form>
   {% endfor %}
   </div>

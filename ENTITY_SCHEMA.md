@@ -1037,3 +1037,20 @@ now inspect dictionaries directly. The production delta is -337 bytes;
 full CI and actual startup performance remain to be verified. This is the
 first parallel-processing consolidation pass, not completion of the 50%
 reduction target.
+
+## Shared checkmark presentation and variation reads (phase 30D7d, pass 2)
+
+The preceding typed installer commit passed AMD64 container validation;
+its full application workflow was still running when this pass was prepared.
+Normal cards, event rewards and variation forms now share the same hidden
+checkmark-field and accessible button macros. Endpoint URLs, request fields,
+CSRF, variant identifiers, event redirects and existing action labels remain
+unchanged. List and detail routes share artwork/history preparation.
+Variation detail and collection summaries now use the same canonical saved
+state scan, retaining account/category scope, latest timestamp and stable
+alias tie resolution, and ignoring retired appearances. Import validation
+resolves each valid appearance once. Tests cover escaped form fields,
+selection/action semantics and shared variation state scope. No persistence
+or offline queue format changes. Production delta: -283 bytes; cumulative
+source size 566332 bytes. New CI is not yet verified. Remaining
+large-scale consolidation and the feasibility of the half-size goal are open.

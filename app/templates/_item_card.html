@@ -1,3 +1,4 @@
+{% from '_form_fields.html' import checkmark_fields, checkmark_button %}
 {# Numeric components are trusted, versioned presentation instructions, not HTML from source data. #}
 {% macro card_component(component, item, category, csrf, hemisphere, detail, profile, shown) %}
   {% set features = profile.features %}
@@ -144,13 +145,9 @@
   </div>
 {% elif component == 15 %}
   <form action="{{ url_for('set_collection') }}" method="post" class="collect-form">
-    <input type="hidden" name="_csrf" value="{{ csrf }}">
-    <input type="hidden" name="category" value="{{ category }}">
-    <input type="hidden" name="name" value="{{ item.name }}">
-    <input type="hidden" name="have" value="{{ '0' if item.owned else '1' }}">
-    {% if detail %}<input type="hidden" name="detail" value="1">{% endif %}
+    {{ checkmark_fields(csrf,category,item.name,item.owned,{'detail':'1'} if detail else {}) }}
     <small class="collection-date muted" data-collection-date {% if not item.get('history_label') %}hidden{% endif %}>{{ item.get('history_label', '') }}</small>
-    <button class="collect-button {{ 'collected' if item.owned else '' }}" type="submit" aria-pressed="{{ 'true' if item.owned else 'false' }}">{{ profile.action[1 if item.owned else 0] }}</button>
+    {{ checkmark_button(item.owned,profile.action[1 if item.owned else 0]) }}
   </form>
 {% endif %}
 {% endmacro %}
