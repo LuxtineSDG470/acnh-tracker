@@ -6,7 +6,7 @@ import unittest
 from unittest.mock import patch
 
 from app import encoded_catalog as store, typed_codec as codec
-from app.catalog import collection_rows, search_catalog
+from app.catalog import account_rows, collection_rows, search_catalog
 from app.identity import alias_index, resolve
 
 
@@ -115,6 +115,32 @@ class EncodedCatalogTests(unittest.TestCase):
             self.assertEqual(reader.fields,'')
             row=next(reader.rows(db.execute('SELECT c.* FROM catalog_items c')))
             self.assertEqual(reader.metadata(row),{})
+
+
+    def test_shared_account_scan_without_projection_and_with_corruption(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            db.execute("INSERT INTO catalog_images VALUES('cards','A','a.png')")
+            for stage in ('legacy','indexed','corrupt'):
+                if stage=='indexed':
+                    store.refresh(db)
+                elif stage=='corrupt':
+                    db.execute("UPDATE catalog_encoded_dictionary SET checksum=X'00'")
+                reader=store.CatalogReader(db)
+                rows=list(account_rows(db,1,"c.category=?",('cards',),encoded=True,
+                                       history=True,reader=reader,order='c.name'))
+                self.assertEqual([(r['name'],r['owned'],r['changed_at'],r['image']) for r in rows],
+                                 [('A',1,42,1),('B',0,None,0)])
+                self.assertEqual(reader.metadata(rows[0])['false'],False)
+                other=collection_rows(db,2,'cards',name='A',encoded=True,full=True,reader=reader).fetchone()
+                self.assertEqual((other['owned'],other['changed_at'],other['legacy']),(0,None,0))
+                if stage!='indexed':
+                    self.assertIsNone(rows[0]['entity_payload'])
+            store.refresh(db,encoded=True)
+            db.execute("DROP TABLE catalog_encoded_records")
+            reader=store.CatalogReader(db)
+            with self.assertRaisesRegex(ValueError,'Authoritative catalog record'):
+                reader.metadata(collection_rows(db,1,'cards',name='A',full=True,reader=reader).fetchone())
 
 
     def test_existing_full_catalog_and_legacy_index_migrate_atomically(self):

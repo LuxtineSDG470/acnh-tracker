@@ -1054,3 +1054,21 @@ selection/action semantics and shared variation state scope. No persistence
 or offline queue format changes. Production delta: -283 bytes; cumulative
 source size 566332 bytes. New CI is not yet verified. Remaining
 large-scale consolidation and the feasibility of the half-size goal are open.
+
+
+## Shared account catalog scan (phase 30D7d, pass 3)
+
+Pass 2 completed 384 application tests with one error: the typed installer
+fixture requested the full catalog join before its projection tables existed.
+AMD64 container validation passed; publication was skipped. Use the existing
+CatalogReader projection availability for the collection query, rather than
+joining a table unconditionally. Text rows retain JSON fallback; unreadable
+authoritative binary rows still fail closed. The collection list, detail,
+search, dashboard, seasonal catalog rewards and recipe milestones share the
+account-scoped catalog query. Seasonal catalog rewards now obtain ownership,
+history and artwork from the same scan instead of per-item SQL queries.
+Preserve the existing routes, category order, account scope and independent
+variation history. The new regression covers absent/corrupt projections,
+account isolation, artwork and history, and binary fail-closed behavior.
+Production source delta: -170 bytes; cumulative source size 566162 bytes.
+Full application and container validation remain pending for this commit.

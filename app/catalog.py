@@ -9,7 +9,7 @@ import json
 
 from .entity_schema import LABELS as CATEGORIES, EXPANDED, CRITTERS, ICONS
 from .identity import display_name, search_text
-from .encoded_catalog import CatalogReader, FULL_FIELDS, FULL_JOIN, CLASS_FIELDS
+from .encoded_catalog import CatalogReader
 
 # Shared navigation order; categories keep their existing database keys.
 COLLECTION_GROUPS = (
@@ -60,16 +60,24 @@ _ACCOUNT_ROWS = """FROM catalog_items c
 _ACCOUNT_FIELDS = "o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, i.path AS image_path"
 
 
-def collection_rows(db, uid, category, *, name=None, encoded=False, full=False):
-    """Fetch catalog, checkmarks and artwork; optionally use the exact item key."""
+def account_rows(db,uid,where,params=(),*,encoded=False,full=True,history=False,reader=None,order='c.position,c.name'):
+    """Shared account scan; SQL fragments are internal, values are bound."""
+    fields=join=''
+    if encoded or full:
+        reader=reader if reader is not None else CatalogReader(db)
+        fields=(reader.class_fields if encoded else '')+(reader.fields if full else '')
+        join=reader.join
+    if history:
+        fields+=', h.changed_at, COALESCE(h.legacy,0) AS legacy'
+        join+=' LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name'
+    return db.execute(f'SELECT c.*, {_ACCOUNT_FIELDS}{fields} {_ACCOUNT_ROWS} {join} WHERE {where} ORDER BY {order}',
+                      (uid,uid,*((uid,) if history else ()),*params))
+
+
+def collection_rows(db,uid,category,*,name=None,encoded=False,full=False,reader=None):
     predicate='c.category=?' if name is None else 'c.category=? AND c.name=?'
-    params=(uid,uid,category) if name is None else (uid,uid,category,name)
-    fields=(CLASS_FIELDS if encoded else '')+(FULL_FIELDS if full else '')
-    join=FULL_JOIN if encoded or full else ''
-    return db.execute(f"""SELECT c.*, {_ACCOUNT_FIELDS}, h.changed_at, COALESCE(h.legacy,0) AS legacy{fields}
-        {_ACCOUNT_ROWS}
-        LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name
-        {join} WHERE {predicate} ORDER BY c.position,c.name""", params)
+    params=(category,) if name is None else (category,name)
+    return account_rows(db,uid,predicate,params,encoded=encoded,full=full,history=True,reader=reader)
 
 
 def search_catalog(db,uid,query):
@@ -77,12 +85,10 @@ def search_catalog(db,uid,query):
     if not query:
         return
     reader=CatalogReader(db)
-    categories=', '.join(f'(?,{rank})' for rank in range(len(CATEGORIES)))
-    rows=db.execute(f"""WITH categories(category,rank) AS (VALUES {categories})
-        SELECT c.*,{_ACCOUNT_FIELDS}{reader.fields}
-        {_ACCOUNT_ROWS}{reader.join}
-        JOIN categories ON categories.category=c.category
-        ORDER BY categories.rank,c.position,c.name""", (*CATEGORIES,uid))
+    categories=','.join('?' for _ in CATEGORIES)
+    rank='CASE c.category '+' '.join(f'WHEN ? THEN {i}' for i in range(len(CATEGORIES)))+' END'
+    rows=account_rows(db,uid,f'c.category IN ({categories})',(*CATEGORIES,*CATEGORIES),
+                      reader=reader,order=rank+',c.position,c.name')
     for row in rows:
         category,name=row['category'],row['name']
         meta=reader.metadata(row)

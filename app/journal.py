@@ -1,7 +1,7 @@
 """Small account-owned journal features. All writes use caller's transaction."""
 from datetime import date, timedelta
 import json
-from .catalog import CATEGORIES
+from .catalog import CATEGORIES, account_rows
 from .encoded_catalog import CatalogReader
 from .events import INFO, recipe_matches, catalog_event_matches, ZODIAC_ANIMALS
 from .collection_history import state, history_label, write_history, now_ms
@@ -232,20 +232,20 @@ def catalog_event_rows(db, uid, key, zone, excluded=()):
     rows = []
     # SQLite filters to records with a populated source field before decoding.
     reader=CatalogReader(db)
-    for row in reader.select(db,"""WHERE c.category!='diy'
+    source=account_rows(db,uid,"""c.category!='diy'
             AND CASE WHEN typeof(c.metadata)='blob' THEN 1
-                     ELSE json_type(c.metadata,'$.workbook_fields."Season/Event"')='array' END
-            ORDER BY c.category,c.name"""):
+                     ELSE json_type(c.metadata,'$.workbook_fields."Season/Event"')='array' END""",
+            reader=reader,history=True,order='c.category,c.name')
+    for row in reader.rows(source):
         category,name=row['category'],row['name']
         if category not in CATEGORIES or name.casefold() in excluded:
             continue
         if not catalog_event_matches(reader.metadata(row),key):
             continue
-        item = state(db,uid,category,name)
+        item=dict(owned=bool(row['owned']),changed_at=row['changed_at'],legacy=bool(row['legacy']))
         rows.append(dict(item,name=name,category=category,label=history_label(item,zone),
                          source='Spreadsheet seasonal association (not necessarily an event prize)',
-                         image=bool(db.execute('SELECT 1 FROM catalog_images WHERE category=? AND name=?',
-                                               (category,name)).fetchone())))
+                         image=bool(row['image'])))
     return rows
 
 
@@ -261,9 +261,7 @@ def milestone_groups(db, uid, category, name):
         match=reader.metadata(item) if item else {}
         tokens={e['recipe'] for e in INFO.values() if e['recipe'] and recipe_matches(match,e['recipe'])}
         if tokens:
-            source=db.execute(f"""SELECT c.*,o.name IS NOT NULL AS owned{reader.fields} FROM catalog_items c
-                LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
-                {reader.join} WHERE c.category='diy'""",(uid,))
+            source=account_rows(db,uid,"c.category='diy'",reader=reader)
             rows=[(reader.metadata(row),row['owned']) for row in reader.rows(source)]
             for token in tokens:
                 chosen=[owned for meta,owned in rows if recipe_matches(meta,token)]
