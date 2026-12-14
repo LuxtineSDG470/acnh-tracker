@@ -14,6 +14,25 @@ from .support import ROOT
 # Current repository
 
 class CurrentRepositoryTests(unittest.TestCase):
+    def test_redundancy_audit_reports_candidates_without_deletion(self):
+        from scripts.audit_code_redundancy import audit
+        report=audit({'app/a.py':'def first(x):\n    y=x+1\n    return y\n',
+                      'app/b.py':'def second(x):\n    y=x+1\n    return y\n',
+                      'app/templates/card.html':'{{ first(1) }}',
+                      'validation/a.py':'from app.a import first'})
+        self.assertEqual(report['python_functions'],2)
+        self.assertEqual(len(report['identical_python_bodies']),1)
+        self.assertEqual([row['name'] for row in report['low_reference_candidates']],['second'])
+        self.assertFalse(report['automatic_deletion_safe'])
+
+    def test_shared_option_markup_retains_selection_and_escapes_labels(self):
+        from jinja2 import Environment, FileSystemLoader, select_autoescape
+        env=Environment(loader=FileSystemLoader(str(ROOT/'app/templates')),autoescape=select_autoescape())
+        options=env.get_template('_form_fields.html').module.choice_options
+        self.assertEqual(str(options([('a','A & B'),('b','<B>')],'b')),
+                         '<option value="a" >A &amp; B</option><option value="b" selected>&lt;B&gt;</option>')
+        self.assertEqual(str(options([(1,'January'),(2,'February')],2)).count('selected'),1)
+
     def test_codebase_measurement_keeps_production_and_validation_separate(self):
         from scripts.measure_codebase import inventory, BASELINE_BYTES, TARGET_BYTES
         report=inventory([

@@ -27,11 +27,15 @@ jobs:
         run: python -m compileall -q app scripts validation wsgi.py
       - name: Measure cumulative production-code reduction
         run: python scripts/measure_codebase.py --output "$RUNNER_TEMP/codebase-size.json" | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Audit production redundancy candidates
+        run: python -m scripts.audit_code_redundancy --output "$RUNNER_TEMP/code-redundancy.json" | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Upload production-code inventory
         uses: actions/upload-artifact@v7
         with:
           name: production-code-inventory
-          path: ${{ runner.temp }}/codebase-size.json
+          path: |
+            ${{ runner.temp }}/codebase-size.json
+            ${{ runner.temp }}/code-redundancy.json
       - name: Validate browser JavaScript
         run: |
           node --check app/static/app.js

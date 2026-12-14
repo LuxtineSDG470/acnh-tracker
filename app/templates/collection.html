@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from '_form_fields.html' import choice_options %}
 {% from '_item_card.html' import card_grid, card_group %}
 {% block title %}{{ categories[category] }}{% endblock %}
 {% block collection_preferences %}
@@ -51,18 +52,18 @@
   <details class="filter-block" open>
     <summary>Status{% if status == 'missing' %} · Uncollected{% elif status == 'owned' %} · Collected{% endif %}</summary>
     <div class="filter-block-body">
-      <label>Collection<select name="status">{% for value,label in filter_options.status %}<option value="{{ value }}" {{ 'selected' if status==value }}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Collection<select name="status">{{ choice_options(filter_options.status, status) }}</select></label>
     </div>
   </details>
 
   {% if variation_totals|default({}) and variation_totals.total %}
-  <div class="filter-block"><label>Variation status<select name="variation">{% for value,label in filter_options.variation %}<option value="{{ value }}" {{ 'selected' if variation_filter==value }}>{{ label }}</option>{% endfor %}</select></label></div>
+  <div class="filter-block"><label>Variation status<select name="variation">{{ choice_options(filter_options.variation, variation_filter) }}</select></label></div>
   {% endif %}
   <details class="filter-block" open>
     <summary>View{% if hemisphere %} · {{ 'Northern' if hemisphere == 'north' else 'Southern' }}{% endif %}</summary>
     <div class="filter-block-body">
-      <label>Hemisphere<select name="hemisphere">{% for value,label in filter_options.hemisphere %}<option value="{{ value }}" {{ 'selected' if hemisphere==value }}>{{ label }}</option>{% endfor %}</select></label>
-      <label>Sort<select name="sort">{% for value,label in filter_options.sort %}<option value="{{ value }}" {{ 'selected' if sort==value }}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Hemisphere<select name="hemisphere">{{ choice_options(filter_options.hemisphere, hemisphere) }}</select></label>
+      <label>Sort<select name="sort">{{ choice_options(filter_options.sort, sort) }}</select></label>
     </div>
   </details>
 
@@ -71,7 +72,7 @@
     <summary>Season{% if month != 'all' %} · {{ months[(month|int)-1][1] if month != 'all' else 'All months' }}{% endif %}{% if season != 'all' %} · {{ season|capitalize }}{% endif %}</summary>
     <div class="filter-block-body">
       <label>Month<select name="month"><option value="current" {{ 'selected' if month_choice|default(month)=='current' }}>Current month (automatic)</option><option value="all" {{ 'selected' if month=='all' }}>All months</option>{% for n,label in months %}<option value="{{ n }}" {{ 'selected' if month_choice|default(month)==n|string }}>{{ label }}</option>{% endfor %}</select></label>
-      <label>Season<select name="season">{% for value,label in filter_options.season %}<option value="{{ value }}" {{ 'selected' if season==value }}>{{ label }}</option>{% endfor %}</select></label>
+      <label>Season<select name="season">{{ choice_options(filter_options.season, season) }}</select></label>
     </div>
   </details>
   {% endif %}

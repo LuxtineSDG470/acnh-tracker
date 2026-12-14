@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from '_form_fields.html' import choice_options %}
 {% block title %}Events{% endblock %}
 {% block content %}
 <div class="page-title"><div><span class="eyebrow">YOUR ISLAND CALENDAR</span><h1>🎉 Events</h1><p class="muted">Island celebrations, seasonal recipes and limited-time shopping.</p></div></div>
@@ -6,9 +7,9 @@
   <div class="event-clock"><strong>{{ 'Northern' if hemisphere == 'north' else 'Southern' }} Hemisphere</strong><span class="muted small-copy" data-clock-readout>{{ clock_display }} · {{ effective_clock_zone }}</span><a href="{{ url_for('settings') }}" class="small-copy">Change island or clock settings</a></div>
   <form method="get" class="event-filter-form">
     <label>Year<select name="year">{% for y in event_years %}<option value="{{ y }}" {% if y == event_year %}selected{% endif %}>{{ y }}</option>{% endfor %}</select></label>
-    <label>Month<select name="month"><option value="0">All months</option>{% for n,m in event_months %}<option value="{{ n }}" {% if n == event_month %}selected{% endif %}>{{ m }}</option>{% endfor %}</select></label>
-    <label>Event type<select name="group"><option value="all">All types</option>{% for k,v in event_groups.items() %}<option value="{{ k }}" {% if k == event_group %}selected{% endif %}>{{ v }}</option>{% endfor %}</select></label>
-    <label>Show<select name="status"><option value="upcoming" {% if event_status == 'upcoming' %}selected{% endif %}>Current & upcoming</option><option value="active" {% if event_status == 'active' %}selected{% endif %}>Current only</option><option value="all" {% if event_status == 'all' %}selected{% endif %}>All dates</option></select></label>
+    <label>Month<select name="month"><option value="0">All months</option>{{ choice_options(event_months,event_month) }}</select></label>
+    <label>Event type<select name="group"><option value="all">All types</option>{{ choice_options(event_groups.items(),event_group) }}</select></label>
+    <label>Show<select name="status">{{ choice_options([('upcoming','Current & upcoming'),('active','Current only'),('all','All dates')],event_status) }}</select></label>
     <button class="button primary" type="submit">Apply</button><a class="button subtle" href="{{ url_for('events') }}">Reset</a>
   </form>
   <p class="muted small-copy event-note">Dates are inclusive and follow your tracker clock. The workbook supplies modern recurring schedules and year-specific offers; dates before the game or its updates do not imply historical availability. “Current” means the calendar date is in the event window; check listed hours and in-game unlocks before participating.</p>

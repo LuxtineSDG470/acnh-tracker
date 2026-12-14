@@ -989,3 +989,27 @@ call sites and behavioral equivalence before removal. Do not delete recovery,
 user history, reference integrity, or source evidence merely to hit a target.
 Track moved runtime code as runtime code; do not relocate it to tools or data
 to improve the metric. Feasibility of the half-size goal remains unproven.
+
+## Redundancy audit and shared form choices (phase 30D7c)
+
+Phase 30D7b passed the release workflow. This pass inspected the largest
+route, browser, template, CSS, calendar, storage and recovery components.
+The new static redundancy audit scans every shipped Python, JavaScript,
+HTML and CSS source, plus references in tests and developer tools. It
+reports low-reference Python functions, identical function bodies and
+repeated long source lines. These are review candidates, not dead-code proof:
+Flask endpoints, Jinja macros, reflective lookups, CSS cascade and offline
+browser/server fallback behavior must be preserved. CI publishes the report
+alongside the fixed-baseline size inventory. The full static report has not
+yet run in CI for this commit.
+
+First confirmed consolidation: 13 repeated option-rendering constructs in
+collection filters, preferences and event filters now use one shared Jinja
+macro. Hemisphere options come from the existing query presentation schema;
+selected values, legacy opening-page preference and HTML escaping are retained.
+Also move the empty-event message out of the HTML title into the page body.
+Regression tests cover the audit's candidate-only behavior and selected/escaped
+option output. The production source delta is -908 bytes against the
+567,860-byte baseline; target remains 283,930 bytes. No catalog data, binary
+encoding, collection history or backup changes. Further substantial reductions
+remain outstanding, especially routes, browser dispatch and card forms.

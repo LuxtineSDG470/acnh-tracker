@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% from '_form_fields.html' import choice_options %}
 {% block title %}Preferences{% endblock %}
 {% block extra_head %}<script src="{{ url_for('static',filename='today.js') }}" defer></script>{% endblock %}
 {% block content %}
@@ -7,10 +8,10 @@
   <input type="hidden" name="_csrf" value="{{ csrf }}">
   <div class="settings-grid-two">
     <label>Island hemisphere
-      <select name="hemisphere"><option value="north" {{ 'selected' if user['hemisphere']=='north' }}>Northern Hemisphere</option><option value="south" {{ 'selected' if user['hemisphere']=='south' }}>Southern Hemisphere</option></select>
+      <select name="hemisphere">{{ choice_options(filter_options.hemisphere, user['hemisphere']) }}</select>
     </label>
     <label>Appearance
-      <select name="theme"><option value="light" {{ 'selected' if user['theme']=='light' }}>Light</option><option value="dark" {{ 'selected' if user['theme']=='dark' }}>Dark</option></select>
+      <select name="theme">{{ choice_options([('light','Light'),('dark','Dark')], user['theme']) }}</select>
     </label>
   </div>
   <div class="setting-group">
@@ -25,14 +26,12 @@
   <div class="setting-group"><strong>Active tracker clock</strong><p data-clock-readout>{{ clock_display }} · {{ effective_timezone }}</p><p class="muted small-copy" data-clock-source>{{ "Manual override" if clock_mode == "manual" else "Device time zone (server fallback until detected)" }}</p><p class="muted small-copy">Catch availability follows this clock. Daily checklist dates use the active time zone.</p></div>
   <label>Opening page
     <select name="landing_page">
-      <option value="overview" {{ 'selected' if user['landing_page'] in ('overview','today') }}>Island Today / Overview</option>
-      <option value="collection" {{ 'selected' if user['landing_page']=='collection' }}>Collections</option>
+      {{ choice_options([('overview','Island Today / Overview'),('collection','Collections')], 'overview' if user['landing_page']=='today' else user['landing_page']) }}
     </select>
   </label>
   <label>Daily checklist reset
     <select name="daily_reset_mode">
-      <option value="automatic" {{ 'selected' if user['daily_reset_mode']=='automatic' }}>Automatically each day at local midnight</option>
-      <option value="manual" {{ 'selected' if user['daily_reset_mode']=='manual' }}>Only when I press Reset</option>
+      {{ choice_options([('automatic','Automatically each day at local midnight'),('manual','Only when I press Reset')], user['daily_reset_mode']) }}
     </select>
   </label>
   <p class="muted small-copy">Switching modes retains today's checked tasks. Your Money Tree history and collection progress are never reset by this setting.</p>
@@ -42,7 +41,7 @@
   {% for group,keys in collection_groups %}<h3 class="settings-collection-heading">{{ group }}</h3><div class="settings-grid-two">{% for key in keys %}
     <label><a href="{{ url_for('collection',category=key) }}">{{ icons[key] }} {{ categories[key] }}</a> · {{ collection_stats[key].owned }}/{{ collection_stats[key].total }}
     {% if variation_stats|default({}) and key in variation_stats and variation_stats[key].total %}<span class="muted small-copy">{{ variation_stats[key].owned }}/{{ variation_stats[key].total }} variations</span>{% endif %}
-    <select name="visibility_{{ key }}">{% for mode,caption in [('auto','Automatic'),('show','Always show'),('hide','Always hide')] %}<option value="{{ mode }}" {{ 'selected' if visibility_modes[key]==mode }}>{{ caption }}</option>{% endfor %}</select></label>
+    <select name="visibility_{{ key }}">{{ choice_options([('auto','Automatic'),('show','Always show'),('hide','Always hide')], visibility_modes[key]) }}</select></label>
   {% endfor %}</div>{% endfor %}
   <h2>Variation tracking</h2>
   <input type="hidden" name="variation_preferences_present" value="1">

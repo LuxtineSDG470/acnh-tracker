@@ -1,0 +1,3 @@
+{% macro choice_options(choices, selected) -%}
+{% for value,label in choices %}<option value="{{ value }}" {{ 'selected' if selected==value }}>{{ label }}</option>{% endfor %}
+{%- endmacro %}
