@@ -111,36 +111,35 @@ class CatalogReader:
     def select(self,db,where='',params=()):
         return self.rows(db.execute(f'SELECT c.*{self.fields} FROM catalog_items c{self.join} {where}',params))
 
-    def replace(self,db,row,metadata,price):
-        """Update metadata and price together under the caller's transaction."""
-        key=(row['category'],row['name'])
-        if isinstance(row['metadata'],bytes):
-            # Never overwrite an unreadable authoritative record.
-            self.metadata(row)
-            value=dict(category=key[0],name=key[1],position=row['position'],price=price,metadata=metadata)
-            raw,projection=encoded_row(value,self.dictionary)
-            write_projection(db,key,projection)
-        else:
-            raw=json.dumps(metadata,ensure_ascii=False)
-        db.execute('UPDATE catalog_items SET metadata=?,price=? WHERE category=? AND name=?',(raw,price,*key))
-
-    def insert(self,db,category,name,position,price,metadata):
-        """Insert one missing key; never replace existing metadata or progress."""
-        key=(category,name)
-        if db.execute('SELECT 1 FROM catalog_items WHERE category=? AND name=?',key).fetchone():
-            return 0
+    def write(self,db,category,name,position,price,metadata,*,encoded,replace=False):
         if type(metadata) is not dict:
             raise ValueError('Catalog metadata must be an object')
-        if self.insert_encoded:
-            value=dict(category=category,name=name,position=position,price=price,metadata=metadata)
-            raw,projection=encoded_row(value,self.dictionary)
-        else:
-            raw=json.dumps(metadata,ensure_ascii=False)
-        cursor=db.execute('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',
-                          (*key,position,price,raw))
-        if cursor.rowcount and self.insert_encoded:
+        value=catalog_record(category,name,position,price,metadata)
+        raw,projection=(encoded_row(value,self.dictionary) if encoded else
+                        (json.dumps(metadata,ensure_ascii=False),None))
+        key=(category,name)
+        cursor=(db.execute('UPDATE catalog_items SET metadata=?,price=? WHERE category=? AND name=?',
+                           (raw,price,*key)) if replace else
+                db.execute('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',
+                           (*key,position,price,raw)))
+        if cursor.rowcount and projection is not None:
             write_projection(db,key,projection)
         return cursor.rowcount
+
+    def replace(self,db,row,metadata,price):
+        """Preserve existing row identity and reject unreadable binary data."""
+        encoded=isinstance(row['metadata'],bytes)
+        if encoded:
+            self.metadata(row)
+        return self.write(db,row['category'],row['name'],row['position'],price,metadata,
+                          encoded=encoded,replace=True)
+
+    def insert(self,db,category,name,position,price,metadata):
+        """Avoid encoding duplicate keys; never overwrite saved records."""
+        if self.insert_encoded and db.execute('SELECT 1 FROM catalog_items WHERE category=? AND name=?',
+                                              (category,name)).fetchone():
+            return 0
+        return self.write(db,category,name,position,price,metadata,encoded=self.insert_encoded)
 
     def rows(self,cursor):
         # Support plain SQLite connections without changing their row factory.
@@ -150,19 +149,14 @@ class CatalogReader:
 
 
 def insert_rows(db,values,*,encoded=None):
-    """Shared installer entry point, accepting existing validated source tuples."""
+    """Insert typed source tuples through the same writer in either mode."""
     reader=CatalogReader.writer(db,encoded)
-    if not reader.insert_encoded:
-        before=db.total_changes
-        db.executemany('INSERT OR IGNORE INTO catalog_items(category,name,position,price,metadata) VALUES(?,?,?,?,?)',values)
-        return db.total_changes-before
-    return sum(reader.insert(db,category,name,position,price,json.loads(raw))
-               for category,name,position,price,raw in values)
+    return sum(reader.insert(db,*value) for value in values)
 
 
 def catalog_record(category,name,position,price,raw):
-    metadata=json.loads(raw)
-    if not isinstance(metadata,dict):
+    metadata=json.loads(raw) if isinstance(raw,str) else raw
+    if type(metadata) is not dict:
         raise ValueError('Catalog metadata must be an object: '+category+'/'+name)
     return dict(category=category,name=name,position=position,price=price,metadata=metadata)
 

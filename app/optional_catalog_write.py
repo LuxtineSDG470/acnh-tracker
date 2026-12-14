@@ -1,7 +1,6 @@
 """Shared insert-only catalog write; never updates checkmarks or history."""
 from contextlib import closing
 import sqlite3
-import json
 from .identity import permanent_id
 from .encoded_catalog import insert_rows
 
@@ -26,8 +25,7 @@ def catalog_rows(category,records,metadata,*,price=None,order=by_name):
     if order is not None:
         entries=sorted(entries,key=order)
     for position,(key,row) in enumerate(entries,1):
-        yield category,key,position,row[price] if price else None,json.dumps(
-            metadata(key,row),ensure_ascii=False)
+        yield category,key,position,row[price] if price else None,metadata(key,row)
 
 
 def insert_catalog_rows(db_path, values, *, encoded=None):

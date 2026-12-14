@@ -265,10 +265,10 @@ class CollectionQueryTests(unittest.TestCase):
         rows=list(catalog_rows('supplies',records,meta,price='buy'))
         self.assertEqual([row[:4] for row in rows],[('supplies','a',1,0),('supplies','b',2,None)])
         self.assertEqual([row[1] for row in catalog_rows('supplies',records,meta,order=None)],['b','a'])
-        self.assertEqual(json.loads(rows[1][4]),dict(
+        self.assertEqual(rows[1][4],dict(
             named_source('supplies','b',records['b']),sources=['Shop','Event'],game_version='1.0.0',
             material_sell=0,material_stack=1,material_notes='',season_event='',extra=False))
-        self.assertEqual(json.loads(rows[0][4])['collectible_id'],permanent_id('supplies','a'))
+        self.assertEqual(rows[0][4]['collectible_id'],permanent_id('supplies','a'))
         with test_db(':memory:') as db:
             db.execute('CREATE TABLE catalog_items(category,name,position,price,metadata,PRIMARY KEY(category,name))')
             self.assertEqual(insert_rows(db,rows),2)

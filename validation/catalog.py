@@ -204,7 +204,7 @@ class CatalogTests(unittest.TestCase):
         raw = json.dumps({'items':[{'category':'fish','name':'Sample fish','price':100,
             'metadata':{'months':{'north':'1'*12,'south':'0'*12}}}]}).encode()
         rows = read_open_catalog(raw)
-        self.assertEqual(rows[0][:4], ('fish','Sample fish',0,100))
+        self.assertEqual(rows[0], ('fish','Sample fish',0,100,{'months':{'north':'1'*12,'south':'0'*12}}))
         self.assertEqual(len(rows),1)
 
     def test_explicit_position(self):

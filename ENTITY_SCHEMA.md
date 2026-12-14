@@ -1013,3 +1013,27 @@ option output. The production source delta is -908 bytes against the
 567,860-byte baseline; target remains 283,930 bytes. No catalog data, binary
 encoding, collection history or backup changes. Further substantial reductions
 remain outstanding, especially routes, browser dispatch and card forms.
+
+## Typed catalog installation pipeline (phase 30D7d, pass 1)
+
+Phase 30D7c passed the release workflow, including all 381 tests and the
+ARM64/AMD64 image publication. The redundancy report covered 476 Python
+functions: no lexical single-reference candidates, no identical multi-statement
+function-body groups, and one repeated long-line group. These conservative
+results are not a proof of absence of dead code or semantic duplication.
+
+The base catalog and all seven optional providers now pass dictionaries
+rather than serializing source metadata into temporary JSON strings. The
+previous binary insertion pipeline immediately parsed those strings again.
+Both storage modes and both insert/update operations now share the same
+row-writing implementation. Compatibility storage still serializes JSON at
+the final persistence boundary; authoritative mode writes the checked typed
+record and its integrity projection. Existing row identity, duplicate
+insert behavior, transaction ownership and portable backup format remain
+unchanged. Tests compare exact typed values in both modes, verify no source
+JSON reparse on insertion, and assert atomic rollback, price handling and
+unchanged history. Existing tests that consume normalized source tuples
+now inspect dictionaries directly. The production delta is -337 bytes;
+full CI and actual startup performance remain to be verified. This is the
+first parallel-processing consolidation pass, not completion of the 50%
+reduction target.

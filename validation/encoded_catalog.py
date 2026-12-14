@@ -252,13 +252,13 @@ class EncodedCatalogTests(unittest.TestCase):
             self.fixture(db)
             db.execute('DELETE FROM catalog_items')
             db.commit()
-            records=[('cards','A',1,0,'{"false":false,"unknown":null}'),
-                     ('cards','B',2,None,'{"zero":0,"new field":["a","b"]}')]
+            records=[('cards','A',1,0,{'false':False,'unknown':None}),
+                     ('cards','B',2,None,{'zero':0,'new field':['a','b']})]
             with db:
                 db.execute('BEGIN IMMEDIATE')
                 self.assertEqual(store.insert_rows(db,records,encoded=True),2)
                 self.assertEqual(store.insert_rows(db,records),0)
-                self.assertEqual(store.insert_rows(db,[('cards','A',99,99,'{"changed":true}')]),0)
+                self.assertEqual(store.insert_rows(db,[('cards','A',99,99,{'changed':True})]),0)
             self.assertEqual(db.execute("SELECT COUNT(*) FROM catalog_items WHERE typeof(metadata)!='blob'").fetchone()[0],0)
             self.assertEqual(store.verify_index(db)['rows'],2)
             values=list(store.catalog_values(db))
@@ -268,7 +268,7 @@ class EncodedCatalogTests(unittest.TestCase):
             self.assertEqual(self.row(db)['changed_at'],42)
             saved=list(db.iterdump())
             with self.assertRaises(ValueError),db:
-                store.insert_rows(db,[('cards','C',3,0,'{}'),('cards','D',4,0,'[]')])
+                store.insert_rows(db,[('cards','C',3,0,{}),('cards','D',4,0,[])])
             self.assertEqual(list(db.iterdump()),saved)
             with db:
                 store.refresh(db,encoded=True)
@@ -276,7 +276,7 @@ class EncodedCatalogTests(unittest.TestCase):
             with db:
                 db.execute("UPDATE catalog_encoded_dictionary SET checksum=X'00'")
             with self.assertRaisesRegex(ValueError,'dictionary'):
-                store.insert_rows(db,[('cards','C',3,0,'{}')])
+                store.insert_rows(db,[('cards','C',3,0,{})])
 
 
     def test_portable_hydration_validates_before_discarding_projections(self):
@@ -380,3 +380,31 @@ class EncodedCatalogTests(unittest.TestCase):
             self.assertEqual(result['rows'],2)
             self.assertEqual(list(store.catalog_values(db)),[v for v in original if v['category']!='custom'])
             self.assertEqual(self.row(db)['changed_at'],42)
+
+
+    def test_typed_installers_share_write_and_preserve_exact_values(self):
+        records=[('cards','New',4,0,{'flag':False,'zero':0,'text':'日本語','unknown':None})]
+        expected=store.catalog_record(*records[0])
+        for encoded in (False,True):
+            with closing(sqlite3.connect(':memory:')) as db:
+                self.fixture(db)
+                with db:
+                    db.execute('BEGIN IMMEDIATE')
+                    with patch.object(store.json,'loads',side_effect=AssertionError('source metadata was re-parsed')):
+                        self.assertEqual(store.insert_rows(db,records,encoded=encoded),1)
+                        self.assertEqual(store.insert_rows(db,records,encoded=encoded),0)
+                    reader=store.CatalogReader.writer(db,encoded)
+                    row=next(reader.select(db,"WHERE c.name='New'"))
+                    self.assertEqual(codec.encode(reader.metadata(row)),codec.encode(expected['metadata']))
+                    self.assertEqual(type(row['metadata']),bytes if encoded else str)
+                    reader.replace(db,row,dict(expected['metadata'],extra='new'),None)
+                    row=next(reader.select(db,"WHERE c.name='New'"))
+                    self.assertEqual(row['position'],4)
+                    self.assertIsNone(row['price'])
+                    self.assertEqual(reader.metadata(row),dict(expected['metadata'],extra='new'))
+                before=list(db.iterdump())
+                with self.assertRaises(ValueError),db:
+                    db.execute('BEGIN IMMEDIATE')
+                    store.insert_rows(db,[('cards','Good',5,1,{}),('cards','Bad',6,1,[])],encoded=encoded)
+                self.assertEqual(list(db.iterdump()),before)
+                self.assertEqual(self.row(db)['changed_at'],42)

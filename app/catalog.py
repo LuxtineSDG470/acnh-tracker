@@ -24,7 +24,7 @@ COLLECTION_GROUPS = (
 )
 
 def read_open_catalog(blob: bytes) -> list[tuple]:
-    """Validate normalized bundled records, returning SQLite insert tuples."""
+    """Validate normalized bundled records, returning typed source tuples."""
     if len(blob) > 5_000_000:
         raise ValueError('Catalog JSON too large')
     try:
@@ -49,7 +49,7 @@ def read_open_catalog(blob: bytes) -> list[tuple]:
             raise ValueError('Price must be an integer')
         if not isinstance(meta, dict):
             raise ValueError('Metadata must be an object')
-        records.append((category, name, position, price, json.dumps(meta, ensure_ascii=False)))
+        records.append((category, name, position, price, meta))
     return records
 
 
