@@ -235,7 +235,7 @@ def catalog_event_rows(db, uid, key, zone, excluded=()):
     source=account_rows(db,uid,"""c.category!='diy'
             AND CASE WHEN typeof(c.metadata)='blob' THEN 1
                      ELSE json_type(c.metadata,'$.workbook_fields."Season/Event"')='array' END""",
-            reader=reader,history=True,order='c.category,c.name')
+            reader=reader,history=True,order='c.category,c.name',image_path=False)
     for row in reader.rows(source):
         category,name=row['category'],row['name']
         if category not in CATEGORIES or name.casefold() in excluded:
@@ -261,7 +261,7 @@ def milestone_groups(db, uid, category, name):
         match=reader.metadata(item) if item else {}
         tokens={e['recipe'] for e in INFO.values() if e['recipe'] and recipe_matches(match,e['recipe'])}
         if tokens:
-            source=account_rows(db,uid,"c.category='diy'",reader=reader)
+            source=account_rows(db,uid,"c.category='diy'",reader=reader,order='c.name',image_path=False)
             rows=[(reader.metadata(row),row['owned']) for row in reader.rows(source)]
             for token in tokens:
                 chosen=[owned for meta,owned in rows if recipe_matches(meta,token)]

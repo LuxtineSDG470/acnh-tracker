@@ -1072,3 +1072,20 @@ variation history. The new regression covers absent/corrupt projections,
 account isolation, artwork and history, and binary fail-closed behavior.
 Production source delta: -170 bytes; cumulative source size 566162 bytes.
 Full application and container validation remain pending for this commit.
+
+
+## Account query regression repair (phase 30D7d, stabilization)
+
+Pass 3 failed 107 of 385 application tests and the authenticated container
+smoke check. The new query bound one extra account parameter; two journal
+fixtures also do not have position or artwork-path columns. The ownership
+and history joins now explicitly reuse SQLite parameter ?1, with the remaining
+parameters bound once in SQL order. Journal scans request only the artwork
+presence field and use name ordering. No user data or schema migration changes.
+A local isolated SQLite harness exercised 78 query cases using the corrected
+query and simulated projection fragments, including account isolation and
+minimal schemas. This is not a full application run. Add a targeted regression
+for minimal journal scans and a fast CI gate before the existing full validation
+and Docker build; all release checks remain required. Production source delta:
+64 bytes; cumulative source size 566226 bytes. Further refactoring is paused
+until CI confirms the repair.

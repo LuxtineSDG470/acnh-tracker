@@ -55,23 +55,24 @@ def read_open_catalog(blob: bytes) -> list[tuple]:
 
 # Shared account-scoped joins. Search does not need collection history.
 _ACCOUNT_ROWS = """FROM catalog_items c
-    LEFT JOIN owned_items o ON o.user_id=? AND o.category=c.category AND o.name=c.name
+    LEFT JOIN owned_items o ON o.user_id=?1 AND o.category=c.category AND o.name=c.name
     LEFT JOIN catalog_images i ON i.category=c.category AND i.name=c.name"""
-_ACCOUNT_FIELDS = "o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image, i.path AS image_path"
+_ACCOUNT_FIELDS = "o.name IS NOT NULL AS owned, i.name IS NOT NULL AS image"
 
 
-def account_rows(db,uid,where,params=(),*,encoded=False,full=True,history=False,reader=None,order='c.position,c.name'):
+def account_rows(db,uid,where,params=(),*,encoded=False,full=True,history=False,reader=None,order='c.position,c.name',image_path=True):
     """Shared account scan; SQL fragments are internal, values are bound."""
-    fields=join=''
+    fields=', i.path AS image_path' if image_path else ''
+    join=''
     if encoded or full:
         reader=reader if reader is not None else CatalogReader(db)
-        fields=(reader.class_fields if encoded else '')+(reader.fields if full else '')
+        fields+=(reader.class_fields if encoded else '')+(reader.fields if full else '')
         join=reader.join
     if history:
         fields+=', h.changed_at, COALESCE(h.legacy,0) AS legacy'
-        join+=' LEFT JOIN collection_history h ON h.user_id=? AND h.category=c.category AND h.name=c.name'
+        join+=' LEFT JOIN collection_history h ON h.user_id=?1 AND h.category=c.category AND h.name=c.name'
     return db.execute(f'SELECT c.*, {_ACCOUNT_FIELDS}{fields} {_ACCOUNT_ROWS} {join} WHERE {where} ORDER BY {order}',
-                      (uid,uid,*((uid,) if history else ()),*params))
+                      (uid,*params))
 
 
 def collection_rows(db,uid,category,*,name=None,encoded=False,full=False,reader=None):

@@ -12,8 +12,28 @@ permissions:
   contents: read
 
 jobs:
+  query-preflight:
+    name: Fast catalog query regression checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: Install runtime dependencies
+        run: python -m pip install -r requirements.txt Pillow
+      - name: Verify account queries and storage fallback
+        run: |
+          python -m unittest -v \
+            validation.encoded_catalog.EncodedCatalogTests.test_account_scan_minimal_journal_columns \
+            validation.encoded_catalog.EncodedCatalogTests.test_shared_account_scan_without_projection_and_with_corruption \
+            validation.encoded_catalog.EncodedCatalogTests.test_global_search_and_alias_use_encoded_metadata_and_recover \
+            validation.encoded_catalog.EncodedCatalogTests.test_typed_installers_share_write_and_preserve_exact_values
+
   validation:
     name: Python and application validation
+    needs: query-preflight
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -103,6 +123,7 @@ jobs:
 
   container-validation:
     name: Build and validate Linux AMD64 container
+    needs: query-preflight
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6

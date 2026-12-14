@@ -143,6 +143,36 @@ class EncodedCatalogTests(unittest.TestCase):
                 reader.metadata(collection_rows(db,1,'cards',name='A',full=True,reader=reader).fetchone())
 
 
+    def test_account_scan_minimal_journal_columns(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            db.row_factory=sqlite3.Row
+            db.executescript("""CREATE TABLE catalog_items(category,name,metadata);
+                CREATE TABLE catalog_images(category,name);
+                CREATE TABLE owned_items(user_id,category,name);
+                CREATE TABLE collection_history(user_id,category,name,changed_at,legacy);
+                INSERT INTO catalog_items VALUES('diy','B','{}'),('diy','A','{}');
+                INSERT INTO catalog_images VALUES('diy','A');
+                INSERT INTO owned_items VALUES(1,'diy','A'),(2,'diy','B');
+                INSERT INTO collection_history VALUES(1,'diy','A',42,0),(2,'diy','B',99,1);""")
+            for uid,expected in ((1,[1,0]),(2,[0,1])):
+                for history in (False,True):
+                    for encoded in (False,True):
+                        for full in (False,True):
+                            rows=list(account_rows(db,uid,'c.category=?',('diy',),history=history,
+                                                   encoded=encoded,full=full,image_path=False,order='c.name'))
+                            self.assertEqual([r['name'] for r in rows],['A','B'])
+                            self.assertEqual([r['owned'] for r in rows],expected)
+                            self.assertEqual([r['image'] for r in rows],[1,0])
+                            self.assertNotIn('image_path',rows[0].keys())
+                            if history:
+                                self.assertEqual([r['changed_at'] for r in rows],[42,None] if uid==1 else [None,99])
+                            if encoded:
+                                self.assertIsNone(rows[0]['entity_payload'])
+                missing=list(account_rows(db,uid,"c.category='diy' AND o.name IS NULL",
+                                          image_path=False,order='c.name'))
+                self.assertEqual([r['name'] for r in missing],['B'] if uid==1 else ['A'])
+
+
     def test_existing_full_catalog_and_legacy_index_migrate_atomically(self):
         with closing(sqlite3.connect(':memory:')) as db:
             self.fixture(db)
