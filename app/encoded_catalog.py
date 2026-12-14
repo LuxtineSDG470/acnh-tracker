@@ -75,6 +75,7 @@ def save_dictionary(db,dictionary):
 FULL_FIELDS=', f.payload AS full_payload, f.source_stamp AS full_stamp'
 FULL_JOIN=' LEFT JOIN catalog_encoded_records f ON f.category=c.category AND f.name=c.name'
 CLASS_FIELDS=', f.classification AS entity_payload, f.classification_stamp AS entity_stamp'
+NULL_CLASS_FIELDS=', NULL AS entity_payload, NULL AS entity_stamp'
 
 
 class CatalogReader:
@@ -89,7 +90,7 @@ class CatalogReader:
             "SELECT 1 FROM sqlite_master WHERE type='table' AND name='catalog_encoded_records'").fetchone()
         self.fields=FULL_FIELDS if available else ''
         self.join=FULL_JOIN if available else ''
-        self.class_fields=CLASS_FIELDS if available else ', NULL AS entity_payload, NULL AS entity_stamp'
+        self.class_fields=CLASS_FIELDS if available else NULL_CLASS_FIELDS
 
     @classmethod
     def writer(cls,db,encoded=None):

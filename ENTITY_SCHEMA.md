@@ -1089,3 +1089,23 @@ for minimal journal scans and a fast CI gate before the existing full validation
 and Docker build; all release checks remain required. Production source delta:
 64 bytes; cumulative source size 566226 bytes. Further refactoring is paused
 until CI confirms the repair.
+
+
+## Restore classification-only query budget (phase 30D7d, stabilization)
+
+The previous repair passed the fast CI gate and AMD64 container validation.
+The full application suite passed 385 of 386 tests; its sole failure was the
+existing single-query collection assertion (four traced statements instead
+of one). Classification-only reads need the compact classification and its
+source stamp, not the separate full-record dictionary. Restore the original
+one-statement join for this path; fall back to null classification only when
+the projection table or classification columns are absent. Other SQL errors
+propagate, and full-record reads still use the checked dictionary reader.
+The original query-budget test is unchanged. A new independent fixture
+checks one-statement indexed list/detail reads, source binding and fallback
+on missing or older schemas, and runs in the fast CI gate. An isolated local
+SQLite harness exercised 24 classification list/detail cases across four
+schema states, plus a plain query and unrelated SQL error propagation. The
+full repository suite was not run locally. Production source delta: 603
+bytes; cumulative source size 566829 bytes. Further simplification remains
+paused pending successful release validation.

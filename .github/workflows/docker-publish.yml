@@ -26,6 +26,7 @@ jobs:
       - name: Verify account queries and storage fallback
         run: |
           python -m unittest -v \
+            validation.encoded_catalog.EncodedCatalogTests.test_classification_only_scan_preserves_single_query \
             validation.encoded_catalog.EncodedCatalogTests.test_account_scan_minimal_journal_columns \
             validation.encoded_catalog.EncodedCatalogTests.test_shared_account_scan_without_projection_and_with_corruption \
             validation.encoded_catalog.EncodedCatalogTests.test_global_search_and_alias_use_encoded_metadata_and_recover \

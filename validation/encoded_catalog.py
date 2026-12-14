@@ -173,6 +173,39 @@ class EncodedCatalogTests(unittest.TestCase):
                 self.assertEqual([r['name'] for r in missing],['B'] if uid==1 else ['A'])
 
 
+    def test_classification_only_scan_preserves_single_query(self):
+        with closing(sqlite3.connect(':memory:')) as db:
+            self.fixture(db)
+            db.execute("INSERT INTO catalog_images VALUES('cards','A','a.png')")
+            with db:
+                store.refresh(db)
+                db.execute("DELETE FROM catalog_encoded_records WHERE name='B'")
+            statements=[]
+            db.set_trace_callback(statements.append)
+            for uid,owned in ((1,[1,0]),(2,[0,0])):
+                for name in (None,'A'):
+                    statements.clear()
+                    rows=list(collection_rows(db,uid,'cards',name=name,encoded=True))
+                    self.assertEqual(len(statements),1)
+                    self.assertEqual([r['owned'] for r in rows],owned if name is None else owned[:1])
+                    self.assertTrue(store.source_matches(rows[0]['metadata'],rows[0]['entity_payload'],rows[0]['entity_stamp']))
+                    self.assertEqual(rows[0]['image_path'],'a.png')
+                    if name is None:
+                        self.assertIsNone(rows[1]['entity_payload'])
+            db.set_trace_callback(None)
+            db.execute("DROP TABLE catalog_encoded_records")
+            for old_schema in (False,True):
+                if old_schema:
+                    db.execute("CREATE TABLE catalog_encoded_records(category,name,payload,source_stamp)")
+                rows=list(collection_rows(db,1,'cards',encoded=True))
+                self.assertEqual([r['owned'] for r in rows],[1,0])
+                self.assertEqual([r['entity_payload'] for r in rows],[None,None])
+                self.assertEqual(rows[0]['changed_at'],42)
+                self.assertEqual(rows[0]['image_path'],'a.png')
+            with self.assertRaisesRegex(sqlite3.OperationalError,'no such column: c.missing'):
+                account_rows(db,1,'c.missing=1',encoded=True,full=False)
+
+
     def test_existing_full_catalog_and_legacy_index_migrate_atomically(self):
         with closing(sqlite3.connect(':memory:')) as db:
             self.fixture(db)

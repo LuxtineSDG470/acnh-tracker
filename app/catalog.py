@@ -6,10 +6,11 @@ The retired previous-application ZIP importers are intentionally not included.
 from __future__ import annotations
 
 import json
+import sqlite3
 
 from .entity_schema import LABELS as CATEGORIES, EXPANDED, CRITTERS, ICONS
 from .identity import display_name, search_text
-from .encoded_catalog import CatalogReader
+from .encoded_catalog import CatalogReader, CLASS_FIELDS, NULL_CLASS_FIELDS, FULL_JOIN
 
 # Shared navigation order; categories keep their existing database keys.
 COLLECTION_GROUPS = (
@@ -64,15 +65,25 @@ def account_rows(db,uid,where,params=(),*,encoded=False,full=True,history=False,
     """Shared account scan; SQL fragments are internal, values are bound."""
     fields=', i.path AS image_path' if image_path else ''
     join=''
-    if encoded or full:
+    classification_only=encoded and not full and reader is None
+    if classification_only:
+        fields+=CLASS_FIELDS
+        join=FULL_JOIN
+    elif encoded or full:
         reader=reader if reader is not None else CatalogReader(db)
         fields+=(reader.class_fields if encoded else '')+(reader.fields if full else '')
         join=reader.join
     if history:
         fields+=', h.changed_at, COALESCE(h.legacy,0) AS legacy'
         join+=' LEFT JOIN collection_history h ON h.user_id=?1 AND h.category=c.category AND h.name=c.name'
-    return db.execute(f'SELECT c.*, {_ACCOUNT_FIELDS}{fields} {_ACCOUNT_ROWS} {join} WHERE {where} ORDER BY {order}',
-                      (uid,*params))
+    sql=f'SELECT c.*, {_ACCOUNT_FIELDS}{fields} {_ACCOUNT_ROWS} {join} WHERE {where} ORDER BY {order}'
+    try:
+        return db.execute(sql,(uid,*params))
+    except sqlite3.OperationalError as exc:
+        if not classification_only or str(exc) not in ('no such table: catalog_encoded_records',
+                'no such column: f.classification','no such column: f.classification_stamp'):
+            raise
+        return db.execute(sql.replace(CLASS_FIELDS,NULL_CLASS_FIELDS).replace(FULL_JOIN,''),(uid,*params))
 
 
 def collection_rows(db,uid,category,*,name=None,encoded=False,full=False,reader=None):
